@@ -16,7 +16,7 @@ import glob, os
 classes = [f.split("/")[-2] for f in sorted(glob.glob(os.environ.get("OUT", "work") + "/sail/*/samples.svh"))]
 for name in [p + c for c in classes for p in ("sail_", "samples_")] + ["enabled", "decode"]:
     output(f"{name} bmc once")
-    output(f"{name}_cover cover once")
+    output(f"{name}_cover cover once" + (" many" if name.startswith("samples_") else ""))
 if "DEPTH" in os.environ:                          # mutants.sh
     output("core_theorem bmc")
 --pycode-end--
@@ -43,7 +43,9 @@ if "LIMIT" in os.environ:
 --pycode-end--
 
 [engines]
-smtbmc bitwuzla
+# the covers of the samples are many and easy, and bitwuzla slows down with each
+many: smtbmc yices
+~many: smtbmc bitwuzla
 
 [script]
 plugin -i slang
@@ -96,6 +98,8 @@ select -assert-none t:*dlatch* t:*ff*
 {tidy}chformal -lower
 {finish}
 script {dir}/laws.ys""")
+    if task.startswith("samples_") and task.endswith("_cover"):   # samples_<class> proves them
+        output("chformal -assert -remove\nopt_clean -purge")
 elif part in ("enabled", "decode"):
     dir = f"{out}/decode/{part}"
     tops = open(dir + "/tops").read().strip() if os.path.exists(dir + "/tops") else ""

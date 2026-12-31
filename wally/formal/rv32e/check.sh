@@ -26,7 +26,7 @@ if [ "${1:-}" = --steps ]; then
 fi
 
 [ $# = 3 ] || { echo "usage: check.sh --steps | check.sh <sail-riscv checkout> <output directory> <jobs>"; exit 1; }
-for tool in sby yosys yosys-smtbmc bitwuzla sail sail_riscv_sim z3 cadical cake_lpr python3; do
+for tool in sby yosys yosys-smtbmc bitwuzla yices-smt2 sail sail_riscv_sim z3 cadical cake_lpr python3; do
   command -v $tool > /dev/null || { echo "check.sh: $tool is not on PATH"; exit 1; }
 done
 model=$(realpath "$1")
