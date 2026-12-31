@@ -194,8 +194,9 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 | RTL of the `rv32e` core | 12 | 11 | 0 | 1: an added assumption, which the comparison with the list finds |
 | RTL of the `rv32imc` core | 45 | 41 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
-| Specification of `rv32imc` | 31 | | | 31: the comparison with Sail fails |
+| Specification of `rv32imc` | 33 | | | 33: the comparison with Sail fails |
 | Repair of the Sail export | 3 | | | 3: the check at its end refuses the export |
+| The same, with that check turned off | 1 | | | 1: a claim about the length of a vector fails |
 
 ## Past bugs
 
