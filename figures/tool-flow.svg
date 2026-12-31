@@ -17,11 +17,11 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="l" d="M845 118C845 140 900 140 910 158" marker-end="url(#a)"/>
 <path class="l" d="M1050 118C1050 140 990 140 980 158" marker-end="url(#a)"/>
 <rect class="t" x="795" y="160" width="300" height="54" rx="4"/><text x="945" y="183" class="b" text-anchor="middle">Sail</text><text x="945" y="202" class="s" text-anchor="middle">translates the model to SystemVerilog</text>
-<path class="l" d="M945 214V230"/>
+<path class="l" d="M945 214V229" marker-end="url(#a)"/>
 <path class="p" d="M932 230H949L958 239V264H932Z"/><path class="f" d="M949 230V239H958Z"/><text x="967" y="245" class="m">*.sv</text><text x="967" y="262" class="s">SystemVerilog</text>
 <path class="l" d="M945 264V284" marker-end="url(#a)"/>
 <rect class="t" x="795" y="286" width="300" height="54" rx="4"/><text x="945" y="309" class="m" text-anchor="middle" style="font-size:15px">wrap.py</text><text x="945" y="328" class="s" text-anchor="middle">repair known errors of the translation</text>
-<path class="l" d="M945 340V358"/>
+<path class="l" d="M945 340V357" marker-end="url(#a)"/>
 <path class="p" d="M932 358H949L958 367V392H932Z"/><path class="f" d="M949 358V367H958Z"/><text x="967" y="373" class="m">spec.sv</text><text x="967" y="390" class="s">SystemVerilog</text>
 <path class="l" d="M945 392C945 425 880 425 870 448" marker-end="url(#a)"/>
 <g><path class="p" d="M33 282H182L198 298V370H33Z"/><path class="p" d="M29 286H178L194 302V374H29Z"/><path class="p" d="M25 290H174L190 306V378H25Z"/><path class="f" d="M174 290V306H190Z"/><text x="107.5" y="322" class="b" text-anchor="middle">RTL of the core</text><text x="107.5" y="343" class="m" text-anchor="middle">*.v, *.sv</text><text x="107.5" y="364" class="s" text-anchor="middle">(System)Verilog</text></g>
@@ -35,10 +35,10 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="l" d="M667 378C667 415 735 420 745 448" marker-end="url(#a)"/>
 <rect class="t" x="130" y="450" width="320" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">Proof 1: over time</text>
 <rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">Proof 2: one step, for each part of the ISA</text>
-<path class="l" d="M250 504V552"/>
-<path class="l" d="M730 504C730 535 262 525 262 552"/>
-<path class="l" d="M340 504C340 535 788 525 788 552"/>
-<path class="l" d="M800 504V552"/>
+<path class="l" d="M248 504V551" marker-end="url(#a)"/>
+<path class="l" d="M730 504C730 532 265 515 265 552" marker-end="url(#a)"/>
+<path class="l" d="M340 504C340 532 786 515 786 551" marker-end="url(#a)"/>
+<path class="l" d="M803 504V552" marker-end="url(#a)"/>
 <path class="p" d="M243 552H260L269 561V586H243Z"/><path class="f" d="M260 552V561H269Z"/><text x="278" y="567" class="m">refine.il, design.il</text><text x="278" y="584" class="s">RTLIL</text>
 <path class="p" d="M781 552H798L807 561V586H781Z"/><path class="f" d="M798 552V561H807Z"/><text x="816" y="567" class="m">refine.smt2, design.smt2</text><text x="816" y="584" class="s">SMT-LIB</text>
 <path class="l" d="M256 586V608" marker-end="url(#a)"/>
@@ -47,11 +47,11 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <rect class="t" x="629" y="610" width="330" height="54" rx="4"/><text x="794" y="633" class="b" text-anchor="middle">yosys-smtbmc with an SMT solver</text><text x="794" y="652" class="s" text-anchor="middle">searches for a counterexample</text>
 <path class="l" d="M794 664V728" marker-end="url(#a)"/>
 <rect class="o" x="679" y="730" width="230" height="54" rx="27"/><text x="794" y="753" class="b" text-anchor="middle">PASS</text><text x="794" y="772" class="s" text-anchor="middle">there is no counterexample</text>
-<path class="l" d="M256 664V682"/>
+<path class="l" d="M256 664V681" marker-end="url(#a)"/>
 <path class="p" d="M243 682H260L269 691V716H243Z"/><path class="f" d="M260 682V691H269Z"/><text x="278" y="697" class="m">*.cnf</text><text x="278" y="714" class="s">DIMACS</text>
 <path class="l" d="M256 716V738" marker-end="url(#a)"/>
 <rect class="t" x="91" y="740" width="330" height="54" rx="4"/><text x="256" y="763" class="b" text-anchor="middle">CaDiCaL</text><text x="256" y="782" class="s" text-anchor="middle">solves it again and writes a proof</text>
-<path class="l" d="M256 794V812"/>
+<path class="l" d="M256 794V811" marker-end="url(#a)"/>
 <path class="p" d="M243 812H260L269 821V846H243Z"/><path class="f" d="M260 812V821H269Z"/><text x="278" y="827" class="m">*.lrat</text><text x="278" y="844" class="s">LRAT, the proof</text>
 <path class="l" d="M256 846V868" marker-end="url(#a)"/>
 <path class="l" d="M243 699H60V897H89" marker-end="url(#a)"/>
