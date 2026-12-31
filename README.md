@@ -6,6 +6,7 @@ Each proof has its own directory. Its README states exactly what is proved, what
 **Who made this.** The proofs, the scripts and the texts were written by an AI (Claude, from Anthropic) under the direction of a human.
 No outside expert has reviewed them yet. Please read them with that in mind.
 The solvers check the logic, but only a reader can check that the right thing was proved. Every README lists where to look.
+Repeating a proof needs no AI. [The role of AI](#the-role-of-ai) says more.
 
 ## Cores (RTL)
 
@@ -93,6 +94,38 @@ This section holds finished proofs, each made for one exact version of one core.
 | Faults on the bus | has checks for them | not covered for CV32E40P |
 
 So riscv-formal is much easier to use on a new or changed core. A proof of a core here takes more work, and says more about one version of the RTL.
+
+## The role of AI
+
+**What the AI did.** Claude wrote the one-step description, the claims, the invariants and the scripts, starting from scripts of the CORE-V Wally proofs.
+It ran the solvers, read each counterexample, and decided what to change: usually a missing invariant or an error of its own.
+It also planted the test bugs and reviewed the result.
+A human chose the cores and the goals, and decided questions of scope.
+
+**No AI is needed to repeat a proof.** The checks are ordinary files and scripts. They run fixed versions of the tools and call no AI.
+A changed RTL is different: if the change breaks an invariant, a person or an AI has to repair the proof.
+
+**A super compiler?** That is a useful picture. The AI takes the RTL and the Sail model, and produces the models, invariants and case splits that the solvers need.
+But a compiler is normally trusted, and it gives the same output each time. Here the AI is not trusted, and another attempt would give a different proof.
+What counts is that the solvers check the output:
+
+- If an invariant or the one-step description is wrong, the proof fails. It does not pass by mistake.
+- The solvers cannot tell whether the claims are the right ones, whether an assumption is too strong, or whether the repairs of the translation from Sail are correct.
+  The AI wrote these too. Planted bugs and random tests give some evidence, but a person should read them.
+
+**Compared with earlier work.** The methods are not new:
+
+- [Burch and Dill](https://doi.org/10.1007/3-540-58179-0_44) compared a pipeline with a one-step specification automatically in 1994.
+- [Kami](https://adam.chlipala.net/papers/KamiICFP17/) proved RISC-V processors in the Coq proof assistant (2017). They were written in its own language for that purpose.
+- [ISA-Formal](https://alastairreid.github.io/papers/CAV_16) at Arm translated the official Arm specification to Verilog, and checked eight processors with commercial model checkers (2016).
+- The [proof of CHERIoT-Ibex](https://arxiv.org/abs/2502.04738) translated a Sail model to SystemVerilog, and proved the core for runs of any length with a commercial tool (2025).
+  It is the closest to the proofs here. [Ibex](https://github.com/lowRISC/ibex/tree/master/dv/formal) has a similar proof.
+- [ACL2](https://www.cs.utexas.edu/~moore/acl2/) is a theorem prover, not an AI. It has long been used for floating-point hardware, where solvers alone often get stuck.
+  The [proposed proof of the Wally rv64gc core](https://github.com/openhwfoundation/cvw/pull/2260) uses it for the FPU. No proof here uses it so far.
+
+What changes is who does the slow part. The authors of the CHERIoT-Ibex proof write that their invariants "are almost entirely discovered iteratively and manually by observing counterexample traces".
+The AI does the same loop, only faster: CV32E40P took about 14 hours from the first file to the complete run that passed, with about 40 failed inductions on the way for the core alone.
+This is one small core, and not a controlled comparison. Those experts also had to develop the methods that are used here.
 
 ## Origins and licences
 
