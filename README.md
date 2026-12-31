@@ -14,25 +14,57 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-| Core | RTL | Sail model | Configuration | Result | Not covered, among others |
-|---|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | branch `master`, tag `cv32e40p_v1.0.0`, commit 120ac3ee, 2020-12-08 | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | RV32IMC, machine mode, no FPU, no PULP extensions | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
-| [CORE-V Wally](wally/README.md) | branch `main`, no tag, commit 9d7f7c91, 2026-12-31 | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | `rv32e`: RV32E, no traps | Every step passes. No error of this RTL was found. | everything after an illegal instruction, ECALL, EBREAK or misaligned access; uncore, bus errors |
-| [CORE-V Wally](wally/README.md) | branch `main`, no tag, commit 9d7f7c91, 2026-12-31 | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | `rv32imc`: RV32IMC, machine and user mode, interrupts | Every step passes. No error of this RTL was found. | uncore, bus errors, debug, instructions that the program has stored |
+| Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Not covered <sup>f</sup> |
+|---|---|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP |
+| [Wally rv32e](wally/README.md) | 2,200 | 5 stages, in order | RV32E | M | no caches, MMU or PMP; one AHB bus | passes, no RTL error found | exceptions, misaligned accesses, bus errors |
+| [Wally rv32imc](wally/README.md) | 4,200 | 5 stages, in order | RV32IMC, Zicsr, Zicntr, Zihpm | MU | no caches, MMU or PMP; local instruction and data memories, one AHB bus | passes, no RTL error found | bus errors, debug, fetching stored code |
+
+<sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
+<sup>b</sup> Stages as the documentation of the core counts them.<br>
+<sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more. Modes are M, MU, MSU, or MHSU with the hypervisor extension.<br>
+<sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
+<sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
+<sup>f</sup> Only the largest gaps. The README of the core has the full list.
+
+[Cores in numbers](#cores-in-numbers) has the details of each core, with the exact versions of the RTL and of the Sail model.
+
+### What a passing proof does not tell you
+
+`ALL STEPS PASSED` means that each step holds. It does not mean that nothing was missed. **A proof here can pass although the core has a bug, if the bug is in one of these places:**
+
+- **Where the parts join.** A proof is made of many separate steps, and some blocks of the core, such as a memory or a multiplier, are replaced by a simpler model that has its own proof. That the parts fit together is in some places checked by a solver, and in others only argued in the text. This has gone wrong: the proof of Wally `rv32imc` passed with a data memory that was one word too short, because nothing compared the size that was proved with the size that the core uses. A test with past bugs showed it, and it is repaired.
+- **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing.
+- **Behind an assumption.** If an assumption excludes something that can happen, bugs that need it are invisible.
+- **In the tools.** Yosys and the translation of Sail to SystemVerilog are trusted. The translation loses some exceptions of Sail, for example. The scripts of both cores put them back, but those of Wally did not do so at first. A translation can also be kinder than the hardware, for example by giving a memory a row that the RTL does not have.
+- **In Sail, or in a difference from Sail that is allowed.** Where Sail is wrong, the proof follows Sail. If the settings of Sail and of the core disagree, a step fails, except for the differences that the README of the core lists as legal choices, such as parts of the memory map. A person has to judge those.
+- **In another version or configuration of the core**, or in synthesis and timing.
+
+The README of each core has a table of its joints, which says for each whether a solver or only a reader checks it. Planted and past bugs test all this, but they cannot show that no gap is left.
 
 ### How a proof works
 
 ![The RTL and the official Sail model are each compared with a one-step description. Proof 1 covers any program of any length, proof 2 covers each single step.](figures/two-proofs.svg)
 
 The one-step description divides a hard problem into two easier ones. Proof 1 is about the pipeline, and proof 2 is about the meaning of each instruction.
-**You do not have to trust this description.** If it said something else than Sail, proof 2 would fail, and if the RTL did something else than it says, proof 1 would fail.
+**You do not have to trust this description.** If it said something else than Sail, proof 2 would fail, and if the RTL did something else than it says, proof 1 would fail. This holds as far as the parts of the two proofs fit together, see above.
 
 The next figure shows the files and the tools. Large pages are source files, boxes are tools, and small pages are the files that a tool writes. File names can differ between cores.
 
 ![The source files, the tools that read them, and the files that each tool writes, down to the results PASS and CHECKED](figures/tool-flow.svg)
 
 You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. For CV32E40P and Wally `rv32e`, random programs that run on Sail's own simulator test the description and that translation.
-The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some steps have no certificate, and then two different solvers have to agree, except for four lemmas of Wally `rv32imc` that rest on one. The README of each core says which.
+
+The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
+
+Each question is solved and then confirmed:
+
+1. *Solve.* An SMT solver such as Bitwuzla searches for a counterexample. If there is one, it shows it. If there is none, it only says so: we get no evidence from it that somebody could check.
+2. *Confirm.* So a second tool has to confirm every "there is no counterexample", in one of two ways:
+   - *With a certificate*, wherever possible. CaDiCaL solves the question again and writes each step of its reasoning down. This is the certificate, and the verified program `cake_lpr` checks it. Then neither solver has to be trusted.
+   - *With a second SMT solver* that has to give the same answer. This is for questions that CaDiCaL cannot solve in reasonable time, such as some about wide products. There is no certificate then, so one has to trust that two independent solvers do not make the same mistake. The README of each core lists these steps. The exception are four lemmas on division for Wally `rv32imc`, which rest on one solver.
+
+The figure leaves out the separate proofs of large units, such as a multiplier or a divider.
 
 ### How the proof itself is tested
 
@@ -81,6 +113,7 @@ Apart from the README files, 173 lines were added and 93 removed. No existing in
 | 3 | planted bugs whose place in the RTL has changed |
 | the rest | not needed to pass: a second, weaker proof for the core with that input turned on, and new planted bugs |
 
+These numbers leave out a later repair of the proof itself, which had nothing to do with this change of the RTL.
 This does not show what a new pipeline stage or a new instruction would cost.
 
 **In continuous integration (CI)**, proof 1 of a small core is fast enough to run on each pull request that changes the RTL. Its largest part took 4 minutes for CV32E40P on a free GitHub runner.
@@ -168,24 +201,37 @@ So riscv-formal is much easier to use on a new or changed core. A proof of a cor
 
 ## Cores in numbers
 
+The small numbers refer to these definitions:
+
+1. Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`).
+2. All lines of the proof files and scripts in `proof/`, with comments. Planted bugs and the text of the README do not count.
+3. Bits in registers of the design that the solver reads: the core, the description beside it, and what the claims have to remember.
+4. From the first file to the end of the complete run that passed. Failed attempts are included, later tests with bugs are not. Tokens are those that the AI wrote, not those that it read.
+5. Wall time of one complete run, with certificates and without planted bugs. *CPU time* is the sum over all processors.
+6. The most memory that a single process used. Several can run at the same time.
+7. A step is one line `PASS` of the run. A step with a certificate also has a line `CHECKED`.
+8. Caught means that a run from reset fails, or that the proof no longer goes through, while the unchanged RTL passes the same check.
+
 ### CV32E40P v1
 
 | | |
 |---|---|
+| RTL | [openhwfoundation/cv32e40p](https://github.com/openhwfoundation/cv32e40p), branch `master`, tag `cv32e40p_v1.0.0`, commit `120ac3ee79ef`, 2020-12-08 |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
-| Proved configuration | RV32IMC, Zicsr, Zifencei, machine mode, interrupts, misaligned accesses; no FPU, no PULP extensions |
-| Size of the RTL | 15,600 lines in `rtl/`, with the parts that this configuration does not use |
-| Size of the proof | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
-| State in proof 1 | 4,500 bits, core and description together |
-| Time to write | about 14 hours with AI, starting from scripts of the Wally proofs; at least 0.6 million tokens of AI output |
-| Time to check | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
+| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses in hardware; no FPU, no PULP extensions |
+| Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
+| Size of the proof <sup>2</sup> | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
+| State in proof 1 <sup>3</sup> | 4,500 bits, core and description together |
+| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; at least 0.6 million tokens of AI output |
+| Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
 | – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
 | – proof 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
 | – tests and audits | 3 min |
-| Largest process | 10.0 GB; 4.2 GB for the core in proof 1 |
+| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in proof 1 |
 | Disk | 3.5 GB of output |
-| Steps | 218 passed, 43 of them also with a certificate |
-| Planted bugs in the RTL | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
+| Steps <sup>7</sup> | 218 passed, 43 of them also with a certificate |
+| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
 | Errors found in the RTL | none |
 
 Notable:
@@ -208,7 +254,7 @@ A changed RTL is different: if the change breaks an invariant, a person or an AI
 But a compiler is normally trusted, and it gives the same output each time. Here the AI is not trusted, and another attempt would give a different proof.
 What counts is that the solvers check the output:
 
-- If an invariant or the one-step description is wrong, the proof fails. It does not pass by mistake.
+- If an invariant or the one-step description is wrong, the proof fails. The exception is a mistake at a joint that only a reader checks, or in something that no claim mentions.
 - The solvers cannot tell whether the claims are the right ones, whether an assumption is too strong, or whether the repairs of the translation from Sail are correct.
   The AI wrote these too. Planted bugs and random tests give some evidence, but a person should read them.
 

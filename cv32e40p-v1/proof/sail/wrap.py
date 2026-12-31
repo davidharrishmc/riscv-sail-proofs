@@ -6,7 +6,8 @@
 
 Usage: wrap.py <generated wallyspec.sv> <directory> <Sail SystemVerilog library> [register...]
 
-Makes the repairs that ../../common/sail_sv.py explains, and then more changes:
+Makes the repairs of errors of Sail that ../common/sail_sv.py explains, with a link to the issue for each, and then more changes, which
+only fit the generated text to Yosys and to the proof:
   - every register starts with an arbitrary value instead of Sail's initial one, which reset code overwrites later, except
     the few that only the configuration sets.  mhartid is one of them only if it is named as an argument
   - a function that returns an undefined value of an enumeration has no driver, so the value is arbitrary

@@ -1,7 +1,5 @@
 # fetched by fetch-rtl.sh
 /cv32e40p-v1/cv32e40p/
-# written by bugs/sail-sv-slice-width/run.sh
-/cv32e40p-v1/bugs/sail-sv-slice-width/out/
 # fetched by wally/fetch-rtl.sh
 /wally/cvw.git/
 /wally/src/
@@ -10,4 +8,6 @@
 /wally/formal/work/
 /wally/formal/*/work/
 __pycache__/
+# written by the run.sh of each reproducer
+/*/bugs/*/out/
 sail_smt_cache

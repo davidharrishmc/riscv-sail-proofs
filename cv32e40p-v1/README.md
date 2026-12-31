@@ -147,7 +147,8 @@ Every other input of the core is free in every cycle.
 1. **Translation.** Yosys with yosys-slang, and its SMT2 and AIGER output. `proof/core/ungate.py`, which replaces the clock gate: its theorem is proved, its text edit is not. `setundef -anyseq` turns every
    undefined bit into a free one.
 2. **The Sail export to SystemVerilog**, with the repairs and changes to its text in `proof/common/sail_sv.py` and the two `wrap.py`. One change repairs an error of the export
-   ([bugs/sail-sv-slice-width](bugs/sail-sv-slice-width/README.md)). Another one puts back exceptions that the export loses; it stops if one is still lost.
+   ([bugs/sail-sv-slice-width](bugs/sail-sv-slice-width/README.md)). Another one puts back exceptions that the export loses
+   ([bugs/sail-sv-lost-exception](bugs/sail-sv-lost-exception/README.md)); it stops if one is still lost. `sail_sv.py` links each repair to the issue of Sail.
    `extract.py` and `decode.py` say what they leave out of the Sail text. `decode` proves that no left-out clause matches an instruction word.
 3. **Hand-written Sail** for what another part proves: `step.sail`, `data.sail`, `memory.sail`, `access.sail`, `table.sail` in `proof/sail`, `begin.sail` and `step*.sail` in
    `proof/units/sail`.

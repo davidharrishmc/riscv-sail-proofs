@@ -14,6 +14,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 - **Reference.** This is the official Sail RISC-V model. Where Sail has no definition of its own, as for floating-point arithmetic, the README names what takes its place. Every difference from Sail is listed with its reason.
 - **RTL.** It is unmodified. A unit that is replaced by a model has its own proof that the model is right.
 - **Assumptions.** All are listed with a reason, and the run compares the list with the design that the solver reads.
+- **Joints.** The README has a table 'Joints between the parts': every place where two parts have to fit together, what links the two sides, and whether a solver, a script or only a reader checks it. Each row with 'reader only' says what a mistake there would hide. A size or parameter is never written by hand in only one of the two parts.
 - **Not empty.** Cover properties show from reset that the interesting cases happen, such as traps, interrupts and stalls.
 - **Solvers.** Each step has a certificate that a verified checker accepted, or the same answer from two independent solvers. A timeout is a failure.
 - **Planted bugs.** Errors put into the RTL and the specification are caught, and the same search passes on the unchanged RTL. Each one that is missed is explained.
@@ -35,7 +36,8 @@ If a proof does not meet a point, its README says so.
 ## Work with other projects
 
 - Do not file an issue, open a pull request or post a comment in another project unless the maintainer approved the exact text. Follow the rules of that project about AI, and disclose AI.
-- Search for known issues first. Ask for a private report if an error looks like a security problem.
+- A workaround for an error of a tool has a comment next to it with a link to the issue and its state, or it says that there is no issue and names a reproducer in `bugs/`. When the version of the tool changes, check each one again and remove those that are no longer needed.
+- Search for known issues first, and test the newest version of the tool or core. Ask for a private report if an error looks like a security problem.
 
 ## Files
 
@@ -51,5 +53,5 @@ If a proof does not meet a point, its README says so.
 - Pull before you push, and never force a push to `main`. Sign commits, and name the AI as co-author.
 - Keep `main` runnable. A change from outside comes as a pull request, and the maintainer decides what is merged.
 - Run `shellcheck` on changed scripts, and the first try of the proof that you changed.
-- A new or changed proof also changes the table in the main README, and its numbers under "Cores in numbers". Give measured numbers only.
+- A new or changed proof also changes the table of cores in the main README, and its numbers under "Cores in numbers". Give measured numbers only. Count lines of RTL with `count-lines.py`, for the files that the proof reads.
 - Workflows start by hand only, because a complete run takes hours.
