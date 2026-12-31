@@ -35,7 +35,7 @@ The `extstall_` derivatives set this parameter for an external tracer. `core_ext
 - The 29 cycles count only while `ExternalStall` is low, too.
 - `ExternalStall` keeps every instruction from retiring and raises the stall signals. Bus transfers and flushes go on.
 
-The other proofs here, in `../units` and in `../sail` do not depend on the parameter: only `wallypipelinedcore.sv` reads it, and none of them contains that file. `div_equiv.sv`, `mem_equiv.sv` and `spec_equiv.sv` are built with `config.vh`, where it is 0, and `regfile_equiv.sv` with no configuration.
+The other proofs here, in `../units` and in `../sail` do not depend on the parameter: only `wallypipelinedcore.sv` reads it, and none of them contains that file. `spec_equiv.sv` is built with `config.vh`, where it is 0. The blocks that models replace are proved inside both cores.
 
 The work was done in stages, and the final files prove all of them at once:
 
@@ -55,19 +55,31 @@ SymbiYosys runs the solvers: `core.sby` has a task for each design and each grou
 | The core refines `rv32imc_spec` and `rv32imc_priv` | `rv32imc_refine.sv` | One-step induction |
 | The same with `EXTERNAL_STALL_SUPPORTED` = 1, up to the known problem | `rv32imc_refine.sv` with `EXTSTALL` | One-step induction |
 | `rv32imc_spec` agrees with `rv32e_spec` where that is defined | `spec_equiv.sv` | One combinational check |
-| The 32-entry register file, latch and flop versions, matches its model | `regfile_equiv.sv` | Two-step induction |
-| The full-size IROM banks and DTIM do what their one-word models allow. The models fail with any other size than that in `mem_sizes.sv` | `mem_equiv.sv` | Two-step induction |
-| The divider's control and timing are among those its model allows | `div_equiv.sv` | One-step induction |
+| The register file, the data memory, the two banks of the instruction memory, the multiplier and the divider can do nothing that their models exclude | `joints.sh`, `joints.txt`, `mem_joint.sv`, `mdu_joint.sv`, `../../rv32e/regfile_joint.sv` | One-step to three-step induction, for each block |
+| An extra step for a register file with flip-flops, which this configuration does not use | `regfile_equiv.sv` | Two-step induction |
+
+### Models inside the core
+
+In the proof of the core, small models take the place of six blocks. A mistake in a model, or a proof of a block at another size than the core uses, could hide a bug. So nobody has to compare the two by reading:
+
+1. `joints.sh` elaborates the unchanged core once. A `bind` puts a checker into each of the six blocks. The checker holds the model, which gets the same inputs as the block.
+2. `take_instance.py` cuts each block with its checker out of this netlist. So it has the size, the parameters and the constants that the core gives it. Its inputs become arbitrary, and what the RTL has as a value at the start is taken away.
+3. A solver proves that the outputs of the model and the RTL are the same. Where the model may give any value, `give_values.py` connects the value that the checker names, which is that of the RTL. The checkers assume nothing.
+4. `put_models.py` lets every reader of a block read the model, and the proof of the core uses this netlist. `same_but_models.py` compares it with the first one, cell by cell. `one_edge.py` checks that all its registers use the rising edge of the one clock.
+
+The register file writes in the middle of the cycle, so its proof has two steps for each clock cycle, and its inputs change only at the rising edge.
+The memories in the RTL are `bit` arrays, which SystemVerilog fills with zeros. `joints.sh` makes them `logic` in a copy, so that the proof holds for any contents. This is the only change to the RTL.
+`check_netlist.py` looks at the netlists that the solver gets. It refuses a memory whose address can name rows that the RTL does not have, an undefined value, and a start value that is not in `../../common/joints/starts.txt`.
 
 ### Contracts of the multiplier and divider
 
-The core proof replaces `mul.sv` and `div.sv` by models with arbitrary results.
-It proves that the operands and operation the unit captured are those of the retiring instruction (`thm_muldiv`), and that the instruction writes the half of the product, the quotient or the remainder that it names.
-The values come from the proofs in `../units`, whose theorems are `step4_thm` and `step3_thm` for the multiplier and `thm_result` and `thm_busy` for the divider. They must show:
+The models of `mul.sv` and `div.sv` give arbitrary results. `mdu_operands.sv` records to which operands and operation a result belongs.
+The core proof shows that these are the ones of the retiring instruction (`thm_muldiv`), and that the instruction writes the half of the product, the quotient or the remainder that it names.
+The values come from the proofs in `../units`, which use the same `mdu_operands.sv`. Their theorems are `step4_thm` and `step3_thm` for the multiplier and `thm_result` and `thm_busy` for the divider. In words:
 
 - **Multiplier.** `ProdM` is a function only of `ForwardedSrcAE`, `ForwardedSrcBE` and `Funct3E` in the last cycle with `reset | ~StallM`, unless `FlushM` was high in that cycle. `thm_mulflush` proves that it was low for every instruction that uses the product. It is the 64-bit product with the signs that `Funct3E` names, for all four multiply instructions. It holds while `StallM` is high.
 - **Divider.** The operands and `DivSignedE` are captured in the cycle that starts a division. When the division finishes, `QuotM` and `RemM` are the RISC-V quotient and remainder of those operands, including division by zero and overflow, and they hold until the next division starts.
-- **Divider control**, proved here by the task `div`. `DivBusyE` rises in the cycle the division starts and stays high for 0 to 16 more cycles. `FlushE & ~StallM` or reset abandons the division. The result waits while `StallM` is high.
+- **Control**, proved here by the `joint` steps of `mul` and `div`. `DivBusyE` rises in the cycle the division starts and stays high for 0 to 16 more cycles. `FlushE & ~StallM` or reset abandons the division. The result waits while `StallM` is high.
 
 ### Link to Sail
 
@@ -98,11 +110,12 @@ It needs `EXTERNAL_STALL_SUPPORTED` = 1, so the core of `config.vh` does not hav
 
 ## Assumptions
 
-- The run starts with reset high. This is the only assumption in the elaborated design, also counting `src/`, and `../check.sh` checks that against `../assumptions.txt`; `div_equiv.sv` has the same one. Those under `GUIDE` only narrow the searches from reset for covers, mutants and the known problem, to short directed programs. No proof is built with them.
+- The run starts with reset high. This is the only assumption in the elaborated design, also counting `src/`, and `../check.sh` checks that against `../assumptions.txt`. Those under `GUIDE` only narrow the searches from reset for covers, mutants and the known problem, to short directed programs. No proof is built with them.
 - Nothing is claimed until reset has been high for two cycles in a row. After a one-cycle reset the core can run a wrong first instruction if a fetch was in its second half.
-- On paper: the proof tracks one arbitrary halfword of the IROM and one arbitrary word of the DTIM, so it holds for every one; and replacing the memories, register file, multiplier and divider by their models is sound.
-- On paper: `mem_equiv.sv` and `div_equiv.sv` prove the properties that `rom_model.sv`, `ram_model.sv` and `div_model.sv` promise, but do not instantiate those models. That the two lists are the same must be read. `regfile_equiv.sv` does instantiate its model. The sizes are compared: `thm_ramsize`, `thm_romsize` and `thm_divsize` fail if the core asks for another memory or divider than the one that is proved.
-- Trusted tools: yosys-slang and Yosys translate the RTL. `../../common/certify.sh` repeats the proofs of the core, the register file, the divider control and `spec_equiv.sv` with CaDiCaL and checks its certificates with the verified checker `cake_lpr`, so no solver has to be trusted there. The memories are too large for that, so Bitwuzla, Yices and z3 each prove them. The covers rest on Bitwuzla.
+- On paper: the proof tracks one arbitrary halfword of the IROM and one arbitrary word of the DTIM, so it holds for every one.
+- On paper: if a model can do everything that a block can do, and the rest of the core is the same, then what holds for the core with the model holds for the RTL.
+- The scripts in `../../common/joints` are trusted to cut out a block as it is and to compare two netlists. They do not have to be trusted for the models, for the values that they connect, or for putting the models in.
+- Trusted tools: yosys-slang and Yosys translate the RTL. `../../common/certify.sh` repeats the proofs of the core, the register file, the multiplier, the divider and `spec_equiv.sv` with CaDiCaL and checks its certificates with the verified checker `cake_lpr`, so no solver has to be trusted there. The memories are too large for that, so Bitwuzla, Yices and z3 each prove them. The covers rest on Bitwuzla.
 
 ## Not covered
 
@@ -123,12 +136,13 @@ MUTANTS=1 ./check.sh <output directory>   # also check that changes to the RTL a
 
 The core induction takes about one minute of solver time on an idle machine; the covers and the known problem take most of the rest.
 
-`mutants.sh` makes one change at a time to a scratch copy of the RTL, 45 in all, and gives each one of four results:
+`mutants.sh` makes one change at a time to a scratch copy of the RTL, 54 in all, and gives each one of five results:
 
 | Result | Meaning | Changes |
 |---|---|---|
-| RESET | A program from reset breaks a theorem | 41 |
+| RESET | A program from reset breaks a theorem | 39 |
 | INDUCTION | Only the induction fails | 2: `tw_never` and `wfi_timeout`. Both break the theorem on the 2^16-cycle limit, which no search from reset can reach |
+| JOINT | A changed block does not do what its model does, in the proof of that block inside the core | 11, listed below |
 | ASSUMED | The change adds an `assume` to `hazard.sv`, which no program can show. `../../common/assumptions.py` sees it | 1: `assume_nostall` |
 | MISSED | Everything passes | 1: `decomp_shared`, because the specification uses the same `decompress.sv`. `../units` catches it |
 
@@ -137,7 +151,17 @@ All of them change the core of `config.vh`. Four put back a problem that this co
 - `minstret_inc` and `minstreth_inc`: a write to one half of `minstret` no longer replaces the increment. `mcycleh_inc` is the same for `mcycleh`.
 - `stall_obeyed`: the core obeys `ExternalStall` although `EXTERNAL_STALL_SUPPORTED` is 0. A program then loses an instruction when an interrupt goes away during the stall.
 
-Three ask for a block of another size than the one that is proved: `dtim_short` (one word less), `irom_half` and `div_radix` (4 bits of the quotient in a cycle). The models refuse them, whatever the program.
+The changes of the kind JOINT are:
+
+| Block | Changes |
+|---|---|
+| Register file | `rf_port`: the second read port reads the register of the first. `rf_phase`: the latches open in the other half of the cycle |
+| Data memory | `ram_byte`: one byte of one row is written without its enable. `ram_enable`: a write needs no `ce`. `dtim_short`: one word less |
+| Instruction memory | `rom_enable`: a read needs no `ce`. `irom_half`: half the rows |
+| Multiplier | `mul_hold`: a partial product does not wait for a stall |
+| Divider | `div_hold`: a register of the result changes after the end. `div_long`: a division never ends in time. `div_flush`: a flush does not stop a division |
+
+`div_radix` asks for a divider with 4 bits of the quotient in a cycle, which is not the one that `../units` proves. `thm_divsize` in the core theorem refuses it.
 
 For `minstret_inc` and `stall_obeyed`, which need a directed program, the unchanged RTL has to pass the same search.
 

@@ -1,7 +1,7 @@
 # core.sby: the solver steps of the rv32imc core proof.  check.sh runs them and reports their results, and mutants.sh runs core_theorem and core.
-# Run it in this directory.  To run one step by hand: sby -f -d /tmp/regfile1 core.sby regfile1
-# The mem_ tasks after mem_bitwuzla also need OUT=<output directory of check.sh>, where they read its netlist.
-# Variables: OUT; LIMIT, seconds for each task.  For mutants.sh: SRC, another src directory; GUIDE and DEPTH of core_theorem
+# Run it in this directory.  To run one step by hand: OUT=<output directory of check.sh> sby -f -d /tmp/core core.sby core
+# Except for spec and unused_, the tasks read the netlists that joints.sh has put into $OUT/net_<name>.
+# Variables: OUT; LIMIT, seconds for each task; DEPTH of core_theorem, for mutants.sh
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 [tasks]
 # All tasks but the next two and STRICT_INT build the core of config.vh.  Those three set EXTERNAL_STALL_SUPPORTED to 1.
@@ -27,14 +27,18 @@ user_user cover
 STRICT_INT bmc strict
 spec bmc once
 spec_cover cover once
-regfile1 prove regfile
-regfile0 prove regfile
-mem_bitwuzla prove mem
-mem_yices prove mem
-mem_z3 prove mem
-mem_cover cover
-div prove once
-div_cover cover
+# the blocks that models replace, inside the core of config.vh and the one with EXTERNAL_STALL_SUPPORTED = 1.  Large memories have no certificate, but three solvers
+--pycode-begin--
+for net in "core", "extstall":
+    output(f"joint_{net}_regfile prove phases")
+    for unit in "mul", "div":
+        output(f"joint_{net}_{unit} prove joint")
+    for memory in "ram", "rom0", "rom1":
+        for solver in "bitwuzla", "yices", "z3":
+            output(f"joint_{net}_{memory}_{solver} prove joint")
+--pycode-end--
+# the register file with flip-flops, which this configuration does not use
+unused_regfile prove regfile
 
 [options]
 # solve exactly the model that the script makes, and not one that sby has changed again
@@ -45,9 +49,9 @@ cover: mode cover
 cover: vcd off
 once: depth 1
 regfile: depth 6
-mem: depth 3
-mem_cover: depth 8
-div_cover: depth 24
+joint: depth 2
+# half cycles
+phases: depth 3
 cover_alu: depth 12
 cover_branch: depth 12
 cover_muldiv: depth 14
@@ -68,13 +72,14 @@ strict: expect fail
 import os
 output("core_theorem: depth " + os.environ.get("DEPTH", "11"))
 output("timeout " + os.environ.get("LIMIT", "7200"))
-if "SRC" in os.environ:                            # a mutant needs no waveform, which can take the solver 20 minutes
+if "DEPTH" in os.environ:                          # a mutant needs no waveform, which can take the solver 20 minutes
     output("vcd off")
 --pycode-end--
 
 [engines]
 --pycode-begin--
-output("smtbmc " + {"mem_yices": "yices", "mem_z3": "z3"}.get(task, "bitwuzla"))
+solver = (task or "").rpartition("_")[2]
+output("smtbmc " + (solver if solver in ("yices", "z3") else "bitwuzla"))
 --pycode-end--
 
 [script]
@@ -84,7 +89,8 @@ import os
 here = os.getcwd()
 root = os.path.abspath("../../..")
 rv32e = os.path.abspath("../../rv32e")
-src = os.path.abspath(os.environ.get("SRC", root + "/src"))
+src = root + "/src"
+out = os.path.abspath(os.environ.get("OUT", "../work/core"))
 include = f"-I {root}/config/rv32imc -I {root}/config/shared {src}/cvw.sv"
 tidy = """setundef -undriven -anyseq
 setundef -anyseq
@@ -107,58 +113,27 @@ covers = {                                         # of the core of config.vh, e
     "user": "cov_user cov_userctr cov_handler",
     "extstall_cover": "cov_withdrawn cov_alustal cov_ldstall cov_ststall",      # with EXTERNAL_STALL_SUPPORTED = 1
 }
-sources = sorted(os.path.join(d, f) for d, _, names in os.walk(src) for f in names if f.endswith(".sv"))
 task = task or ""                                 # sby also reads this file without a task
 if task.startswith("spec"):
     output(f"""read_slang --top spec_equiv {include} {src}/ifu/decompress.sv {rv32e}/rv32e_spec.sv {here}/rv32imc_spec.sv {here}/spec_equiv.sv
 prep -top spec_equiv -flatten
 chformal -lower
 {tidy}opt_clean""")
-elif task.startswith("regfile"):                  # the 32-entry regfile.sv is equivalent to regfile_model.sv
-    output(f"""read_slang --top regfile_equiv -G LATCH_BASED={task[-1]} {src}/ieu/regfile.sv {src}/generic/clockgate.sv {here}/regfile_size.sv {rv32e}/regfile_model.sv {here}/regfile_equiv.sv
+elif task == "unused_regfile":
+    output(f"""read_slang --top regfile_equiv -G LATCH_BASED=0 {src}/ieu/regfile.sv {src}/generic/clockgate.sv {here}/regfile_size.sv {rv32e}/regfile_model.sv {here}/regfile_equiv.sv
 prep -top regfile_equiv -flatten
 memory_map
 chformal -lower
 clk2fflogic
 {finish}""")
-elif task.startswith("mem") and task != "mem_bitwuzla":
-    # the same netlist, because it takes 8 GB to build
-    output("read_rtlil " + os.path.abspath(os.environ.get("OUT", "../work/core")) + "/sby_mem_bitwuzla/model/design_prep.il")
-elif task == "mem_bitwuzla":                      # the RTL memories behave as rom_model.sv and ram_model.sv allow
-    # the contents are arbitrary, not the zeros that SystemVerilog gives a bit array, so $meminit goes
-    output(f"""read_slang --top mem_equiv {include} {src}/generic/mem/rom1p1r.sv {src}/generic/mem/ram1p1rwbe.sv {src}/generic/flop/flopen.sv {here}/mem_sizes.sv {here}/mem_equiv.sv
-hierarchy -top mem_equiv
-proc
-flatten
-opt_clean
-delete t:$meminit*
-memory_collect
-chformal -lower
-{tidy}opt_clean""")
-elif task in ("div", "div_cover"):                # the states and timing of div.sv are among those that div_model.sv allows
-    generic = [f for f in sources if os.path.dirname(f) in (src + "/generic", src + "/generic/flop")]
-    output(f"""read_slang --top div_equiv {include} {src}/mdu/div.sv {src}/mdu/divstep.sv {" ".join(generic)} {here}/div_equiv.sv
-prep -top div_equiv -flatten
-memory_map
-async2sync
-chformal -lower
-{finish}""")
+elif task.startswith("joint_"):
+    net, name = task.split("_")[1:3]
+    output(f"script {out}/net_{net}/{name}.ys")
 elif task:
-    # models replace these files, and the memories named after their size are macros
-    replaced = ("/cvw.sv", "/ieu/regfile.sv", "/mdu/mul.sv", "/mdu/div.sv", "/rom1p1r.sv", "/ram1p1rwbe.sv")
-    unused = lambda f: f.endswith(replaced) or "/rvvi/" in f or "/generic/mem/" in f and "x" in os.path.basename(f).partition("_")[2]
-    models = [f"{here}/regfile_size.sv", f"{rv32e}/regfile_model.sv", f"{rv32e}/regfile_shim.sv"] + [f"{here}/{m}.sv" for m in ("any", "mem_sizes", "rom_model", "ram_model", "mul_model", "div_model")]
     kind, _, group = task.partition("_")
-    # GUIDE of rv32imc_refine.sv narrows the runs
-    guide = {"guided": 1, "user": 2}.get(kind) or {"STRICT_INT": 10, "core_theorem": os.environ.get("GUIDE")}.get(task)
-    defines = f"-DGUIDE={guide} " if guide else ""
-    if group.startswith("extstall") or task == "STRICT_INT":
-        defines += "-DEXTSTALL "                   # rv32imc_refine.sv then sets EXTERNAL_STALL_SUPPORTED to 1
-    if task == "STRICT_INT":
-        defines += "-DSTRICT_INT "
-    output(f"""read_slang --allow-genblk-reference --top rv32imc_refine {include} {" ".join(f for f in sources if not unused(f))} {" ".join(models)} {defines}{here}/rv32imc_priv.sv {here}/rv32imc_spec.sv {here}/rv32imc_refine.sv
-hierarchy -check -top rv32imc_refine
-setundef -undriven -anyseq
+    # GUIDE of rv32imc_refine.sv narrows the runs of some, so check.sh makes a netlist for each guide
+    net = "strict" if task == "STRICT_INT" else "extstall" if group.startswith("extstall") else kind if kind in ("guided", "user") else "core"
+    output(f"""read_json {out}/net_{net}/net.json
 prep -top rv32imc_refine -flatten
 memory_map
 select -assert-none t:*dlatch*

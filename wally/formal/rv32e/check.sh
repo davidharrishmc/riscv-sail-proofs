@@ -12,14 +12,18 @@ certify=$here/../common/certify.sh
 read -ra classes <<< "$(python3 "$here/sail/extract.py" --classes)"
 
 stall="with EXTERNAL_STALL_SUPPORTED = 1"    # in the core_extstall steps.  The others that have the core use config.vh, where it is 0
+unused="not in this configuration, register file with flip-flops"      # config.vh selects latches
 
 if [ "${1:-}" = --steps ]; then
   printf '%s\n' "core induction" "core first cycle" "core covers"
   printf "core_extstall %s $stall\n" induction "first cycle" covers
-  for latch in 1 0; do printf "regfile LATCH_BASED=$latch %s\n" base induction; done
+  printf '%s\n' "core netlist" "core_extstall netlist $stall" "netlist checks"
+  printf "joint regfile %s\n" base induction
+  printf "joint regfile %s $stall\n" base induction
+  printf "$unused %s\n" base induction
   printf 'sail %s\n' configuration programs "${classes[@]}" "${classes[@]/#/samples }"
   printf '%s\n' "sail "{enabled,decode}{,\ covers} "certificate sail "{enabled,decode} assumptions
-  for design in refine core_extstall regfile1 regfile0 "${classes[@]/#/sail_}"; do
+  for design in refine core_extstall joint_regfile joint_extstall_regfile unused_regfile "${classes[@]/#/sail_}"; do
     printf "certificate $design.%s\n" base step
   done
   exit
@@ -35,7 +39,7 @@ jobs=$3
 cd "$here"
 mkdir -p "$out"
 export LIMIT=7200                  # seconds for each task
-rm -rf "$out"/{cert,sail,decode,mutants} "$out"/sby* "$out"/*.{il,smt2}   # so that no step can use an old result
+rm -rf "$out"/{cert,sail,decode,mutants} "$out"/sby* "$out"/net_* "$out"/*.{il,smt2}   # so that no step can use an old result
 failed=0
 step() { # name, log file, command
   local name=$1 log=$2
@@ -49,16 +53,20 @@ solve() { sby_solve "$here/rv32e.sby" "$out" "$jobs" "$@"; }
 # rv32e.sby has the steps that need a solver.  The export of the whole decoder takes longest, so it runs beside the others.
 echo "== The RTL refines rv32e_spec"
 if [ "$jobs" -gt 1 ]; then sail/decode.sh "$out/decode" "$model" > "$out/decode.log" 2>&1 & jobs=$((jobs - 1)); else sail/decode.sh "$out/decode" "$model" > "$out/decode.log" 2>&1 || failed=1; fi
-solve core{,_cover} core_extstall{,_cover} regfile1 regfile0
+netlist "core netlist" ./joints.sh ../../src "$out/net_core"
+netlist "core_extstall netlist $stall" ./joints.sh ../../src "$out/net_extstall" -DEXTSTALL
+solve core{,_cover} core_extstall{,_cover} joint_{core,extstall}_regfile unused_regfile
+netlist_check "netlist checks" ../common/joints/starts.txt "$out"/sby_{core,core_extstall,joint_core_regfile,joint_extstall_regfile}
 sby_half "core induction" "$out/sby_core" induction
 sby_half "core first cycle" "$out/sby_core" basecase
 sby_pass "core covers" "$out/sby_core_cover"
 sby_half "core_extstall induction $stall" "$out/sby_core_extstall" induction
 sby_half "core_extstall first cycle $stall" "$out/sby_core_extstall" basecase
 sby_pass "core_extstall covers $stall" "$out/sby_core_extstall_cover"
-for latch in 1 0; do
-  sby_half "regfile LATCH_BASED=$latch base" "$out/sby_regfile$latch" basecase
-  sby_half "regfile LATCH_BASED=$latch induction" "$out/sby_regfile$latch" induction
+for half in basecase induction; do
+  sby_half "joint regfile ${half%case}" "$out/sby_joint_core_regfile" "$half"
+  sby_half "joint regfile ${half%case} $stall" "$out/sby_joint_extstall_regfile" "$half"
+  sby_half "$unused ${half%case}" "$out/sby_unused_regfile" "$half"
 done
 
 echo "== rv32e_spec agrees with the official Sail model"
@@ -77,7 +85,7 @@ for part in enabled decode; do
 done
 
 echo "== Second solver, with proofs checked by cake_lpr, of the models that sby solved"
-{ printf '%s\n' "core refine 1" "core_extstall core_extstall 1" "regfile1 regfile1 2" "regfile0 regfile0 2"; for class in "${classes[@]}"; do echo "sail_$class sail_$class 1"; done; } |
+{ printf '%s\n' "core refine 1" "core_extstall core_extstall 1" "joint_core_regfile joint_regfile 3" "joint_extstall_regfile joint_extstall_regfile 3" "unused_regfile unused_regfile 2"; for class in "${classes[@]}"; do echo "sail_$class sail_$class 1"; done; } |
   xargs -P "$jobs" -L1 sh -c '"$0" "$1/sby_$2/model/design_prep.il" "$4" "$1/cert/$3"' "$certify" "$out" || failed=1
 
 (

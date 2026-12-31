@@ -33,7 +33,7 @@ This parameter lets an external tracer stall the core through `ExternalStall`. T
 - The 20 cycles count only while `ExternalStall` is low, too. If it holds the core forever, nothing has to retire.
 - `ExternalStall` keeps every instruction from retiring and raises the stall signals of the Fetch, Decode, Execute and Memory stages. It does not freeze the core: a bus transfer goes on, so a store can reach memory during the stall, and a taken branch or jump can still flush the younger instructions.
 
-The other steps do not depend on the parameter, because only `wallypipelinedcore.sv` reads it and none of them contains that file. The comparisons with Sail are built with `config.vh` or with no configuration, and `regfile_equiv.sv` with none.
+The other steps do not depend on the parameter, because only `wallypipelinedcore.sv` reads it and none of them contains that file. The comparisons with Sail are built with `config.vh` or with no configuration. The register file is proved inside both cores.
 
 ## How it fits together
 
@@ -41,7 +41,8 @@ The other steps do not depend on the parameter, because only `wallypipelinedcore
 |---|---|---|
 | The core refines `rv32e_spec` | `rv32e_refine.sv`, `rv32e_spec.sv` | One-step induction |
 | The same with `EXTERNAL_STALL_SUPPORTED` = 1 | `rv32e_refine.sv` with `EXTSTALL` | One-step induction |
-| The register file, latch and flop versions, matches its model | `regfile_equiv.sv`, `regfile_model.sv`. `regfile_shim.sv` fails if the core asks for a size other than the one in `regfile_size.sv`, which is the one proved | Two-step induction |
+| The register file can do nothing that its model excludes | `regfile_model.sv`, `regfile_joint.sv`, `joints.sh`. [How the model gets into the core](../rv32imc/core/README.md#models-inside-the-core) | Three-step induction, two steps for each clock cycle |
+| An extra step for a register file with flip-flops, which this configuration does not use | `regfile_equiv.sv` | Two-step induction |
 | `rv32e_spec` agrees with the extracted Sail instructions on every instruction word | `sail/sail_equiv.sv` | One combinational check for each of ten instruction classes |
 | The extraction and `rv32e_spec` leave out no instruction of Sail's decoder but those listed below | `sail/rv32e_decode_equiv.sv` | One combinational check over all 2^32 words |
 | The extraction agrees with the complete Sail model on samples | `sail/samples.py`, `samples_equiv.sv` | A comparison with runs of the stock simulator. This is a test and not a proof |
@@ -74,8 +75,9 @@ Run `bin/formal-wally rv32e --tools <prefix>`, as described in `../README.md`.
 It succeeds only if every step passes, and its report lists every assumption in the elaborated designs.
 `../common/assumptions.py` compares them with `assumptions.txt`, by design, file and source line, and a step fails if there is another one, also one inside `src/`.
 
-`MUTANTS=1 bin/formal-wally rv32e --tools <prefix>` also changes a copy of the RTL in 12 ways, one at a time.
+`MUTANTS=1 bin/formal-wally rv32e --tools <prefix>` also changes a copy of the RTL in 14 ways, one at a time.
 Ten changes break a theorem in a program that starts from reset, among them a byte-sized fetch, a wrong fetch address, and loads and stores of the wrong size.
+Three are in the register file, and its comparison with the model finds them.
 The other one adds an `assume` to `hazard.sv`, which only the comparison of the assumptions can see.
 The unchanged RTL breaks nothing in the first 14 cycles, and the induction shows that it never does.
 
@@ -86,7 +88,7 @@ The unchanged RTL breaks nothing in the first 14 cycles, and the induction shows
 3. **The Sail export.** Sail 0.20.3's SystemVerilog backend, with the repairs in `../common/sail_sv.py`: its arithmetic right shift (used by `sra` and `srai`) is wrong, it does not truncate a sum whose width it computes, it can lose an exception, it gives the update of a slice the wrong width, and a Boolean without a driver has to be arbitrary instead of 0. `sail/extract.py` also binds subtraction to the compiler's `sub_bits`, because sail-riscv's binding does not exist in this backend.
 4. **The Sail stand-ins.** `sail/begin.sail` replaces Sail's memory path with one aligned access, because rv32e has no virtual memory, PMP or triggers. `sail/step.sail` is a short version of Sail's step function without traps or interrupts. The decode and execute text of each instruction is copied unchanged. The certificates do not show that the extraction and the repairs keep the meaning of the complete model. The inventory and the samples above check them in part.
 5. **The memory model.** `rv32e_refine.sv` models AHB memory that returns the last value written, at every address. `sail/rv32e.json` gives Sail the same platform, one RAM from 0 to 0xFFFFFFFF. It is valid for the stock simulator, which `check.sh` checks. A platform with less memory traps where this one does not: with RAM only at 0x80000000, Sail takes an access fault on `lw x5,0(x0)`.
-6. **Two arguments made on paper.** The proof tracks one memory word at an arbitrary address, so it holds for each word and therefore for all of them. Replacing the register file by its proved model is sound.
+6. **Two arguments made on paper.** The proof tracks one memory word at an arbitrary address, so it holds for each word and therefore for all of them. If the model of the register file can do everything that the RTL can do, and the rest of the core is the same, then what holds for the core with the model holds for the RTL. The scripts in `../common/joints` that cut out the register file and compare the two netlists are trusted.
 7. **The statement itself.** The `thm_*` assertions in `rv32e_refine.sv` say what is listed above.
 
 `assumptions.txt` lists every assumption:

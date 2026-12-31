@@ -35,13 +35,11 @@ module div_equiv (
   always_comb if (~Started) start_in_reset: assume (reset);
 
   // operands of the latest division, and whether its result is ready
-  logic         Signed, Ready, ReadyQ = 1'b0;
+  logic         Signed, Ready, Finished;
   logic [N-1:0] A, B, AbsA, AbsB;
-  always_ff @(posedge clk) begin
-    if (dut.DivStartE) {Signed, A, B} <= {DivSignedE, SrcAE, SrcBE};
-    ReadyQ <= Ready & ~dut.DivStartE & ~reset;
-  end
-  assign Ready = Started & (dut.state == DONE | ReadyQ);   // stays set until the next division starts
+  // ../core uses the same module to say whose result it is
+  div_operands #(N) operands(.clk, .reset, .Start(dut.DivStartE), .Done(dut.state == DONE), .ForwardedSrcAE(SrcAE), .ForwardedSrcBE(SrcBE), .DivSignedE, .A, .B, .Signed, .Finished);
+  assign Ready = Started & (dut.state == DONE | Finished);   // stays set until the next division starts
   assign AbsA  = (Signed & A[N-1]) ? -A : A;
   assign AbsB  = (Signed & B[N-1]) ? -B : B;
 

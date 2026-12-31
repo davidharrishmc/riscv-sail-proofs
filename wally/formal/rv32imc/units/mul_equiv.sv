@@ -24,7 +24,7 @@ module mul_equiv #(parameter XLEN = 32) (
   logic [W-1:0] ProdM, Sum;
   mul #(N) dut(.clk, .reset, .StallM, .FlushM, .ForwardedSrcAE(SrcAE), .ForwardedSrcBE(SrcBE), .Funct3E, .ProdM);
 
-  logic         Valid = 1'b0;     // the Memory stage holds an instruction that was not flushed
+  logic         Flushed, Valid;   // the Memory stage holds an instruction that was not flushed
   logic         Loaded = 1'b0;    // it entered the Memory stage in the last cycle
   logic [N-1:0] A, B;             // operands of the instruction in the Memory stage
   logic [2:0]   F;
@@ -34,10 +34,10 @@ module mul_equiv #(parameter XLEN = 32) (
     Held   <= StallM & ~reset;
     ProdQ  <= ProdM;
     Loaded <= ~StallM & ~FlushM & ~reset;
-    if (reset)        Valid <= 1'b0;
-    else if (~StallM) Valid <= ~FlushM;
-    if (~StallM)      {A, B, F} <= {SrcAE, SrcBE, Funct3E};
   end
+  // ../core uses the same module to say whose product it is
+  mul_operands #(N) operands(.clk, .reset, .StallM, .FlushM, .ForwardedSrcAE(SrcAE), .ForwardedSrcBE(SrcBE), .Funct3E, .A, .B, .F, .Flushed);
+  assign Valid = ~Flushed;
 
   mul #(N) copy(.clk, .reset, .StallM, .FlushM, .ForwardedSrcAE(A), .ForwardedSrcBE(B), .Funct3E(F), .ProdM());
   assign Sum = copy.PP1E + copy.PP2E + copy.PP3E + copy.PP4E;

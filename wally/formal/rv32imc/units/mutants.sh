@@ -20,14 +20,14 @@ unit() { # unit, source directory: run the steps that depend on the RTL
   local g=$srcs/generic
   case $1 in
     mul)
-      build mul mul_equiv "" "$g/flop/flopenrc.sv" "$srcs/mdu/mul.sv" "$here/mul_equiv.sv" || return
+      build mul mul_equiv "" "$g/flop/flopenrc.sv" "$srcs/mdu/mul.sv" "$here/../core/mdu_operands.sv" "$here/mul_equiv.sv" || return
       ladder mul step1_load:uf_bitwuzla step2_stall:uf_bitwuzla step3_terms:bitwuzla step4_thm:bitwuzla ;;
     case*)
       build case mul_case "-G CASE=${1#case}" "$g/flop/flopenrc.sv" "$srcs/mdu/mul.sv" "$here/mul_product.sv" "$here/mul_ring.sv" "$here/mul_case.sv" || return
       ladder case ring_expand:lemma step1_split:yices step2_sum:bitwuzla step3_thm:bitwuzla ;;
     div)
       build div div_equiv "" "$g/flop/flopen.sv" "$g/mux.sv" "$g/neg.sv" "$g/adder.sv" "$srcs/mdu/divstep.sv" "$srcs/mdu/div.sv" \
-        "$here/mdu_result.sv" "$here/mul_product.sv" "$here/div_ghost.sv" "$here/div_equiv.sv" || return
+        "$here/mdu_result.sv" "$here/mul_product.sv" "$here/div_ghost.sv" "$here/../core/mdu_operands.sv" "$here/div_equiv.sv" || return
       ladder div inv_:bitwuzla sign_:bitwuzla thm_busy:bitwuzla thm_ends:bitwuzla ;;
     *) CLASSES=$1 "$here/sail.sh" "$out" / 1 "$srcs" ;;
   esac
@@ -38,7 +38,7 @@ while IFS='|' read -r name unit file expr; do
   dir=$work/$name
   rm -rf "$dir"
   mkdir -p "$dir"
-  cp -r "$root/src" "$dir/src"
+  cp -R "$root/src/." "$dir/src"; chmod -R u+w "$dir/src"
   sed -i -E "$expr" "$dir/src/$file"
   if cmp -s "$dir/src/$file" "$root/src/$file"; then echo "FAIL $name: the change does not apply"; bad=1; continue; fi
   (unit "$unit" "$dir/src") > "$dir/log" 2>&1

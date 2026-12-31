@@ -5,6 +5,7 @@
 #   RESET      a program from reset breaks a theorem, so the change is certainly caught.  With a + after the guide, the
 #              unchanged RTL then has to pass the same search
 #   INDUCTION  only the induction fails.  That may start from a state that no program reaches; "helper" means that no theorem failed
+#   JOINT      the changed block does not behave like the model that takes its place, in the proof of that block inside the core
 #   MISSED     everything passes.  Exit code 1, except for the change that only ../units can see
 #   ASSUMED    the change adds an assumption to the RTL, which no program can show.  ../../common/assumptions.py sees it
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
@@ -13,25 +14,43 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 work=$(mkdir -p "$1" && cd "$1" && pwd); shift
 only=" $* "
-fail=0 reset=0 induction=0 missed=0
+fail=0 reset=0 induction=0 joint=0 missed=0
+build() { "$here/joints.sh" "$1" "$2/net_core" "${@:3}" > "$2/net_core.txt" 2>&1; }     # src directory, output directory, defines...
 run() { # task of core.sby, output directory, limit in s
-  (cd "$here" && SRC=$d/src LIMIT=$3 sby -f -d "$2" core.sby "$1") > "$2.txt" 2>&1
-  [ -s "$2/model/design_prep.il" ]                          # otherwise the change does not build
+  (cd "$here" && OUT=$2 LIMIT=$3 sby -f -d "$2/sby_$1" core.sby "$1") > "$2/$1.txt" 2>&1
+  [ -s "$2/sby_$1/model/design_prep.il" ]                          # otherwise the change does not build
 }
-broken() { grep -o 'Assert failed in rv32imc_refine: .*' "$1/logfile.txt" | sed 's/.*: //' | sort -u; }
+broken() { grep -oE 'Assert failed in (rv32imc_refine|taken|phases): .*' "$1/logfile.txt" | sed 's/.*: //' | sort -u; }
 while IFS='|' read -r name file guide expr; do
   [ "$only" != "  " ] && [[ "$only" != *" $name "* ]] && continue
   d=$work/$name
-  rm -rf "$d"; mkdir -p "$d"; cp -r "$root/src" "$d/src"
+  rm -rf "$d"; mkdir -p "$d"; cp -R "$root/src/." "$d/src"; chmod -R u+w "$d/src"
   sed -i -E "$expr" "$d/src/$file"
   if cmp -s "$d/src/$file" "$root/src/$file"; then echo "ERROR $name: the change does not apply"; fail=1; continue; fi
   # the search from reset; a guide narrows it to programs of one kind, which are still real programs
   steps=11 number=
   if [[ "$guide" =~ ^[0-9]+\+?$ ]]; then steps=34 number=${guide%+}; fi
   [ "$guide" != ASSUME ] || steps=1
-  mkdir "$d/core"
-  search=$d/core/sby_core_theorem
-  if ! GUIDE=$number DEPTH=$steps run core_theorem "$search" "${BMCTIME:-1200}"; then echo "ERROR $name: does not build"; fail=1; continue; fi
+  mkdir -p "$d"/core/{search,full,control}
+  if [ "$guide" = JOINT ]; then
+    claims=
+    if ! build "$d/src" "$d/core/full"; then echo "ERROR $name: does not build"; fail=1; continue; fi
+    rm -rf "$d/src"
+    for block in regfile mul div {ram,rom0,rom1}_bitwuzla; do
+      if ! run "joint_core_$block" "$d/core/full" 1800; then claims="does not build"; break; fi
+      now=$(broken "$d/core/full/sby_joint_core_$block" | sed 's/.*\.joint\.//' | tr '\n' ' ')
+      [ -z "$now" ] || claims+="$now(${block%_*}) "
+      if [ -z "$now" ] && ! grep -qs '^PASS 0 ' "$d/core/full/sby_joint_core_$block/status"; then claims="no answer for $block"; break; fi
+    done
+    case $claims in
+      "") echo "MISSED $name"; missed=$((missed + 1)); fail=1 ;;
+      "does not build" | "no answer"*) echo "ERROR $name: $claims"; fail=1 ;;
+      *) echo "JOINT $name: $claims"; joint=$((joint + 1)) ;;
+    esac
+    continue
+  fi
+  search=$d/core/search/sby_core_theorem
+  if ! build "$d/src" "$d/core/search" ${number:+"-DGUIDE=$number"} || ! DEPTH=$steps run core_theorem "$d/core/search" "${BMCTIME:-1200}"; then echo "ERROR $name: does not build"; fail=1; continue; fi
   if [ "$guide" = ASSUME ]; then
     rm -rf "$d/src"
     if "$here/../../common/assumptions.py" "$here/../assumptions.txt" "$d" "$search/model/design_prep.il" > "$d/assumptions.log"; then echo "MISSED $name"; missed=$((missed + 1)); fail=1
@@ -44,15 +63,15 @@ while IFS='|' read -r name file guide expr; do
     rm -rf "$d/src"
     echo "RESET $name: a program breaks $claim in step $step"; reset=$((reset + 1))
     if [[ "$guide" == *+ ]]; then
-      control=$d/core/control
-      (cd "$here" && GUIDE=$number DEPTH=$((step + 1)) SRC=$root/src LIMIT=7200 sby -f -d "$control" core.sby core_theorem) > "$control.txt" 2>&1
+      control=$d/core/control/sby_core_theorem
+      build "$root/src" "$d/core/control" "-DGUIDE=$number" && DEPTH=$((step + 1)) run core_theorem "$d/core/control" 7200
       if grep -qs '^PASS 0 ' "$control/status"; then echo "CONTROL $name: the unchanged RTL passes the same search up to step $step"
       else echo "ERROR $name: the unchanged RTL does not pass the same search, see $control/logfile.txt"; fail=1; fi
     fi
     continue
   fi
-  full=$d/core/sby_core
-  run core "$full" 1800
+  full=$d/core/full/sby_core
+  build "$d/src" "$d/core/full" && run core "$d/core/full" 1800
   rm -rf "$d/src"
   claims=$(broken "$full" | tr '\n' ' ')
   if [ -n "$claims" ]; then
@@ -103,10 +122,19 @@ tw_never|privileged/privdec.sv||s/(assign TWTimeoutM = .*)WaitCount\[P.WFI_TIMEO
 tw_soon|privileged/privdec.sv|11|s/(assign TWTimeoutM = .*)WaitCount\[P.WFI_TIMEOUT_BIT\];/\1WaitCount[0];/
 hpm_write_addr|privileged/csrc.sv||s/CSRAdrM == MHPMCOUNTERBASE \+ i\)/CSRAdrM == MHPMCOUNTERBASE + (i == 4 ? 3 : i))/
 regfile_rows|ieu/datapath.sv||s/regfile #\(P.XLEN, P.E_SUPPORTED/regfile #(P.XLEN, 1/
-dtim_short|lsu/dtim.sv||s/(localparam DEPTH .*LLENBYTES);/\1 - 1;/
-irom_half|ifu/irom.sv||s/ROW_WIDTH = ADDR_WIDTH - 1/ROW_WIDTH = ADDR_WIDTH - 2/
+dtim_short|lsu/dtim.sv|JOINT|s/(localparam DEPTH .*LLENBYTES);/\1 - 1;/
+irom_half|ifu/irom.sv|JOINT|s/ROW_WIDTH = ADDR_WIDTH - 1/ROW_WIDTH = ADDR_WIDTH - 2/
 div_radix|mdu/mdu.sv||s/^\);/);\n  function automatic cvw_t radix(input cvw_t C); radix = C; radix.IDIV_BITSPERCYCLE = 4; endfunction/; s/div #\(P\) div/div #(radix(P)) div/
+rf_port|ieu/regfile.sv|JOINT|s/rd2 = \(a2 != 0\) \? rf\[a2\]/rd2 = (a2 != 0) ? rf[a1]/
+rf_phase|ieu/regfile.sv|JOINT|s/cg\(\.clk\(~clk\)/cg(.clk(clk)/
+ram_byte|generic/mem/ram1p1rwbe.sv|JOINT|s/if \(bwe\[i\]\) RAM/if (bwe[i] | (i == 3 \& addr == 5)) RAM/
+ram_enable|generic/mem/ram1p1rwbe.sv|JOINT|s/if \(ce & we\)$/if (we)/
+rom_enable|generic/mem/rom1p1r.sv|JOINT|s/^( *)if \(ce\) dout/\1if (1'b1) dout/
+mul_hold|mdu/mul.sv|JOINT|s/PP2Reg\(clk, reset, FlushM, ~StallM/PP2Reg(clk, reset, FlushM, 1'b1/
+div_hold|mdu/div.sv|JOINT|s/wreg\(clk, DivBusyE/wreg(clk, 1'b1/
+div_long|mdu/div.sv|JOINT|s/if \(step\[STEPBITS\] \|/if (step[STEPBITS] \& step[0] |/
+div_flush|mdu/div.sv|JOINT|s/if \(reset \| FlushE & ~StallM\) begin/if (reset) begin/
 decomp_shared|ifu/decompress.sv|UNITS|s/rs2p, rds1p, 3'b100, rds1p/rs2p, rds1p, 3'b110, rds1p/
 LIST
-echo "$reset caught from reset, $induction by the induction only, $missed missed"
+echo "$reset caught from reset, $induction by the induction only, $joint in the proof of a block, $missed missed"
 exit $fail

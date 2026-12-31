@@ -38,7 +38,7 @@ build bound quot_bound "" "$here/mdu_lemmas.sv"
 ladder bound bound_quot:bitwuzla,yices,z3
 
 echo "== Multiplier"
-build mul mul_equiv "" $mul "$here/mul_equiv.sv"
+build mul mul_equiv "" $mul "$here/../core/mdu_operands.sv" "$here/mul_equiv.sv"
 ladder mul step1_load:cvc5,uf_bitwuzla,uf_yices step2_stall:cvc5,uf_bitwuzla,uf_yices step3_terms:bitwuzla,cvc5 step4_thm:bitwuzla,z3 step5_hold:bitwuzla,yices
 covers mul 4
 for step in step3_terms step4_thm; do certificate mul $step; done
@@ -58,7 +58,7 @@ ladder ghost ring_expand:lemma unique_result:lemma step1_unit:bitwuzla,cvc5 step
   step4_start:cvc5,z3 step5_go:cvc5,z3 step6_go:uf_bitwuzla,uf_yices step7_hold:cvc5,z3 step8_product:uf_bitwuzla,uf_yices step9_thm:bitwuzla,cvc5 step10_quotient:bitwuzla,cvc5
 covers ghost 20
 for step in step1_unit step2_; do certificate ghost $step; done
-build div div_equiv "" $div "$here/mdu_result.sv" "$here/mul_product.sv" "$here/div_ghost.sv" "$here/div_equiv.sv"
+build div div_equiv "" $div "$here/mdu_result.sv" "$here/mul_product.sv" "$here/div_ghost.sv" "$here/../core/mdu_operands.sv" "$here/div_equiv.sv"
 ladder div inv_:bitwuzla sign_:bitwuzla,yices thm_busy:bitwuzla thm_ends:bitwuzla step10_quotient:lemma thm_result:uf_bitwuzla,uf_yices
 covers div 22
 for step in inv_ sign_ thm_busy thm_ends; do certificate div $step; done

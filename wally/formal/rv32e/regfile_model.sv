@@ -11,7 +11,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
-// Reads in a cycle see that cycle's write.  regfile_equiv.sv proves that both RTL register files match this model.
+// Reads in a cycle see that cycle's write.  regfile_joint.sv proves that the register file of the core matches this model, and
+// regfile_equiv.sv that the one with flip-flops does.
 
 module regfile_model #(parameter XLEN, E_SUPPORTED) (
   input  logic            clk, reset,
@@ -23,13 +24,15 @@ module regfile_model #(parameter XLEN, E_SUPPORTED) (
   localparam NUMREGS = E_SUPPORTED ? 16 : 32;
 
   logic [NUMREGS-1:1][XLEN-1:0] rf, rfNow;
+  // any value: nothing drives these.  A register that does not exist reads as any value, and a write to one leaves any value in all of them
+  (* keep *) logic [NUMREGS-1:1][XLEN-1:0] AnyRow;
+  (* keep *) logic [XLEN-1:0] Any1, Any2;
 
   for (genvar r = 1; r < NUMREGS; r++) begin : rows
-    assign rfNow[r] = reset ? '0 : (we3 & a3 == r) ? wd3 : rf[r];
+    assign rfNow[r] = reset ? '0 : (we3 & a3 >= NUMREGS) ? AnyRow[r] : (we3 & a3 == r) ? wd3 : rf[r];
   end
   always_ff @(posedge clk) rf <= rfNow;
 
-  // registers that do not exist read as unknown, which the proof treats as any value
-  assign rd1 = (a1 == 0) ? '0 : (a1 < NUMREGS) ? rfNow[a1] : 'x;
-  assign rd2 = (a2 == 0) ? '0 : (a2 < NUMREGS) ? rfNow[a2] : 'x;
+  assign rd1 = (a1 == 0) ? '0 : (a1 < NUMREGS) ? rfNow[a1] : Any1;
+  assign rd2 = (a2 == 0) ? '0 : (a2 < NUMREGS) ? rfNow[a2] : Any2;
 endmodule

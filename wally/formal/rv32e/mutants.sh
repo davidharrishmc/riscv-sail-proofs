@@ -3,6 +3,7 @@
 # usage: mutants.sh <output directory> [name...]
 # Each has to break a theorem in a program that starts from reset, and the unchanged RTL must not break any in the first cycles.
 # The induction in check.sh is the real control: it shows that the unchanged RTL breaks none in any number of cycles.
+# A change of the kind JOINT is in the register file, and has to fail in the proof of that block inside the core.
 # A change of the kind ASSUME adds an assumption to the RTL instead.  No program can show that; ../common/assumptions.py has to.
 # Prints CAUGHT or FAIL for "mutant <name>".
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
@@ -18,20 +19,26 @@ report() { if [ "$1" = 0 ]; then echo "CAUGHT mutant $2"; else echo "FAIL mutant
 while IFS='|' read -r name file kind change; do
   [ "$only" != "  " ] && [[ "$only" != *" $name "* ]] && continue
   d=$out/$name
-  rm -rf "$d"; mkdir -p "$d"; cp -r "$src" "$d/src"
+  rm -rf "$d"; mkdir -p "$d"; cp -R "$src/." "$d/src"; chmod -R u+w "$d/src"
   if [ "$name" != unchanged ]; then
     sed -i -E "$change" "$d/src/$file"
     if cmp -s "$d/src/$file" "$src/$file"; then report 1 "$name: the change does not apply"; continue; fi
   fi
   depth=$steps; [ "$name" != unchanged ] || depth=$control
   [ "$kind" != ASSUME ] || depth=1
-  (cd "$here" && SRC=$d/src DEPTH=$depth sby -f --prefix "$d/sby" rv32e.sby core_theorem) > "$d/sby.log" 2>&1
-  sby=$d/sby_core_theorem
+  task=core_theorem; [ "$kind" != JOINT ] || task=joint_core_regfile
+  "$here/joints.sh" "$d/src" "$d/net_core" > "$d/net_core.log" 2>&1 && (cd "$here" && OUT=$d DEPTH=$depth sby -f --prefix "$d/sby" rv32e.sby $task) > "$d/sby.log" 2>&1
+  sby=$d/sby_$task
   rm -rf "$d/src"
-  if [ ! -f "$sby/model/design_prep.il" ]; then report 1 "$name: does not build, see $d/sby.log"; continue; fi
+  if [ ! -f "$sby/model/design_prep.il" ]; then report 1 "$name: does not build, see $d/net_core.log and $d/sby.log"; continue; fi
   if [ "$kind" = ASSUME ]; then
     if "$here/../common/assumptions.py" "$here/assumptions.txt" "$d" "$sby/model/design_prep.il" > "$d/assumptions.log"; then report 1 "$name: assumptions.py does not see it"
     else report 0 "$name: $(grep -m1 -o "assume at .*/$file:[0-9]*" "$d/assumptions.log" | sed 's/at .*src/at src/')"; fi
+    continue
+  fi
+  if [ "$kind" = JOINT ]; then
+    claim=$(grep -o 'Assert failed in phases: .*' "$sby/logfile.txt" | sed 's/.*\.joint\.//' | sort -u | head -3 | tr '\n' ' ')
+    if [ -n "$claim" ]; then report 0 "$name: the register file breaks $claim"; else report 1 "$name: the register file still passes, see $sby/logfile.txt"; fi
     continue
   fi
   claim=$(grep -m1 -o 'Assert failed in rv32e_refine: .*' "$sby/logfile.txt" | sed 's/.*: //')
@@ -53,7 +60,9 @@ store_strobe|ebu/ahbinterface.sv||s/HWSTRBReg\(HCLK, ByteMask,/HWSTRBReg(HCLK, {
 lb_sign|lsu/subwordread.sv||s/\{\(P.LLEN-8\)\{ByteM\[7\]/{(P.LLEN-8){ByteM[6]/
 fwd_m|ieu/controller.sv||s/ForwardAE = 2'b10/ForwardAE = 2'b00/
 load_stall|ieu/controller.sv||s/assign LoadStallD = .*/assign LoadStallD = 1'b0;/
-regfile_rows|ieu/datapath.sv||s/regfile #\(P.XLEN, P.E_SUPPORTED/regfile #(P.XLEN, 0/
+regfile_rows|ieu/datapath.sv|JOINT|s/regfile #\(P.XLEN, P.E_SUPPORTED/regfile #(P.XLEN, 0/
+rf_port|ieu/regfile.sv|JOINT|s/rd2 = \(a2 != 0\) \? rf\[a2\]/rd2 = (a2 != 0) ? rf[a1]/
+rf_phase|ieu/regfile.sv|JOINT|s/cg\(\.clk\(~clk\)/cg(.clk(clk)/
 assume_nostall|hazard/hazard.sv|ASSUME|s/^endmodule/  always_comb assume (!ExternalStall);\nendmodule/
 LIST
 exit $failed

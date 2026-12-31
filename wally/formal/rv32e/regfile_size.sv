@@ -1,7 +1,7 @@
 ///////////////////////////////////////////
 // regfile_size.sv
 //
-// Purpose: The size of the register file that regfile_equiv.sv proves.  regfile_shim.sv fails with any other size.
+// Purpose: The size of the register file.  regfile_joint.sv fails if the core asks for any other, and regfile_equiv.sv uses it.
 //
 // A component of the CORE-V-WALLY configurable RISC-V project.
 // https://github.com/openhwgroup/cvw

@@ -44,7 +44,7 @@ Sail treats B = 0 and the overflow case separately, with the results given above
 | Step | Files | Method |
 |---|---|---|
 | Lemmas on arithmetic, for all values | `mul_ring.sv`, `div_unique.sv`, `sdiv_lemma.sv`, `mdu_lemmas.sv` | One check each |
-| The registers hold the partial products of the captured operands | `mul_equiv.sv` | One-step induction |
+| The registers hold the partial products of the operands that `../core/mdu_operands.sv` names | `mul_equiv.sv` | One-step induction |
 | The partial products add up to the product | `mul_case.sv` | One check for each of 16 cases: the two sign bits and `Funct3E[1:0]` |
 | Long division keeps \|A\| = Q·\|B\| + R | `div_ghost.sv` | One-step induction |
 | The RTL divider is that long division, two bits per cycle | `div_equiv.sv` | One-step induction |
@@ -96,6 +96,6 @@ It prints PASS or FAIL for each step, and CHECKED for a certificate that `cake_l
 
 ## Not covered
 
-- That a finished division is not started again while the core stalls: the task `div` of `../core/core.sby` proves that (`thm_done`).
+- That a finished division is not started again while the core stalls: the `joint div` steps of `../core` prove that.
 - RV64, other values of `IDIV_BITSPERCYCLE`, and other extensions.
 - That the core gives the units the right operands and uses their results: `../core` proves that.

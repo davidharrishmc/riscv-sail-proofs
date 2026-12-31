@@ -24,3 +24,17 @@ sby_half() { # step, task directory, basecase or induction: this half of a task 
   if [ -f "$2/status" ] && grep -q "summary: engine_0 .* returned pass for $3\$" "$2/logfile.txt"; then echo "PASS $1"
   else echo "FAIL $1: $(cut -d' ' -f1 "$2/status" 2> /dev/null || echo no result), see $2/logfile.txt"; failed=1; fi
 }
+
+netlist() { # step, joints.sh, src directory, output directory, defines...: the core with its RTL and with models gives the same netlist except for the blocks replaced
+  local name=$1 script=$2 log=$4.log
+  if "$script" "$3" "$4" "${@:5}" > "$log" 2>&1; then echo "PASS $name"; else echo "FAIL $name: see $log"; failed=1; fi
+}
+
+netlist_check() { # step, list of start values, task directory...: the solver gives nothing in these netlists another meaning (check_netlist.py)
+  local name=$1 starts=$2 dir bad=
+  shift 2
+  for dir; do
+    "$(dirname "${BASH_SOURCE[0]}")/joints/check_netlist.py" "$dir/model/design_prep.il" --also "$starts" > "$dir/check_netlist.txt" 2>&1 || bad+=" $dir/check_netlist.txt"
+  done
+  if [ -z "$bad" ]; then echo "PASS $name"; else echo "FAIL $name: see$bad"; failed=1; fi
+}

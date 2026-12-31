@@ -157,7 +157,7 @@ module rv32e_refine (
   ///////////////////////////////////////////
   always_comb if (~reset & ~Undefined) begin
     // registers always match
-    thm_regs: assert (dut.ieu.dp.regf.model.rfNow == SpecRF);
+    thm_regs: assert (dut.ieu.dp.regf.joint.model.rfNow == SpecRF);
     if (Commit) begin
       // instructions retire in program order, and each is the word in memory at its address
       thm_pc:    assert (PCM == SpecPC);

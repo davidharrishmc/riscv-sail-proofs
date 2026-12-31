@@ -4,11 +4,9 @@
 # core
 core/sby_core*/model/design_prep.il
   formal/rv32imc/core/rv32imc_refine.sv: always_comb if (~Started) start_in_reset: assume (reset);
-core/sby_regfile?/model/design_prep.il
+core/sby_joint_*/model/design_prep.il
+core/sby_unused_regfile/model/design_prep.il
 core/sby_spec*/model/design_prep.il
-core/sby_mem_*/model/design_prep.il
-core/sby_div*/model/design_prep.il
-  formal/rv32imc/core/div_equiv.sv: always_comb if (~Started) start_in_reset: assume (reset);
 core/sby_cover_*/model/design_prep.il
   formal/rv32imc/core/rv32imc_refine.sv: always_comb if (~Started) start_in_reset: assume (reset);
 # searches for a program from reset, which a guide narrows.  No proof uses these designs.

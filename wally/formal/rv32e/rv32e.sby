@@ -1,6 +1,7 @@
 # rv32e.sby: the solver steps of the rv32e proof.  check.sh exports the Sail model first, and then reports their results.
 # Run it in this directory.  To run one step by hand: OUT=<output directory of check.sh> sby -f --prefix /tmp/sby rv32e.sby core
-# Variables: OUT; SRC, another src directory; LIMIT, seconds for each task; DEPTH, cycles of core_theorem for mutants.sh
+# The core and joint tasks read the netlists that joints.sh has put into $OUT/net_core and $OUT/net_extstall.
+# Variables: OUT; LIMIT, seconds for each task; DEPTH, cycles of core_theorem for mutants.sh
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 [tasks]
 # core is the core of config.vh.  core_extstall sets EXTERNAL_STALL_SUPPORTED to 1, and its covers are those that need the stall.
@@ -8,8 +9,10 @@ core prove
 core_cover cover
 core_extstall prove
 core_extstall_cover cover
-regfile1 prove regfile
-regfile0 prove regfile
+# the register file inside each of these cores, and the version with flip-flops, which this configuration does not use
+joint_core_regfile prove phases
+joint_extstall_regfile prove phases
+unused_regfile prove regfile
 --pycode-begin--
 import glob, os
 # the classes that sail.sh has exported; check.sh knows all, and fails if one has no result
@@ -33,6 +36,8 @@ core_cover: depth 40
 core_extstall: depth 1
 core_extstall_cover: depth 40
 regfile: depth 6
+# half cycles
+phases: depth 3
 once: depth 1
 --pycode-begin--
 import os
@@ -64,11 +69,8 @@ setundef -anyseq
 finish = tidy + "opt -full\n" + tidy + "opt_clean\ncheck -assert"
 part, _, rest = (task or "").partition("_")       # sby also reads this file without a task
 if part == "core":
-    files = sorted(os.path.join(d, f) for d, _, names in os.walk(src) for f in names if f.endswith(".sv"))
-    # models replace the register file, and the memories named after their size are macros
-    unused = lambda f: f.endswith(("/cvw.sv", "/ieu/regfile.sv")) or "/generic/mem/" in f and "x" in os.path.basename(f).partition("_")[2]
-    defines = "-DEXTSTALL " if rest.startswith("extstall") else ""        # rv32e_refine.sv then sets EXTERNAL_STALL_SUPPORTED to 1
-    output(f"""read_slang --top rv32e_refine {defines}-I {root}/config/rv32e -I {root}/config/shared {src}/cvw.sv {" ".join(f for f in files if not unused(f))} {here}/regfile_size.sv {here}/regfile_model.sv {here}/regfile_shim.sv {here}/rv32e_spec.sv {here}/rv32e_refine.sv
+    net = "extstall" if rest.startswith("extstall") else "core"
+    output(f"""read_json {out}/net_{net}/net.json
 prep -top rv32e_refine -flatten
 select -assert-none t:*dlatch*
 select -assert-none t:*ff* r:CLK_POLARITY=0 %i
@@ -79,8 +81,11 @@ chformal -lower
         output("select -set keep n:cov_alustal n:cov_ldstall n:cov_ststall\nchformal -assert -remove\ndelete t:$cover @keep %d\nselect -assert-count 3 t:$cover")
     if rest == "theorem":                          # without the helper invariants, to look for real failures from reset
         output("delete t:*assert* n:*inv_* %i\nselect -assert-min 1 t:*assert* n:*thm_* %i")
-elif part in ("regfile1", "regfile0"):
-    output(f"""read_slang --top regfile_equiv -G LATCH_BASED={part[-1]} {src}/ieu/regfile.sv {src}/generic/clockgate.sv {here}/regfile_size.sv {here}/regfile_model.sv {here}/regfile_equiv.sv
+elif part == "joint":
+    net, _, name = rest.partition("_")
+    output(f"script {out}/net_{net}/{name}.ys")
+elif part == "unused":
+    output(f"""read_slang --top regfile_equiv -G LATCH_BASED=0 {src}/ieu/regfile.sv {src}/generic/clockgate.sv {here}/regfile_size.sv {here}/regfile_model.sv {here}/regfile_equiv.sv
 prep -top regfile_equiv -flatten
 memory_map
 chformal -lower

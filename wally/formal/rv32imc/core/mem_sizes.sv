@@ -1,7 +1,7 @@
 ///////////////////////////////////////////
 // mem_sizes.sv
 //
-// Purpose: The memory sizes that mem_equiv.sv proves.  rom_model.sv and ram_model.sv fail with any other size.
+// Purpose: The sizes of the memories.  mem_joint.sv fails if the core asks for any other.
 //
 // A component of the CORE-V-WALLY configurable RISC-V project.
 // https://github.com/openhwgroup/cvw

@@ -61,9 +61,9 @@ Each piece assumes something about the others. This table lists these assumption
 
 | Piece | Relies on | Proved by |
 |---|---|---|
-| `core` | The register file, memories and divider timing behave like the models | `regfile_equiv.sv`, `mem_equiv.sv` and `div_equiv.sv` in `core`. `thm_regs`, `thm_romsize`, `thm_ramsize` and `thm_divsize` show that these proofs are about blocks of the size that the core uses |
-| `core` | The product, quotient and remainder of the captured operands, held until used | `units`: `step4_thm`, `step5_hold`, `mul_case.sv`, `thm_result` |
-| `units` | The captured operands are those of the instruction, and the division starts in reset | `core`: `thm_muldiv`, `thm_mulflush`, and the same reset |
+| `core` | The register file, the memories and the timing of the multiplier and divider behave like the models | `joint` steps of `core`: `regfile_joint.sv` of `rv32e`, `mem_joint.sv` and `mdu_joint.sv`, inside the netlist of the core |
+| `core` | The product, quotient and remainder of the operands in `mdu_operands.sv` | `units`: `step4_thm`, `mul_case.sv`, `thm_result`. `thm_divsize` in `core` shows that they are about a divider with the same parameters |
+| `units` | The operands in `mdu_operands.sv` are those of the instruction, and the division starts in reset | `core`: `thm_muldiv`, `thm_mulflush`, and the same reset |
 | `core`, `sail` | `decompress.sv`, which the specification uses too, is right | `units`: `decompress_equiv.sv` |
 | `units` | Only Zca clauses match a 16-bit word | `sail`: `decode` (`kept`) |
 | `units`, `sail` | The PC is even | `core`: `inv_pcalign`; `sail`: `inv_out`, `inv_spec` |
@@ -74,7 +74,7 @@ Each piece assumes something about the others. This table lists these assumption
 
 ### Gaps
 
-A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found twelve gaps, between the pieces or in what a piece claims, for both proofs. All are closed:
+A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found thirteen gaps, between the pieces or in what a piece claims, for both proofs. All are closed:
 
 - Arithmetic instructions that name x16–x31 had no link to Sail, because the link went through rv32e, which has only x1–x15. The `arith` part now compares them directly.
 - `step` ran no arithmetic, jump, M or FENCE instruction, so `minstret`, interrupts and the CSRs were argued on paper for them. It now runs all instructions, and `jump` and `arith` prove that these change no other state.
@@ -84,8 +84,9 @@ A search for something that one piece assumes and no other proves, and later a s
 - That no other extension's clause matches a 16-bit word was not proved in `units`. `decode` proves it.
 - `units` used another Sail configuration than `sail`. Both now use the one in `config/rv32imc/act`.
 - `core` had to describe writes to `minstret` and `minstreth` as the RTL did them, and not as Sail does. The RTL now follows the ISA, and `core` and `sail` use the same rule.
-- `core` proves the RTL of its memories at one size, and nothing compared it with the size that the core asks for. So the proof passed with a data memory that was one word too short. `thm_ramsize` and `thm_romsize` now compare them.
-- Nothing compared the size of the register file in the core with the one that `regfile_equiv.sv` proves. For `rv32imc`, a program would have shown the difference, but the proof of `rv32e` could not see it. `thm_rfsize` now compares them in both.
+- `core` proved the RTL of its memories at one size, and nothing compared it with the size that the core asks for. So the proof passed with a data memory that was one word too short. The memories are now proved inside the core, at the size that they have there.
+- The same was true for the register file. For `rv32imc`, a program would have shown the difference, but the proof of `rv32e` could not see it. The register file is now proved inside the core too, in both.
+- The model of the instruction memory gave the contents of its row even before the first read after power-up, which the RTL need not do. Nothing but reading the two texts could show that. The model now gives any value until the first read. The proof passes with it, so this hid no error.
 - For `rv32e`, FENCE was compared with Sail only for the initial values of `menvcfg`, `senvcfg` and `henvcfg`, although the text said that every register starts arbitrary. `wrap.py` now removes these initial values, as it did for `rv32imc`.
 - The SystemVerilog that Sail exports can lose an exception, so a claim that Sail raises none could hold although it did. `common/sail_sv.py` now puts these exceptions back, and stops if one is still lost. It also repairs two wrong lengths of slices. And `decode` and the comparison of the compressed instructions did not say everywhere that Sail throws no exception. Now each comparison does.
 
@@ -108,10 +109,10 @@ This is beyond the list in `../rv32e/README.md`. Items 1 to 3 of that list (tran
    - The memories in `core` are too large to certify. Bitwuzla, Yices and z3 agree on them.
    - Two or more solvers agree on the other steps of `units` that have no certificate.
    - Bitwuzla decides all covers. They only show that the proofs are not empty.
-   - Everything else has a certificate from CaDiCaL that the verified checker `cake_lpr` has checked: the core's induction, its register file, divider timing and comparison with `rv32e_spec`, every solver proof in `sail`, and the steps of `units` that the report marks so.
+   - Everything else has a certificate from CaDiCaL that the verified checker `cake_lpr` has checked: the core's induction, its register file, the timing of the multiplier and divider, the comparison with `rv32e_spec`, every solver proof in `sail`, and the steps of `units` that the report marks so.
 6. **Arguments on paper:**
    - The core proof tracks one arbitrary halfword of the instruction memory and one arbitrary word of the data memory. So it holds for every one.
-   - A block may be replaced by a model that allows everything the block can do. For the memories and the divider timing, a person has to read that the properties proved are those of the model.
+   - A block may be replaced by a model that can do everything that the block can do. A solver proves that for each block, inside the core. That this is enough is the argument.
    - The steps join to a run: the first states are equal, each step from equal states gives equal states, and the invariant holds in each.
    - Within a step, `fetch`, `decode`, `step`, `access`, `jump`, `arith` and `units` look at pieces of the same Sail text. What a stand-in in one of them returns is what the others prove.
    - Giving Sail an interrupt one step later, as described above, is allowed because an interrupt may arrive at any time.

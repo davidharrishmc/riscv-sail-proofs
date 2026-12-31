@@ -1,27 +1,47 @@
+core netlist
+core_extstall netlist with EXTERNAL_STALL_SUPPORTED = 1
+core netlist, guided to CSRs
+core netlist, guided to user mode
+core netlist, guided to the known problem with EXTERNAL_STALL_SUPPORTED = 1
+netlist checks
 specification against rv32e_spec proof
 specification against rv32e_spec cover
 certificate spec.base
 certificate spec.step
-regfile LATCH_BASED=1 base
-regfile LATCH_BASED=1 induction
-regfile LATCH_BASED=0 base
-regfile LATCH_BASED=0 induction
-certificate regfile1.base
-certificate regfile1.step
-certificate regfile0.base
-certificate regfile0.step
-memories base (bitwuzla)
-memories induction (bitwuzla)
-memories cover (bitwuzla)
-memories base (yices)
-memories induction (yices)
-memories base (z3)
-memories induction (z3)
-divider control base
-divider control induction
-divider control cover
-certificate div.base
-certificate div.step
+joint regfile base
+joint regfile induction
+certificate joint_core_regfile.base
+certificate joint_core_regfile.step
+joint mul base
+joint mul induction
+certificate joint_core_mul.base
+certificate joint_core_mul.step
+joint div base
+joint div induction
+certificate joint_core_div.base
+certificate joint_core_div.step
+joint ram base (bitwuzla)
+joint ram induction (bitwuzla)
+joint ram base (yices)
+joint ram induction (yices)
+joint ram base (z3)
+joint ram induction (z3)
+joint rom0 base (bitwuzla)
+joint rom0 induction (bitwuzla)
+joint rom0 base (yices)
+joint rom0 induction (yices)
+joint rom0 base (z3)
+joint rom0 induction (z3)
+joint rom1 base (bitwuzla)
+joint rom1 induction (bitwuzla)
+joint rom1 base (yices)
+joint rom1 induction (yices)
+joint rom1 base (z3)
+joint rom1 induction (z3)
+not in this configuration, register file with flip-flops base
+not in this configuration, register file with flip-flops induction
+certificate unused_regfile.base
+certificate unused_regfile.step
 core build
 core first cycle
 core induction
@@ -40,6 +60,36 @@ covers fetch
 covers wfi
 covers misc
 covers div
+joint regfile base with EXTERNAL_STALL_SUPPORTED = 1
+joint regfile induction with EXTERNAL_STALL_SUPPORTED = 1
+certificate joint_extstall_regfile.base
+certificate joint_extstall_regfile.step
+joint mul base with EXTERNAL_STALL_SUPPORTED = 1
+joint mul induction with EXTERNAL_STALL_SUPPORTED = 1
+certificate joint_extstall_mul.base
+certificate joint_extstall_mul.step
+joint div base with EXTERNAL_STALL_SUPPORTED = 1
+joint div induction with EXTERNAL_STALL_SUPPORTED = 1
+certificate joint_extstall_div.base
+certificate joint_extstall_div.step
+joint ram base (bitwuzla) with EXTERNAL_STALL_SUPPORTED = 1
+joint ram induction (bitwuzla) with EXTERNAL_STALL_SUPPORTED = 1
+joint ram base (yices) with EXTERNAL_STALL_SUPPORTED = 1
+joint ram induction (yices) with EXTERNAL_STALL_SUPPORTED = 1
+joint ram base (z3) with EXTERNAL_STALL_SUPPORTED = 1
+joint ram induction (z3) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom0 base (bitwuzla) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom0 induction (bitwuzla) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom0 base (yices) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom0 induction (yices) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom0 base (z3) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom0 induction (z3) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom1 base (bitwuzla) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom1 induction (bitwuzla) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom1 base (yices) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom1 induction (yices) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom1 base (z3) with EXTERNAL_STALL_SUPPORTED = 1
+joint rom1 induction (z3) with EXTERNAL_STALL_SUPPORTED = 1
 core_extstall first cycle with EXTERNAL_STALL_SUPPORTED = 1
 core_extstall induction with EXTERNAL_STALL_SUPPORTED = 1
 certificate core_extstall.base

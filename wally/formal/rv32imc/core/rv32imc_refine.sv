@@ -67,10 +67,10 @@ module rv32imc_refine (
   logic        Bank, Half;
 
   always_ff @(posedge clk) if (~Started) {Bank, Half} <= {AnyBank, AnyHalf};
-  assign IA   = {P.IROM_BASE[31:23], Bank ? dut.ifu.irom.irom.banks.bank1.Row : dut.ifu.irom.irom.banks.bank0.Row, Bank, Half};
-  assign IMem = 16'((Bank ? dut.ifu.irom.irom.banks.bank1.Word : dut.ifu.irom.irom.banks.bank0.Word) >> {Half, 4'b0});
-  assign DA   = {P.DTIM_BASE[31:23], dut.lsu.dtim.dtim.ram.Row};
-  assign DMem = dut.lsu.dtim.dtim.ram.Word;
+  assign IA   = {P.IROM_BASE[31:23], Bank ? dut.ifu.irom.irom.banks.bank1.joint.model.Row : dut.ifu.irom.irom.banks.bank0.joint.model.Row, Bank, Half};
+  assign IMem = 16'((Bank ? dut.ifu.irom.irom.banks.bank1.joint.model.Word : dut.ifu.irom.irom.banks.bank0.joint.model.Word) >> {Half, 4'b0});
+  assign DA   = {P.DTIM_BASE[31:23], dut.lsu.dtim.dtim.ram.joint.model.Row};
+  assign DMem = dut.lsu.dtim.dtim.ram.joint.model.Word;
 
   // Raw is the instruction that memory holds at PC, as far as the tracked halfword tells
   function automatic logic Fetched(input logic [31:0] PC, Raw);
@@ -113,7 +113,7 @@ module rv32imc_refine (
   assign SpillF     = dut.ifu.Spill.SelSpillF;
   assign BPWrongE   = dut.BPWrongE;
   assign PredTakenE = dut.ifu.bpred.bpred.staticbp.StaticPredictor.PredTakenE;
-  assign DivState   = dut.mdu.mdu.div.div.state;
+  assign DivState   = dut.mdu.mdu.div.div.joint.model.state;
   assign RegWriteE  = dut.ieu.c.RegWriteE & dut.RdE != 0;
   assign RegWriteM  = dut.ieu.c.RegWriteM & dut.RdM != 0;
   assign IState     = dut.ifu.bus.passthrough.ahbinterface.busfsm.CurrState;
@@ -222,7 +222,7 @@ module rv32imc_refine (
       SpecPC    <= P.RESET_VECTOR[31:0];
       SpecRF    <= '0;
       UndefinedQ <= ~ResetQ;       // claim nothing until reset has lasted two cycles
-      SpecMem   <= dut.lsu.dtim.dtim.ram.WordNext;
+      SpecMem   <= dut.lsu.dtim.dtim.ram.joint.model.WordNext;
       SpecCSR   <= '0;
       SpecCSR.Priv <= P.M_MODE;
     end else if (~Commit) UndefinedQ <= Undefined;
@@ -273,9 +273,9 @@ module rv32imc_refine (
 
   // the multiplier and divider results are those of the operands and operation the instruction specifies
   logic MulOpsM, DivOpsM;
-  assign MulOpsM = dut.mdu.mdu.mul.A == Rs1M & dut.mdu.mdu.mul.B == Rs2M & dut.mdu.mdu.mul.F == MulDivOpM;
-  assign DivOpsM = dut.mdu.mdu.div.div.A == Rs1M & dut.mdu.mdu.div.div.B == Rs2M & dut.mdu.mdu.div.div.Signed == ~MulDivOpM[0] &
-                   dut.mdu.mdu.div.div.Finished;
+  assign MulOpsM = dut.mdu.mdu.mul.joint.model.A == Rs1M & dut.mdu.mdu.mul.joint.model.B == Rs2M & dut.mdu.mdu.mul.joint.model.F == MulDivOpM;
+  assign DivOpsM = dut.mdu.mdu.div.div.joint.model.A == Rs1M & dut.mdu.mdu.div.div.joint.model.B == Rs2M & dut.mdu.mdu.div.div.joint.model.Signed == ~MulDivOpM[0] &
+                   dut.mdu.mdu.div.div.joint.model.Finished;
   // ../units proves the divider with the parameters of config.vh
   always_comb thm_divsize: assert (dut.mdu.mdu.div.div.P.XLEN == P.XLEN & dut.mdu.mdu.div.div.P.IDIV_BITSPERCYCLE == P.IDIV_BITSPERCYCLE);
 
@@ -289,7 +289,7 @@ module rv32imc_refine (
   ///////////////////////////////////////////
   always_comb if (~reset & ~Undefined) begin
     // registers and memory always match
-    thm_regs: assert (dut.ieu.dp.regf.model.rfNow == SpecRF);
+    thm_regs: assert (dut.ieu.dp.regf.joint.model.rfNow == SpecRF);
     thm_mem:  assert (DMem == SpecMem);
     // so do the CSRs
     thm_csrs: assert ({DutCSR.Priv, DutCSR.MIE, DutCSR.MPIE, DutCSR.MPRV, DutCSR.TW, DutCSR.MPP, DutCSR.IE, DutCSR.CounterEn, DutCSR.Inhibit} ==
@@ -374,7 +374,7 @@ module rv32imc_refine (
   always_comb if (~reset & ~Undefined) inv_taken: assert (~GoneM);
 `endif
   // a valid instruction in M has not had its product cleared by FlushM
-  always_comb if (~reset & ValidM) thm_mulflush: assert (~dut.mdu.mdu.mul.Flushed);
+  always_comb if (~reset & ValidM) thm_mulflush: assert (~dut.mdu.mdu.mul.joint.model.Flushed);
   always_comb begin
     thm_hresetn: assert (HRESETn == ~reset);
     thm_single:  assert (HBURST == 3'b000 & ~HMASTLOCK & ~HTRANS[0]);
@@ -411,7 +411,7 @@ module rv32imc_refine (
 
   // Rank bounds the cycles left
   assign DataLeft = ~ValidM ? 3'd2 : (dut.MemRWM == 0 | dut.lsu.SelDTIM | LState == DONE) ? 3'd0 : LState == DATA ? 3'd1 : 3'd2;
-  assign DivLeft  = ValidM ? 5'd0 : ~ValidE ? 5'd17 : ~dut.IntDivE | DivState == 2'd2 ? 5'd0 : DivState == 2'd1 ? 5'd17 - 5'(dut.mdu.mdu.div.div.step) : 5'd17;
+  assign DivLeft  = ValidM ? 5'd0 : ~ValidE ? 5'd17 : ~dut.IntDivE | DivState == 2'd2 ? 5'd0 : DivState == 2'd1 ? 5'd17 - 5'(dut.mdu.mdu.div.div.joint.model.step) : 5'd17;
   assign Rank     = (ValidM ? 6'd0 : ValidE ? 6'd2 : ValidD ? 6'd4 : 6'd6) + {5'b0, ~SpillF & ~dut.hzu.FlushDCause} + {3'b0, DataLeft} + {1'b0, DivLeft} + 6'd1;
   always_comb if (~reset & NextDef) inv_rank: assert (Waited + Rank <= 6'd29);
 
@@ -427,7 +427,8 @@ module rv32imc_refine (
     inv_exclM:  assert (dut.MemRWM == 0 | ~(dut.PrivilegedM | dut.CSRReadM | dut.CSRWriteM));
     inv_exclE:  assert ($onehot0({dut.MemRWE != 0, dut.ieu.c.PrivilegedE, dut.ieu.c.CSRReadE | dut.ieu.c.CSRWriteE, dut.ieu.c.MDUE, dut.BranchE | dut.JumpE | PredTakenE}));
     inv_div:    assert (DivState <= 2'd2 & (DivState == 0 | (ValidE & dut.IntDivE & ~ValidM)));
-    if (DivState == 2'd1) inv_step: assert (dut.mdu.mdu.div.div.step >= 6'd1 & dut.mdu.mdu.div.div.step <= 6'd16);
+    inv_known: assert (dut.mdu.mdu.div.div.joint.model.Known);
+    if (DivState == 2'd1) inv_step: assert (dut.mdu.mdu.div.div.joint.model.step >= 6'd1 & dut.mdu.mdu.div.div.joint.model.step <= 6'd16);
     inv_waited: assert (~dut.priv.priv.WaitedM | (ValidM & dut.priv.priv.pmd.wfiM));
     if (~Undefined & WfiM) inv_haswaited: assert (HasWaited == dut.priv.priv.WaitedM);
     inv_count:  assert (dut.priv.priv.pmd.waitcnt.WaitCount == 0 | dut.priv.priv.WaitedM);
@@ -485,7 +486,7 @@ module rv32imc_refine (
         if (StoreM)            inv_dataM: assert (dut.WriteDataM == Rs2M);
         if (MulDivM)           inv_mdM:   assert (dut.Funct3M == MulDivOpM & (MulDivOpM[2] ? DivOpsM & DivState == 0 : MulOpsM));
         if (LoadM & LState == DONE) inv_lanesM: assert (BusLanes == StoreStrbM);           // which the specification gives for loads too
-        if (LoadM & TIMM)      inv_timM:  assert (dut.lsu.dtim.dtim.ram.addrd == MemAdrM[22:2]);
+        if (LoadM & TIMM)      inv_timM:  assert (dut.lsu.dtim.dtim.ram.joint.model.Read & dut.lsu.dtim.dtim.ram.joint.model.addrd == MemAdrM[22:2]);
       end
     end
   end
@@ -517,7 +518,7 @@ module rv32imc_refine (
         if (RdWriteE & ~LoadE & ~MulDivE & ~CsrE) inv_resE:   assert (dut.ieu.dp.IEUResultE == RdValE);
         if (MulDivE)           inv_mdE:    assert (dut.Funct3E == MulDivOpE);
         if (CsrE & ~SInstrE[14]) inv_srcE: assert (dut.ieu.dp.SrcAE == Rs1E);
-        if (DivState != 0)     inv_divE:   assert (dut.mdu.mdu.div.div.A == Rs1E & dut.mdu.mdu.div.div.B == Rs2E & dut.mdu.mdu.div.div.Signed == ~MulDivOpE[0]);
+        if (DivState != 0)     inv_divE:   assert (dut.mdu.mdu.div.div.joint.model.A == Rs1E & dut.mdu.mdu.div.div.joint.model.B == Rs2E & dut.mdu.mdu.div.div.joint.model.Signed == ~MulDivOpE[0]);
         if (LoadE | StoreE)    inv_adrE:   assert (dut.IEUAdrE == MemAdrE & dut.Funct3E == InstrE[14:12]);
       end
     end
@@ -549,8 +550,9 @@ module rv32imc_refine (
       inv_first:  assert (dut.ifu.Spill.spill.InstrFirstHalfF[1:0] == 2'b11 & ~(PCF[31:1] == IA & dut.ifu.Spill.spill.InstrFirstHalfF != IMem));
     end
     if (~Undefined & ~dut.hzu.FlushDCause & ~SpillF & FInROM) begin
-      inv_romadr: assert (dut.ifu.irom.irom.banks.AdrD == PCF[2:1] & dut.ifu.irom.irom.banks.bank1.AddrQ == PCF[22:3] &
-                          dut.ifu.irom.irom.banks.bank0.AddrQ == PCF[22:3] + {19'b0, PCF[2]});
+      inv_romadr: assert (dut.ifu.irom.irom.banks.AdrD == PCF[2:1] & dut.ifu.irom.irom.banks.bank1.joint.model.AddrQ == PCF[22:3] &
+                          dut.ifu.irom.irom.banks.bank0.joint.model.AddrQ == PCF[22:3] + {19'b0, PCF[2]} &
+                          dut.ifu.irom.irom.banks.bank0.joint.model.Read & dut.ifu.irom.irom.banks.bank1.joint.model.Read);
     end
     if (SeqD & ~dut.hzu.FlushDCause) inv_pcF: assert (PCF == (ValidD ? LinkD : ValidE ? NextPCE : PCFromM));
   end

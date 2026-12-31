@@ -15,7 +15,7 @@
 // The core proof shows that A, B and Signed are the specified operands when the result is used.
 // ../units proves that the RTL quotient and remainder are the right ones for A, B and Signed.
 
-module div import cvw::*; #(parameter cvw_t P) (
+module div_model import cvw::*; #(parameter cvw_t P) (
   input  logic              clk, reset, StallM, FlushE, IntDivE, DivSignedE, W64E,
   input  logic [P.XLEN-1:0] ForwardedSrcAE, ForwardedSrcBE,
   output logic              DivBusyE,
@@ -24,28 +24,32 @@ module div import cvw::*; #(parameter cvw_t P) (
   localparam logic [1:0] IDLE = 2'd0, BUSY = 2'd1, DONE = 2'd2;
   localparam logic [5:0] LAST = 6'(P.XLEN/P.IDIV_BITSPERCYCLE);
 
-  logic [1:0]        state;
-  logic [5:0]        step;
-  logic              DivStartE, AnyEnd, Signed, Finished;   // Finished: the result is that of A, B and Signed
-  logic [P.XLEN-1:0] A, B, Quot, Rem, AnyQuot, AnyRem, AnyQuotBusy, AnyRemBusy;
+  logic [1:0]          state;
+  logic [5:0]          step;
+  logic                DivStartE, AnyEnd, AnyBusy, Signed, Finished;   // Finished: the result is that of A, B and Signed
+  logic                Known = 1'b0;    // there has been a reset.  Before it, the divider may do anything
+  logic                New;             // it was busy in the last cycle: any result, which stays until it is busy again
+  logic [P.XLEN-1:0]   A, B;
+  logic [2*P.XLEN-1:0] AnyResult, Held;
 
   assign DivStartE = IntDivE & state == IDLE & ~StallM;
-  assign DivBusyE  = state == BUSY | DivStartE;
+  assign DivBusyE  = Known ? state == BUSY | DivStartE : AnyBusy;
 
+  always_ff @(posedge clk) begin
+    Known <= Known | reset;
+    New   <= DivBusyE | ~Known;
+    Held  <= {QuotM, RemM};
+  end
   always_ff @(posedge clk)
     if (reset | FlushE & ~StallM)                                   state <= IDLE;
     else if (DivStartE) begin                                       state <= AnyEnd ? DONE : BUSY; step <= 6'd1; end
     else if (state == BUSY) begin if (AnyEnd | step == LAST)        state <= DONE; step <= step + 6'd1; end
     else if (state == DONE & ~StallM)                               state <= IDLE;
 
-  always_ff @(posedge clk)
-    if (DivStartE) {A, B, Signed, Quot, Rem} <= {ForwardedSrcAE, ForwardedSrcBE, DivSignedE, AnyQuot, AnyRem};
-  always_ff @(posedge clk)
-    if (reset | DivStartE)  Finished <= 1'b0;
-    else if (state == DONE) Finished <= 1'b1;
-  assign {QuotM, RemM} = (state == BUSY) ? {AnyQuotBusy, AnyRemBusy} : {Quot, Rem};
+  div_operands #(P.XLEN) operands(.Start(DivStartE), .Done(state == DONE), .*);
+  assign {QuotM, RemM} = New ? AnyResult : Held;
 
-  any #(1)                         anyend(AnyEnd);
-  any #(2*P.XLEN)                  anyresult({AnyQuot, AnyRem});
-  any #(2*P.XLEN)                  anybusy({AnyQuotBusy, AnyRemBusy});
+  any #(1)        anyend(AnyEnd);
+  any #(1)        anybusy(AnyBusy);
+  any #(2*P.XLEN) anyresult(AnyResult);
 endmodule

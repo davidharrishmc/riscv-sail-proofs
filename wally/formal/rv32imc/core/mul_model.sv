@@ -14,7 +14,7 @@
 // The core proof shows that A, B and F are the specified operands when the result is used.
 // ../units proves that the RTL product is the right one for A, B and F.
 
-module mul #(parameter XLEN) (
+module mul_model #(parameter XLEN) (
   input  logic              clk, reset,
   input  logic              StallM, FlushM,
   input  logic [XLEN-1:0]   ForwardedSrcAE, ForwardedSrcBE,
@@ -23,12 +23,16 @@ module mul #(parameter XLEN) (
 
   logic [XLEN-1:0]   A, B;
   logic [2:0]        F;
-  logic [XLEN*2-1:0] AnyProd;
-  logic              Flushed;          // mul.sv has cleared this product; the core proof shows that none is used then
+  logic [XLEN*2-1:0] AnyProd, Held;
+  logic              New;              // operands came in the last cycle: any product, which stays until the next ones
+  logic              Flushed;
 
-  always_ff @(posedge clk)
-    if (reset | ~StallM) {A, B, F, ProdM} <= {ForwardedSrcAE, ForwardedSrcBE, Funct3E, AnyProd};
-  always_ff @(posedge clk) if (reset | ~StallM) Flushed <= reset | FlushM;
+  mul_operands #(XLEN) operands(.*);
+  always_ff @(posedge clk) begin
+    New  <= reset | ~StallM;
+    Held <= ProdM;
+  end
+  assign ProdM = New ? AnyProd : Held;
 
   any #(XLEN*2) anyprod(AnyProd);
 endmodule

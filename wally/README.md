@@ -24,7 +24,7 @@ The directories have the same places as in cvw, so the scripts find `src` and `c
 
 A pass means that every step of the proof holds. It does not mean that nothing was missed. **The proof can pass although the core has a bug, if the bug is in one of these places:**
 
-- **Where the parts join.** The proof is made of many separate steps, and some blocks of the core are replaced by a simpler model that has its own proof. The tables below list every place where two parts have to fit together, and say who checks it. This has gone wrong. The proof of `rv32imc` passed with a data memory that was one word too short, and that of `rv32e` could not see a register file of 32 rows, of which only 16 are proved. In both, nothing compared the proved size with the size in the core. And the comparison with Sail could overlook that Sail raises an exception, because the export of Sail loses some, and our scripts did not repair that. The README of `rv32imc` lists the [twelve gaps](formal/rv32imc/README.md#gaps) of both proofs that were found and closed, these three and the two in the next point among them.
+- **Where the parts join.** The proof is made of many separate steps, and some blocks of the core are replaced by a simpler model that has its own proof. The tables below list every place where two parts have to fit together, and say who checks it. This has gone wrong. The proof of `rv32imc` passed with a data memory that was one word too short, and that of `rv32e` could not see a register file of 32 rows, of which only 16 are proved. In both, nothing compared the proved size with the size in the core. And the comparison with Sail could overlook that Sail raises an exception, because the export of Sail loses some, and our scripts did not repair that. The README of `rv32imc` lists the [thirteen gaps](formal/rv32imc/README.md#gaps) of both proofs that were found and closed, these three and the two in the next point among them.
 - **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing. This has gone wrong too. The comparison of the decoder with Sail, `decode` in `rv32imc` and the inventory in `rv32e`, did not claim that Sail raises no exception there. And FENCE of `rv32e` was compared with Sail only for one start value of three registers, not for every value. Both are repaired.
 - **Behind an assumption.** The assumptions are listed for each design in `assumptions.txt`, and a script compares that list with what Yosys has read. Only a reader can judge whether one excludes something that can happen.
 - **In the tools.** Yosys, yosys-slang and Sail's export are trusted, with the repairs of the export. A translation can also be kinder than the hardware. For example, the solver gives a memory every row that its address can name, also one that the RTL does not have.
@@ -35,15 +35,15 @@ A pass means that every step of the proof holds. It does not mean that nothing w
 ### Joints between the parts
 
 "Solver" means that a claim fails if the two sides do not fit. "Script" means that the scripts or the tools stop, or that both sides read the same file. "Reader only" means that nothing but reading the two texts shows it. For these rows, the last column says what a mistake would hide.
-In `rv32e`, a solver or a script checks 6 of the 12 rows completely, and 6 have a part that only a reader checks. In `rv32imc` it is 7 of the 22 rows, and 15 have such a part.
+In `rv32e`, a solver or a script checks 7 of the 12 rows completely, and 5 have a part that only a reader checks. In `rv32imc` it is 11 of the 22 rows, and 11 have such a part.
 
 **`rv32e`**
 
 | Joint | What links the two sides | Checked by |
 |---|---|---|
-| Register file of the core and its model | `regfile_equiv.sv` compares `regfile.sv`, latch and flop version, with the same `regfile_model.sv` that stands in the core | solver |
-| Size of the register file | `thm_rfsize` compares the size that the core asks for with `regfile_size.sv`, whose size `regfile_equiv.sv` proves | solver |
-| Timing of the register file | `regfile_equiv.sv` lets the inputs change only at the rising edge of the clock, as the core does | reader only. Hides a write that is lost because an input changes in the middle of a cycle |
+| Register file of the core and its model | Both are in the netlist of the core, with the same inputs and at the size that the core asks for. `regfile_joint.sv` compares them there, in both halves of the clock cycle | solver |
+| The rest of the core, with the RTL register file and with the model | `same_but_models.py` walks through both netlists and compares every cell | script |
+| Timing of the register file | Its proof lets the inputs change only at the rising edge. `one_edge.py` checks that every register of the core outside of it uses this edge of the one clock | script |
 | Description in proof 1 and in proof 2 | Both read `rv32e_spec.sv`, which has no parameters | script |
 | The ten classes of instructions, and all of them | `eq_class`, `eq_only`, and `inventory` over all words that Sail decodes | solver |
 | Proof 2 assumes an aligned PC | `inv_pcalign` in proof 1 | solver for each side; that they say the same: reader only. Hides an instruction that is wrong at an address that proof 2 excludes |
@@ -58,13 +58,13 @@ In `rv32e`, a solver or a script checks 6 of the 12 rows completely, and 6 have 
 
 | Joint | What links the two sides | Checked by |
 |---|---|---|
-| Register file, its size and its timing | As in `rv32e`, with 32 registers | as in `rv32e` |
-| Size of the instruction and data memory | `thm_romsize` and `thm_ramsize` compare what the core asks for with `mem_sizes.sv`, whose sizes `mem_equiv.sv` proves | solver |
-| What these memories do | `mem_equiv.sv` proves a list of properties of the RTL memories. The models in the core have to allow everything else | reader only. Hides a memory error that the model excludes and the list does not mention |
+| Register file and its timing | As in `rv32e`, with 32 registers | as in `rv32e` |
+| The rest of the core, with the RTL blocks and with the models | As in `rv32e`, for every block that a model replaces | as in `rv32e` |
+| Instruction and data memories and their models | As for the register file: both are in the netlist of the core, at the size that the core asks for, and `mem_joint.sv` compares them | solver |
 | Parameters of the divider | `thm_divsize` compares those of the instance in the core with `config.vh`, which the proofs of the divider use | solver |
-| Timing of the divider | `div_equiv.sv` in `core` proves a list of properties, and `div_model.sv` has to allow everything else | reader only. Hides a divider that takes longer, or drops its result, in a case that the model excludes |
+| Timing of the multiplier and the divider | In the same way: `mdu_joint.sv` compares when a result changes and how long the divider takes | solver |
 | Width of the multiplier | The connections in `mdu.sv` need equal widths, or yosys-slang refuses the core | script |
-| Results of multiplier and divider | `thm_muldiv` and `thm_mulflush` say which operands the unit took. `units` proves the result for the operands that it took | reader only. Hides a result that belongs to the operands of another cycle |
+| Results of multiplier and divider | `mdu_operands.sv` says to which operands a result belongs. `core` proves that these are the operands of the instruction, and `units` that the RTL gives the result for them. Both read this file | script, and solver on each side |
 | These results and Sail | `units` and `sail` use the same `mdu_result.sv` | script, and solver on each side |
 | Compressed instructions | The core and the description use the same `decompress.sv`, so proof 1 cannot see an error in it. `units` proves it against Sail | solver. `units` assumes an even PC and `misa.C` = 1, which `core` and `sail` prove. That they say the same: reader only. Hides a wrong expansion in a case that `units` excludes |
 | Description in the three parts | All read `rv32imc_spec.sv` and `rv32imc_priv.sv` with the parameters of `config.vh` | script |
@@ -192,8 +192,8 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|
-| RTL of the `rv32e` core | 12 | 11 | 0 | 1: an added assumption, which the comparison with the list finds |
-| RTL of the `rv32imc` core | 45 | 41 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
+| RTL of the `rv32e` core | 14 | 10 | 0 | 3 in the register file: its comparison with the model fails. 1: an added assumption, which the comparison with the list finds |
+| RTL of the `rv32imc` core | 54 | 39 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 11 in the register file, the memories, the multiplier or the divider: the comparison with the model fails. 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
 | Specification of `rv32imc` | 33 | | | 33: the comparison with Sail fails |
 | Repair of the Sail export | 3 | | | 3: the check at its end refuses the export |
