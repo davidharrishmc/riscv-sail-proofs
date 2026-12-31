@@ -4,10 +4,40 @@
 It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
 No error of the RTL was found.
 
-- **RTL.** The release `cv32e40p_v1.0.0` of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), commit 120ac3ee, unchanged. This is the RTL freeze that OpenHW lists with TRL 5. (The tag `v1.0.0` in the same repository is an older core.)
+- **RTL.** The release `cv32e40p_v1.0.0` of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), unchanged. This is the RTL freeze that OpenHW lists with TRL 5. (The tag `v1.0.0` in the same repository is an older core.)
+- **Versions.** "What was compared" has the exact commits, dates and tools.
 - **Configuration.** RV32IMC, machine mode, no FPU, no PULP extensions, no cluster, one event counter. In parameters: `PULP_XPULP`, `PULP_CLUSTER`, `FPU` and `PULP_ZFINX` are 0, and `NUM_MHPMCOUNTERS` is 1.
 - **Limits.** Debug, bus errors, the FPU and the PULP extensions are not covered. Platform interrupts 16-31 are not compared with Sail. "What is not covered" has the full list.
 - **Author.** An AI (Claude) wrote this proof under the direction of a human. No outside expert has reviewed it yet.
+
+## What was compared
+
+| | RTL | Specification | Its configuration for this core |
+|---|---|---|---|
+| Repository | [openhwfoundation/cv32e40p](https://github.com/openhwfoundation/cv32e40p) | [riscv/sail-riscv](https://github.com/riscv/sail-riscv) | [riscv/riscv-arch-test](https://github.com/riscv/riscv-arch-test) |
+| Branch | `master` | `master` | `act4` |
+| Tag | `cv32e40p_v1.0.0` | `0.17.1` | none |
+| Commit | `120ac3ee79ef56a57fe07dd8701cd4ee94458fd5` | `23337e32c831e3cb569f5c3ffd7e3bfea1c62524` | `8a599a09575c7eb0f88e09092fd638b2072cc35a` |
+| Date of the commit | 2020-12-08 | 2026-12-08 | 2026-05-07 |
+| Used | `rtl/` and `bhv/`, unchanged | `model/`, unchanged; its export is repaired, see "Weaknesses" | `config/cores/cve4/cv32e40p-v1-rv32imc/sail.json`, copied to `proof/sail/` |
+
+The reported run ended on 2026-12-30, on x86-64 Linux, with these tools:
+
+| Tool | Version |
+|---|---|
+| Yosys and yosys-smtbmc | 0.71+34, commit e419c4eef, from the OSS CAD Suite of 2026-11-16 |
+| yosys-slang | commit fc131711d4e8, with slang 12.1.0 |
+| Bitwuzla | 0.9.1 |
+| Yices | 2.7.0 |
+| cvc5 | 1.0.1-dev.2, commit 77d0bec48 |
+| CaDiCaL | 2.1.3 |
+| `cake_lpr` | commit 2f20b1486c7c, 2026-12-15 |
+| Sail | 0.20.3, commit 60695b1ea377, with z3 4.13.0 |
+| `sail_riscv_sim` | 0.17.1 |
+| Verilator | 5.054 in that run; `install-tools.sh` installs 5.055 devel. Only the test by simulation uses it |
+
+`check.sh` prints the same facts in its first lines (`SOURCE`, `RUN` and `TOOL`). It fails if one of the two sides is another commit or was changed.
+`./identify.sh ~/riscv-sail-tools/sail-riscv` prints only these lines.
 
 ## The statement
 

@@ -14,9 +14,9 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-| Core | Version | Configuration | Result | Not covered, among others |
-|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | `cv32e40p_v1.0.0`, commit 120ac3ee | RV32IMC, machine mode, no FPU, no PULP extensions | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
+| Core | RTL | Sail model | Configuration | Result | Not covered, among others |
+|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | branch `master`, tag `cv32e40p_v1.0.0`, commit 120ac3ee, 2020-12-08 | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | RV32IMC, machine mode, no FPU, no PULP extensions | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
 
 ### How a proof works
 
@@ -67,8 +67,11 @@ The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs t
 Verilator was 5.054 in the run that the README of the core reports, and the suite has a development version after 5.054.
 Only the tests by simulation use it, not the proof.
 
+Each proof names the branch, the commit and the date of both sides, and the versions of the tools, in its README and in the first lines of its log.
+
 ### Reading the result
 
+- `SOURCE` names one side of the comparison or the proof itself, with branch, commit and date. `RUN` and `TOOL` give the date of the run, the machine and the version of each tool.
 - The last line is `ALL STEPS PASSED`, and the exit code is 0, only if every step passed. A missing tool or a step without an answer is a failure.
 - `PASS` stands before each step that passed.
 - `CHECKED` means that CaDiCaL solved the step again and wrote a proof, and that `cake_lpr` accepted this proof.

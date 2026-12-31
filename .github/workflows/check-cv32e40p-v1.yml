@@ -39,6 +39,8 @@ jobs:
         run: ./install-tools.sh ~/tools && echo ~/tools/bin >> "$GITHUB_PATH"
       - name: Fetch the RTL
         run: cv32e40p-v1/fetch-rtl.sh
+      - name: What is compared, and with which tools
+        run: cv32e40p-v1/identify.sh ~/tools/sail-riscv
       - name: First try
         if: inputs.part == 'first-try'
         env:
