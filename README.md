@@ -16,13 +16,13 @@ It says nothing about other versions or configurations, synthesis or physical ti
 
 **The cores**, in the proved configuration:
 
-| Core | Lines of RTL <sup>a</sup> | Pipeline stages <sup>b</sup> | Extensions and modes <sup>c</sup> | Memory system <sup>d</sup> |
-|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4, in order, single issue | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm; machine mode | no caches, MMU or PMP; separate instruction and data buses (OBI); misaligned accesses in hardware |
+| Core | Lines of RTL <sup>a</sup> | Pipeline stages <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> |
+|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4, in order, single issue | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; separate instruction and data buses (OBI); misaligned accesses in hardware |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> As the documentation of the core counts them.<br>
-<sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more.<br>
+<sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more. Modes are M, MU, MSU, or MHSU with the hypervisor extension.<br>
 <sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.
 
 **The proofs:**
