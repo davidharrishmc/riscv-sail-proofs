@@ -16,7 +16,7 @@ import glob, os
 classes = [f.split("/")[-2] for f in sorted(glob.glob(os.environ.get("OUT", "work") + "/sail/*/samples.svh"))]
 for name in [p + c for c in classes for p in ("sail_", "samples_")] + ["enabled", "decode"]:
     output(f"{name} bmc once")
-    output(f"{name}_cover cover once" + (" many" if name.startswith("samples_") else ""))
+    output(f"{name}_cover cover once")
 if "DEPTH" in os.environ:                          # mutants.sh
     output("core_theorem bmc")
 --pycode-end--
@@ -43,9 +43,10 @@ if "LIMIT" in os.environ:
 --pycode-end--
 
 [engines]
+--pycode-begin--
 # the covers of the samples are many and easy, and bitwuzla slows down with each
-many: smtbmc yices
-~many: smtbmc bitwuzla
+output("smtbmc " + ("yices" if (task or "").startswith("samples_") and task.endswith("_cover") else "bitwuzla"))
+--pycode-end--
 
 [script]
 plugin -i slang
