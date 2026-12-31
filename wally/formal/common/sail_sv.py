@@ -63,8 +63,16 @@ def slices(text: str) -> str:
     return SLICE.sub(r"'{9'(\2), \1 & (~(128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF << signed'(\2)))}", text)
 
 
-def repair(text: str, helpers: str = "") -> str:
-    """Return the generated file with the changes above.  The helper functions go before the first module."""
+LEAVE = ("", "exception", "last", "width", "length")
+
+
+def repair(text: str, helpers: str = "", leave: str = "") -> str:
+    """Return the generated file with the changes above.  The helper functions go before the first module.
+
+    leave names one of the last four repairs to leave out.  The checks then have to stop: this is for the planted tests only.
+    """
+    if leave not in LEAVE:
+        sys.exit(f"sail_sv.py: there is no repair {leave}")
     text = text.replace("typedef enum [", "typedef enum logic [")
     text = text.replace("        $finish;\n", "")
     text = re.sub(r"\bbit\b(?! sail_have_exception)", "logic", text)
@@ -73,13 +81,15 @@ def repair(text: str, helpers: str = "") -> str:
         sys.exit("sail_sv.py: unexpected arithmetic shift in the generated file")
     text = re.sub(r"'\{(\w+)\.sb_size, (.*)\};", truncate, text)
     # x with [hi .. lo] = v becomes '{hi - lo + 1, (x & ~mask) | (v << lo & mask)}, where the first field should be the width of x
-    text = re.sub(r"'\{\{[^;\n]*?\+ 128'h1\}\[[89]:0\], \((\w+)\.sb_bits & \(~", r"'{\1.sb_size, (\1.sb_bits & (~", text)
+    if leave != "width":
+        text = re.sub(r"'\{\{[^;\n]*?\+ 128'h1\}\[[89]:0\], \((\w+)\.sb_bits & \(~", r"'{\1.sb_size, (\1.sb_bits & (~", text)
     text = re.sub(r"if \((.*)\); else \$fatal\(SAIL_UNIT\);", r"assert (\1);", text)
     include = '`include "sail_modules.sv"\n'
     if text.count(include) != 1:
         sys.exit("sail_sv.py: no place for the helper functions")
-    text = slices(text)
-    text = join(text)
+    if leave != "length":
+        text = slices(text)
+    text = join(text, leave)
     check(text)
     return text.replace(include, include + HELPERS + helpers)
 
@@ -125,7 +135,7 @@ def lost(body: str) -> list[str]:
     return found
 
 
-def join(text: str) -> str:
+def join(text: str, leave: str = "") -> str:
     """Return the text in which no module that sail_toplevel uses loses an exception or a result, and print what changed."""
     changed, results = [], []
     _, used = modules(text)
@@ -145,8 +155,9 @@ def join(text: str) -> str:
         name, ports, body = match.groups()
         if name not in used:
             return match.group(0)
-        body = last(name, ports, body)
-        signals = lost(body)
+        if leave != "last":
+            body = last(name, ports, body)
+        signals = lost(body) if leave != "exception" else []
         if signals:
             port = re.search(rf"output (?:bit|logic) ({EXCEPTION})", ports)
             if not port:

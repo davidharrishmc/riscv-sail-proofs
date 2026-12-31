@@ -4,21 +4,19 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 clean=$here/../core
 # First the repair of the export, ../../common/sail_sv.py.  Without one of its steps, its own check has to refuse Sail's file.
-while IFS='|' read -r name part expr message; do
+while IFS='|' read -r name part leave message; do
   [ "$MUTANTS" = 1 ] || [[ " $MUTANTS " == *" $name "* ]] || continue
   [ -f "$out/$part/wallyspec.sv" ] || { echo "SKIP mutant $name: there is no export for $part"; continue; }
-  dir=$out/mutants/$name
-  rm -rf "$dir"; mkdir -p "$dir"
-  sed -E "$expr" "$here/../../common/sail_sv.py" > "$dir/sail_sv.py"
-  if cmp -s "$dir/sail_sv.py" "$here/../../common/sail_sv.py"; then echo "FAIL mutant $name: the change does not apply"; failed=1; continue; fi
-  if python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import sail_sv; sail_sv.repair(open(sys.argv[2]).read())' "$dir" "$out/$part/wallyspec.sv" > "$dir/log" 2>&1; then
-    echo "FAIL mutant $name is not caught: see $dir/log"; failed=1
-  elif grep -q "^sail_sv.py: .*$message" "$dir/log"; then echo "CAUGHT mutant $name in $part: $(grep "^sail_sv.py: .*$message" "$dir/log" | cut -c1-120)"
-  else echo "FAIL mutant $name: stopped for another reason, see $dir/log"; failed=1; fi
+  log=$out/$part/$name.log
+  if python3 -c 'import sys; sys.path.append(sys.argv[1]); import sail_sv; sail_sv.repair(open(sys.argv[2]).read(), leave=sys.argv[3])' \
+    "$here/../../common" "$out/$part/wallyspec.sv" "$leave" > "$log" 2>&1; then
+    echo "FAIL mutant $name is not caught: see $log"; failed=1
+  elif grep -q "^sail_sv.py: .*$message" "$log"; then echo "CAUGHT mutant $name in $part: $(grep "^sail_sv.py: .*$message" "$log" | cut -c1-120)"
+  else echo "FAIL mutant $name: stopped for another reason, see $log"; failed=1; fi
 done << 'LIST'
-export_exception|access|s/^    text = join\(text\)$/    pass/|loses the exceptions
-export_length|arith|s/^    text = slices\(text\)$/    pass/|a slice has the length 128
-export_width|access|s/^    text = re.sub\(r"'.*\[89\].*$/    pass/|slice update has the wrong width
+export_exception|access|exception|loses the exceptions
+export_length|arith|length|a slice has the length 128
+export_width|access|width|slice update has the wrong width
 LIST
 while IFS='|' read -r name part file expr; do
   [ "$MUTANTS" = 1 ] || [[ " $MUTANTS " == *" $name "* ]] || continue
