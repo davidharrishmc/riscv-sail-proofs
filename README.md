@@ -14,15 +14,24 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-| Core | RTL <sup>a</sup> | Lines of RTL <sup>b</sup> | Pipeline stages <sup>c</sup> | Extensions and modes <sup>d</sup> | Memory system <sup>e</sup> | Sail model <sup>a</sup> | Result <sup>f</sup> | Not covered <sup>g</sup> |
-|---|---|---|---|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | branch `master`, tag `cv32e40p_v1.0.0`, commit 120ac3ee, 2020-12-08 | 10,300 | 4, in order, single issue | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm; machine mode | no caches, MMU or PMP; separate instruction and data buses (OBI); misaligned accesses in hardware | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
+**The cores**, in the proved configuration:
 
-<sup>a</sup> The exact version that was compared. The date is that of the commit, in UTC.<br>
-<sup>b</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
-<sup>c</sup> As the documentation of the core counts them.<br>
-<sup>d</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more.<br>
-<sup>e</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
+| Core | Lines of RTL <sup>a</sup> | Pipeline stages <sup>b</sup> | Extensions and modes <sup>c</sup> | Memory system <sup>d</sup> |
+|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4, in order, single issue | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm; machine mode | no caches, MMU or PMP; separate instruction and data buses (OBI); misaligned accesses in hardware |
+
+<sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
+<sup>b</sup> As the documentation of the core counts them.<br>
+<sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more.<br>
+<sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.
+
+**The proofs:**
+
+| Core | RTL <sup>e</sup> | Sail model <sup>e</sup> | Result <sup>f</sup> | Not covered <sup>g</sup> |
+|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | `cv32e40p_v1.0.0` on `master`, commit 120ac3ee, 2020-12-08 | `0.17.1` on `master`, commit 23337e32, 2026-12-08 | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
+
+<sup>e</sup> The exact version that was compared: tag, branch, commit, and the date of the commit in UTC.<br>
 <sup>f</sup> *Every step passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
 <sup>g</sup> Only the largest gaps. The README of the core has the full list.
 
