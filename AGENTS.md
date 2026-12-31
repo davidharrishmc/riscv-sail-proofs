@@ -17,6 +17,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 - **Not empty.** Cover properties show from reset that the interesting cases happen, such as traps, interrupts and stalls.
 - **Solvers.** Each step has a certificate that a verified checker accepted, or the same answer from two independent solvers. A timeout is a failure.
 - **Planted bugs.** Errors put into the RTL and the specification are caught, and the same search passes on the unchanged RTL. Each one that is missed is explained.
+- **Past bugs.** Real bugs from the history of the core are put back into the RTL, where there are any. The author of the proof does not look at them, nor at the issues and the history of the core. The README sums up the result: how many bugs there were, how many were left out and why, how many were caught and how, each miss with its reason, and what the author may have seen before.
 - **Run.** One script runs everything from a clean copy without AI, and ends with `ALL STEPS PASSED` only if every step passed.
 - **README.** It says what is not covered, what has to be trusted, what is weak, and who reviewed the proof, people or AIs.
 

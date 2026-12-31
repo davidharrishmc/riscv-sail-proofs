@@ -228,6 +228,10 @@ A planted bug counts as caught only if the unchanged design passes the same chec
 - 30 errors were also planted in the specification (`cv_spec.sv`, `cv_priv.sv`). The comparison with Sail catches all 30, and the sample test 29. It misses `fence_i`, which has no effect that it can see.
 - The planted bugs ran beside the complete run, not in it.
 
+## Past bugs
+
+A test with real bugs from the history of the core is running. Its summary will be here when it is complete.
+
 ## How the pieces join
 
 | Part | Proves | How |

@@ -34,6 +34,18 @@ The next figure shows the files and the tools. Large pages are source files, box
 You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. For CV32E40P and Wally `rv32e`, random programs that run on Sail's own simulator test the description and that translation.
 The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some steps have no certificate, and then two different solvers have to agree, except for four lemmas of Wally `rv32imc` that rest on one. The README of each core says which.
 
+### How the proof itself is tested
+
+A proof that passes could still be too weak, for example because of an assumption that is too strong. So we also run it on RTL that is known to be wrong:
+
+![The same check runs on the unchanged RTL, on RTL with a planted bug and on RTL with a past bug put back. The unchanged RTL has to pass. A bug is caught from reset, caught by the induction, or missed.](figures/testing-the-proof.svg)
+
+- **Planted bugs** are errors that we make on purpose.
+- **Past bugs** are real errors from the history of the core. We take their fix out again.
+- **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core.
+
+The README of each core sums up these tests, with the bugs that were missed.
+
 ### What a proof costs
 
 **Writing it is the hard part. Checking it is not.** An AI or a person has to find the description and the invariants, by trying, reading counterexamples and trying again.
@@ -47,13 +59,15 @@ After that a check runs unattended, and gives the same answer each time. The nex
 
 The effort to write them was the other way round. Proof 1 needed most of the invariants and the failed attempts, because it has to explain the pipeline.
 
-**After a change of the RTL**, only proof 1 has to run again, because proof 2 never reads the RTL. (For Wally `rv32imc` it reads the decompressor, which the description uses too, and the configuration.) How much has to be rewritten depends on the change:
+**After a change of the RTL**, proof 1 always has to run again. Proof 2 never reads the RTL, so it has to run again only if the one-step description changes.
+(For Wally `rv32imc` it does read the decompressor, which the description uses too, and the configuration.)
+The description says what each instruction does, and nothing about the pipeline. So it changes only if a program can see the difference, or if the core makes other bus transfers:
 
 | Change | What to do |
 |---|---|
 | Nothing that an invariant mentions, such as a cleanup or some changes of timing | run proof 1 again |
-| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then run proof 1 |
-| What a program can see, such as a new instruction or CSR | also extend the description, and run the parts of proof 2 that it affects |
+| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then run proof 1. The description stays the same |
+| What a program can see, such as a new instruction or CSR | also change the description, and prove it against Sail again: the parts of proof 2 that it affects while working, and all of proof 2 for the final result |
 
 We have measured one case, and that change was small. Wally went from commit a203939b to 9d7f7c91: 25 lines added and 12 removed in 10 RTL files.
 A write to one half of a counter now replaces the increment, a new parameter turns off an input that stalls the core, and the time limit of WFI waits for one more condition.
