@@ -1,7 +1,7 @@
 # CORE-V Wally rv32e and rv32imc do what the Sail RISC-V model says
 
 **Result.** The complete checks passed: all 67 steps of `rv32e` and all 338 of `rv32imc`. A verified checker accepted 30 and 47 certificates in them.
-They prove that the RTL of `wallypipelinedcore` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing, between one reset and the next.
+Together with the arguments that only a reader can check, which [What is not proved](#what-is-not-proved) lists, they show that the RTL of `wallypipelinedcore` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing, between one reset and the next.
 No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there.
 
 - **RTL.** [CORE-V Wally](https://github.com/openhwfoundation/cvw), main branch, unchanged.
@@ -19,6 +19,69 @@ Each proof has a README with the exact statement, the assumptions, what is not c
 
 [formal/README.md](formal/README.md) describes the report, the patches to the Sail side, and how to add a configuration.
 The directories have the same places as in cvw, so the scripts find `src` and `config` where they are there.
+
+## What is not proved
+
+A pass means that every step of the proof holds. It does not mean that nothing was missed. **The proof can pass although the core has a bug, if the bug is in one of these places:**
+
+- **Where the parts join.** The proof is made of many separate steps, and some blocks of the core are replaced by a simpler model that has its own proof. The tables below list every place where two parts have to fit together, and say who checks it. This has gone wrong twice. The proof of `rv32imc` passed with a data memory that was one word too short, because nothing compared the proved size with the size in the core. And the comparison with Sail could overlook that Sail raises an exception, because the export of Sail loses some, and our scripts did not repair that. The README of `rv32imc` lists these and the other gaps that were found and closed.
+- **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing.
+- **Behind an assumption.** The assumptions are listed for each design in `assumptions.txt`, and a script compares that list with what Yosys has read. Only a reader can judge whether one excludes something that can happen.
+- **In the tools.** Yosys, yosys-slang and Sail's export are trusted, with the repairs of the export. A translation can also be kinder than the hardware. For example, the solver gives a memory every row that its address can name, also one that the RTL does not have.
+- **In Sail, or in a difference from Sail that is allowed.** Where Sail is wrong, the proof follows Sail.
+- **Outside of the core and its configuration.** The uncore and its peripherals, bus errors (the core ignores `HRESP`), debug, synthesis, timing, clock gating, and every other configuration or commit.
+- **After certain events.** For `rv32e`, nothing is said after an illegal instruction, ECALL, EBREAK, a privileged instruction, or a misaligned access or jump. For both, nothing is said about an instruction that the program itself has stored.
+
+### Joints between the parts
+
+"Solver" means that a claim fails if the two sides do not fit. "Script" means that the scripts or the tools stop, or that both sides read the same file. "Reader only" means that nothing but reading the two texts shows it. For these rows, the last column says what a mistake would hide.
+
+**`rv32e`**
+
+| Joint | What links the two sides | Checked by |
+|---|---|---|
+| Register file of the core and its model | `regfile_equiv.sv` compares `regfile.sv`, latch and flop version, with the same `regfile_model.sv` that stands in the core | solver |
+| Size of the register file | `thm_regs` compares all registers of the model with those of the description, and fails if the core asks for another size | solver |
+| Timing of the register file | `regfile_equiv.sv` lets the inputs change only at the rising edge of the clock, as the core does | reader only. Hides a write that is lost because an input changes in the middle of a cycle |
+| Description in proof 1 and in proof 2 | Both read `rv32e_spec.sv`, which has no parameters | script |
+| The ten classes of instructions, and all of them | `eq_class`, `eq_only`, and `inventory` over all words that Sail decodes | solver |
+| Proof 2 assumes an aligned PC | `inv_pcalign` in proof 1 | solver for each side; that they say the same: reader only. Hides an instruction that is wrong at an address that proof 2 excludes |
+| Settings of the core and of Sail | The description is proved against the RTL with `config.vh` and against Sail with `rv32e.json`. A difference that changes an RV32E instruction makes one of them fail | solver |
+| Settings that no RV32E instruction shows | `rv32e.json` has memory at every address, and PMP entries that the core does not have. `wrap.py` stops if the export reads a PMP entry or a memory region | script. The statement itself is only about memory that is accessible at every address |
+| Memory | `rv32e_refine.sv` models the bus with one word at an arbitrary address. `begin.sail` replaces Sail's memory functions by hand. Both use the address, bytes and data of the description | reader only. Random programs on Sail's simulator test it. Hides an error in the order of bytes that both have |
+| Sail's text and the part that is exported | `extract.py` copies the clauses, and `inventory` shows that none is missing | solver for the list of instructions; reader only for the other text. Hides a function of Sail that was replaced wrongly |
+| Sail and its SystemVerilog | `sail_sv.py` repairs known errors of the export, and stops if a lost exception or a wrong width is left | script for these errors; reader only for others. Hides an exception or a result of Sail that differs from the RTL |
+| Single steps and a whole program | The first state is the same (PC 0x80000000, registers 0), and each step starts where the last one ended | reader only. Hides a wrong start |
+
+**`rv32imc`**
+
+| Joint | What links the two sides | Checked by |
+|---|---|---|
+| Register file, its size and its timing | As in `rv32e`, with 32 registers | as in `rv32e` |
+| Size of the instruction and data memory | `thm_romsize` and `thm_ramsize` compare what the core asks for with `mem_sizes.sv`, whose sizes `mem_equiv.sv` proves | solver |
+| What these memories do | `mem_equiv.sv` proves a list of properties of the RTL memories. The models in the core have to allow everything else | reader only. Hides a memory error that the model excludes and the list does not mention |
+| Parameters of the divider | `thm_divsize` compares those of the instance in the core with `config.vh`, which the proofs of the divider use | solver |
+| Timing of the divider | `div_equiv.sv` in `core` proves a list of properties, and `div_model.sv` has to allow everything else | reader only. Hides a divider that takes longer, or drops its result, in a case that the model excludes |
+| Width of the multiplier | The connections in `mdu.sv` need equal widths, or yosys-slang refuses the core | script |
+| Results of multiplier and divider | `thm_muldiv` and `thm_mulflush` say which operands the unit took. `units` proves the result for the operands that it took | reader only. Hides a result that belongs to the operands of another cycle |
+| These results and Sail | `units` and `sail` use the same `mdu_result.sv` | script, and solver on each side |
+| Compressed instructions | The core and the description use the same `decompress.sv`, so proof 1 cannot see an error in it. `units` proves it against Sail | solver. `units` assumes an even PC and `misa.C` = 1, which `core` and `sail` prove. That they say the same: reader only. Hides a wrong expansion in a case that `units` excludes |
+| Description in the three parts | All read `rv32imc_spec.sv` and `rv32imc_priv.sv` with the parameters of `config.vh` | script |
+| `step` and the other parts of `sail` | `step` assumes how fetches, data accesses, and the instructions that it leaves out end. `fetch`, `access`, `jump`, `arith` and `decode` prove that | reader only. Hides an outcome that `step` assumes and no other part proves |
+| Bits of the CSRs that never change | `step` proves an invariant. The other parts of `sail` assume parts of it, with the constants written again by hand | reader only. Hides an error in a state that a wrong constant excludes |
+| First state | `core` starts with its own list of values, and `reset.py` runs Sail's `reset()` and compares with a second list | reader only. Hides a CSR that starts with another value than in Sail |
+| Settings of the core and of Sail | The description is proved against the RTL with `config.vh` and against Sail with `sail.json`. A difference makes one of them fail, unless it is listed under [legal choices](formal/rv32imc/sail/README.md#where-wally-and-sail-make-different-legal-choices) | solver |
+| Memory maps of the core and of Sail | `sail_only` and `wally_only` compare them for every address, size, load and store, and `fault` in `fetch` for every fetch. The accesses that only one accepts are listed in [the memory map](formal/rv32imc/sail/README.md#the-memory-map) and in the claims themselves | solver. That the listed differences are allowed: reader only. Hides an access that the core should accept or refuse, but does not |
+| Sail's own CLINT and interrupt generator | `eq_reg`, `dev_msip`, `dev_time` and `dev_sig` compare which word a load gets and what a store changes, at the seven words that Sail answers | solver. That Wally's devices hold the same values is not claimed |
+| One memory in Sail, two in the core | Same contents at the start, and the program does not fetch what it has stored | reader only. Hides every error that needs such a program |
+| Interrupts | Sail may get an interrupt one step later than the core shows it | reader only. Hides an interrupt that is taken too late in a way that a program can see |
+| Sail's text and the part that is exported | `decode` proves that no instruction is missing. The hand-written parts are listed in the README of `sail` | solver for the list of instructions; reader only for the other text. Hides a function of Sail that was replaced wrongly |
+| Sail and its SystemVerilog | As in `rv32e`, but without random programs | as in `rv32e` |
+| Steps of one unit | A later step assumes what an earlier one proved, and `assumptions.py` checks that it was a claim. The 16 cases of the multiplier are run by a list | script; that the cases cover all operands: reader only. Hides a wrong product in a case that is left out |
+| Single steps and a whole program | `step` proves that its invariant holds again after each step | solver for the invariant; reader only for the rest, as in `rv32e` |
+
+One claim about one arbitrary register, word or halfword stands for all of them. This is also an argument that only a reader checks.
+Planted and past bugs test all this, but they cannot show that no gap is left.
 
 ## What was compared
 
@@ -105,7 +168,7 @@ The workflow [check-wally](../.github/workflows/check-wally.yml) runs the first 
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. `rv32e` tests this with random programs on Sail's own simulator. `rv32imc` has no such test.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
 - **Some steps have no certificate.** Four lemmas on division rest on one solver, and other steps of the multiplier, the divider and the memories on two or three that agree. The README of `rv32imc` lists them.
-- **Some arguments are on paper.** The two READMEs list them.
+- **Some arguments are on paper.** These are the rows with "reader only" above, and the two READMEs have more on them.
 - **The proof fits only this RTL.** After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
 - **Only x86-64 Linux.** Nothing of this has run on ARM Linux or a Mac.
 
@@ -132,6 +195,7 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 | RTL of the `rv32imc` core | 44 | 40 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
 | Specification of `rv32imc` | 31 | | | 31: the comparison with Sail fails |
+| Repair of the Sail export | 3 | | | 3: the check at its end refuses the export |
 
 ## Past bugs
 

@@ -55,6 +55,7 @@ module decode_equiv (
   always_comb vtype: assume (~in_vtype.bits[5]);
 
   always_comb begin
+    no_exception: assert (~sail_have_exception);
     kept:      assert ((Mine & ~KEPT) == '0);                     // the clauses that extract.py leaves out never match
     if (~FetchFault) begin
       legal:   assert (Illegal == (Mine == '0) | Sys);            // over all words, except the SYSTEM words

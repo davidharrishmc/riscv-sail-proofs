@@ -19,7 +19,7 @@ Every check is combinational, so one solver query covers every instruction word,
 | `muldiv` | The specification picks the right half of the product, the quotient or the remainder. This compares it with `../units/mdu_result.sv`, not with Sail; `../units` links that file to Sail. |
 | `step` | One call of Sail's `try_step`: which CSRs exist, access rights, the value read and the value written for every CSR, `minstret` and `mcountinhibit`; cause, `mtval`, `mepc`, target and privilege of every trap; ECALL, EBREAK, MRET; which interrupt is taken; WFI waiting, waking and timing out. This holds for every instruction. |
 | `reset` | After Sail's `reset()`, the state is the one that `../core` starts from: machine mode, and 0 in x1–x31 and the CSRs. It satisfies the invariant that `step` needs. `step` proves that every step keeps it, also where Wally and Sail make different legal choices. |
-| `access` | Loads and stores: register result, store address, byte strobes and data, misaligned addresses, access faults and the memory map |
+| `access` | Loads and stores: register result, store address, byte strobes and data, misaligned addresses, access faults, and the memory maps of `config.vh` and `sail.json`, address by address |
 | `fetch` | Instruction fetch from any even address, compressed or not, and the address that a fetch fault reports |
 | `chain` | Which of the 4096 CSR addresses exist, with Sail's `is_CSR_accessible` in one piece |
 | `enabled` | `table.sail` equals Sail's `currentlyEnabled` for every extension in every state |
@@ -33,7 +33,7 @@ Every check is combinational, so one solver query covers every instruction word,
 ```
 
 It prints PASS or FAIL for each proof and its covers, and CHECKED for a certificate that `cake_lpr` accepted, and exits 0 only if all pass.
-`ONLY="jump step"` runs some parts, and `MUTANTS=1` also checks that changes to the specification are caught.
+`ONLY="jump step"` runs some parts, and `MUTANTS=1` also checks that changes to the specification are caught, and that an export without the repair of lost exceptions or of the length of a slice is refused.
 
 Times on a shared 16-core machine (2026-12-26), one part at a time, with the certificates. `step` needs about 8 GB.
 
@@ -99,19 +99,24 @@ The proofs show that the two differ only in the cases below. Section names are t
 | `mcause` written with a code that Sail does not support | Bits 30:5 become 0 | Keeps the old value | The Exception Code is WLRL, "only guaranteed to hold supported exception codes" |
 | WFI without a pending interrupt | `TakeInt` and `Timeout` are inputs, and `../core` fixes the time | Waits until an interrupt is pending, or a limit is reached | "Implementations are permitted to resume execution for any reason" |
 | `mstatus.TW` | As above | 200 steps | The time limit is "implementation-specific" |
-| Peripheral addresses | See below | See below | Each platform defines its own physical memory attributes |
+| Some accesses to peripherals | See below | See below | Each platform defines its own physical memory attributes |
 
 `mhpmcounter3`–`6` are compared for reads, writes and access rights. What they count is the platform's choice: Sail has no events here.
 
 ### The memory map
 
-Both take the same accesses to 0x80000000–0x807FFFFF, and both refuse everything outside 0x1000–0x1FFF, 0x02000000–0x11FFFFFF and that memory.
-Sail also has a boot ROM that can be read at 0x1000–0x1FFF.
-From 0x02000000 to 0x11FFFFFF the two platforms have different devices, so each accepts some accesses that the other refuses. `sail_map` proves exactly which ones Sail accepts:
+`sail.json` has a region for the local memories and one for each device of `config.vh`. `access` compares the two maps for every address, every size, loads and stores, and `fetch` for every address of an instruction. The two accept the same accesses, except for the ones in this table. The list stands in the claims `sail_only` and `wally_only` of `access_equiv.sv`, which hold in both directions, so an access that is listed really differs. Covers show each kind.
 
-- 0x02000000–0x020BFFFF is Sail's CLINT, which takes only words, and only at 0x02000000, 0x02004000, 0x02004004, 0x0200BFF8 and 0x0200BFFC
-- 0x0C000000–0x0C00001F is Sail's interrupt generator, which takes only words at 0x0C000000 and 0x0C000004. It refuses a store to the second one that sets a reserved bit.
-- Every other address in the range takes every size
+| Accepted only by | Accesses | Reason |
+|---|---|---|
+| Sail | Bytes and halfwords in the PLIC, SPI, PWM and GPIO, and halfwords and words in the UART | A region of Sail cannot limit the size of an access |
+| Sail | The rest of the first 4 KiB of the UART, PWM and GPIO, which are smaller | A region of Sail has at least 4 KiB |
+| Wally | Everything in the CLINT but the words at offsets 0, 0x4000, 0x4004, 0xBFF8 and 0xBFFC | Sail's CLINT refuses all others |
+| Wally | Words at offsets 8 to 0x1F of the PLIC, and a store to offset 4 that sets a reserved bit | Sail has an interrupt generator there. Sail refuses these, and both refuse bytes and halfwords |
+
+Sail answers the five words of the CLINT, and the words at offsets 0 and 4 of the interrupt generator, from registers of its own.
+There `access` proves that a load puts the word of that register into `rd` as the specification does with the word from the bus, and that a store changes the register as the address, strobes and data of the specification say.
+It does not prove that Wally's CLINT and PLIC hold the same values: at offsets 0 and 4 of the PLIC they do not.
 
 ## Not covered
 

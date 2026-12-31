@@ -64,6 +64,7 @@ module decompress_equiv #(parameter logic [63:0] CLASS = "addi") (   // the name
   end
 
   always_comb begin
+    eq_throw: assert (~Exception);                                            // Sail throws nothing, also for an illegal word
     if (h[1:0] == 2'b11) eq_pass: assert (~Illegal & Instr == InstrRaw);       // 32-bit instructions pass through
     else begin
       eq_only:    assert (Code16 == 0 | Class == CLASS);                        // Sail decodes a word only in its own class

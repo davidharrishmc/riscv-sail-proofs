@@ -13,12 +13,12 @@ Hold `reset` high for at least two cycles. From then on, compare the core with S
 
 > The core retires or traps instructions one at a time, in the order in which Sail steps through them. After each one, x1–x31, the program counter, the privilege mode, the CSRs and every word of data memory are what Sail's `try_step` gives from the state before it.
 > An instruction other than WFI takes at most 29 cycles in which the bus is ready.
-> Each load or store to a peripheral that does not trap makes exactly one bus transfer, with Sail's address, size and data. Nothing else makes one.
+> Each load or store to a peripheral that does not trap makes exactly one bus transfer, with the address, size and data of the instruction. Nothing else makes one.
 
 This holds until one of the events under *Where the statement stops*, and with the following understanding.
 
 - **Counters and time.** Before each step, Sail is given the core's value of `mcycle`, `time` and `mhpmcounter3`–`6`, because the two do not count the same things. That `mcycle` counts clock cycles is proved separately. `minstret` is compared like any other CSR.
-- **Loads from peripherals.** Sail is given the word that the bus returned.
+- **Accesses to peripherals.** For a load, Sail is given the word that the bus returned, and the address, size and data of a store are compared with Sail's. At seven words, Sail answers from its own CLINT and interrupt generator: 0x02000000, 0x02004000, 0x02004004, 0x0200BFF8, 0x0200BFFC, 0x0C000000 and 0x0C000004. There, the statement compares how the instruction uses the word that the device gives, and what a store sends to it. It does not say that the two devices hold the same values.
 - **Interrupts.** Sail takes every pending and enabled interrupt before its next instruction. The core does too, except that it first retires a completed bus access or a WFI that has waited, and may first take an exception of that instruction. In these cases Sail is given the interrupt one step later. None of these instructions can see the difference.
 - **WFI.** Sail takes many steps to wait, and they count as one instruction. Sail also stops waiting after 200 steps. The core waits until an interrupt is pending, or in user mode with `mstatus.TW` = 1 for 2^16 cycles, so Sail is told to stop only then.
 - **Progress.** The 29 cycles count only those in which the bus is ready. If the bus holds the core forever, nothing has to retire.
@@ -26,7 +26,7 @@ This holds until one of the events under *Where the statement stops*, and with t
 
 ### Where the statement stops
 
-- The program accesses a peripheral address that only one of the two platforms accepts, or 0x1000–0x1FFF. `sail/README.md` lists these addresses exactly.
+- The program makes an access to a peripheral that only one of the two platforms accepts. `sail/README.md` lists all of these, and `access` proves that the list is exact.
 - The program fetches an instruction that it has stored. The core has separate instruction and data memories at the same addresses, and Sail has one memory. For the same reason, both memories must start with the same contents.
 - `reset` returns. After two cycles of it, the statement starts again, with memory as it then is. A store can write before it retires. If reset comes between the two, its data stays in the memory or the peripheral although it never retired.
 
@@ -57,11 +57,11 @@ The `extstall_` derivatives set this parameter, so that an external tracer can s
 2. **`units`** proves that the real multiplier and divider return the results that Sail gives, and that the decompressor turns each 16-bit instruction into one with the same effect in Sail.
 3. **`sail`** proves that one step of the specification is one step of Sail.
 
-Each piece assumes something about the others. This table lists every such assumption and what proves it.
+Each piece assumes something about the others. This table lists these assumptions and what proves them. [What is not proved](../../README.md#what-is-not-proved) says for each joint whether a solver, a script or only a reader checks that the two sides say the same.
 
 | Piece | Relies on | Proved by |
 |---|---|---|
-| `core` | The register file, memories and divider timing behave like the models | `regfile_equiv.sv`, `mem_equiv.sv` and `div_equiv.sv` in `core` |
+| `core` | The register file, memories and divider timing behave like the models | `regfile_equiv.sv`, `mem_equiv.sv` and `div_equiv.sv` in `core`. `thm_regs`, `thm_romsize`, `thm_ramsize` and `thm_divsize` show that these proofs are about blocks of the size that the core uses |
 | `core` | The product, quotient and remainder of the captured operands, held until used | `units`: `step4_thm`, `step5_hold`, `mul_case.sv`, `thm_result` |
 | `units` | The captured operands are those of the instruction, and the division starts in reset | `core`: `thm_muldiv`, `thm_mulflush`, and the same reset |
 | `core`, `sail` | `decompress.sv`, which the specification uses too, is right | `units`: `decompress_equiv.sv` |
@@ -74,7 +74,7 @@ Each piece assumes something about the others. This table lists every such assum
 
 ### Gaps
 
-A search for something that one piece assumes and no other proves, and later a study with past bugs, found nine gaps between the pieces. All are closed:
+A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found ten gaps between the pieces. All are closed:
 
 - Arithmetic instructions that name x16–x31 had no link to Sail, because the link went through rv32e, which has only x1–x15. The `arith` part now compares them directly.
 - `step` ran no arithmetic, jump, M or FENCE instruction, so `minstret`, interrupts and the CSRs were argued on paper for them. It now runs all instructions, and `jump` and `arith` prove that these change no other state.
@@ -85,6 +85,7 @@ A search for something that one piece assumes and no other proves, and later a s
 - `units` used another Sail configuration than `sail`. Both now use the one in `config/rv32imc/act`.
 - `core` had to describe writes to `minstret` and `minstreth` as the RTL did them, and not as Sail does. The RTL now follows the ISA, and `core` and `sail` use the same rule.
 - `core` proves the RTL of its memories at one size, and nothing compared it with the size that the core asks for. So the proof passed with a data memory that was one word too short. `thm_ramsize` and `thm_romsize` now compare them.
+- The SystemVerilog that Sail exports can lose an exception, so a claim that Sail raises none could hold although it did. `common/sail_sv.py` now puts these exceptions back, and stops if one is still lost. It also repairs two wrong lengths of slices. And `decode` and the comparison of the compressed instructions did not say everywhere that Sail throws no exception. Now each comparison does.
 
 Two conditions have no machine-checked proof:
 

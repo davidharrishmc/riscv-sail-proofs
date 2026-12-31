@@ -13,6 +13,7 @@ in_* signals of sail_toplevel have no driver, so they are arbitrary too.
 """
 
 import pathlib
+import re
 import sys
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "common"))
@@ -21,6 +22,9 @@ from sail_sv import repair
 out = pathlib.Path(sys.argv[2])
 text = repair(pathlib.Path(sys.argv[1]).read_text())
 (out / "spec.sv").write_text(text)
+# rv32e.json gives memory at every address and PMP entries, which the core does not have.  No instruction here may read either.
+if re.search(r"(?i)pmpcfg|pmpaddr|pma_regions|pmpCheck|pmaCheck", text):
+    sys.exit("wrap.py: the export reads PMP entries or memory regions")
 start = text.index("\nmodule sail_toplevel(")
 top = text[start : text.index("endmodule", start)]
 

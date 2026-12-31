@@ -86,8 +86,7 @@ The values come from the proofs in `../units`, whose theorems are `step4_thm` an
 | `mhpmcounter3`–`6` | Count branches, jumps, returns and mispredictions when `mhpmevent` is not 0 | No events are configured |
 | WFI | Waits until an interrupt is pending | May also resume after a time limit |
 | `mstatus.TW` time limit | 2^16 cycles | 200 steps |
-| Peripheral accesses | UART takes bytes only; GPIO, PLIC, SPI and PWM take words only; addresses between devices fault | One region from 0x02000000 to 0x11FFFFFF takes every size, with two exceptions. Its CLINT (0x02000000–0x020BFFFF) takes only words, at 0x02000000, 0x02004000, 0x02004004, 0x0200BFF8 and 0x0200BFFC. Its interrupt generator (0x0C000000–0x0C00001F) takes only words, at 0x0C000000 and 0x0C000004, and no store that sets a reserved bit of the second |
-| Address 0x1000–0x1FFF | Access fault | Readable boot ROM |
+| Peripheral accesses | UART takes bytes only; GPIO, PLIC, SPI and PWM take words only, in the range of each device; the CLINT takes every size | A region for each device, with at least 4 KiB and every size, but only five words in the CLINT. An interrupt generator in the first 32 bytes of the PLIC. [The exact list](../sail/README.md#the-memory-map) |
 
 Bits 12:11 of `mstatus` keep their old value when an unsupported mode is written, in both.
 

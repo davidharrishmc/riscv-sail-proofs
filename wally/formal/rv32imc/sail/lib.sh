@@ -30,6 +30,11 @@ bitvector_update plain_vector_update bitvector_access plain_vector_access bitvec
 
 # unit <name> <property file>: one compilation unit, so that the property file can use Sail's types
 unit() {
+  # a comparison has to say what holds if Sail throws an exception
+  if grep -qs ' sail_have_exception;' "$out/$1/sail_state.svh" && ! grep -q sail_have_exception "$2"; then
+    echo "$2 does not mention sail_have_exception" >> "$out/$1/sail.log"
+    report 1 "sail $1 exceptions" "$out/$1/sail.log"
+  fi
   printf '`include "%s"\n' "$out/$1/spec.sv" "$2" > "$out/$1/unit.sv"
 }
 
