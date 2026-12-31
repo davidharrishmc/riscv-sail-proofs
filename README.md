@@ -6,7 +6,7 @@ Each proof has its own directory. Its README states exactly what is proved, what
 **Who made this.** The proofs, the scripts and the texts were written by an AI (Claude, from Anthropic) under the direction of a human.
 No outside expert has reviewed them yet. Please read them with that in mind.
 The solvers check the logic, but only a reader can check that the right thing was proved. Every README lists where to look.
-Repeating a proof needs no AI. [The role of AI](#the-role-of-ai) says more.
+Repeating a proof needs no AI. [The role of AI](#the-role-of-ai) says more, and [CONTRIBUTING.md](CONTRIBUTING.md) says which contributions are welcome.
 
 ## Cores (RTL)
 
@@ -33,6 +33,45 @@ The next figure shows the files and the tools. Large pages are source files, box
 
 You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. For CV32E40P and Wally `rv32e`, random programs that run on Sail's own simulator test the description and that translation.
 The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some steps have no certificate, and then two different solvers have to agree, except for four lemmas of Wally `rv32imc` that rest on one. The README of each core says which.
+
+### What a proof costs
+
+**Writing it is the hard part. Checking it is not.** An AI or a person has to find the description and the invariants, by trying, reading counterexamples and trying again.
+After that a check runs unattended, and gives the same answer each time. The next section has the numbers for each core.
+
+**Proof 1 is much faster to check than proof 2.** For CV32E40P it took 11 minutes, and proof 2 took 2 hours 8 minutes. There are three reasons:
+
+- *The two sides of proof 1 are alike.* The description is written for this proof, and the invariants tell the solver how each pipeline stage relates to it. The solver only has to check one clock cycle. The multiplier and the divider are proved on their own.
+- *The two sides of proof 2 are not.* Sail describes all of RISC-V in a general way, for example with loops over the bytes of an access. Its translation is large: the largest problem of proof 2 is a file of 71 MB, and that of proof 1 has 1.7 MB.
+- *Proof 2 has about 30 parts.* Each starts with its own translation of the Sail model, which is more than a third of the work, and most end with a certificate.
+
+The effort to write them was the other way round. Proof 1 needed most of the invariants and the failed attempts, because it has to explain the pipeline.
+
+**After a change of the RTL**, only proof 1 has to run again, because proof 2 never reads the RTL. (For Wally `rv32imc` it reads the decompressor, which the description uses too, and the configuration.) How much has to be rewritten depends on the change:
+
+| Change | What to do |
+|---|---|
+| Nothing that an invariant mentions, such as a cleanup or some changes of timing | run proof 1 again |
+| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then run proof 1 |
+| What a program can see, such as a new instruction or CSR | also extend the description, and run the parts of proof 2 that it affects |
+
+We have measured one case, and that change was small. Wally went from commit a203939b to 9d7f7c91: 25 lines added and 12 removed in 10 RTL files.
+A write to one half of a counter now replaces the increment, a new parameter turns off an input that stalls the core, and the time limit of WFI waits for one more condition.
+Carrying `rv32e` and `rv32imc` over took 43 minutes of work by an AI, short trial runs included, and 49,000 tokens of output. The complete checks then ran 6.5 hours without attention, with all planted bugs.
+
+Apart from the README files, 173 lines were added and 93 removed. No existing invariant of the pipeline had to be changed. We sorted the added lines by reading them:
+
+| Added lines | Why |
+|---|---|
+| about 15 | the claims and the description follow the new rule for the counters. Without this, proof 1 cannot pass |
+| 3 | planted bugs whose place in the RTL has changed |
+| the rest | not needed to pass: a second, weaker proof for the core with that input turned on, and new planted bugs |
+
+This does not show what a new pipeline stage or a new instruction would cost.
+
+**In continuous integration (CI)**, proof 1 of a small core is fast enough to run on each pull request that changes the RTL. Its largest part took 4 minutes for CV32E40P on a free GitHub runner.
+Proof 2 is needed only when the description, the options of the core, Sail or a tool changes, so it can run at night or before a release.
+But a red result does not always mean a bug: an invariant may only be out of date. Somebody has to be able to repair the proof, or the check should give a warning and not block the change.
 
 ### Running a check of a core
 
@@ -112,6 +151,34 @@ This section holds finished proofs, each made for one exact version of one core.
 | Faults on the bus | has checks for them | not covered |
 
 So riscv-formal is much easier to use on a new or changed core. A proof of a core here takes more work, and says more about one version of the RTL.
+
+## Cores in numbers
+
+### CV32E40P v1
+
+| | |
+|---|---|
+| Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
+| Proved configuration | RV32IMC, Zicsr, Zifencei, machine mode, interrupts, misaligned accesses; no FPU, no PULP extensions |
+| Size of the RTL | 15,600 lines in `rtl/`, with the parts that this configuration does not use |
+| Size of the proof | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
+| State in proof 1 | 4,500 bits, core and description together |
+| Time to write | about 14 hours with AI, starting from scripts of the Wally proofs; at least 0.6 million tokens of AI output |
+| Time to check | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
+| – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
+| – proof 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
+| – tests and audits | 3 min |
+| Largest process | 10.0 GB; 4.2 GB for the core in proof 1 |
+| Disk | 3.5 GB of output |
+| Steps | 218 passed, 43 of them also with a certificate |
+| Planted bugs in the RTL | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
+| Errors found in the RTL | none |
+
+Notable:
+
+- The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
+- The planted bug that was missed is in effect a harmless change of timing. Proof 1 passed with it without an edit.
+- The translation from Sail had errors that hid some exceptions. The first results of proof 2 were void because of that, and were run again after a repair.
 
 ## The role of AI
 
