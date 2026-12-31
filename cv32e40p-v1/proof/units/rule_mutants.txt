@@ -1,0 +1,11 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# name ||| file in ../core ||| the side that must notice: core, mul or div ||| occurrence/of ||| old ||| new
+mul_signs ||| mdu_rule.sv ||| mul ||| 1/1 ||| short_signed_i == {F3 == 3'd1, F3 != 3'd3} ||| 1'b1
+mul_acc ||| mdu_rule.sv ||| mul ||| 1/1 ||| op_c_i == (State == 3'd0 ? 32'd0 : Acc) ||| 1'b1
+mul_same ||| mdu_rule.sv ||| mul ||| 1/1 ||| ~Busy | (ValidQ & {F3, A, B} == {F3Q, AQ, BQ}) ||| 1'b1
+div_same ||| mdu_rule.sv ||| div ||| 1/1 ||| ~Busy | (ValidQ & {F3, A, B} == {F3Q, AQ, BQ}) ||| 1'b1
+div_op ||| mdu_rule.sv ||| div ||| 1/1 ||| {5'b01100, F3[1], ~F3[0]} ||| {5'b01100, operator_i[1], ~F3[0]}
+core_swap ||| mdu_rule.sv ||| core ||| 1/1 ||| operand_a_i == B & operand_b_i == A ||| operand_a_i == A & operand_b_i == B
+core_signs ||| mdu_rule.sv ||| core ||| 1/1 ||| {F3 == 3'd1, F3 != 3'd3} ||| {F3 != 3'd3, F3 == 3'd1}
+core_acc ||| mdu_rule.sv ||| core ||| 1/1 ||| multicycle_o ? result_o ||| multicycle_o ? A

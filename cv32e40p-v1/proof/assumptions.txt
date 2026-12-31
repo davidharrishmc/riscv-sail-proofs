@@ -4,12 +4,12 @@
 # so an assumption anywhere, the RTL included, fails the check if it is not here.
 # design ||| file ||| name ||| text ||| reason, and who proves it
 core ||| cv_refine.sv ||| Started ||| initial value 1'0 ||| History flag of the property file: marks the first cycle, where env_reset applies.
-core ||| cv_refine.sv ||| env_div ||| env_div: assume (dut.ex_stage_i.alu_i.alu_div_i.AnyResult == E.Val); ||| The same for the divider: units/div_equiv.sv under thm_divops.
+core ||| cv_refine.sv ||| env_div ||| env_div: assume (dut.ex_stage_i.alu_i.alu_div_i.AnyResult == E.Val); ||| The same for the divider: units/div_joint.sv under thm_divrule.
 core ||| cv_refine.sv ||| env_drsp ||| env_drsp: assume (DN != 2'd0); ||| OBI: a response comes at least one cycle after its grant, one for each grant, in order.
 core ||| cv_refine.sv ||| env_hart ||| env_hart: assume (hart_id_i == Hart); ||| The manual says that hart_id_i does not change. Without it mhartid has no value to compare.
 core ||| cv_refine.sv ||| env_ifetch ||| env_ifetch: assume (~(I0Hit & IsV(instr_rdata_i)) | I0Ok | Visible); ||| A fetch of the tracked word returns a value that the word has held since the grant. A fetch asks for the whole word: OBI ties be to 1111 on this port.
 core ||| cv_refine.sv ||| env_irsp ||| env_irsp: assume (IN != 2'd0); ||| OBI, the same for fetches.
-core ||| cv_refine.sv ||| env_mul ||| env_mul: assume (dut.ex_stage_i.mult_i.AnyResult == E.Val); ||| Joins the free result of the machine with that of the multiplier model. units/mul_equiv.sv proves what the RTL returns under thm_mulops and thm_mulacc.
+core ||| cv_refine.sv ||| env_mul ||| env_mul: assume (dut.ex_stage_i.mult_i.AnyResult == E.Val); ||| Joins the free result of the machine with that of the multiplier model. units/mul_joint.sv proves what the RTL returns under thm_mulrule.
 core ||| cv_refine.sv ||| env_rdata ||| env_rdata: assume (D0We | Lanes(data_rdata_i, D0Be) == Lanes(D0, D0Be)); ||| The data bus returns, in the byte lanes that be asked for, what the granted stores left in the tracked word, or the word that the machine took for another address. Other lanes, and the data of a store response, are free. The machine takes an arbitrary word, so this leaves out no run.
 core ||| cv_refine.sv ||| env_reset ||| env_reset: assume (~rst_ni); ||| The run starts in reset. The integrator must do this; nothing is claimed before it.
 mul ||| mul_equiv.sv ||| Started ||| initial value 1'0 ||| Marks that cycle.
@@ -17,6 +17,13 @@ mul ||| mul_equiv.sv ||| start_in_reset ||| start_in_reset: assume (~rst_n); |||
 div ||| div_equiv.sv ||| Started ||| initial value 1'0 ||| Marks that cycle.
 div ||| div_equiv.sv ||| start_in_reset ||| start_in_reset: assume (~rst_n); ||| The first cycle is in reset, as in core (env_reset, same reset net).
 div ||| div_long.sv ||| long.Active ||| initial value 1'0 ||| History flag of the property file: no division has started yet.
+muljoint ||| mul_equiv.sv ||| equiv.Started ||| initial value 1'0 ||| As in mul: marks that cycle.
+muljoint ||| mul_equiv.sv ||| equiv.start_in_reset ||| start_in_reset: assume (~rst_n); ||| As in mul.
+muljoint ||| mul_joint.sv ||| joint_rule ||| joint_rule: assume (Rule); ||| core: thm_mulrule, which asserts the same output of the same module (core/mdu_rule.sv).
+divjoint ||| div_equiv.sv ||| equiv.Started ||| initial value 1'0 ||| As in div: marks that cycle.
+divjoint ||| div_equiv.sv ||| equiv.start_in_reset ||| start_in_reset: assume (~rst_n); ||| As in div.
+divjoint ||| div_joint.sv ||| joint_rule ||| joint_rule: assume (Rule); ||| core: thm_divrule, which asserts the same output of the same module (core/mdu_rule.sv).
+divjoint ||| div_long.sv ||| equiv.long.Active ||| initial value 1'0 ||| As in div: no division has started yet.
 long ||| div_long.sv ||| Active ||| initial value 1'0 ||| History flag of the property file: no division has started yet.
 gate ||| - ||| $auto$clkNfflogic.cc:N:sample_control$$auto$rtlil.cc:N:Not$N#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
 gate ||| - ||| $auto$clkNfflogic.cc:N:sample_control$$auto$rtlil.cc:N:Not$N#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.

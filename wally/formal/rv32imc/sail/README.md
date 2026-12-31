@@ -35,7 +35,7 @@ Every check is combinational, so one solver query covers every instruction word,
 It prints PASS or FAIL for each proof and its covers, and CHECKED for a certificate that `cake_lpr` accepted, and exits 0 only if all pass.
 `ONLY="jump step"` runs some parts, and `MUTANTS=1` also checks that changes to the specification are caught, and that an export without the repair of lost exceptions or of the length of a slice is refused.
 
-Times on a shared 16-core machine (2026-12-26), one part at a time, with the certificates. `step` needs about 8 GB.
+Times on a shared 16-core machine (2026-12-26), one part at a time, with the certificates. `step` needs 12 GB, for the preparation of its certificate.
 
 | Part | Sail's export | Everything |
 |---|---|---|

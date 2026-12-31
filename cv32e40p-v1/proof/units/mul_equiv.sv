@@ -1,5 +1,5 @@
 // The RTL of cv32e40p_mult has the handshake of ../core/mult_model.sv for all inputs, and gives the product under the
-// conditions that ../core proves (thm_mulops, thm_mulacc).  mult_model is that model under another name.
+// conditions Kept and Good.  mul_joint.sv shows that ../core/mdu_rule.sv implies them.  mult_model is that model under another name.
 // Copyright (C) 2026 David_Harris@hmc.edu
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 

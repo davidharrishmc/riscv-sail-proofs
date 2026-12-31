@@ -1,6 +1,7 @@
 # An error of Sail's SystemVerilog export that this proof repairs
 
 This is an error of Sail 0.20.3, `sail --sv`, not of the core. It is also in the main branch of Sail at 7e51139a (2026-12-30).
+The [issue of Sail](https://github.com/rems-project/sail/issues/1913) has a patch that fixes this example.
 
 **Problem.** The generated module can lose an exception. The function `f` in `dut.sail` calls `may_throw`, which throws, and then `check` twice, which never throws but contains an `exit()`.
 The exception output of the module `f` is connected to a call of `check`, so nobody sees the exception of `may_throw`.

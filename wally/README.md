@@ -182,7 +182,7 @@ On a shared machine, with 4 jobs at the lowest priority, so the wall times say l
 | `rv32imc` | without | 338 | 1 h 53 min |
 | `rv32imc` | with | 338 | 4 h 8 min |
 
-`step` in `formal/rv32imc/sail` alone needs about 8 GB of memory. The output takes 0.6 GB for `rv32e` and 3.8 GB for `rv32imc`.
+`step` in `formal/rv32imc/sail` alone needs 12 GB of memory. The output takes 0.6 GB for `rv32e` and 3.8 GB for `rv32imc`.
 
 ## Planted bugs
 

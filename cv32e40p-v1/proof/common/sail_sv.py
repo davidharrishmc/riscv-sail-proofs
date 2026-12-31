@@ -22,8 +22,8 @@ repair(text) makes these changes.  Those that name an issue or a directory in bu
     proof would leave out the other states.  Only sail_have_exception stays a bit: Sail leaves it without a driver in a
     function that throws nothing, and means 0.
 
-join(text, used) then repairs what Sail loses where the paths of a function join, in the modules used.  No issue yet;
-../../bugs/sail-sv-lost-exception shows it, and sail2 still has it.  Sail connects the exception
+join(text, used) then repairs what Sail loses where the paths of a function join, in the modules used:
+https://github.com/rems-project/sail/issues/1913, open, with a patch.  ../../bugs/sail-sv-lost-exception shows it, and sail2 still has it.  Sail connects the exception
 output of some modules to an exception from the middle of the function, computes the others, and never reads them, so "no exception"
 could hold although Sail threw.  Each such module gets the OR of its own output and of every exception that nothing reads.  That can
 only report more exceptions than Sail throws, so a proof that there is none stays sound.  The same error can hit the other outputs:

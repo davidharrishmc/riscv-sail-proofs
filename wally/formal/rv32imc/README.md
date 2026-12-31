@@ -152,7 +152,7 @@ The proofs in `units` and `sail` found no further problem.
 
 Run `bin/formal-wally rv32imc --tools <prefix>`, as described in `../README.md`.
 It starts from nothing, runs `core`, `units` and `sail`, and succeeds only if every step in `steps.txt` passes.
-The run took about 2 hours with 4 jobs on a busy machine, and `step` in `sail` alone needs about 8 GB of memory.
+The run took about 2 hours with 4 jobs on a busy machine, and `step` in `sail` alone needs 12 GB of memory.
 `MUTANTS=1 bin/formal-wally rv32imc` also checks that broken RTL and broken specifications are caught, and takes longer: all of it took about 4 hours with 4 jobs on the same machine.
 Each directory also has its own `check.sh` and a README with the details.
 

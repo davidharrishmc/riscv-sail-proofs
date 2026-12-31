@@ -17,7 +17,7 @@ for f in include/cv32e40p_apu_core_pkg include/cv32e40p_fpu_pkg include/cv32e40p
   cv32e40p_obi_interface cv32e40p_prefetch_controller cv32e40p_sleep_unit cv32e40p_core; do files="$files $rtl/$f.sv"; done
 cat > "$out/build1.ys" <<YS
 plugin -i slang
-read_slang --allow-genblk-reference --top cv_refine -I $rtl/include -I $here $files $here/any.sv $here/clock_gate_box.sv $here/mult_model.sv $here/div_model.sv $DEFS $here/cv_priv.sv $here/cv_spec.sv $here/cv_refine.sv
+read_slang --allow-genblk-reference --top cv_refine -I $rtl/include -I $here $files $here/any.sv $here/clock_gate_box.sv $here/mult_model.sv $here/div_model.sv $here/mdu_rule.sv $DEFS $here/cv_priv.sv $here/cv_spec.sv $here/cv_refine.sv
 hierarchy -check -top cv_refine
 proc -noopt
 json -o $out/ties.json cv_refine

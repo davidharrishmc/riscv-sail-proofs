@@ -161,11 +161,12 @@ cd wally
 bin/formal-wally rv32e rv32imc --tools ~/riscv-sail-tools -j 4
 ```
 
-This runs the two complete checks with 4 jobs, takes hours, and needs a process of 8 GB. [wally/README.md](wally/README.md) has a first try too.
+This runs the two complete checks with 4 jobs and takes hours. One step needs 12 GB of memory. [wally/README.md](wally/README.md) has a first try too.
 
-The reported results come from x86-64 Linux. ARM Linux and macOS are new: the first try of CV32E40P passes on both, and the complete check has not finished on them yet. Nothing of Wally has run on them.
+The reported times come from a server with x86-64 Linux. The complete check of CV32E40P has also passed on free GitHub runners with 16 GB, from a clean copy and with 1 job: in 2 h 37 min on x86-64 Linux, and in 2 h 15 min on ARM Linux.
+On macOS only its first try has run, and it passes. The runners with a Mac have too little memory for the complete check.
 The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on x86-64 and ARM Linux, when someone starts it by hand.
-[check-wally](.github/workflows/check-wally.yml) does the same for Wally on the two kinds of Linux. It has not run yet.
+[check-wally](.github/workflows/check-wally.yml) does the same for Wally on the two kinds of Linux. It has not run yet, so nothing of Wally has run on ARM or macOS.
 
 `install-tools.sh` installs the tools for the proofs of cores, in fixed versions. Except for Verilator, they are the ones that the proofs used:
 

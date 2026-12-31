@@ -36,6 +36,11 @@ ladder mul low_same:lemma ring_expand:lemma width_:lemma shift_out:lemma split1_
   step1_:bitwuzla,cert step2_:bitwuzla,cert step3_:uf_bitwuzla,uf_yices prod_lh:bitwuzla,z3 step4_:uf_bitwuzla,uf_yices step5_:uf_bitwuzla,uf_yices \
   step6_:uf_bitwuzla,uf_yices step7_:uf_bitwuzla,uf_yices step8_:uf_bitwuzla,uf_yices
 covers mul 8
+echo "== Multiplier under the rule that the core proves"
+INLINED="equiv=mul_equiv" build muljoint mul_joint "" "$rtl/cv32e40p_mult.sv" "$out/mult_model.sv" "$any" "$here/../core/mdu_rule.sv" "$here/mul_lemmas.sv" "$here/mul_ring.sv" "$here/mul_product.sv" "$here/mdu_lemmas.sv" "$here/mdu_result.sv" "$here/mul_equiv.sv" "$here/mul_joint.sv"
+ladder muljoint low_same:lemma ring_expand:lemma width_:lemma shift_out:lemma split1_:lemma split2_:lemma split3_:lemma split4_:lemma \
+  step1_:lemma step2_:lemma step3_:lemma prod_lh:lemma step4_:lemma step5_:lemma step6_:lemma step7_:lemma step8_:lemma joint1_:bitwuzla,cert joint2_:uf_bitwuzla,uf_yices
+covers muljoint 8
 fi
 if [ "${ONLY:-div}" = div ]; then
 echo "== Divider"
@@ -50,5 +55,10 @@ INLINED="dut=cv32e40p_alu model=alu_with_model" build div div_equiv "" "$rtl/cv3
   "$any" "$here/mul_ring.sv" "$here/mul_product.sv" "$here/div_unique.sv" "$here/mdu_result.sv" "$here/div_long.sv" "$here/div_equiv.sv"
 ladder div long0_:bitwuzla,cert step1_:bitwuzla,cert step2_:bitwuzla,cert step3_:bitwuzla,cert step4_:bitwuzla,cert long9_:lemma step5_:uf_bitwuzla,uf_yices
 covers div 45
+echo "== Divider under the rule that the core proves"
+INLINED="equiv=div_equiv" build divjoint div_joint "" "$rtl/cv32e40p_popcnt.sv" "$rtl/cv32e40p_ff_one.sv" "$rtl/cv32e40p_alu_div.sv" "$rtl/cv32e40p_alu.sv" "$out/div_model.sv" "$out/alu_with_model.sv" \
+  "$any" "$here/../core/mdu_rule.sv" "$here/mul_ring.sv" "$here/mul_product.sv" "$here/div_unique.sv" "$here/mdu_result.sv" "$here/div_long.sv" "$here/div_equiv.sv" "$here/div_joint.sv"
+ladder divjoint long0_:bitwuzla,cert step1_:lemma step2_:lemma step3_:lemma step4_:lemma long9_:lemma step5_:lemma joint1_:bitwuzla,cert joint2_:uf_bitwuzla,uf_yices
+covers divjoint 45
 fi
 exit $failed
