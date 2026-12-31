@@ -48,6 +48,8 @@ jobs:
           $TIME cv32e40p-v1/proof/core/check.sh ~/out/core 2>&1 | tee ~/out/core.log
           $TIME cv32e40p-v1/proof/units/gate.sh ~/out/gate 2>&1 | tee ~/out/gate.log
           $TIME cv32e40p-v1/proof/sail/samples.sh ~/out/samples 2>&1 | tee ~/out/samples.log
+          # one small part that needs Sail's translation to SystemVerilog
+          ONLY=jump $TIME cv32e40p-v1/proof/sail/check.sh ~/tools/sail-riscv/model ~/out/sail 1 2>&1 | tee ~/out/sail.log
       # one job at a time, because the largest process needs 10 GB; the limit leaves time to save the logs
       - name: Complete check
         if: inputs.part == 'complete'

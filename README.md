@@ -50,8 +50,8 @@ cd cv32e40p-v1
 The last line runs the complete check with 2 jobs. It takes hours and needs a process of 10 GB.
 [cv32e40p-v1/README.md](cv32e40p-v1/README.md) has a short first try that takes minutes.
 
-The reported results come from x86-64. ARM is new, and the complete check has not finished on it yet.
-The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try or the complete check on both kinds of machine, when someone starts it by hand.
+The reported results come from x86-64 Linux. ARM Linux and macOS are new: the first try passes on both, and the complete check has not finished on them yet.
+The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on x86-64 and ARM Linux, when someone starts it by hand.
 
 `install-tools.sh` installs the tools for the proofs of cores, in fixed versions. Except for Verilator, they are the ones that the proof used:
 
