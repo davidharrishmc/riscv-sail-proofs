@@ -3,7 +3,8 @@
 """Check that the SystemVerilog that Sail generates loses no result.  It changes nothing, and stops at text that it does not know.
 
 Usage: sail_versions.py [--top <module>] <spec.sv>...      (the top is sail_toplevel if not given)
-From Python: faults(text, top) gives a list of lines, empty if nothing is lost.
+From Python: faults(text, top) gives a list of lines, empty if nothing is lost, and the number of modules in use.
+The lost exceptions are https://github.com/rems-project/sail/issues/1913.
 
 Sail writes every function as a module in single-assignment form.  The versions of one variable have the names v_0, v_1, v_2 and so on, and where paths join,
 a new version takes its value from older ones.  So in each module that the top uses:
@@ -100,7 +101,7 @@ def given_by(expression):
 
 
 def port_name(port):
-    found = re.fullmatch(rf"(?:input|output|inout)\b.*?\b({NAME})\s*(?:\[[^\]]*\]\s*)*", port.strip(), re.S)
+    found = re.fullmatch(rf"(?:input|output|inout)\b.*?\b({NAME})\s*(?:\[[^\]]*\]\s*)*", port.strip(), re.DOTALL)
     if not found or port.strip().startswith("inout"):
         raise Unknown(f"port {port.strip()[:120]}")
     return found[1]
@@ -170,7 +171,7 @@ class Module:
 
 
 def read(text):
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", "", text)
     text = re.sub(r'"[^"\n]*"', '""', text)
     text = re.sub(r"\(\*[^)]*\*\)", "", text)
@@ -223,7 +224,7 @@ def module_faults(m, is_top):
         outputs.append(EXCEPTION)
     given = {left for left, _ in m.assigns} | {a for _, args in m.calls for a, output in args if output}
     if odd := {a for a in given if a and not re.fullmatch(rf"{NAME}((\.\w+)|(\[[^\]]*\]))*", a)}:
-        raise Unknown(f"{m.name}: a call gives a result to {sorted(odd)[0][:60]}")
+        raise Unknown(f"{m.name}: a call gives a result to {min(odd)[:60]}")
     # what each exception takes as a value, and which ones can be 1 by themselves
     takes = {}
     source = {a for _, args in m.calls for a, output in args if output and is_exception(a)}

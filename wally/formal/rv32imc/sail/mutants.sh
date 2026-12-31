@@ -18,6 +18,27 @@ export_exception|access|exception|loses a result: .*LOST
 export_length|arith|length|a slice has the length 128
 export_width|access|width|slice update has the wrong width
 LIST
+# Then sail_laws.py.  Without that repair, and with the check of the text off, the solver has to find a vector with a bit beyond its length
+name=law_width part=access
+if { [ "$MUTANTS" = 1 ] || [[ " $MUTANTS " == *" $name "* ]]; } && [ -f "$out/$part/wallyspec.sv" ]; then
+  dir=$out/mutants/$name
+  rm -rf "$dir" "$out/m_$name"; mkdir -p "$dir/$part"
+  ln -s "$(sail --dir)/lib/sv" "$dir/lib"
+  python3 -c 'import runpy, sys
+sys.path.append(sys.argv[1])
+import sail_sv
+repair = sail_sv.repair
+sail_sv.check = lambda text: None
+sail_sv.repair = lambda text: repair(text, leave="width")
+sys.argv = sys.argv[2:]
+runpy.run_path(sys.argv[0], run_name="__main__")' "$here/../../common" "$here/wrap.py" "$out/$part/wallyspec.sv" "$dir/$part" "$dir/lib" > "$dir/log" 2>&1 &&
+    printf '`include "%s"\n' "$dir/$part/spec.sv" "$here/${part}_equiv.sv" > "$dir/$part/unit.sv"
+  (cd "$here" && OUT=$dir sby -f -d "$out/m_$name" sail.sby $part) > "$out/m_$name.txt" 2>&1 < /dev/null
+  broken=$(grep -o 'Assert failed in .*' "$out/m_$name/logfile.txt" | grep -o 'law_[a-z]*_[0-9]*' | sort -u | tr '\n' ' ')
+  if ! grep -qs '^PASS 0 ' "$out/sby_$part/status"; then echo "FAIL mutant $name: the unchanged proof of $part has not passed"; failed=1
+  elif [ -n "$broken" ]; then echo "CAUGHT mutant $name in $part: $broken"
+  else echo "FAIL mutant $name is not caught: see $out/m_$name/logfile.txt"; failed=1; fi
+fi
 while IFS='|' read -r name part file expr; do
   [ "$MUTANTS" = 1 ] || [[ " $MUTANTS " == *" $name "* ]] || continue
   [ -f "$out/$part/spec.sv" ] || { echo "SKIP mutant $name: there is no export for $part"; continue; }

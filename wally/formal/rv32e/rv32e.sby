@@ -85,6 +85,7 @@ clk2fflogic
 {finish}""")
 elif part in ("sail", "samples"):
     name = rest.partition("_")[0]
+    dir = f"{out}/sail/{name}"
     top, files = ("sail_equiv", f'-G CLASS="{name}" {here}/rv32e_spec.sv') if part == "sail" else ("samples_equiv", "")
     # setundef comes before any opt, so that every reader of an undriven in_* signal sees the same arbitrary value
     output(f"""read_slang --top {top} -I {out}/sail/{name} -I {lib} {out}/sail/{name}/spec.sv {out}/sail/{name}/wrap.sv {files} {here}/sail/{top}.sv
@@ -93,7 +94,8 @@ proc
 flatten
 select -assert-none t:*dlatch* t:*ff*
 {tidy}chformal -lower
-{finish}""")
+{finish}
+script {dir}/laws.ys""")
 elif part in ("enabled", "decode"):
     dir = f"{out}/decode/{part}"
     tops = open(dir + "/tops").read().strip() if os.path.exists(dir + "/tops") else ""
@@ -113,5 +115,6 @@ select -assert-none t:$*dlatch* t:$*ff*
 flatten
 opt_clean -purge
 chformal -lower
-{finish}""")
+{finish}
+script {dir}/laws.ys""")
 --pycode-end--

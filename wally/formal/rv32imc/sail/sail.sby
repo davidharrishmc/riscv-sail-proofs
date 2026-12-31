@@ -54,8 +54,8 @@ elif part:
         files = [f"{spec}/rv32imc_priv.sv"]
     elif part == "enabled":
         files = []
-    # in arith the results of these cells become arbitrary, which only makes the proof harder
-    free = "delete */t:$mul */t:$div */t:$mod\n" if part == "arith" else ""
+    # in arith the results of these cells become arbitrary, which only makes the proof harder.  opt_expr first computes 2 * l, a length
+    free = f"opt_expr\ndelete */t:$mul */t:$div */t:$mod\n{tidy}" if part == "arith" else ""
     # wrap.py explains __box.  setundef comes before any opt, so that every reader of an undriven in_* signal sees the same arbitrary value.
     # opt runs on each module once, before the copies.  It can leave undefined bits, which write_smt2 would read as 0; make them arbitrary too.
     # An input that is added to rv32imc_priv or rv32imc_spec must not stay unconnected.
@@ -68,11 +68,12 @@ read_rtlil modules.il
 hierarchy -check -top {part}_equiv
 proc
 select -assert-none t:$*dlatch* t:$*ff*
-{free}{tidy}opt -full
+{tidy}{free}opt -full
 flatten
 opt_clean -purge
 chformal -lower
 opt -full
 {tidy}opt_clean
-check -assert""")
+check -assert
+script {dir}/laws.ys""")
 --pycode-end--

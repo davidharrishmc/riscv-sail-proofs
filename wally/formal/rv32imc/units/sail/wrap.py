@@ -22,7 +22,7 @@ import re
 import sys
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "common"))
-from sail_sv import repair
+from sail_sv import claims, repair
 
 out = pathlib.Path(sys.argv[2])
 text = repair(pathlib.Path(sys.argv[1]).read_text(), (pathlib.Path(__file__).resolve().parent / "sdiv.svh").read_text())
@@ -40,7 +40,7 @@ top = re.sub(r"(?m)^    \S.*? in_\w+;\n", "", top)
 top = re.sub(r"(?m)^    sail_setup_reg_\w+ \w+\(in_\w+\);\n", "", top)
 ports = "".join(f"    input {kind} in_{name},\n" for kind, name in states)
 top = top.replace("module sail_toplevel(\n", "module sail_toplevel(\n" + ports, 1)
-text = text[:start] + top + text[end:]
+text = claims(text[:start] + top + text[end:], out)
 
 kinds = {name: kind for kind, name in states}
 args = re.findall(r"input (.*) (arg\d+)", top)

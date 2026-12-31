@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "common"))
-from sail_sv import repair
+from sail_sv import claims, repair
 
 out = pathlib.Path(sys.argv[2])
 text = repair(pathlib.Path(sys.argv[1]).read_text())
@@ -82,6 +82,9 @@ top = re.sub(STATE, lambda m: m.group(0) if m.group(1) == "sail_memory_writes" e
 ports = "".join(f",\n    output {kind} {name}{size}" for kind, name, size in state)
 top = top.replace("\n);", ports + "\n);", 1)
 text = text[:start] + top + text[end:]
+
+# The constants above must not have claims, because they are computed without a proof
+text = claims(text, out)
 
 # An instance of module m is an instance of the empty module m__box, which build in lib.sh connects to m after Yosys has read every module.
 INSTANCE = r"(?m)^( +)(\w+)( inst_\w+\()"

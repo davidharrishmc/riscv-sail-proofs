@@ -49,6 +49,7 @@ setundef -undriven -anyseq
 setundef -anyseq
 opt_clean
 check -assert
+script $dir/laws.ys
 write_rtlil $dir/design.il
 dffunmap
 write_smt2 -wires $dir/design.smt2

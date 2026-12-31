@@ -22,19 +22,22 @@ repair(text) makes these changes, and those of join below.  Those that name an i
     proof would leave out the other states.  Only sail_have_exception stays a bit: Sail leaves it without a driver in a
     function that throws nothing, and means 0.
 
-join(text) then repairs what Sail loses where the paths of a function join, in the modules that sail_toplevel uses.  No issue yet;
-../../../cv32e40p-v1/bugs/sail-sv-lost-exception shows it, and sail2 still has it.  Sail connects the exception
+join(text) then repairs what Sail loses where the paths of a function join, in the modules that sail_toplevel uses.
+https://github.com/rems-project/sail/issues/1913, open, and ../../../cv32e40p-v1/bugs/sail-sv-lost-exception shows it.  Sail connects the exception
 output of some modules to an exception from the middle of the function, computes the others, and never reads them, so "no exception"
 could hold although Sail threw.  Each such module gets the OR of its own output and of every exception that nothing reads.  That can
 only report more exceptions than Sail throws, so a proof that there is none stays sound.  The same error can hit the other outputs:
 there the output becomes the version that the module assigns last, the one after all paths have joined.
 repair ends with check(text), which stops if the text still has one of these errors.  sail_versions.py looks for the lost results.  It follows
-the values in another way than join does, and stops at text that it does not know.
+the values in another way than join does, and stops at text that it does not know.  check also stops if the text catches an
+exception: in y = g(y), Sail 0.20.3 changes y even if g throws, which code after a catch could see.
 """
 
+import pathlib
 import re
 import sys
 
+import sail_laws
 import sail_versions
 
 # A sail_bits is a bitvector with its width
@@ -97,6 +100,25 @@ def repair(text: str, helpers: str = "", leave: str = "") -> str:
     return text.replace(include, include + HELPERS + helpers)
 
 
+def claims(text: str, out: pathlib.Path) -> str:
+    """Add the claims of sail_laws.py about the lengths of vectors.  Call it after repair and before the instances get other names.
+
+    out/laws.ys is a Yosys script that stops if one of those in the modules that sail_toplevel uses is not in the design.  A claim that
+    Yosys lost would otherwise look like a proved one.
+    """
+    text, counts = sail_laws.add(text)
+    bodies = dict(re.findall(r"(?ms)^module (\w+)(.*?)^endmodule", text))
+    used, todo = set(), ["sail_toplevel"]
+    while todo:
+        found = set(re.findall(r"(?m)^ +(\w+) (?:#\([^;]*?\) )?\w+\(", bodies[todo.pop()])) & set(bodies)
+        todo += found - used
+        used |= found
+    names = [name for module in sorted(used) for name in re.findall(r"always_comb (law_\w+):", bodies[module])]
+    (out / "laws.ys").write_text("".join(f"select -assert-min 1 t:$assert n:*.{name} %i\n" for name in names))
+    print(f"sail_laws.py: {counts}, {len(names)} claims in the modules that are used")
+    return text
+
+
 def check(text: str) -> None:
     """Stop if an error that repair has to remove is still there, so that no proof can run without the repair."""
     if re.search(r"'\{(?!\w+\.sb_size, )[^;\n]*?, \(\w+\.sb_bits & \(~[^;\n]* \| ", text):
@@ -107,6 +129,9 @@ def check(text: str) -> None:
         found, _ = sail_versions.faults(text)
     except sail_versions.Unknown as unknown:
         sys.exit(f"sail_sv.py: sail_versions.py does not know the text {unknown}")
+    # A catch clears the flag, or reads which exception it was in optimized text
+    if re.search(r"\bsail_have_exception_[1-9]\d* = 1'[hb]0;|\bsail_current_exception_\d+\.tag\b", text):
+        sys.exit("sail_sv.py: the export catches an exception")
     # KIND is about which exception it is.  No claim reads that
     if serious := [line for line in found if not line.startswith("KIND")]:
         sys.exit("sail_sv.py: the export loses a result: " + "; ".join(serious))

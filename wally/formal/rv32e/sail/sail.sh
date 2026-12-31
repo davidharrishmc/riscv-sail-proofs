@@ -11,6 +11,7 @@ jobs=${3:-10}
 here=$(cd "$(dirname "$0")" && pwd)
 export out model here
 
+# With optimized text, sail_laws.py could not tell which path a statement is on
 export_class() {
   set -euo pipefail
   local class=$1 dir=$out/$1
@@ -18,7 +19,7 @@ export_class() {
   python3 "$here/extract.py" "$model" "$dir/model" "$class"
   (cd "$dir/model" && sail --no-warn --strict-var --memo-z3-path "$dir/z3" --config "$here/rv32e.json" \
     --sv --sv-comb --sv-inregs --sv-outregs --sv-no-strings --sv-nomem --sv-no-write-flush \
-    --sv-global-prefix sail_globals --sv-toplevel wally_step --Oconstant-fold \
+    --sv-global-prefix sail_globals --sv-toplevel wally_step --Oconstant-fold --sv-disable-optimizations \
     --sv-output-dir "$dir" -o wallyspec $(cat wally.files)) > "$dir/sail.log" 2>&1
   python3 "$here/wrap.py" "$dir/wallyspec.sv" "$dir"
   cp "$out/samples/$class.svh" "$dir/samples.svh"

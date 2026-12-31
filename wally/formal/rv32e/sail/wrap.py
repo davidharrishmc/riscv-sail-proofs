@@ -18,12 +18,12 @@ import re
 import sys
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "common"))
-from sail_sv import repair
+from sail_sv import claims, repair
 
 out = pathlib.Path(sys.argv[2])
 # Without this, a register such as menvcfg would have Sail's initial value, and the proof would leave out all others
 text = re.sub(r"(?m)^ +sail_setup_reg_\w+ reg_init_\d+\(in_\w+\);\n", "", pathlib.Path(sys.argv[1]).read_text())
-text = repair(text)
+text = claims(repair(text), out)
 (out / "spec.sv").write_text(text)
 # rv32e.json gives memory at every address and PMP entries, which the core does not have.  No instruction here may read either.
 if re.search(r"(?i)pmpcfg|pmpaddr|pma_regions|pmpCheck|pmaCheck", text):
