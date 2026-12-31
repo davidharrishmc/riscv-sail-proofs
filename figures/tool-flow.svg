@@ -40,8 +40,8 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <rect class="t" x="130" y="450" width="320" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">Proof 1: over time</text>
 <rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">Proof 2: one step, for each part of the ISA</text>
 <path class="l" d="M248 504V551" marker-end="url(#a)"/>
-<path class="l" d="M730 504C730 532 265 515 265 552" marker-end="url(#a)"/>
-<path class="l" d="M340 504C340 532 786 515 786 551" marker-end="url(#a)"/>
+<path class="l" d="M730 504V508Q730 516 722 516H273Q265 516 265 524V551" marker-end="url(#a)"/>
+<path class="l" d="M340 504V520Q340 528 348 528H778Q786 528 786 536V551" marker-end="url(#a)"/>
 <path class="l" d="M803 504V552" marker-end="url(#a)"/>
 <path class="p" d="M243 552H260L269 561V586H243Z"/><path class="f" d="M260 552V561H269Z"/><text x="278" y="567" class="m">refine.il, design.il</text><text x="278" y="584" class="s">RTLIL</text>
 <path class="p" d="M781 552H798L807 561V586H781Z"/><path class="f" d="M798 552V561H807Z"/><text x="816" y="567" class="m">refine.smt2, design.smt2</text><text x="816" y="584" class="s">SMT-LIB</text>
