@@ -6,7 +6,7 @@
 # a memory has read once; the divider has been reset
 \.model\.(Read|Known) = 1'0$
 # mdu_operands.sv: no result yet
-\.operands\.(Cleared = 1'1|Ready = 1'0)$
+\.operands\.((Cleared|Flushed) = 1'1|Ready = 1'0)$
 # the first cycle, in which give_values.py gives the start values of a model
 \.model\.\w+\.isfirst\d+ = 1'1$
 # the clock of phases.py is high in the first step

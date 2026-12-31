@@ -290,7 +290,7 @@ project = project.replace(jalr, "extensions/I/base_insts.sail" + (", extensions/
 (out / "riscv.sail_project").write_text(project)
 (out / "wally").mkdir()
 for name in ("data.sail", "step.sail", "top.sail", "jump.sail", "arith.sail", "memory.sail", "access.sail", "enabled.sail"):
-    shutil.copy(here / name, out / "wally" / name)
+    shutil.copyfile(here / name, out / "wally" / name)
 
 # currentlyEnabled clauses of the instruction modules that are left out
 left_out = re.compile(r"extensions/(A/z|B/|K/z|FD/z|FD/[fd]ext_insts|H/|M/|vector_crypto/|bfloat16/|Zvabd/|Zawrs/|Zicbo[mpz]/|Zibi/|Zicond/|Zif|Zihint|Zilx/|Svinval/|C/zcb|cfi/zicfiss_insts)|mops/")
