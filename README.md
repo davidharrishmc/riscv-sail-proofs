@@ -59,7 +59,7 @@ A proof that passes could still be too weak, for example because of an assumptio
 
 - **Planted bugs** are errors that we make on purpose.
 - **Past bugs** are real errors from the history of the core. We take their fix out again.
-- **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core.
+- **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core. The test with past bugs is meant to be blind.
 
 The README of each core sums up these tests, with the bugs that were missed.
 
