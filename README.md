@@ -45,13 +45,14 @@ After that a check runs unattended, and gives the same answer each time. The nex
 
 The effort to write them was the other way round. Proof 1 needed most of the invariants and the failed attempts, because it has to explain the pipeline.
 
-**After a change of the RTL**, only proof 1 has to run again, because proof 2 never reads the RTL. How much has to be rewritten depends on the change:
+**After a change of the RTL**, proof 1 always has to run again. Proof 2 never reads the RTL, so it has to run again only if the one-step description changes.
+The description says what each instruction does, and nothing about the pipeline. So it changes only if a program can see the difference, or if the core makes other bus transfers:
 
 | Change | What to do |
 |---|---|
 | Nothing that an invariant mentions, such as a cleanup or some changes of timing | run proof 1 again |
-| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then run proof 1 |
-| What a program can see, such as a new instruction or CSR | also extend the description, and run the parts of proof 2 that it affects |
+| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then run proof 1. The description stays the same |
+| What a program can see, such as a new instruction or CSR | also change the description, and prove it against Sail again: the parts of proof 2 that it affects while working, and all of proof 2 for the final result |
 
 We have not yet measured the effort of such repairs on real changes of a core.
 
