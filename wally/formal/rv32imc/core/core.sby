@@ -126,7 +126,7 @@ elif task.startswith("mem") and task != "mem_bitwuzla":
     output("read_rtlil " + os.path.abspath(os.environ.get("OUT", "../work/core")) + "/sby_mem_bitwuzla/model/design_prep.il")
 elif task == "mem_bitwuzla":                      # the RTL memories behave as rom_model.sv and ram_model.sv allow
     # the contents are arbitrary, not the zeros that SystemVerilog gives a bit array, so $meminit goes
-    output(f"""read_slang --top mem_equiv {include} {src}/generic/mem/rom1p1r.sv {src}/generic/mem/ram1p1rwbe.sv {src}/generic/flop/flopen.sv {here}/mem_equiv.sv
+    output(f"""read_slang --top mem_equiv {include} {src}/generic/mem/rom1p1r.sv {src}/generic/mem/ram1p1rwbe.sv {src}/generic/flop/flopen.sv {here}/mem_sizes.sv {here}/mem_equiv.sv
 hierarchy -top mem_equiv
 proc
 flatten
@@ -147,7 +147,7 @@ elif task:
     # models replace these files, and the memories named after their size are macros
     replaced = ("/cvw.sv", "/ieu/regfile.sv", "/mdu/mul.sv", "/mdu/div.sv", "/rom1p1r.sv", "/ram1p1rwbe.sv")
     unused = lambda f: f.endswith(replaced) or "/rvvi/" in f or "/generic/mem/" in f and "x" in os.path.basename(f).partition("_")[2]
-    models = [f"{rv32e}/regfile_model.sv", f"{rv32e}/regfile_shim.sv"] + [f"{here}/{m}.sv" for m in ("any", "rom_model", "ram_model", "mul_model", "div_model")]
+    models = [f"{rv32e}/regfile_model.sv", f"{rv32e}/regfile_shim.sv"] + [f"{here}/{m}.sv" for m in ("any", "mem_sizes", "rom_model", "ram_model", "mul_model", "div_model")]
     kind, _, group = task.partition("_")
     # GUIDE of rv32imc_refine.sv narrows the runs
     guide = {"guided": 1, "user": 2}.get(kind) or {"STRICT_INT": 10, "core_theorem": os.environ.get("GUIDE")}.get(task)

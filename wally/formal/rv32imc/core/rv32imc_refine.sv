@@ -276,6 +276,8 @@ module rv32imc_refine (
   assign MulOpsM = dut.mdu.mdu.mul.A == Rs1M & dut.mdu.mdu.mul.B == Rs2M & dut.mdu.mdu.mul.F == MulDivOpM;
   assign DivOpsM = dut.mdu.mdu.div.div.A == Rs1M & dut.mdu.mdu.div.div.B == Rs2M & dut.mdu.mdu.div.div.Signed == ~MulDivOpM[0] &
                    dut.mdu.mdu.div.div.Finished;
+  // ../units proves the divider with the parameters of config.vh
+  always_comb thm_divsize: assert (dut.mdu.mdu.div.div.P.XLEN == P.XLEN & dut.mdu.mdu.div.div.P.IDIV_BITSPERCYCLE == P.IDIV_BITSPERCYCLE);
 
   logic OKE, OKD, SeqD;            // everything older than E, D is defined and does not redirect the program; D and F are on the correct path
   assign OKE  = ~Undefined & (~ValidM | (~TrapM & ~RetM));

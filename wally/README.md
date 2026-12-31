@@ -123,12 +123,32 @@ On a shared machine, with 4 jobs at the lowest priority, so the wall times say l
 
 ## Planted bugs
 
-With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in one place at a time, and check that this is noticed.
+With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in one place at a time, and check that this is noticed. This tests the scripts and the claims. No part of the proof rests on it.
 "From reset" means that a claim fails in a run that begins with reset, so the bug is real. "Induction" means that only a step of the proof fails.
 
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|
 | RTL of the `rv32e` core | 11 | 10 | 0 | 1: an added assumption, which the comparison with the list finds |
-| RTL of the `rv32imc` core | 41 | 37 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
+| RTL of the `rv32imc` core | 44 | 40 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
 | Specification of `rv32imc` | 31 | | | 31: the comparison with Sail fails |
+
+## Past bugs
+
+Real bugs of Wally that were fixed between 2024-12-29 and 2026-12-29 were put back into the RTL one at a time, and the proofs were run again. A separate AI agent did this. It wrote down its predictions before the runs.
+
+**This was not a blind test.** The proofs were written after these fixes, by an AI that could read the history of the project. It ran on the version of the proofs before the last changes, on cvw commit a59fb564b, and was not repeated.
+
+Most of the 107 bugs in the study are in parts that these two configurations do not have, such as caches, virtual memory and floating point. They say nothing about these proofs.
+
+| | Bugs that concern it | Caught from reset | Only a helper invariant fails | Not caught |
+|---|---|---|---|---|
+| `rv32imc` | 8 | 4 | 1 | 3 |
+| `rv32e` | 2, both also in `rv32imc` | 0 | 1 | 1 |
+
+- **Caught from reset.** Two bugs in illegal instructions and counters that do not exist, one in `mstatus.MPP`, and one in the divider, which was also in the list of planted bugs.
+- **Only a helper invariant fails.** Bit 0 of a jump target was not cleared in one place. A later multiplexer clears it, so no program sees it.
+- **Not caught, and harmless.** A fetch buffer had no reset, and bits of `mstatus` for absent modes were writable. Neither can change what a program does in these configurations.
+- **Not caught, because the proof had a gap.** The local memories of `rv32imc` were one word too short, and a program that uses the last word can see this. The proof replaces the memories by models, and proves the RTL of the memories separately, at one size. Nothing compared that size with the one that the core asks for. The gap is closed now: the models fail with any other size. The data memory with one word less is one of the planted bugs above (`dtim_short`). The proof before this change passes with it, and the proof here fails from reset.
+
+These numbers are too small for a detection rate. For `rv32e`, a small blind test with other past bugs was made as well. Its summary is not here yet.

@@ -74,7 +74,7 @@ Each piece assumes something about the others. This table lists every such assum
 
 ### Gaps
 
-A search for something that one piece assumes and no other proves found eight gaps between the pieces. All are closed:
+A search for something that one piece assumes and no other proves, and later a study with past bugs, found nine gaps between the pieces. All are closed:
 
 - Arithmetic instructions that name x16–x31 had no link to Sail, because the link went through rv32e, which has only x1–x15. The `arith` part now compares them directly.
 - `step` ran no arithmetic, jump, M or FENCE instruction, so `minstret`, interrupts and the CSRs were argued on paper for them. It now runs all instructions, and `jump` and `arith` prove that these change no other state.
@@ -84,6 +84,7 @@ A search for something that one piece assumes and no other proves found eight ga
 - That no other extension's clause matches a 16-bit word was not proved in `units`. `decode` proves it.
 - `units` used another Sail configuration than `sail`. Both now use the one in `config/rv32imc/act`.
 - `core` had to describe writes to `minstret` and `minstreth` as the RTL did them, and not as Sail does. The RTL now follows the ISA, and `core` and `sail` use the same rule.
+- `core` proves the RTL of its memories at one size, and nothing compared it with the size that the core asks for. So the proof passed with a data memory that was one word too short. `thm_ramsize` and `thm_romsize` now compare them.
 
 Two conditions have no machine-checked proof:
 

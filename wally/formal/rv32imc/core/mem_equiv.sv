@@ -16,22 +16,22 @@
 //   reading the tracked row gives its contents, which only a write to that row changes (byte by byte), and
 //   the ROM output changes only when ce is high.
 
-module mem_equiv #(parameter ROWBITS = 20, RAMBITS = 21) (
+module mem_equiv import mem_sizes::*; (
   input logic               clk,
   input logic               ce, we,
   input logic [3:0]         bwe,
   input logic [31:0]        din,
-  input logic [ROWBITS-1:0] RomAdr, AnyRomRow,
+  input logic [ROMBITS-1:0] RomAdr, AnyRomRow,
   input logic [RAMBITS-1:0] RamAdr, AnyRamRow
 );
 
   logic               Started = 1'b0, CeQ;
   logic [31:0]        RomOut, RamOut, RomWord, RomOutQ;
-  logic [ROWBITS-1:0] RomRow, RomAdrQ;
+  logic [ROMBITS-1:0] RomRow, RomAdrQ;
   logic [RAMBITS-1:0] RamRow, RamAdrQ;
 
-  rom1p1r #(ROWBITS, 32, 0) rom(.clk, .ce, .addr(RomAdr), .dout(RomOut));
-  ram1p1rwbe #(.USE_SRAM(0), .DEPTH(2**RAMBITS), .WIDTH(32)) ram(.clk, .ce, .addr(RamAdr), .din, .we, .bwe, .dout(RamOut));
+  rom1p1r #(ROMBITS, WORD, 0) rom(.clk, .ce, .addr(RomAdr), .dout(RomOut));
+  ram1p1rwbe #(.USE_SRAM(0), .DEPTH(2**RAMBITS), .WIDTH(WORD)) ram(.clk, .ce, .addr(RamAdr), .din, .we, .bwe, .dout(RamOut));
 
   always_ff @(posedge clk) begin
     Started <= 1'b1;

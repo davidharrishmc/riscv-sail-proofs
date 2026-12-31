@@ -102,6 +102,9 @@ mip_seip|privileged/csri.sv||s/\(SExtInt \& P.S_SUPPORTED\)/SExtInt/
 tw_never|privileged/privdec.sv||s/(assign TWTimeoutM = .*)WaitCount\[P.WFI_TIMEOUT_BIT\];/\11'b0;/
 tw_soon|privileged/privdec.sv|11|s/(assign TWTimeoutM = .*)WaitCount\[P.WFI_TIMEOUT_BIT\];/\1WaitCount[0];/
 hpm_write_addr|privileged/csrc.sv||s/CSRAdrM == MHPMCOUNTERBASE \+ i\)/CSRAdrM == MHPMCOUNTERBASE + (i == 4 ? 3 : i))/
+dtim_short|lsu/dtim.sv||s/(localparam DEPTH .*LLENBYTES);/\1 - 1;/
+irom_half|ifu/irom.sv||s/ROW_WIDTH = ADDR_WIDTH - 1/ROW_WIDTH = ADDR_WIDTH - 2/
+div_radix|mdu/mdu.sv||s/^\);/);\n  function automatic cvw_t radix(input cvw_t C); radix = C; radix.IDIV_BITSPERCYCLE = 4; endfunction/; s/div #\(P\) div/div #(radix(P)) div/
 decomp_shared|ifu/decompress.sv|UNITS|s/rs2p, rds1p, 3'b100, rds1p/rs2p, rds1p, 3'b110, rds1p/
 LIST
 echo "$reset caught from reset, $induction by the induction only, $missed missed"
