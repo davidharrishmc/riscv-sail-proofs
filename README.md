@@ -42,10 +42,12 @@ You do have to trust the translation of Sail to SystemVerilog with its repairs, 
 
 The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
 
-Each question is checked twice, because nobody can check the answer "there is no counterexample" by looking at it. The second check is one of two:
+Each question is solved and then confirmed:
 
-- *A certificate*, wherever possible. CaDiCaL solves the question again and writes a proof, and the verified program `cake_lpr` checks this proof. Then no solver has to be trusted.
-- *Another solver* that has to give the same answer, for steps that are too hard for a certificate, such as some about wide products. The README of each core lists them.
+1. *Solve.* An SMT solver such as Bitwuzla searches for a counterexample. If there is one, it shows it. If there is none, it only says so: we get no evidence from it that somebody could check.
+2. *Confirm.* So a second tool has to confirm every "there is no counterexample", in one of two ways:
+   - *With a certificate*, wherever possible. CaDiCaL solves the question again and writes each step of its reasoning down. This is the certificate, and the verified program `cake_lpr` checks it. Then neither solver has to be trusted.
+   - *With a second SMT solver* that has to give the same answer. This is for questions that CaDiCaL cannot solve in reasonable time, such as some about wide products. There is no certificate then, so one has to trust that two independent solvers do not make the same mistake. The README of each core lists these steps.
 
 The figure leaves out the separate proofs of large units, such as a multiplier or a divider.
 

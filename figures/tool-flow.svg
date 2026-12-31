@@ -48,9 +48,9 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <rect x="40" y="612" width="440" height="440" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <rect x="500" y="612" width="300" height="226" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
 <rect x="820" y="612" width="325" height="226" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-<text x="272" y="634" class="b">Second check: certificate</text>
-<text x="546" y="634" class="b">First check</text>
-<text x="866" y="634" class="b">Or second check: another solver</text>
+<text x="272" y="634" class="b">2. Confirm: certificate</text>
+<text x="546" y="634" class="b">1. Solve</text>
+<text x="866" y="634" class="b">2. Or confirm: second solver</text>
 <path class="l" d="M256 586V648" marker-end="url(#a)"/>
 <path class="l" d="M788 586V590Q788 598 780 598H538Q530 598 530 606V648" marker-end="url(#a)"/>
 <path class="l" stroke-dasharray="5 4" d="M800 586V590Q800 598 808 598H842Q850 598 850 606V648" marker-end="url(#a)"/>
@@ -58,19 +58,19 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <rect class="t" x="835" y="650" width="295" height="54" rx="4"/><text x="982.5" y="673" class="b" text-anchor="middle">yosys-smtbmc, another SMT solver</text><text x="982.5" y="692" class="s" text-anchor="middle">for example Yices, z3 or cvc5</text>
 <path class="l" d="M650 704V766" marker-end="url(#a)"/>
 <path class="l" stroke-dasharray="5 4" d="M982 704V766" marker-end="url(#a)"/>
-<rect class="o" x="535" y="768" width="230" height="54" rx="27"/><text x="650" y="791" class="b" text-anchor="middle">PASS</text><text x="650" y="810" class="s" text-anchor="middle">there is no counterexample</text>
-<rect class="o" x="867" y="768" width="230" height="54" rx="27"/><text x="982" y="791" class="b" text-anchor="middle">PASS</text><text x="982" y="810" class="s" text-anchor="middle">the other solver agrees</text>
+<rect class="o" x="535" y="768" width="230" height="54" rx="27"/><text x="650" y="791" class="b" text-anchor="middle">PASS</text><text x="650" y="810" class="s" text-anchor="middle">an answer only, no certificate</text>
+<rect class="o" x="867" y="768" width="230" height="54" rx="27"/><text x="982" y="791" class="b" text-anchor="middle">PASS</text><text x="982" y="810" class="s" text-anchor="middle">same answer, no certificate</text>
 <g transform="translate(0 40)">
 <path class="l" d="M256 794V811" marker-end="url(#a)"/>
 <rect class="t" x="91" y="610" width="330" height="54" rx="4"/><text x="256" y="633" class="b" text-anchor="middle">Yosys and <tspan font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">induct.py</tspan></text><text x="256" y="652" class="s" text-anchor="middle">write the same question as a SAT problem</text>
 <path class="l" d="M256 664V681" marker-end="url(#a)"/>
 <path class="p" d="M243 682H260L269 691V716H243Z"/><path class="f" d="M260 682V691H269Z"/><text x="278" y="697" class="m">*.cnf</text><text x="278" y="714" class="s">DIMACS</text>
 <path class="l" d="M256 716V738" marker-end="url(#a)"/>
-<rect class="t" x="91" y="740" width="330" height="54" rx="4"/><text x="256" y="763" class="b" text-anchor="middle">CaDiCaL</text><text x="256" y="782" class="s" text-anchor="middle">solves it again and writes a proof</text>
-<path class="p" d="M243 812H260L269 821V846H243Z"/><path class="f" d="M260 812V821H269Z"/><text x="278" y="827" class="m">*.lrat</text><text x="278" y="844" class="s">LRAT, the proof</text>
+<rect class="t" x="91" y="740" width="330" height="54" rx="4"/><text x="256" y="763" class="b" text-anchor="middle">CaDiCaL</text><text x="256" y="782" class="s" text-anchor="middle">solves it again and writes a certificate</text>
+<path class="p" d="M243 812H260L269 821V846H243Z"/><path class="f" d="M260 812V821H269Z"/><text x="278" y="827" class="m">*.lrat</text><text x="278" y="844" class="s">LRAT, the certificate</text>
 <path class="l" d="M256 846V868" marker-end="url(#a)"/>
 <path class="l" d="M243 699H60V897H89" marker-end="url(#a)"/>
-<rect class="t" x="91" y="870" width="330" height="54" rx="4"/><text x="256" y="893" class="b" text-anchor="middle">cake_lpr</text><text x="256" y="912" class="s" text-anchor="middle">verified checker of that proof</text>
+<rect class="t" x="91" y="870" width="330" height="54" rx="4"/><text x="256" y="893" class="b" text-anchor="middle">cake_lpr</text><text x="256" y="912" class="s" text-anchor="middle">verified checker of the certificate</text>
 <path class="l" d="M256 924V946" marker-end="url(#a)"/>
 <rect class="o" x="131" y="948" width="250" height="54" rx="27"/><text x="256" y="971" class="b" text-anchor="middle">CHECKED</text><text x="256" y="990" class="s" text-anchor="middle">the solver need not be trusted</text>
 </g>
