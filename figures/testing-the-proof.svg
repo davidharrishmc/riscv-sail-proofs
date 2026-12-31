@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 David_Harris@hmc.edu -->
 <!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
 <title id="t">How the proof itself is tested</title>
-<desc id="d">The same check runs on the unchanged RTL, on RTL with an error planted on purpose, and on RTL with a real past bug put back. The unchanged RTL has to pass. A bug is caught from reset, caught by the induction only, or missed. Each miss is explained.</desc>
+<desc id="d">The same check runs on the unchanged RTL, on RTL with an error planted on purpose, and on RTL with a real past bug put back. The test with past bugs is blind: whoever wrote the proof has not seen these bugs. The unchanged RTL has to pass. A bug is caught from reset, caught by the induction only, or missed. Each miss is explained.</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 .b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
@@ -13,12 +13,12 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#444"/></marker></defs>
 <rect width="960" height="470" rx="8" fill="#fff"/>
-<g><path class="p" d="M38 22H262L278 38V114H38Z"/><path class="p" d="M34 26H258L274 42V118H34Z"/><path class="p" d="M30 30H254L270 46V122H30Z"/><path class="f" d="M254 30V46H270Z"/><text x="150" y="62" class="b" text-anchor="middle">Unchanged RTL</text><text x="150" y="83" class="m" text-anchor="middle">*.v, *.sv</text><text x="150" y="104" class="s" text-anchor="middle">the control</text></g>
-<g><path class="p" d="M363 22H587L603 38V114H363Z"/><path class="p" d="M359 26H583L599 42V118H359Z"/><path class="p" d="M355 30H579L595 46V122H355Z"/><path class="f" d="M579 30V46H595Z"/><text x="475" y="62" class="b" text-anchor="middle">RTL with a planted bug</text><text x="475" y="83" class="m" text-anchor="middle">*.v, *.sv</text><text x="475" y="104" class="s" text-anchor="middle">one error made on purpose</text></g>
-<g><path class="p" d="M688 22H912L928 38V114H688Z"/><path class="p" d="M684 26H908L924 42V118H684Z"/><path class="p" d="M680 30H904L920 46V122H680Z"/><path class="f" d="M904 30V46H920Z"/><text x="800" y="62" class="b" text-anchor="middle">RTL with a past bug</text><text x="800" y="83" class="m" text-anchor="middle">*.v, *.sv</text><text x="800" y="104" class="s" text-anchor="middle">a real fix taken out again</text></g>
-<path class="l" d="M150 122C150 165 330 150 360 188" marker-end="url(#a)"/>
+<g><path class="p" d="M38 22H262L278 38V114H38Z"/><path class="p" d="M34 26H258L274 42V118H34Z"/><path class="p" d="M30 30H254L270 46V122H30Z"/><path class="f" d="M254 30V46H270Z"/><text x="150" y="56" class="b" text-anchor="middle">Unchanged RTL</text><text x="150" y="75" class="m" text-anchor="middle">*.v, *.sv</text><text x="150" y="94" class="s" text-anchor="middle">the control</text></g>
+<g><path class="p" d="M363 22H587L603 38V114H363Z"/><path class="p" d="M359 26H583L599 42V118H359Z"/><path class="p" d="M355 30H579L595 46V122H355Z"/><path class="f" d="M579 30V46H595Z"/><text x="475" y="56" class="b" text-anchor="middle">RTL with a planted bug</text><text x="475" y="75" class="m" text-anchor="middle">*.v, *.sv</text><text x="475" y="94" class="s" text-anchor="middle">one error made on purpose</text></g>
+<g><path class="p" d="M688 22H912L928 38V114H688Z"/><path class="p" d="M684 26H908L924 42V118H684Z"/><path class="p" d="M680 30H904L920 46V122H680Z"/><path class="f" d="M904 30V46H920Z"/><text x="800" y="56" class="b" text-anchor="middle">RTL with a past bug</text><text x="800" y="75" class="m" text-anchor="middle">*.v, *.sv</text><text x="800" y="94" class="s" text-anchor="middle">a real fix taken out again</text><text x="800" y="112" class="s" text-anchor="middle">blind: hidden from the proof’s author</text></g>
+<path class="l" d="M150 122C150 165 360 145 360 188" marker-end="url(#a)"/>
 <path class="l" d="M475 122V188" marker-end="url(#a)"/>
-<path class="l" d="M800 122C800 165 620 150 590 188" marker-end="url(#a)"/>
+<path class="l" d="M800 122C800 165 590 145 590 188" marker-end="url(#a)"/>
 <rect class="t" x="255" y="190" width="440" height="80" rx="4"/><text x="475" y="214" class="b" text-anchor="middle">The same check, with the same proof files</text><text x="475" y="236" class="s" text-anchor="middle">first a search for a failing run from reset,</text><text x="475" y="254" class="s" text-anchor="middle">then the induction</text>
 <path class="l" d="M300 270C300 310 130 300 130 338" marker-end="url(#a)"/>
 <path class="l" d="M420 270C420 310 365 305 365 338" marker-end="url(#a)"/>

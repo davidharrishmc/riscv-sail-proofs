@@ -53,6 +53,7 @@ store_strobe|ebu/ahbinterface.sv||s/HWSTRBReg\(HCLK, ByteMask,/HWSTRBReg(HCLK, {
 lb_sign|lsu/subwordread.sv||s/\{\(P.LLEN-8\)\{ByteM\[7\]/{(P.LLEN-8){ByteM[6]/
 fwd_m|ieu/controller.sv||s/ForwardAE = 2'b10/ForwardAE = 2'b00/
 load_stall|ieu/controller.sv||s/assign LoadStallD = .*/assign LoadStallD = 1'b0;/
+regfile_rows|ieu/datapath.sv||s/regfile #\(P.XLEN, P.E_SUPPORTED/regfile #(P.XLEN, 0/
 assume_nostall|hazard/hazard.sv|ASSUME|s/^endmodule/  always_comb assume (!ExternalStall);\nendmodule/
 LIST
 exit $failed

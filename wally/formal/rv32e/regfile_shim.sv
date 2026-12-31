@@ -19,4 +19,7 @@ module regfile #(parameter XLEN, E_SUPPORTED, LATCH_BASED) (
   output logic [XLEN-1:0] rd1, rd2);
 
   regfile_model #(XLEN, E_SUPPORTED) model(.*);
+
+  // thm_regs does not see a core that asks for more rows than are proved, because nothing writes them
+  always_comb thm_rfsize: assert (XLEN == regfile_size::XLEN & E_SUPPORTED == regfile_size::E_SUPPORTED);
 endmodule

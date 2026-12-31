@@ -24,7 +24,7 @@ The directories have the same places as in cvw, so the scripts find `src` and `c
 
 A pass means that every step of the proof holds. It does not mean that nothing was missed. **The proof can pass although the core has a bug, if the bug is in one of these places:**
 
-- **Where the parts join.** The proof is made of many separate steps, and some blocks of the core are replaced by a simpler model that has its own proof. The tables below list every place where two parts have to fit together, and say who checks it. This has gone wrong twice. The proof of `rv32imc` passed with a data memory that was one word too short, because nothing compared the proved size with the size in the core. And the comparison with Sail could overlook that Sail raises an exception, because the export of Sail loses some, and our scripts did not repair that. The README of `rv32imc` lists these and the other gaps that were found and closed.
+- **Where the parts join.** The proof is made of many separate steps, and some blocks of the core are replaced by a simpler model that has its own proof. The tables below list every place where two parts have to fit together, and say who checks it. This has gone wrong three times. The proof of `rv32imc` passed with a data memory that was one word too short, and that of `rv32e` could not see a register file of 32 rows, of which only 16 are proved. In both, nothing compared the proved size with the size in the core. And the comparison with Sail could overlook that Sail raises an exception, because the export of Sail loses some, and our scripts did not repair that. The README of `rv32imc` lists these and the other gaps that were found and closed.
 - **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing.
 - **Behind an assumption.** The assumptions are listed for each design in `assumptions.txt`, and a script compares that list with what Yosys has read. Only a reader can judge whether one excludes something that can happen.
 - **In the tools.** Yosys, yosys-slang and Sail's export are trusted, with the repairs of the export. A translation can also be kinder than the hardware. For example, the solver gives a memory every row that its address can name, also one that the RTL does not have.
@@ -41,7 +41,7 @@ A pass means that every step of the proof holds. It does not mean that nothing w
 | Joint | What links the two sides | Checked by |
 |---|---|---|
 | Register file of the core and its model | `regfile_equiv.sv` compares `regfile.sv`, latch and flop version, with the same `regfile_model.sv` that stands in the core | solver |
-| Size of the register file | `thm_regs` compares all registers of the model with those of the description, and fails if the core asks for another size | solver |
+| Size of the register file | `thm_rfsize` compares the size that the core asks for with `regfile_size.sv`, whose size `regfile_equiv.sv` proves | solver |
 | Timing of the register file | `regfile_equiv.sv` lets the inputs change only at the rising edge of the clock, as the core does | reader only. Hides a write that is lost because an input changes in the middle of a cycle |
 | Description in proof 1 and in proof 2 | Both read `rv32e_spec.sv`, which has no parameters | script |
 | The ten classes of instructions, and all of them | `eq_class`, `eq_only`, and `inventory` over all words that Sail decodes | solver |
@@ -191,8 +191,8 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|
-| RTL of the `rv32e` core | 11 | 10 | 0 | 1: an added assumption, which the comparison with the list finds |
-| RTL of the `rv32imc` core | 44 | 40 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
+| RTL of the `rv32e` core | 12 | 11 | 0 | 1: an added assumption, which the comparison with the list finds |
+| RTL of the `rv32imc` core | 45 | 41 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
 | Specification of `rv32imc` | 31 | | | 31: the comparison with Sail fails |
 | Repair of the Sail export | 3 | | | 3: the check at its end refuses the export |

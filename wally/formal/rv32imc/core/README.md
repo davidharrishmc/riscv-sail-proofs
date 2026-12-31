@@ -123,11 +123,11 @@ MUTANTS=1 ./check.sh <output directory>   # also check that changes to the RTL a
 
 The core induction takes about one minute of solver time on an idle machine; the covers and the known problem take most of the rest.
 
-`mutants.sh` makes one change at a time to a scratch copy of the RTL, 44 in all, and gives each one of four results:
+`mutants.sh` makes one change at a time to a scratch copy of the RTL, 45 in all, and gives each one of four results:
 
 | Result | Meaning | Changes |
 |---|---|---|
-| RESET | A program from reset breaks a theorem | 40 |
+| RESET | A program from reset breaks a theorem | 41 |
 | INDUCTION | Only the induction fails | 2: `tw_never` and `wfi_timeout`. Both break the theorem on the 2^16-cycle limit, which no search from reset can reach |
 | ASSUMED | The change adds an `assume` to `hazard.sv`, which no program can show. `../../common/assumptions.py` sees it | 1: `assume_nostall` |
 | MISSED | Everything passes | 1: `decomp_shared`, because the specification uses the same `decompress.sv`. `../units` catches it |

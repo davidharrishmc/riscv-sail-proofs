@@ -115,7 +115,7 @@ prep -top spec_equiv -flatten
 chformal -lower
 {tidy}opt_clean""")
 elif task.startswith("regfile"):                  # the 32-entry regfile.sv is equivalent to regfile_model.sv
-    output(f"""read_slang --top regfile_equiv -G LATCH_BASED={task[-1]} {src}/ieu/regfile.sv {src}/generic/clockgate.sv {rv32e}/regfile_model.sv {here}/regfile_equiv.sv
+    output(f"""read_slang --top regfile_equiv -G LATCH_BASED={task[-1]} {src}/ieu/regfile.sv {src}/generic/clockgate.sv {here}/regfile_size.sv {rv32e}/regfile_model.sv {here}/regfile_equiv.sv
 prep -top regfile_equiv -flatten
 memory_map
 chformal -lower
@@ -147,7 +147,7 @@ elif task:
     # models replace these files, and the memories named after their size are macros
     replaced = ("/cvw.sv", "/ieu/regfile.sv", "/mdu/mul.sv", "/mdu/div.sv", "/rom1p1r.sv", "/ram1p1rwbe.sv")
     unused = lambda f: f.endswith(replaced) or "/rvvi/" in f or "/generic/mem/" in f and "x" in os.path.basename(f).partition("_")[2]
-    models = [f"{rv32e}/regfile_model.sv", f"{rv32e}/regfile_shim.sv"] + [f"{here}/{m}.sv" for m in ("any", "mem_sizes", "rom_model", "ram_model", "mul_model", "div_model")]
+    models = [f"{here}/regfile_size.sv", f"{rv32e}/regfile_model.sv", f"{rv32e}/regfile_shim.sv"] + [f"{here}/{m}.sv" for m in ("any", "mem_sizes", "rom_model", "ram_model", "mul_model", "div_model")]
     kind, _, group = task.partition("_")
     # GUIDE of rv32imc_refine.sv narrows the runs
     guide = {"guided": 1, "user": 2}.get(kind) or {"STRICT_INT": 10, "core_theorem": os.environ.get("GUIDE")}.get(task)

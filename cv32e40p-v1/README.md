@@ -182,6 +182,28 @@ Every other input of the core is free in every cycle.
    - The steps join to a run: equal first states, equal states after each step, and the invariant of `step` in each.
    - What is proved with unknown functions for `*`, `/` and `%` holds for the real ones.
 
+## Joints between the parts
+
+The proof is made of parts, and each part is checked by itself. A *joint* is a place where one part uses what another part proves. If the two sides do not say the same thing,
+every part can pass and the whole can still be wrong. The last column says what checks that the two sides fit: a solver, a script, or only a reader.
+An AI has read these places. No outside expert has. Planted bugs test some of them, which is not a proof.
+
+| Joint | What links the two sides | Checked by |
+|---|---|---|
+| **Multiplier and divider.** `core` replaces them with models that return any result. | `units` proves that the RTL has the timing of these models, and gives the right result if the operands and the operation stay as they should. `core` proves that they do (`thm_mulops`, `thm_mulacc`, `thm_divops`). | **Timing:** solver, with the same model file on both sides. The multiplier has no parameters, and the divider is proved inside the ALU of the core. **Result:** reader only. The condition is written once in `core` and once in `units`. A difference would hide a wrong result of an M instruction. |
+| **M results and Sail.** | `units` proves the RTL and Sail against the same functions (`mul_product.sv`, `mdu_result.sv`). `muldiv` and `decode` prove which function an instruction needs. | Solver, with the same files on both sides. |
+| **Clock gate.** `core` turns the gated clock into an enable. | `gate_equiv.sv` proves this for one flip-flop. `ungate.py` does it for all of them in the netlist. | Solver for the one flip-flop. The script stops if the gated clock drives anything but the clock of rising-edge flip-flops. That its edit is what was proved: reader only. A mistake would hide an error around sleep and wake-up. |
+| **The one-step description.** Proof 1 compares the RTL with it, proof 2 compares it with Sail. | Both read the same files, `cv_spec.sv` and `cv_priv.sv`. | The files are the same. That each proof connects the ports with the same meaning: reader only. A mistake would hide a difference in the state or value on that port. |
+| **CSRs of the description and of Sail.** | `sail_abstract` in `step_equiv.sv` maps the registers of Sail to those of the description. | Mostly the solver: `step` also compares the value that a CSR read returns with Sail's, so a wrong map fails there. The map itself: reader only. |
+| **From one step to the next.** Parts assume facts about the state before a step, such as an even PC. | `step` proves them again for the state after it, `reset` for the first state. `assumptions.txt` names the part that proves each one. | A script checks that no assumption is missing from the list. That the named part proves the same fact: reader only. A mistake would leave out states that the core can reach. |
+| **The first state.** | `reset.py` compares the state after Sail's `reset()` with the values that `core` starts from, except `mtvec` and `mcountinhibit`, whose reset value the ISA leaves open. | Script. The list of these values is a copy, compared by a reader only. A mistake would hide a wrong reset value. |
+| **Classes of instructions.** `jump`, `arith`, `muldiv`, `access` and `step` each take some. | `decode` proves for every word whether it is legal, and which words are in the M, CSR, load, store and fence classes. In `step`, `data.sail` stands for the other classes. | Solver for `decode`. That the classes together are all instructions, and that `data.sail` leaves out only what the others prove: reader only. A mistake would leave an instruction, or an effect of one, without a comparison. |
+| **Compressed instructions.** | `units/sail.sh` proves that each one does in Sail what the 32-bit instruction from `cv_expand` does. The other parts use that one. | Solver for each class of words, and a script that every instruction of Sail's file is in one class. |
+| **Fetch and execution.** `step` gets the instruction as an input. | `fetch` proves that Sail's `fetch()` returns the same word and size, and changes nothing else. | Solver on each side. That `step.sail` returns what `fetch` proves: reader only. A mistake would hide an error in what is fetched. |
+| **Memory.** `core` follows one arbitrary word, `access` and `fetch` have the 8 bytes at the address. | The argument that one arbitrary word stands for all, in "Arguments on paper" above. | Reader only. A mistake would hide a wrong load, store or fetch. |
+| **The two memory maps.** | `fetch` and `access` run with both. `map` compares the export of the other parts. | Script: the exported text is the same, apart from setup code that nothing uses. |
+| **Text of Sail that is replaced.** | `table.sail` stands for `currentlyEnabled`. `extract.py` divides `is_CSR_accessible` into a chain. `enabled` and `chain` compare both with the official functions. | Solver. |
+
 ## Weaknesses
 
 - **The complete check has not yet run from this repository.** It passed in the directory where the proof was written. `check.sh` and `proof/` differ from the files of that run only in copyright and license comments.
@@ -191,6 +213,7 @@ Every other input of the core is free in every cycle.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
 - **Some steps on multiply and divide have no certificate.** They rest on two solvers that agree.
 - **Some arguments are on paper.** Item 6 above lists them.
+- **Some joints are checked only by reading.** The table above lists them. The aim is to replace the reading by a proof.
 - **Parts of the core are left out:** debug, bus errors, the FPU, the PULP extensions, and platform interrupts 16-31 against Sail.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version. After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.

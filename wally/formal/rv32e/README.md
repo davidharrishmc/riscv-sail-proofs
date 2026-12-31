@@ -41,7 +41,7 @@ The other steps do not depend on the parameter, because only `wallypipelinedcore
 |---|---|---|
 | The core refines `rv32e_spec` | `rv32e_refine.sv`, `rv32e_spec.sv` | One-step induction |
 | The same with `EXTERNAL_STALL_SUPPORTED` = 1 | `rv32e_refine.sv` with `EXTSTALL` | One-step induction |
-| The register file, latch and flop versions, matches its model | `regfile_equiv.sv`, `regfile_model.sv` | Two-step induction |
+| The register file, latch and flop versions, matches its model | `regfile_equiv.sv`, `regfile_model.sv`. `regfile_shim.sv` fails if the core asks for a size other than the one in `regfile_size.sv`, which is the one proved | Two-step induction |
 | `rv32e_spec` agrees with the extracted Sail instructions on every instruction word | `sail/sail_equiv.sv` | One combinational check for each of ten instruction classes |
 | The extraction and `rv32e_spec` leave out no instruction of Sail's decoder but those listed below | `sail/rv32e_decode_equiv.sv` | One combinational check over all 2^32 words |
 | The extraction agrees with the complete Sail model on samples | `sail/samples.py`, `samples_equiv.sv` | A comparison with runs of the stock simulator. This is a test and not a proof |
@@ -74,7 +74,7 @@ Run `bin/formal-wally rv32e --tools <prefix>`, as described in `../README.md`.
 It succeeds only if every step passes, and its report lists every assumption in the elaborated designs.
 `../common/assumptions.py` compares them with `assumptions.txt`, by design, file and source line, and a step fails if there is another one, also one inside `src/`.
 
-`MUTANTS=1 bin/formal-wally rv32e --tools <prefix>` also changes a copy of the RTL in 11 ways, one at a time.
+`MUTANTS=1 bin/formal-wally rv32e --tools <prefix>` also changes a copy of the RTL in 12 ways, one at a time.
 Ten changes break a theorem in a program that starts from reset, among them a byte-sized fetch, a wrong fetch address, and loads and stores of the wrong size.
 The other one adds an `assume` to `hazard.sv`, which only the comparison of the assumptions can see.
 The unchanged RTL breaks nothing in the first 14 cycles, and the induction shows that it never does.

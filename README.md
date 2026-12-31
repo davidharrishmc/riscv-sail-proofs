@@ -27,6 +27,18 @@ It says nothing about other versions or configurations, synthesis or physical ti
 <sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
 
+**What the proofs cost**, to check and to write:
+
+| Core | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>i</sup> | To write: tokens the AI read <sup>i</sup> |
+|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | 3.1 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
+| [Wally rv32e](wally/README.md) | TODO-FINAL | TODO-FINAL | about 2 hours | 0.31 million | 1.8 million new, 46 million read again |
+| [Wally rv32imc](wally/README.md) | TODO-FINAL | TODO-FINAL | about 13 hours | 1.1 million | 6.8 million new, 239 million read again |
+
+<sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
+<sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
+<sup>i</sup> From the logs of the AI agents that wrote the proof, in 585 calls of the AI model. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start. The Wally rows are counted in the same way, from 225 and 1,048 calls, up to the first complete run of each on 2026-12-25 and 12-26. They include the agent that gave out the work, whose calls were divided by hand between the topics, and a small test with past bugs of `rv32e`. The later work on both together, such as the repairs of gaps and the move to this repository, is not in the rows: TODO-FINAL.
+
 [Cores in numbers](#cores-in-numbers) has the details of each core, with the exact versions of the RTL and of the Sail model.
 
 ### What a passing proof does not tell you
@@ -74,7 +86,7 @@ A proof that passes could still be too weak, for example because of an assumptio
 
 - **Planted bugs** are errors that we make on purpose.
 - **Past bugs** are real errors from the history of the core. We take their fix out again.
-- **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core.
+- **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core. The test with past bugs is meant to be blind.
 
 The README of each core sums up these tests, with the bugs that were missed.
 
@@ -223,7 +235,7 @@ The small numbers refer to these definitions:
 | Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
 | Size of the proof <sup>2</sup> | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
 | State in proof 1 <sup>3</sup> | 4,500 bits, core and description together |
-| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; at least 0.6 million tokens of AI output |
+| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
 | Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
 | – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
 | – proof 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |

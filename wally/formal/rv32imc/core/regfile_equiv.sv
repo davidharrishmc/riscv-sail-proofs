@@ -14,7 +14,7 @@
 // Every net is sampled at every instant (clk2fflogic) and clk is an arbitrary waveform.  All inputs change on the
 // rising edge, as they do in the core.  Outputs are compared throughout the low phase, which ends when they are used.
 
-module regfile_equiv #(parameter LATCH_BASED = 1) (
+module regfile_equiv import regfile_size::*; #(parameter LATCH_BASED = 1) (
   input logic        clk,
   input logic        resetIn, we3In,
   input logic [4:0]  a1In, a2In, a3In,
@@ -32,8 +32,8 @@ module regfile_equiv #(parameter LATCH_BASED = 1) (
     Ready <= 1'b1;
   end
 
-  regfile #(32, 0, LATCH_BASED) rtl(.clk, .reset, .we3, .a1, .a2, .a3, .wd3, .rd1(rd1RTL), .rd2(rd2RTL));
-  regfile_model #(32, 0) model(.clk, .reset, .we3, .a1, .a2, .a3, .wd3, .rd1, .rd2);
+  regfile #(XLEN, E_SUPPORTED, LATCH_BASED) rtl(.clk, .reset, .we3, .a1, .a2, .a3, .wd3, .rd1(rd1RTL), .rd2(rd2RTL));
+  regfile_model #(XLEN, E_SUPPORTED) model(.clk, .reset, .we3, .a1, .a2, .a3, .wd3, .rd1, .rd2);
 
   logic Written = 1'b0;         // the reset write has happened
   always_ff @(posedge clk) Written <= Ready;

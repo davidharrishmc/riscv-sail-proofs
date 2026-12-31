@@ -65,7 +65,7 @@ if part == "core":
     # models replace the register file, and the memories named after their size are macros
     unused = lambda f: f.endswith(("/cvw.sv", "/ieu/regfile.sv")) or "/generic/mem/" in f and "x" in os.path.basename(f).partition("_")[2]
     defines = "-DEXTSTALL " if rest.startswith("extstall") else ""        # rv32e_refine.sv then sets EXTERNAL_STALL_SUPPORTED to 1
-    output(f"""read_slang --top rv32e_refine {defines}-I {root}/config/rv32e -I {root}/config/shared {src}/cvw.sv {" ".join(f for f in files if not unused(f))} {here}/regfile_model.sv {here}/regfile_shim.sv {here}/rv32e_spec.sv {here}/rv32e_refine.sv
+    output(f"""read_slang --top rv32e_refine {defines}-I {root}/config/rv32e -I {root}/config/shared {src}/cvw.sv {" ".join(f for f in files if not unused(f))} {here}/regfile_size.sv {here}/regfile_model.sv {here}/regfile_shim.sv {here}/rv32e_spec.sv {here}/rv32e_refine.sv
 prep -top rv32e_refine -flatten
 select -assert-none t:*dlatch*
 select -assert-none t:*ff* r:CLK_POLARITY=0 %i
@@ -77,7 +77,7 @@ chformal -lower
     if rest == "theorem":                          # without the helper invariants, to look for real failures from reset
         output("delete t:*assert* n:*inv_* %i\nselect -assert-min 1 t:*assert* n:*thm_* %i")
 elif part in ("regfile1", "regfile0"):
-    output(f"""read_slang --top regfile_equiv -G LATCH_BASED={part[-1]} {src}/ieu/regfile.sv {src}/generic/clockgate.sv {here}/regfile_model.sv {here}/regfile_equiv.sv
+    output(f"""read_slang --top regfile_equiv -G LATCH_BASED={part[-1]} {src}/ieu/regfile.sv {src}/generic/clockgate.sv {here}/regfile_size.sv {here}/regfile_model.sv {here}/regfile_equiv.sv
 prep -top regfile_equiv -flatten
 memory_map
 chformal -lower
