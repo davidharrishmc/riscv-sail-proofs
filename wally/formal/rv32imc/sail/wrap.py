@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 """Make the SystemVerilog that Sail generates readable by yosys-slang.
 
-Usage: wrap.py <generated wallyspec.sv> <directory> <Sail SystemVerilog library>
+Usage: wrap.py <generated wallyspec.sv> <directory> <Sail SystemVerilog library> [plain]
+
+plain leaves out the claims of ../../common/sail_laws.py, for a proof that has them in a step of its own.  Then there is no laws.ys, and
+sail.sby here, which needs it, stops.
 
 Makes the repairs that ../../common/sail_sv.py explains, and then more changes:
   - every register starts with an arbitrary value instead of Sail's initial one, which reset code overwrites later, except
@@ -26,8 +29,6 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "common"))
 from sail_sv import claims, repair
 
 out = pathlib.Path(sys.argv[2])
-text = repair(pathlib.Path(sys.argv[1]).read_text())
-
 CONSTANT = ("htif_tohost_base", "pma_regions", "mvendorid", "marchid", "mimpid", "mhartid", "mconfigptr")
 
 
@@ -35,7 +36,9 @@ def free(match: re.Match[str]) -> str:
     return match.group(0) if match.group(1) in CONSTANT else ""
 
 
-text = re.sub(r"(?m)^ +sail_setup_reg_(\w+) reg_init_\d+\(in_\w+\);\n", free, text)
+# Before the repair, because the setup of a register that goes away can lose an exception, at which repair stops
+text = re.sub(r"(?m)^ +sail_setup_reg_(\w+) reg_init_\d+\(in_\w+\);\n", free, pathlib.Path(sys.argv[1]).read_text())
+text = repair(text)
 text = re.sub(r"(?s)(\nmodule undefined_\w+\([^;]*\);\n)(?:(?!endmodule).)*internal_pick(?:(?!endmodule).)*endmodule", r"\1endmodule", text)
 text = re.sub(r"\((\w+), (sail_stdout_\d+)\) = print_endline\(\w+, (sail_stdout_\d+)\);", r"\1 = SAIL_UNIT; \2 = \3;", text)
 if "internal_pick" in text or "print_endline(" in text:
@@ -84,7 +87,9 @@ top = top.replace("\n);", ports + "\n);", 1)
 text = text[:start] + top + text[end:]
 
 # The constants above must not have claims, because they are computed without a proof
-text = claims(text, out)
+(out / "laws.ys").unlink(missing_ok=True)
+if sys.argv[4:] != ["plain"]:
+    text = claims(text, out)
 
 # An instance of module m is an instance of the empty module m__box, which build in lib.sh connects to m after Yosys has read every module.
 INSTANCE = r"(?m)^( +)(\w+)( inst_\w+\()"

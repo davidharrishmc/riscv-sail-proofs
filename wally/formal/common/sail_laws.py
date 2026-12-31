@@ -23,7 +23,7 @@ import sys
 
 import sail_versions
 
-COMPARED = re.compile(r"\((\w+)\.sb_size == (\w+)\.sb_size\)")
+COMPARED = re.compile(r"\((\w+)\.sb_size [!=]= (\w+)\.sb_size\)")
 JOINED = re.compile(r"\b(\w+)\.sb_bits (?:[-+&|^]|<<|>>) (\w+)\.sb_bits\b")
 MADE = re.compile(r"(?m)^\s*(?:assign )?(\w+) = (?:'\{(?!\{? *default)|\w+\()")
 PHI = re.compile(r"\b(zphiz3\d+) = ([^;]*);")
