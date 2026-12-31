@@ -3,7 +3,7 @@
 # usage: install-tools.sh <prefix>
 # Runs on x86-64 and ARM (aarch64) Linux, and on Macs with Apple silicon.  Needs curl, git, make and a C++ compiler.
 # On a Mac it also needs some packages of Homebrew, which it names, and builds Sail from source, because there is no download.
-# From CORE-V Wally (formal/install-tools.sh in https://github.com/openhwfoundation/cvw/pull/2234), with Verilator, ARM and macOS added.
+# First written for the proofs of CORE-V Wally in the directory wally.  Verilator, ARM and macOS were added later.
 # Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail

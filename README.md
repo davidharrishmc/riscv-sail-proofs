@@ -17,6 +17,8 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | Core | Version | Configuration | Result | Not covered, among others |
 |---|---|---|---|---|
 | [CV32E40P](cv32e40p-v1/README.md) | `cv32e40p_v1.0.0`, commit 120ac3ee | RV32IMC, machine mode, no FPU, no PULP extensions | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
+| [CORE-V Wally](wally/README.md) | main branch, commit 9d7f7c91 | `rv32e`: RV32E, no traps | Every step passes. No error of this RTL was found. | everything after an illegal instruction, ECALL, EBREAK or misaligned access; uncore, bus errors |
+| [CORE-V Wally](wally/README.md) | main branch, commit 9d7f7c91 | `rv32imc`: RV32IMC, machine and user mode, interrupts | Every step passes. No error of this RTL was found. | uncore, bus errors, debug, instructions that the program has stored |
 
 ### How a proof works
 
@@ -29,8 +31,8 @@ The next figure shows the files and the tools. Large pages are source files, box
 
 ![The source files, the tools that read them, and the files that each tool writes, down to the results PASS and CHECKED](figures/tool-flow.svg)
 
-You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. Random programs that run on Sail's own simulator test the description and that translation.
-The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some steps have no certificate, and then two different solvers have to agree. The README of each core says which.
+You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. For CV32E40P and Wally `rv32e`, random programs that run on Sail's own simulator test the description and that translation.
+The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some steps have no certificate, and then two different solvers have to agree, except for four lemmas of Wally `rv32imc` that rest on one. The README of each core says which.
 
 ### Running a check of a core
 
@@ -38,7 +40,9 @@ You need an x86-64 or ARM (aarch64) Linux machine with `bash`, `curl`, `git`, `m
 A Mac with Apple silicon works too. It needs the Xcode command line tools, [Homebrew](https://brew.sh), and `brew install bash coreutils findutils flock gmp gnu-sed grep opam pkgconf`.
 `install-tools.sh` builds Sail there, which takes longer than a download.
 
-No root access is needed. The tools take 2.6 GB of disk space, and the output of the complete check of CV32E40P takes 3.5 GB.
+No root access is needed. The tools take 2.6 GB of disk space, and the output of a complete check takes up to 4 GB.
+
+For CV32E40P:
 
 ```bash
 ./install-tools.sh ~/riscv-sail-tools                 # once
@@ -51,20 +55,31 @@ cd cv32e40p-v1
 The last line runs the complete check with 2 jobs. It takes hours and needs a process of 10 GB.
 [cv32e40p-v1/README.md](cv32e40p-v1/README.md) has a short first try that takes minutes.
 
-The reported results come from x86-64 Linux. ARM Linux and macOS are new: the first try passes on both, and the complete check has not finished on them yet.
-The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on x86-64 and ARM Linux, when someone starts it by hand.
+For Wally, with the same tools:
 
-`install-tools.sh` installs the tools for the proofs of cores, in fixed versions. Except for Verilator, they are the ones that the proof used:
+```bash
+cd wally
+./fetch-rtl.sh
+bin/formal-wally rv32e rv32imc --tools ~/riscv-sail-tools -j 4
+```
+
+This runs the two complete checks with 4 jobs, takes hours, and needs a process of 8 GB. [wally/README.md](wally/README.md) has a first try too.
+
+The reported results come from x86-64 Linux. ARM Linux and macOS are new: the first try of CV32E40P passes on both, and the complete check has not finished on them yet. Nothing of Wally has run on them.
+The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on x86-64 and ARM Linux, when someone starts it by hand.
+[check-wally](.github/workflows/check-wally.yml) does the same for Wally on the two kinds of Linux. It has not run yet.
+
+`install-tools.sh` installs the tools for the proofs of cores, in fixed versions. Except for Verilator, they are the ones that the proofs used:
 
 | Tool | Version | Used for |
 |---|---|---|
-| OSS CAD Suite | 2026-11-16 | Yosys with yosys-slang, yosys-smtbmc, Bitwuzla, Yices, cvc5, Verilator |
+| OSS CAD Suite | 2026-11-16 | Yosys with yosys-slang, SymbiYosys (for Wally), yosys-smtbmc, Bitwuzla, Yices, cvc5, Verilator |
 | Sail | 0.20.3, with its z3 4.13.0 | the export of the Sail model to SystemVerilog |
 | sail-riscv | 0.17.1, source and released simulator | the model itself |
 | CaDiCaL | 2.1.3 | a second solution of a step, with a proof |
 | `cake_lpr` | commit 2f20b14 | the verified checker for those proofs |
 
-Verilator was 5.054 in the run that the README of the core reports, and the suite has a development version after 5.054.
+Verilator was 5.054 in the run that the README of CV32E40P reports, and the suite has a development version after 5.054.
 Only the tests by simulation use it, not the proof.
 
 ### Reading the result
@@ -91,13 +106,13 @@ This section holds finished proofs, each made for one exact version of one core.
 | Length of the runs | the generated checks are bounded model checks up to a chosen depth; an unbounded mode can be chosen | unbounded, by induction |
 | Multiply and divide | a core may put simpler operations in their place for the checks | the RTL of the multiplier and the divider is proved in separate steps |
 | Another core | a wrapper and a configuration file | a new proof, with new invariants |
-| Faults on the bus | has checks for them | not covered for CV32E40P |
+| Faults on the bus | has checks for them | not covered |
 
 So riscv-formal is much easier to use on a new or changed core. A proof of a core here takes more work, and says more about one version of the RTL.
 
 ## The role of AI
 
-**What the AI did.** Claude wrote the one-step description, the claims, the invariants and the scripts, starting from scripts of the CORE-V Wally proofs.
+**What the AI did.** Claude wrote the one-step description, the claims, the invariants and the scripts. The work began with CORE-V Wally, and CV32E40P started from scripts of those proofs.
 It ran the solvers, read each counterexample, and decided what to change: usually a missing invariant or an error of its own.
 It also planted the test bugs and reviewed the result.
 A human chose the cores and the goals, and decided questions of scope.
@@ -131,7 +146,8 @@ This is one small core, and not a controlled comparison. Those experts also had 
 
 The files are under the Solderpad Hardware License 2.1, or at your option the Apache License 2.0 (`Apache-2.0 WITH SHL-2.1`, see [LICENSE](LICENSE)), if they do not say otherwise.
 
-- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of [CORE-V Wally](https://github.com/openhwfoundation/cvw/pull/2234). The files say so. The proofs of Wally themselves are not used here.
+- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of CORE-V Wally, which are in [wally](wally/README.md). The files say so. The proof of CV32E40P does not rest on the proofs of Wally.
+- The files in `wally` belong to the [CORE-V Wally](https://github.com/openhwfoundation/cvw) project and keep its notices. The RTL itself is not in this repository.
 - `cv32e40p-v1/proof/sail/sail.json` is the Sail configuration for this core from the [RISC-V Architectural Certification Tests](https://github.com/riscv/riscv-arch-test), Copyright (c) 2026 Eclipse Foundation, under Apache-2.0.
 - Some scripts hold short pieces of the text of [sail-riscv](https://github.com/riscv/sail-riscv), which is under a BSD two-clause licence. Its notice is in [LICENSES/sail-riscv.txt](LICENSES/sail-riscv.txt).
 - The patches, the lists of mutants and the models of the multiplier and the divider hold short pieces of the RTL of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), which is under the Solderpad Hardware License 0.51 ([LICENSES/cv32e40p.txt](LICENSES/cv32e40p.txt)). The RTL itself is not in this repository.
