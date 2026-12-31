@@ -1,7 +1,7 @@
 // Machine-mode CSRs, traps and interrupts: the state and its next-state function (combinational).
 // Text: Sail check_CSR, doCSR, read_CSR, write_CSR, trap_handler, MRET, try_step.
 // "Choice" marks where the ISA allows several results and the core's differs from the one Sail takes.
-// Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // Copyright (C) 2026 David_Harris@hmc.edu
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 

@@ -1,4 +1,4 @@
-// Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Which extensions are enabled.  extract.py puts this in place of the official currentlyEnabled, whose 150 clauses the export would
 // repeat hundreds of times.  Not trusted: enabled_equiv.sv proves it equal to the official function in every state.

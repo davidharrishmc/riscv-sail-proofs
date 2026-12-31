@@ -1,5 +1,5 @@
 // uf_cells.v: the cells that uf.v uses.  Each is one uninterpreted function, declared in uf.tpl.
-// Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 (* smtlib2_module *)
 module uf_mul64 (input [63:0] A, B, (* smtlib2_comb_expr = "(f_mul64 A B)" *) output [63:0] Y);

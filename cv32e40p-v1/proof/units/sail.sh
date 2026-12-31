@@ -2,7 +2,7 @@
 # sail.sh: prove cv_expand (../core/cv_spec.sv) and mdu_result.sv against the official Sail model
 # usage: sail.sh <output directory> <sail-riscv 0.17.1 checkout> [jobs]
 # Set CLASSES to run only some of the classes of extract.py.  Set EXPORT to an output directory of an earlier run to use its generated files (*/wallyspec.sv) again.
-# Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail

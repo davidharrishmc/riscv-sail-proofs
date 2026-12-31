@@ -3,8 +3,8 @@
 //
 // Purpose: Expand a product of two sums
 //
-// A component of the CORE-V-WALLY configurable RISC-V project.
-// https://github.com/openhwgroup/cvw
+// This file comes from CORE-V Wally, whose proofs are not used here.
+// https://github.com/openhwfoundation/cvw
 //
 // Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 //

@@ -84,7 +84,7 @@ So riscv-formal is much easier to use on a new or changed core. A proof of a cor
 
 The files are under the Solderpad Hardware License 2.1, or at your option the Apache License 2.0 (`Apache-2.0 WITH SHL-2.1`, see [LICENSE](LICENSE)), if they do not say otherwise.
 
-- `install-tools.sh` and parts of the proofs come from the proofs of [CORE-V Wally](https://github.com/openhwfoundation/cvw/pull/2234). The files name this origin.
+- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of [CORE-V Wally](https://github.com/openhwfoundation/cvw/pull/2234). The files say so. The proofs of Wally themselves are not used here.
 - `cv32e40p-v1/proof/sail/sail.json` is the Sail configuration for this core from the [RISC-V Architectural Certification Tests](https://github.com/riscv/riscv-arch-test), Copyright (c) 2026 Eclipse Foundation, under Apache-2.0.
 - Some scripts hold short pieces of the text of [sail-riscv](https://github.com/riscv/sail-riscv), which is under a BSD two-clause licence. Its notice is in [LICENSES/sail-riscv.txt](LICENSES/sail-riscv.txt).
 - The patches, the lists of mutants and the models of the multiplier and the divider hold short pieces of the RTL of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), which is under the Solderpad Hardware License 0.51 ([LICENSES/cv32e40p.txt](LICENSES/cv32e40p.txt)). The RTL itself is not in this repository.

@@ -1,5 +1,5 @@
 // sdiv.svh: signed division of wide integers that hold 32-bit operands, by a 32-bit unsigned division
-// Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Sail's SystemVerilog has 128-bit signed / and %, which round towards zero.  wrap.py calls these functions instead,
 // and asserts that the operands are in range.  sdiv_lemma.sv proves that they give the same values.

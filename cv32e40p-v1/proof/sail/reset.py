@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 """Check that the state after Sail's own reset is the one the core proof starts from, and satisfies the invariant of step_equiv.sv.
 

@@ -1,4 +1,4 @@
-// Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Stands in for the sys module of sail-riscv, which models hardware that rv32e does not have.
 // Trusted: this file is the only hand-written part of the Sail side, with step.sail.

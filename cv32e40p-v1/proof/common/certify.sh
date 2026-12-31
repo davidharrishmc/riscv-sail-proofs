@@ -2,7 +2,7 @@
 # certify.sh: prove a design by k-induction again with a second solver, and check its proofs with cake_lpr
 # usage: certify.sh <design.il> <k> <output prefix>
 # Prints CHECKED or FAIL for "certificate <name>.base" and "certificate <name>.step".
-# Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
