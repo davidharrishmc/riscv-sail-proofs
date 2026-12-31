@@ -50,7 +50,7 @@ A pass means that every step of the proof holds. It does not mean that nothing w
 | Settings that no RV32E instruction shows | `rv32e.json` has memory at every address, and PMP entries that the core does not have. `wrap.py` stops if the export reads a PMP entry or a memory region | script. The statement itself is only about memory that is accessible at every address |
 | Memory | `rv32e_refine.sv` models the bus with one word at an arbitrary address. `begin.sail` replaces Sail's memory functions by hand. Both use the address, bytes and data of the description | reader only. Random programs on Sail's simulator test it. Hides an error in the order of bytes that both have |
 | Sail's text and the part that is exported | `extract.py` copies the clauses, and `inventory` shows that none is missing | solver for the list of instructions; reader only for the other text. Hides a function of Sail that was replaced wrongly |
-| Sail and its SystemVerilog | `sail_sv.py` repairs known errors of the export, and stops if a lost exception or a wrong width is left | script for these errors; reader only for others. Hides an exception or a result of Sail that differs from the RTL |
+| Sail and its SystemVerilog | `sail_sv.py` repairs known errors of the export. It stops if a wrong width is left, or if `sail_versions.py` finds a lost result | script for these errors; reader only for others. Hides an exception or a result of Sail that differs from the RTL |
 | Single steps and a whole program | The first state is the same (PC 0x80000000, registers 0), and each step starts where the last one ended | reader only. Hides a wrong start |
 
 **`rv32imc`**

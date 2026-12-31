@@ -14,7 +14,7 @@ while IFS='|' read -r name part leave message; do
   elif grep -q "^sail_sv.py: .*$message" "$log"; then echo "CAUGHT mutant $name in $part: $(grep "^sail_sv.py: .*$message" "$log" | cut -c1-120)"
   else echo "FAIL mutant $name: stopped for another reason, see $log"; failed=1; fi
 done << 'LIST'
-export_exception|access|exception|loses the exceptions
+export_exception|access|exception|loses a result: .*LOST
 export_length|arith|length|a slice has the length 128
 export_width|access|width|slice update has the wrong width
 LIST

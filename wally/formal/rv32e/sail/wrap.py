@@ -9,7 +9,8 @@ sail_state gives sail_toplevel the same ports for every instruction class.
 
 Sail declares only the registers that the class touches.  A register it does not read is an arbitrary value here, and
 one it does not write keeps its value.  The instance name is the scope that Sail uses for its global constants.  The
-in_* signals of sail_toplevel have no driver, so they are arbitrary too.
+modules that give registers their initial values are removed, so the in_* signals of sail_toplevel have no driver and are
+arbitrary too.
 """
 
 import pathlib
@@ -20,7 +21,9 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "common"))
 from sail_sv import repair
 
 out = pathlib.Path(sys.argv[2])
-text = repair(pathlib.Path(sys.argv[1]).read_text())
+# Without this, a register such as menvcfg would have Sail's initial value, and the proof would leave out all others
+text = re.sub(r"(?m)^ +sail_setup_reg_\w+ reg_init_\d+\(in_\w+\);\n", "", pathlib.Path(sys.argv[1]).read_text())
+text = repair(text)
 (out / "spec.sv").write_text(text)
 # rv32e.json gives memory at every address and PMP entries, which the core does not have.  No instruction here may read either.
 if re.search(r"(?i)pmpcfg|pmpaddr|pma_regions|pmpCheck|pmaCheck", text):

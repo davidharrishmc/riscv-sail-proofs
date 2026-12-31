@@ -74,7 +74,7 @@ Each piece assumes something about the others. This table lists these assumption
 
 ### Gaps
 
-A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found eleven gaps between the pieces. All are closed:
+A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found twelve gaps between the pieces. All are closed:
 
 - Arithmetic instructions that name x16–x31 had no link to Sail, because the link went through rv32e, which has only x1–x15. The `arith` part now compares them directly.
 - `step` ran no arithmetic, jump, M or FENCE instruction, so `minstret`, interrupts and the CSRs were argued on paper for them. It now runs all instructions, and `jump` and `arith` prove that these change no other state.
@@ -86,6 +86,7 @@ A search for something that one piece assumes and no other proves, and later a s
 - `core` had to describe writes to `minstret` and `minstreth` as the RTL did them, and not as Sail does. The RTL now follows the ISA, and `core` and `sail` use the same rule.
 - `core` proves the RTL of its memories at one size, and nothing compared it with the size that the core asks for. So the proof passed with a data memory that was one word too short. `thm_ramsize` and `thm_romsize` now compare them.
 - Nothing compared the size of the register file in the core with the one that `regfile_equiv.sv` proves. For `rv32imc`, a program would have shown the difference, but the proof of `rv32e` could not see it. `thm_rfsize` now compares them in both.
+- For `rv32e`, FENCE was compared with Sail only for the initial values of `menvcfg`, `senvcfg` and `henvcfg`, although the text said that every register starts arbitrary. `wrap.py` now removes these initial values, as it did for `rv32imc`.
 - The SystemVerilog that Sail exports can lose an exception, so a claim that Sail raises none could hold although it did. `common/sail_sv.py` now puts these exceptions back, and stops if one is still lost. It also repairs two wrong lengths of slices. And `decode` and the comparison of the compressed instructions did not say everywhere that Sail throws no exception. Now each comparison does.
 
 Two conditions have no machine-checked proof:

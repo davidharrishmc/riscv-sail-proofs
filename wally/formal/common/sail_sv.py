@@ -28,11 +28,14 @@ output of some modules to an exception from the middle of the function, computes
 could hold although Sail threw.  Each such module gets the OR of its own output and of every exception that nothing reads.  That can
 only report more exceptions than Sail throws, so a proof that there is none stays sound.  The same error can hit the other outputs:
 there the output becomes the version that the module assigns last, the one after all paths have joined.
-repair ends with check(text), which stops if a module in use, a recursive one or sail_toplevel still has one of these errors.
+repair ends with check(text), which stops if the text still has one of these errors.  sail_versions.py looks for the lost results.  It follows
+the values in another way than join does, and stops at text that it does not know.
 """
 
 import re
 import sys
+
+import sail_versions
 
 # A sail_bits is a bitvector with its width
 HELPERS = """
@@ -100,15 +103,13 @@ def check(text: str) -> None:
         sys.exit("sail_sv.py: a slice update has the wrong width")
     if re.search(r"'\{9'b010000000, [^;]*<< signed'", text):
         sys.exit("sail_sv.py: a slice has the length 128")
-    bodies, used = modules(text)
-    for name in sorted(used | {"sail_toplevel"}):
-        body = bodies[name]
-        if lost(body):
-            sys.exit(f"sail_sv.py: {name} loses the exceptions {lost(body)}")
-        for base, number in re.findall(r"(?m)^ *output .*?\b(\w+)_(\d+)(?: */\*.*?\*/)?,?$", body):
-            versions = re.findall(rf"(?m)^ *{base}_(\d+) = ", body)
-            if base not in ("sail_have_exception", "sail_current_exception") and versions and versions[-1] != number and f"w_early_{base}" not in body:
-                sys.exit(f"sail_sv.py: {name} does not return the last {base}")
+    try:
+        found, _ = sail_versions.faults(text)
+    except sail_versions.Unknown as unknown:
+        sys.exit(f"sail_sv.py: sail_versions.py does not know the text {unknown}")
+    # KIND is about which exception it is.  No claim reads that
+    if serious := [line for line in found if not line.startswith("KIND")]:
+        sys.exit("sail_sv.py: the export loses a result: " + "; ".join(serious))
 
 
 EXCEPTION = r"\bsail_have_exception_\d+\b"
