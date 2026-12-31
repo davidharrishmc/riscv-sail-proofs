@@ -120,7 +120,7 @@ cd cv32e40p-v1
 The last line runs the complete check with 2 jobs. It takes hours and needs a process of 10 GB.
 [cv32e40p-v1/README.md](cv32e40p-v1/README.md) has a short first try that takes minutes.
 
-The reported times come from a server with x86-64 Linux. The complete check has also passed on free GitHub runners with 16 GB, from a clean copy and with 1 job: in 2 h 37 min on x86-64 Linux, and in 2 h 15 min on ARM Linux.
+The reported times come from a server with x86-64 Linux. The complete check has also passed on free GitHub runners with 16 GB, from a clean copy and with 1 job: in 2 h 9 min on x86-64 Linux, and in 2 h 12 min on ARM Linux.
 On macOS only the first try has run, and it passes. The runners with a Mac have too little memory for the complete check.
 The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on x86-64 and ARM Linux, when someone starts it by hand.
 
@@ -176,7 +176,7 @@ The small numbers refer to these definitions:
 2. All lines of the proof files and scripts in `proof/`, with comments. Planted bugs and the text of the README do not count.
 3. Bits in registers of the design that the solver reads: the core, the description beside it, and what the claims have to remember.
 4. From the first file to the end of the complete run that passed. Failed attempts are included, later tests with bugs are not. Tokens are those that the AI wrote, not those that it read.
-5. Wall time of one complete run, with certificates and without planted bugs. *CPU time* is the sum over all processors.
+5. Wall time of one complete run, with certificates and without planted bugs. The times for CV32E40P are from the first complete run, which had 218 steps. *CPU time* is the sum over all processors.
 6. The most memory that a single process used. Several can run at the same time.
 7. A step is one line `PASS` of the run. A step with a certificate also has a line `CHECKED`.
 8. Caught means that a run from reset fails, or that the proof no longer goes through, while the unchanged RTL passes the same check.
@@ -190,8 +190,8 @@ The small numbers refer to these definitions:
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
 | Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses in hardware; no FPU, no PULP extensions |
 | Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
-| Size of the proof <sup>2</sup> | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
-| State in proof 1 <sup>3</sup> | 4,500 bits, core and description together |
+| Size of the proof <sup>2</sup> | 6,000 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
+| State in proof 1 <sup>3</sup> | 4,600 bits, core and description together |
 | Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
 | Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
 | – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
@@ -199,7 +199,7 @@ The small numbers refer to these definitions:
 | – tests and audits | 3 min |
 | Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in proof 1 |
 | Disk | 3.5 GB of output |
-| Steps <sup>7</sup> | 218 passed, 43 of them also with a certificate |
+| Steps <sup>7</sup> | 231 passed, 46 of them also with a certificate |
 | Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
 | Errors found in the RTL | none |
 

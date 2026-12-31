@@ -1,6 +1,6 @@
 # CV32E40P v1.0.0 does what the Sail RISC-V model says
 
-**Result.** The complete check passed: 218 steps passed, 43 proofs were accepted by a verified checker, and nothing failed.
+**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `22270f45186f` (2026-12-31): 231 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
 It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
 No error of the RTL was found.
 
@@ -206,8 +206,6 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Weaknesses
 
-- **The complete check has not yet run with the present files.** It passed from a clean copy of this repository at commit `4a1bcb873e45` (2026-12-31), on GitHub, on x86-64 and on ARM Linux: 219 steps, 43 of them also with a certificate.
-  Since then the joint of the multiplier and divider was changed (`mdu_rule.sv`, `mul_joint.sv`, `div_joint.sv`). The two parts that this touches, `core` and `units`, have passed by themselves.
 - **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
@@ -220,7 +218,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Times
 
-The complete run with 2 jobs took 2 h 21 min of wall time and 3 h 7 min of CPU time. The largest process used 10.0 GB.
+The complete run with 2 jobs (the first one, with 218 steps) took 2 h 21 min of wall time and 3 h 7 min of CPU time. The largest process used 10.0 GB.
 The machine was shared and these jobs had the lowest priority, so the wall times say little.
 
 | Part | Result | Wall time |
