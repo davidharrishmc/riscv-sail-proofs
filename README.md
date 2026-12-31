@@ -32,6 +32,18 @@ The next figure shows the files and the tools. Large pages are source files, box
 You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. Random programs that run on Sail's own simulator test the description and that translation.
 The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some steps have no certificate, and then two different solvers have to agree. The README of each core says which.
 
+### How the proof itself is tested
+
+A proof that passes could still be too weak, for example because of an assumption that is too strong. So we also run it on RTL that is known to be wrong:
+
+![The same check runs on the unchanged RTL, on RTL with a planted bug and on RTL with a past bug put back. The unchanged RTL has to pass. A bug is caught from reset, caught by the induction, or missed.](figures/testing-the-proof.svg)
+
+- **Planted bugs** are errors that we make on purpose.
+- **Past bugs** are real errors from the history of the core. We take their fix out again.
+- **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core.
+
+The README of each core sums up these tests, with the bugs that were missed.
+
 ### What a proof costs
 
 **Writing it is the hard part. Checking it is not.** An AI or a person has to find the description and the invariants, by trying, reading counterexamples and trying again.
