@@ -26,9 +26,10 @@ prove() {
     cp "$EXPORT/sail_$class/wallyspec.sv" "$dir/"
   else
     python3 "$here/sail/extract.py" "$model" "$dir/model" "$class"
+    # with optimized text, sail_laws.py could not tell which path a statement is on
     (cd "$dir/model" && sail --no-warn --strict-var --memo-z3-path "$dir/z3" --config rv32imc.json \
       --sv --sv-comb --sv-inregs --sv-outregs --sv-no-strings --sv-nomem --sv-no-write-flush \
-      --sv-global-prefix sail_globals --sv-toplevel wally_step --Oconstant-fold \
+      --sv-global-prefix sail_globals --sv-toplevel wally_step --Oconstant-fold --sv-disable-optimizations \
       --sv-output-dir "$dir" -o wallyspec $(cat wally.files)) > "$dir/sail.log" 2>&1 || { report 1 "sail $class export" "$dir/sail.log"; exit 1; }
   fi
   python3 "$here/sail/wrap.py" "$dir/wallyspec.sv" "$dir" $kind > "$dir/wrap.log"
