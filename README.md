@@ -79,7 +79,6 @@ So riscv-formal is much easier to use on a new or changed core. A proof of a cor
 
 ## Origins and licences
 
-Copyright (C) 2026 David_Harris@hmc.edu, if a file does not say otherwise.
 The files are under the Solderpad Hardware License 2.1, or at your option the Apache License 2.0 (`Apache-2.0 WITH SHL-2.1`, see [LICENSE](LICENSE)), if they do not say otherwise.
 
 - `install-tools.sh` and parts of the proofs come from the proofs of [CORE-V Wally](https://github.com/openhwfoundation/cvw/pull/2234). The files name this origin.
