@@ -5,7 +5,7 @@
 # MUTANTS=1    also check that changes to the RTL and to the specification are caught, which takes hours
 # LIMIT=40000  seconds for each solver run or export
 # Exits 0 only if every step passes.
-# Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail

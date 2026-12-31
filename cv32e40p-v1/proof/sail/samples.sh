@@ -2,7 +2,7 @@
 # samples.sh: a test of cv_spec and cv_priv against the unmodified simulator of sail-riscv 0.17.1, on random programs
 # usage: samples.sh <output directory> [programs]
 # Prints PASS or FAIL.  SPEC is the directory of cv_spec.sv and cv_priv.sv, for mutants.
-# Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Elaborate cv_refine with yosys-slang.  Usage: build.sh <outdir> [rtl dir]      DEFS="-DLEVEL=1" selects a stage
-# Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail

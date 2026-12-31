@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prove that ../core/ungate.py replaces the clock gate correctly.  Usage: gate.sh <output directory> [cv32e40p directory]
-# Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail

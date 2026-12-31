@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 """Build a Sail project that tells which decode clauses of the official model match an instruction word.
 

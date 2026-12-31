@@ -1,7 +1,7 @@
 // uf.v: Yosys techmap that replaces *, / and % by functions of which the solver knows nothing except that equal operands
 // give equal results.  A theorem proved this way holds for the real operators too.  lib.sh uses it for the solvers whose
 // names start with uf_.
-// Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
 (* techmap_celltype = "$mul" *)

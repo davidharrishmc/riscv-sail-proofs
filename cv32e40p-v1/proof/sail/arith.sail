@@ -1,4 +1,4 @@
-// Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Decode and execute an integer or M instruction or FENCE, with the next PC that try_step sets for each size of instruction.
 // extract.py replaces the decoder by copies of its single clauses, tried in order.

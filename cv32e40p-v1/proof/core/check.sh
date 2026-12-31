@@ -2,7 +2,7 @@
 # Prove that the core refines cv_spec and cv_priv.  Usage: check.sh <output directory> [rtl directory]
 # CERTIFY=1 also solves both formulas with CaDiCaL and checks its proofs with cake_lpr (hours).  MUTANTS=1 also runs mutants.sh (hours).
 # Exits 0 only if every step passes.  ../../README.md lists what is assumed, trusted and not covered.
-# Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail

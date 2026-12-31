@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prove the RTL of the multiplier and the divider.  Usage: check.sh <output directory> [rtl directory]
 # Exits 0 only if every step passes.
-# Parts from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail
