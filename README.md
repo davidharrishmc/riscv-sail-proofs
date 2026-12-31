@@ -14,11 +14,17 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-| Core | RTL | Lines of RTL | Pipeline stages | Extensions and modes | Memory system | Sail model | Result | Not covered, among others |
+| Core | RTL <sup>a</sup> | Lines of RTL <sup>b</sup> | Pipeline stages <sup>c</sup> | Extensions and modes <sup>d</sup> | Memory system <sup>e</sup> | Sail model <sup>a</sup> | Result <sup>f</sup> | Not covered <sup>g</sup> |
 |---|---|---|---|---|---|---|---|---|
 | [CV32E40P](cv32e40p-v1/README.md) | branch `master`, tag `cv32e40p_v1.0.0`, commit 120ac3ee, 2020-12-08 | 10,300 | 4, in order, single issue | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm; machine mode | no caches, MMU or PMP; separate instruction and data buses (OBI); misaligned accesses in hardware | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
 
-*Lines of RTL* counts the files that the proof reads, without comments and blank lines (`count-lines.py`). It includes code in these files that the proved configuration switches off.
+<sup>a</sup> The exact version that was compared. The date is that of the commit, in UTC.<br>
+<sup>b</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
+<sup>c</sup> As the documentation of the core counts them.<br>
+<sup>d</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more.<br>
+<sup>e</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
+<sup>f</sup> *Every step passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
+<sup>g</sup> Only the largest gaps. The README of the core has the full list.
 
 ### How a proof works
 
@@ -142,24 +148,35 @@ So riscv-formal is much easier to use on a new or changed core. A proof of a cor
 
 ## Cores in numbers
 
+The small numbers refer to these definitions:
+
+1. Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`).
+2. All lines of the proof files and scripts in `proof/`, with comments. Planted bugs and the text of the README do not count.
+3. Bits in registers of the design that the solver reads: the core, the description beside it, and what the claims have to remember.
+4. From the first file to the end of the complete run that passed. Failed attempts are included, later tests with bugs are not. Tokens are those that the AI wrote, not those that it read.
+5. Wall time of one complete run, with certificates and without planted bugs. *CPU time* is the sum over all processors.
+6. The most memory that a single process used. Several can run at the same time.
+7. A step is one line `PASS` of the run. A step with a certificate also has a line `CHECKED`.
+8. Caught means that a run from reset fails, or that the proof no longer goes through, while the unchanged RTL passes the same check.
+
 ### CV32E40P v1
 
 | | |
 |---|---|
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
 | Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses; no FPU, no PULP extensions |
-| Size of the RTL | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
-| Size of the proof | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
-| State in proof 1 | 4,500 bits, core and description together |
-| Time to write | about 14 hours with AI, starting from scripts of the Wally proofs; at least 0.6 million tokens of AI output |
-| Time to check | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
+| Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
+| Size of the proof <sup>2</sup> | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
+| State in proof 1 <sup>3</sup> | 4,500 bits, core and description together |
+| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; at least 0.6 million tokens of AI output |
+| Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
 | – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
 | – proof 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
 | – tests and audits | 3 min |
-| Largest process | 10.0 GB; 4.2 GB for the core in proof 1 |
+| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in proof 1 |
 | Disk | 3.5 GB of output |
-| Steps | 218 passed, 43 of them also with a certificate |
-| Planted bugs in the RTL | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
+| Steps <sup>7</sup> | 218 passed, 43 of them also with a certificate |
+| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
 | Errors found in the RTL | none |
 
 Notable:
