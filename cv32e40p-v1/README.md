@@ -190,7 +190,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 | Joint | What links the two sides | Checked by |
 |---|---|---|
-| **Multiplier and divider.** `core` replaces them with models that return any result. | `units` proves that the RTL has the timing of these models, and gives the right result if the operands and the operation stay as they should. `core` proves that they do (`thm_mulops`, `thm_mulacc`, `thm_divops`). | **Timing:** solver, with the same model file on both sides. The multiplier has no parameters, and the divider is proved inside the ALU of the core. **Result:** reader only. The condition is written once in `core` and once in `units`. A difference would hide a wrong result of an M instruction. |
+| **Multiplier and divider.** `core` replaces them with models that return any result. | One file, `core/mdu_rule.sv`, says what an M instruction gives to the unit in each cycle, and when the result counts. `core` proves that the pipeline keeps this rule (`thm_mulrule`, `thm_divrule`). `units` proves that the RTL has the timing of the models, and that under the same rule its result is the right function of `funct3`, `rs1` and `rs2` (`mul_joint.sv`, `div_joint.sv`). | Solver, with the same files on both sides. A script shows that the rule does not depend on a result of the same cycle, so the argument is not circular. That the instances in `mul_joint.sv` and `div_joint.sv` watch the same signals of the unit as those in `cv_refine.sv`: reader only. |
 | **M results and Sail.** | `units` proves the RTL and Sail against the same functions (`mul_product.sv`, `mdu_result.sv`). `muldiv` and `decode` prove which function an instruction needs. | Solver, with the same files on both sides. |
 | **Clock gate.** `core` turns the gated clock into an enable. | `gate_equiv.sv` proves this for one flip-flop. `ungate.py` does it for all of them in the netlist. | Solver for the one flip-flop. The script stops if the gated clock drives anything but the clock of rising-edge flip-flops. That its edit is what was proved: reader only. A mistake would hide an error around sleep and wake-up. |
 | **The one-step description.** Proof 1 compares the RTL with it, proof 2 compares it with Sail. | Both read the same files, `cv_spec.sv` and `cv_priv.sv`. | The files are the same. That each proof connects the ports with the same meaning: reader only. A mistake would hide a difference in the state or value on that port. |
@@ -206,8 +206,8 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Weaknesses
 
-- **The complete check has not yet run with the present scripts.** It passed from a clean copy of this repository at commit `f695fbc8eb2d` (2026-12-31), on GitHub, on x86-64 and on ARM Linux: 218 steps, 43 of them also with a certificate, as in the first run.
-  Since then `proof/` changed only in comments. `check.sh` now also names both sides and the tools and checks the commit of the Sail model, and `install-tools.sh` supports Macs.
+- **The complete check has not yet run with the present files.** It passed from a clean copy of this repository at commit `4a1bcb873e45` (2026-12-31), on GitHub, on x86-64 and on ARM Linux: 219 steps, 43 of them also with a certificate.
+  Since then the joint of the multiplier and divider was changed (`mdu_rule.sv`, `mul_joint.sv`, `div_joint.sv`). The two parts that this touches, `core` and `units`, have passed by themselves.
 - **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
@@ -250,6 +250,7 @@ A planted bug counts as caught only if the unchanged design passes the same chec
   Both are real: in simulation `sleep_busy` hangs or runs wrong after WFI, and `div_zerosign` gives a wrong quotient for a negative number divided by 0.
 - Of the 9 in the separate set that only the induction shows, 7 give wrong results in simulation. The other 2 are harmless by reading, and changed nothing in 40 runs: they break an invariant and are no test of the statement.
 - 30 errors were also planted in the specification (`cv_spec.sv`, `cv_priv.sv`). The comparison with Sail catches all 30, and the sample test 29. It misses `fence_i`, which has no effect that it can see.
+- The rule between the core and its multiplier and divider (`core/mdu_rule.sv`) was changed in 8 ways (`units/rule_mutants.txt`). The proofs of the units notice the 5 that make it weaker, and the induction of `core` the 3 that make it wrong.
 - The planted bugs ran beside the complete run, not in it.
 
 ## Past bugs
@@ -267,7 +268,7 @@ A test with real bugs from the history of the core is running. Its summary will 
 | Relies on | Proved by |
 |---|---|
 | Handshake and duration of multiplier and divider are those of the models | `units`: `step2_thm_ready`, `step2_thm_other` |
-| Their results, when operands and operation stay | `units`: `step7_thm`, `step8_low`, `step5_thm`; that they stay: `core`: `thm_mulops`, `thm_mulacc`, `thm_divops` |
+| Their results, when operands and operation stay | `units`: `step7_thm`, `step8_low`, `step5_thm`; that they stay: `core`: `thm_mulrule`, `thm_divrule`; both together: `units`: `muljoint`, `divjoint` |
 | Flops on the gated clock become flops with an enable (`core/ungate.py`) | `units/gate_equiv.sv` |
 | `cv_expand`, the expansion of compressed instructions, is right | `units/sail.sh`: every 16-bit word |
 | PC even, `misa` and the unused CSR bits constant | `core`: `inv_even`; `sail`: `reset` for the first state, `step` for every later one |

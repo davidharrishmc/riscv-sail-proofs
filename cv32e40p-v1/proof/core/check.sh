@@ -31,6 +31,14 @@ rm -f "$out/refine.il" "$out/refine.smt2" "$out/theorem.smt2"
 DEFS= step "core build" "$out/build.txt" "$here/build.sh" "$out" "$rtl"
 [ -f "$out/theorem.smt2" ] || exit 1
 step "core has only the listed constraints" "$out/constraints.txt" listed
+# thm_mulrule and thm_divrule justify env_mul and env_div, so they must not use a result of the same cycle.  thm_exres does: the control
+same_cycle() {
+  yosys -q -p "read_rtlil $out/refine.il; select -set any w:*mult_i.AnyResult w:*alu_div_i.AnyResult %u; select -assert-count 2 @any; \
+    select -set rules t:\$assert */*thm_mulrule* */*thm_divrule* %u %i; select -assert-count 2 @rules; \
+    select -assert-none @rules %ci*:-\$dff,\$dffe,\$sdff,\$sdffe,\$adff,\$adffe @any %i; \
+    select -assert-min 1 t:\$assert */*thm_exres* %i %ci*:-\$dff,\$dffe,\$sdff,\$sdffe,\$adff,\$adffe @any %i"
+}
+step "core rules use no result of the same cycle" "$out/same_cycle.txt" same_cycle
 step "core first cycle" "$out/base.log" passed -t 1 "$out/refine.smt2"
 step "core induction" "$out/induction.log" passed -i -t 1 "$out/refine.smt2"
 step "core covers from reset" "$out/cover.txt" "$here/cover.sh" "$out/cover" "$limit" 40 "$rtl"

@@ -265,10 +265,16 @@ module cv_refine import cv32e40p_pkg::*; import cv32e40p_apu_core_pkg::*; import
     env_ifetch: assume (~(I0Hit & IsV(instr_rdata_i)) | I0Ok | Visible);
   end
 
-  // the results of the multiplier and divider, whose RTL units/ proves
-  logic MulDone, DivDone;
-  assign MulDone = ValidE & E.MulDiv & ~E.F3[2] & (E.F3 == 0 | dut.ex_stage_i.mult_i.State == 3'd4);
-  assign DivDone = ValidE & E.MulDiv & E.F3[2] & dut.ex_stage_i.alu_i.alu_div_i.State == 2'd2;
+  // the results of the multiplier and divider: units/ proves that their RTL gives them under the rules of mdu_rule.sv, which thm_mulrule and thm_divrule prove.
+  // The rules watch the clock of the units.
+  logic MulRule, DivRule, MulDone, DivDone;
+  mul_rule mulrule(.clk(dut.ex_stage_i.mult_i.clk), .rst_n(rst_ni), .Valid(ValidE & E.MulDiv & ~E.F3[2]), .F3(E.F3), .State(dut.ex_stage_i.mult_i.State), .A(E.Rs1), .B(E.Rs2),
+    .enable_i(dut.ex_stage_i.mult_i.enable_i), .multicycle_o(dut.ex_stage_i.mult_i.multicycle_o), .operator_i(dut.ex_stage_i.mult_i.operator_i),
+    .short_signed_i(dut.ex_stage_i.mult_i.short_signed_i), .op_a_i(dut.ex_stage_i.mult_i.op_a_i), .op_b_i(dut.ex_stage_i.mult_i.op_b_i), .op_c_i(dut.ex_stage_i.mult_i.op_c_i),
+    .result_o(dut.ex_stage_i.mult_i.result_o), .Rule(MulRule), .Done(MulDone));
+  div_rule divrule(.clk(dut.ex_stage_i.alu_i.clk), .rst_n(rst_ni), .Valid(ValidE & E.MulDiv & E.F3[2]), .F3(E.F3), .State(dut.ex_stage_i.alu_i.alu_div_i.State), .A(E.Rs1), .B(E.Rs2),
+    .enable_i(dut.ex_stage_i.alu_i.enable_i), .operator_i(dut.ex_stage_i.alu_i.operator_i), .vector_mode_i(dut.ex_stage_i.alu_i.vector_mode_i),
+    .operand_a_i(dut.ex_stage_i.alu_i.operand_a_i), .operand_b_i(dut.ex_stage_i.alu_i.operand_b_i), .Rule(DivRule), .Done(DivDone));
   always_comb begin
     if (MulDone) env_mul: assume (dut.ex_stage_i.mult_i.AnyResult == E.Val);
     if (DivDone) env_div: assume (dut.ex_stage_i.alu_i.alu_div_i.AnyResult == E.Val);
@@ -321,18 +327,10 @@ module cv_refine import cv32e40p_pkg::*; import cv32e40p_apu_core_pkg::*; import
     if (LoadW & data_rvalid_i & ~W1st) thm_wbres: assert (~W.RdWrite | (dut.regfile_we_wb & dut.regfile_waddr_fw_wb_o == {1'b0, W.Rd} & dut.regfile_wdata == W.Val));
   end
 
-  // what the multiplier and the divider are given from start to end; units/ proves their RTL under exactly these conditions
-  logic [31:0] MulAcc;
-  always_ff @(posedge clk_i)
-    if (Tick) MulAcc <= dut.ex_stage_i.mult_i.multicycle_o ? dut.ex_stage_i.mult_i.result_o : dut.ex_stage_i.mult_i.State == 3'd0 ? 32'd0 : MulAcc;
-  always_comb if (Live & ValidE & E.MulDiv) begin
-    if (E.F3[2]) thm_divops: assert (dut.ex_stage_i.alu_i.enable_i & dut.ex_stage_i.alu_i.vector_mode_i == VEC_MODE32 & dut.alu_operator_ex == alu_opcode_e'({5'b01100, E.F3[1], ~E.F3[0]}) & dut.alu_operand_a_ex == E.Rs2 & dut.alu_operand_b_ex == E.Rs1);
-    else begin
-      thm_mulops: assert (dut.ex_stage_i.mult_i.enable_i & dut.mult_operator_ex == (E.F3 == 0 ? MUL_MAC32 : MUL_H) & dut.mult_operand_a_ex == E.Rs1 & dut.mult_operand_b_ex == E.Rs2 &
-                          (E.F3 == 0 | dut.mult_signed_mode_ex == {E.F3 == 3'd1, E.F3 != 3'd3}));
-      // operand c starts at 0 and takes the result of each step
-      thm_mulacc: assert (dut.mult_operand_c_ex == (dut.ex_stage_i.mult_i.State == 3'd0 ? 32'd0 : MulAcc));
-    end
+  // the multiplier and the divider are given what mdu_rule.sv says, from start to end
+  always_comb if (Live) begin
+    thm_mulrule: assert (MulRule);
+    thm_divrule: assert (DivRule);
   end
 
   // CSRs, with the write that EX is still making

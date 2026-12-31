@@ -1,5 +1,5 @@
 // The RTL of cv32e40p_alu with its divider behaves like the same ALU with ../core/div_model.sv for all inputs, except for the
-// result of a division, and that is the quotient or remainder when the operands stay (thm_divops of ../core).
+// result of a division, and that is the quotient or remainder when the operands stay (Kept and Good).  div_joint.sv shows that ../core/mdu_rule.sv implies this.
 // alu_with_model is the RTL of cv32e40p_alu with the divider replaced by the model.
 // Copyright (C) 2026 David_Harris@hmc.edu
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
