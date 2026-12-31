@@ -34,6 +34,9 @@ The figure leaves out the separate proofs of large units, such as a multiplier o
 ### Running a check of a core
 
 You need an x86-64 or ARM (aarch64) Linux machine with `bash`, `curl`, `git`, `make`, `patch`, `perl`, `python3` (3.9 or later) and a C++ compiler that knows C++20.
+A Mac with Apple silicon works too. It needs the Xcode command line tools, [Homebrew](https://brew.sh), and `brew install bash coreutils findutils flock gmp gnu-sed grep opam pkgconf`.
+`install-tools.sh` builds Sail there, which takes longer than a download.
+
 No root access is needed. The tools take 2.6 GB of disk space, and the output of the complete check of CV32E40P takes 3.5 GB.
 
 ```bash
