@@ -31,7 +31,8 @@ netlist "core netlist, guided to user mode" ./joints.sh ../../../src "$out/net_u
 netlist "core netlist, guided to the known problem $stall" ./joints.sh ../../../src "$out/net_strict" -DGUIDE=10 -DEXTSTALL -DSTRICT_INT
 echo "== core.sby has a task for each step.  The results come when all are done"
 sby_solve "$here/core.sby" "$out" "$JOBS" core "${tasks[@]}" core_extstall{,_cover} STRICT_INT spec{,_cover} joint_{core,extstall}_{regfile,mul,div,{ram,rom0,rom1}_{bitwuzla,yices,z3}} unused_regfile
-netlist_check "netlist checks" ../../common/joints/starts.txt "$out"/sby_{core,core_extstall} "$out"/sby_joint_*
+netlist_check "netlist checks" "$out/netlists.log" "$out"/sby_{core,core_extstall,spec*,joint_*} -- --also ../../common/joints/starts.txt
+netlist_check "netlist checks of the searches from reset" "$out/netlists_searches.log" "$out"/sby_{cover_*,guided_*,user_*,core_extstall_cover,STRICT_INT} -- --starts search_starts.txt --also ../../common/joints/starts.txt
 
 echo "== Specification against rv32e_spec, which rv32e/check.sh proves equal to the Sail model"
 sby_pass "specification against rv32e_spec proof" "$out/sby_spec"

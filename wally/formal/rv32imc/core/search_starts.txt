@@ -1,0 +1,2 @@
+# A start value that only the searches from reset have, for check_netlist.py: the cycles since the start, for the directed programs of GUIDE in rv32imc_refine.sv
+^rv32imc_refine/Age = 2'00$

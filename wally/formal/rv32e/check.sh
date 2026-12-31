@@ -17,7 +17,7 @@ unused="not in this configuration, register file with flip-flops"      # config.
 if [ "${1:-}" = --steps ]; then
   printf '%s\n' "core induction" "core first cycle" "core covers"
   printf "core_extstall %s $stall\n" induction "first cycle" covers
-  printf '%s\n' "core netlist" "core_extstall netlist $stall" "netlist checks"
+  printf '%s\n' "core netlist" "core_extstall netlist $stall" "netlist checks"{,\ of\ the\ comparison\ with\ Sail}
   printf "joint regfile %s\n" base induction
   printf "joint regfile %s $stall\n" base induction
   printf "$unused %s\n" base induction
@@ -56,7 +56,7 @@ if [ "$jobs" -gt 1 ]; then sail/decode.sh "$out/decode" "$model" > "$out/decode.
 netlist "core netlist" ./joints.sh ../../src "$out/net_core"
 netlist "core_extstall netlist $stall" ./joints.sh ../../src "$out/net_extstall" -DEXTSTALL
 solve core{,_cover} core_extstall{,_cover} joint_{core,extstall}_regfile unused_regfile
-netlist_check "netlist checks" ../common/joints/starts.txt "$out"/sby_{core,core_extstall,joint_core_regfile,joint_extstall_regfile}
+JOBS=$jobs netlist_check "netlist checks" "$out/netlists.log" "$out"/sby_{core,joint}* -- --also ../common/joints/starts.txt
 sby_half "core induction" "$out/sby_core" induction
 sby_half "core first cycle" "$out/sby_core" basecase
 sby_pass "core covers" "$out/sby_core_cover"
@@ -75,6 +75,8 @@ tasks=("${classes[@]/#/sail_}" "${classes[@]/#/samples_}")
 solve "${tasks[@]}" "${tasks[@]/%/_cover}"
 [ -z "$(jobs -p)" ] || wait %1 || { echo "The export of the decoder failed: see $out/decode.log"; failed=1; }
 solve {enabled,decode}{,_cover}
+# it has no register, so no start value is allowed
+JOBS=$jobs netlist_check "netlist checks of the comparison with Sail" "$out/netlists_sail.log" "$out"/sby_{sail,samples,enabled,decode}*
 for class in "${classes[@]}"; do
   sby_pass "sail $class" "$out/sby_sail_$class"{,_cover}
   sby_pass "sail samples $class" "$out/sby_samples_$class"{,_cover}

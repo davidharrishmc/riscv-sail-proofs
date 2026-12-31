@@ -4,6 +4,9 @@ core netlist, guided to CSRs
 core netlist, guided to user mode
 core netlist, guided to the known problem with EXTERNAL_STALL_SUPPORTED = 1
 netlist checks
+netlist checks of the searches from reset
+netlist checks of the units
+netlist checks of the comparison with Sail
 specification against rv32e_spec proof
 specification against rv32e_spec cover
 certificate spec.base

@@ -1,0 +1,13 @@
+# The start values in the netlists of the units, for check_netlist.py.  All are flags of the checkers, and none is a register of the RTL.
+# The run starts in the cycle in which reset is assumed; nothing is claimed in it
+^div_equiv/Started = 1'0$
+# cycles in a row with DivBusyE high: none before the first cycle.  Reset sets it to 0 too
+^div_equiv/BusyCount = 6'000000$
+# no division has started, so nothing is claimed about one
+^div_(ghost/|equiv/ghost\.)Active = 1'0$
+# ../core/mdu_operands.sv: there is no result yet, so nothing is claimed about one
+^div_equiv/operands\.Ready = 1'0$
+^mul_equiv/operands\.Cleared = 1'1$
+# no instruction has entered the Memory stage, and none waits in it
+^mul_equiv/Loaded = 1'0$
+^mul_equiv/Held = 1'0$

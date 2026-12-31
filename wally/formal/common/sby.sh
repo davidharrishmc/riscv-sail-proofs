@@ -30,11 +30,14 @@ netlist() { # step, joints.sh, src directory, output directory, defines...: the 
   if "$script" "$3" "$4" "${@:5}" > "$log" 2>&1; then echo "PASS $name"; else echo "FAIL $name: see $log"; failed=1; fi
 }
 
-netlist_check() { # step, list of start values, task directory...: the solver gives nothing in these netlists another meaning (check_netlist.py)
-  local name=$1 starts=$2 dir bad=
+netlist_check() { # step, log, directory... -- option of check_netlist.py...: the solver gives nothing in the netlists there another meaning
+  local name=$1 log=$2 dirs=() netlists
   shift 2
-  for dir; do
-    "$(dirname "${BASH_SOURCE[0]}")/joints/check_netlist.py" "$dir/model/design_prep.il" --also "$starts" > "$dir/check_netlist.txt" 2>&1 || bad+=" $dir/check_netlist.txt"
-  done
-  if [ -z "$bad" ]; then echo "PASS $name"; else echo "FAIL $name: see$bad"; failed=1; fi
+  while [ $# -gt 0 ] && [ "$1" != -- ]; do dirs+=("$1"); shift; done
+  # Every file that a solver reads, and from it the netlist it was made of.  Not those of planted bugs, and not the register file with flip-flops:
+  # clk2fflogic gives its registers for the clock start values, and it is not part of the proof
+  mapfile -t netlists < <(find "${dirs[@]}" \( -name mutants -o -name sby_unused_regfile \) -prune -o -name '*.smt2' -print |
+    sed -E 's#/model/[^/]*\.smt2$#/model/design_prep.il#; s#(\.uf)?\.smt2$#.il#' | sort -u)
+  if [ ${#netlists[@]} -gt 0 ] && "$(dirname "${BASH_SOURCE[0]}")/joints/check_netlist.py" "${netlists[@]}" -j "${JOBS:-1}" "${@:2}" > "$log" 2>&1; then echo "PASS $name"
+  else echo "FAIL $name: see $log"; failed=1; fi
 }

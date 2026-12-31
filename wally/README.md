@@ -188,7 +188,7 @@ On a shared machine, with 4 jobs at the lowest priority, so the wall times say l
 ## Planted bugs
 
 With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in one place at a time, and check that this is noticed. This tests the scripts and the claims. No part of the proof rests on it.
-"From reset" means that a claim fails in a run that begins with reset, so the bug is real. "Induction" means that only a step of the proof fails.
+"From reset" means that a claim fails in a run that begins with reset, on the core with the models of its blocks. "Induction" means that only a step of the proof fails.
 
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|

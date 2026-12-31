@@ -49,6 +49,8 @@ The other steps do not depend on the parameter, because only `wallypipelinedcore
 
 Bitwuzla decides every step of the proof.
 SymbiYosys runs it: `rv32e.sby` has a task for each design, and `check.sh` reports their results.
+The covers and the searches from reset run on the core with the model of the register file, which can do more than the RTL. So a cover shows that this core reaches the state, and not that the RTL does.
+The `netlist checks` refuse every start value in the netlists that is not in `../common/joints/starts.txt`. In the comparison with Sail none is allowed.
 `../common/certify.sh` then turns each one into CNF, solves it again with CaDiCaL, and checks CaDiCaL's proof with `cake_lpr`, a proof checker that is itself formally verified.
 
 ### Inventory of the encodings

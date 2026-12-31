@@ -49,6 +49,7 @@ The work was done in stages, and the final files prove all of them at once:
 ## How it fits together
 
 SymbiYosys runs the solvers: `core.sby` has a task for each design and each group of covers, and `check.sh` reports their results.
+The covers and all searches from reset run on the core with the models, which can do more than the RTL. So a cover shows that this core reaches the state, and not that the RTL does.
 
 | Step | Files | Method |
 |---|---|---|
@@ -69,7 +70,7 @@ In the proof of the core, small models take the place of six blocks. A mistake i
 
 The register file writes in the middle of the cycle, so its proof has two steps for each clock cycle, and its inputs change only at the rising edge.
 The memories in the RTL are `bit` arrays, which SystemVerilog fills with zeros. `joints.sh` makes them `logic` in a copy, so that the proof holds for any contents. This is the only change to the RTL.
-`check_netlist.py` looks at the netlists that the solver gets. It refuses a memory whose address can name rows that the RTL does not have, an undefined value, and a start value that is not in `../../common/joints/starts.txt`.
+`check_netlist.py` looks at the netlists that the solver gets. It refuses a memory whose address can name rows that the RTL does not have, an undefined value, and a start value that is not in a list with its reason: `../../common/joints/starts.txt`, `search_starts.txt` for the searches from reset only, and `../units/starts.txt`. The `netlist checks` run it on every netlist that a solver gets in `core`, `units` and `sail`, also in the comparisons with Sail, where no start value is allowed.
 
 ### Contracts of the multiplier and divider
 

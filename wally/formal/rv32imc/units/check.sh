@@ -17,4 +17,6 @@ failed=0
 "$here/mdu.sh" "$out/mdu" || failed=1
 echo "== The official Sail model: compressed instructions, MUL, DIV and REM"
 "$here/sail.sh" "$out/sail" "$model" "$JOBS" || failed=1
+. "$here/../../common/sby.sh"
+netlist_check "netlist checks of the units" "$out/netlists.log" "$out"/{mdu,sail} -- --starts "$here/starts.txt"
 exit $failed

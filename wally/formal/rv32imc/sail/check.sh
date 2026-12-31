@@ -74,6 +74,8 @@ for part in step access arith decode fetch chain reset enabled jump muldiv; do
   pids+=($!)
 done
 for pid in "${pids[@]}"; do wait $pid || failed=1; done
+# they have no register, so no start value is allowed
+JOBS=$jobs netlist_check "netlist checks of the comparison with Sail" "$out/netlists.log" "$out"/sby_*
 
 if [ "${MUTANTS:-0}" != 0 ]; then . "$here/mutants.sh"; fi
 
