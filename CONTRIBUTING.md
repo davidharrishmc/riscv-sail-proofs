@@ -17,6 +17,6 @@ If you send an AI contribution:
 - Say that an AI made it, and which one.
 - Say what you are working on, and how the change helps with that.
 - Run the checks that it affects, and say which ones you ran and which ones you did not.
-- Read it yourself first, and be ready to answer questions about it.
+- Read the main results yourself: the README of the proof, with its statement, assumptions and limits, and the result of the run. You do not have to read each helper file.
 
-[AGENTS.md](AGENTS.md) has the rules for the AI itself.
+[AGENTS.md](AGENTS.md) has the rules for the AI itself, and says what a proof has to meet. That part is for proofs made by people too.

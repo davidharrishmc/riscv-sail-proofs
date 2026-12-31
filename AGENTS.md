@@ -8,6 +8,20 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 - A run fails if one side is another commit or was changed. `identify.sh` does this, and `cv32e40p-v1/identify.sh` is an example.
 - A source without a repository is named by its address, its checksum and its date.
 
+## What a proof has to meet
+
+- **Statement.** It says which state is compared and when, for which parameters, from reset, and for programs of any length. A bounded check is a test, and is named so.
+- **Reference.** This is the official Sail RISC-V model. Where Sail has no definition of its own, as for floating-point arithmetic, the README names what takes its place. Every difference from Sail is listed with its reason.
+- **RTL.** It is unmodified. A unit that is replaced by a model has its own proof that the model is right.
+- **Assumptions.** All are listed with a reason, and the run compares the list with the design that the solver reads.
+- **Not empty.** Cover properties show from reset that the interesting cases happen, such as traps, interrupts and stalls.
+- **Solvers.** Each step has a certificate that a verified checker accepted, or the same answer from two independent solvers. A timeout is a failure.
+- **Planted bugs.** Errors put into the RTL and the specification are caught, and the same search passes on the unchanged RTL. Each one that is missed is explained.
+- **Run.** One script runs everything from a clean copy without AI, and ends with `ALL STEPS PASSED` only if every step passed.
+- **README.** It says what is not covered, what has to be trusted, what is weak, and who reviewed the proof, people or AIs.
+
+If a proof does not meet a point, its README says so.
+
 ## Honesty about a proof
 
 - Never weaken a statement, add an assumption or drop a step to make a run pass without saying so in the README and to the maintainer.
