@@ -14,27 +14,18 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-**The cores**, in the proved configuration:
-
-| Core | Lines of RTL <sup>a</sup> | Pipeline stages <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> |
-|---|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4, in order, single issue | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; separate instruction and data buses (OBI); misaligned accesses in hardware |
+| Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Not covered <sup>f</sup> |
+|---|---|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
-<sup>b</sup> As the documentation of the core counts them.<br>
+<sup>b</sup> Stages as the documentation of the core counts them.<br>
 <sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more. Modes are M, MU, MSU, or MHSU with the hypervisor extension.<br>
-<sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.
-
-**The proofs:**
-
-| Core | Result <sup>e</sup> | Not covered <sup>f</sup> |
-|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
-
-<sup>e</sup> *Every step passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
+<sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
+<sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
 
-"Cores in numbers" names the exact version of the RTL and of the Sail model for each core.
+[Cores in numbers](#cores-in-numbers) has the details of each core, with the exact versions of the RTL and of the Sail model.
 
 ### How a proof works
 
@@ -176,7 +167,7 @@ The small numbers refer to these definitions:
 | RTL | [openhwfoundation/cv32e40p](https://github.com/openhwfoundation/cv32e40p), branch `master`, tag `cv32e40p_v1.0.0`, commit `120ac3ee79ef`, 2020-12-08 |
 | Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
-| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses; no FPU, no PULP extensions |
+| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses in hardware; no FPU, no PULP extensions |
 | Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
 | Size of the proof <sup>2</sup> | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
 | State in proof 1 <sup>3</sup> | 4,500 bits, core and description together |
