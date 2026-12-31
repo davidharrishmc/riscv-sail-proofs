@@ -25,6 +25,16 @@ It says nothing about other versions or configurations, synthesis or physical ti
 <sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
 
+**What the proofs cost**, to check and to write:
+
+| Core | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>i</sup> | To write: tokens the AI read <sup>i</sup> |
+|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | 3.1 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
+
+<sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
+<sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
+<sup>i</sup> From the logs of the AI agents that wrote the proof, in 585 calls of the AI model. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start.
+
 [Cores in numbers](#cores-in-numbers) has the details of each core, with the exact versions of the RTL and of the Sail model.
 
 ### How a proof works
@@ -181,7 +191,7 @@ The small numbers refer to these definitions:
 | Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
 | Size of the proof <sup>2</sup> | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
 | State in proof 1 <sup>3</sup> | 4,500 bits, core and description together |
-| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; at least 0.6 million tokens of AI output |
+| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
 | Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
 | – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
 | – proof 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
