@@ -19,7 +19,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 
 ### Running a check of a core
 
-You need an x86-64 Linux machine with `bash`, `curl`, `git`, `make`, `patch`, `perl`, `python3` (3.9 or later) and a C++ compiler that knows C++20.
+You need an x86-64 or ARM (aarch64) Linux machine with `bash`, `curl`, `git`, `make`, `patch`, `perl`, `python3` (3.9 or later) and a C++ compiler that knows C++20.
 No root access is needed. The tools take 2.6 GB of disk space, and the output of the complete check of CV32E40P takes 3.5 GB.
 
 ```bash
@@ -32,6 +32,9 @@ cd cv32e40p-v1
 
 The last line runs the complete check with 2 jobs. It takes hours and needs a process of 10 GB.
 [cv32e40p-v1/README.md](cv32e40p-v1/README.md) has a short first try that takes minutes.
+
+The reported results come from x86-64. ARM is new, and the complete check has not finished on it yet.
+The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try or the complete check on both kinds of machine, when someone starts it by hand.
 
 `install-tools.sh` installs the tools for the proofs of cores, in fixed versions. Except for Verilator, they are the ones that the proof used:
 

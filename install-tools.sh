@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
 # install-tools.sh: install the pinned tools for the proofs of cores (RTL) without root, and print the PATH line to use
 # usage: install-tools.sh <prefix>
-# Runs on x86-64 Linux.  Needs curl, git, make and a C++ compiler.
-# From CORE-V Wally (formal/install-tools.sh in https://github.com/openhwfoundation/cvw/pull/2234), with Verilator added.
+# Runs on x86-64 and ARM (aarch64) Linux.  Needs curl, git, make and a C++ compiler.
+# From CORE-V Wally (formal/install-tools.sh in https://github.com/openhwfoundation/cvw/pull/2234), with Verilator and ARM added.
 # Adapted from the formal proofs of CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail
 [ $# = 1 ] || { echo "usage: install-tools.sh <prefix>" >&2; exit 1; }
-[ "$(uname -sm)" = "Linux x86_64" ] || { echo "install-tools.sh: only x86-64 Linux is supported" >&2; exit 1; }
+case "$(uname -sm)" in # the names of the downloads, and their SHA-256 sums
+  "Linux x86_64")
+    oss=x64 sail=x86_64
+    oss_sum=ce7ae7e795440f7709025b589bd907950a409b4155b0be5828afb82d41e32d22
+    sail_sum=8d7cd75624ece407d7001ad32905a13ae111d5cc1a055404f21510e113207e3f
+    sim_sum=840cc6e51834ad9ef2906bb96f948aee6d5e18ddbe6d40fc30310c58b9d8893d ;;
+  "Linux aarch64")
+    oss=arm64 sail=aarch64
+    oss_sum=8b0a12ed5477a1858a82fcb2e4f6d4310e0998fbfea918dff3e8e05cc17a7d71
+    sail_sum=bdb1d68ca6b3a9eb74c409e42e54f71e77418debe3376dabdaabf3b6cd2bcf2d
+    sim_sum=6a322a627bbcb2fb378544521eede90f8a652bc018c41528774196618c9d39d8 ;;
+  *) echo "install-tools.sh: only x86-64 and aarch64 Linux are supported" >&2; exit 1 ;;
+esac
 mkdir -p "$1/bin"
 prefix=$(realpath "$1")
 tmp=$(mktemp -d "$prefix/tmp.XXXXXX")
@@ -35,14 +47,11 @@ checkout() { # directory, url, commit, optional tag, optional build command
 }
 
 archive oss-cad-suite-20261116 \
-  https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-16/oss-cad-suite-linux-x64-20261116.tgz \
-  ce7ae7e795440f7709025b589bd907950a409b4155b0be5828afb82d41e32d22
+  https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-16/oss-cad-suite-linux-$oss-20261116.tgz $oss_sum
 archive sail-0.20.3 \
-  https://github.com/rems-project/sail/releases/download/0.20.3-binary/sail-Linux-x86_64.tar.gz \
-  8d7cd75624ece407d7001ad32905a13ae111d5cc1a055404f21510e113207e3f
+  https://github.com/rems-project/sail/releases/download/0.20.3-binary/sail-Linux-$sail.tar.gz $sail_sum
 archive sail-riscv-sim-0.17.1 \
-  https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail-riscv-Linux-x86_64.tar.gz \
-  840cc6e51834ad9ef2906bb96f948aee6d5e18ddbe6d40fc30310c58b9d8893d
+  https://github.com/riscv/sail-riscv/releases/download/0.17.1/sail-riscv-Linux-$sail.tar.gz $sim_sum
 checkout cadical-2.1.3 https://github.com/arminbiere/cadical \
   f13d74439a5b5c963ac5b02d05ce93a8098018b8 rel-2.1.3 './configure && make -j "$(nproc)"'
 checkout cake_lpr-2f20b14 https://github.com/tanyongkiam/cake_lpr \
