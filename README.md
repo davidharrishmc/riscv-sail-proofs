@@ -39,6 +39,9 @@ The next figure shows the files and the tools. Large pages are source files, box
 ![The source files, the tools that read them, and the files that each tool writes, down to the results PASS and CHECKED](figures/tool-flow.svg)
 
 You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. Random programs that run on Sail's own simulator test the description and that translation.
+
+The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
+
 Each question is solved twice, because nobody can check the answer "there is no counterexample" by looking at it. The second time, CaDiCaL writes a proof, the certificate, and a verified program checks it.
 The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some of their steps are too hard for a certificate, and then two different solvers have to agree. The README of each core says which.
 

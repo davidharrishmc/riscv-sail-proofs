@@ -14,6 +14,10 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <rect width="1160" height="1010" rx="8" fill="#fff"/>
 <g><path class="p" d="M768 22H922L938 38V110H768Z"/><path class="p" d="M764 26H918L934 42V114H764Z"/><path class="p" d="M760 30H914L930 46V118H760Z"/><path class="f" d="M914 30V46H930Z"/><text x="845" y="62" class="b" text-anchor="middle">Official RISC-V model</text><text x="845" y="83" class="m" text-anchor="middle">*.sail</text><text x="845" y="104" class="s" text-anchor="middle">Sail</text></g>
 <g><path class="p" d="M970 30H1114L1130 46V118H970Z"/><path class="f" d="M1114 30V46H1130Z"/><text x="1050" y="62" class="b" text-anchor="middle">Options of the core</text><text x="1050" y="83" class="m" text-anchor="middle">sail.json</text><text x="1050" y="104" class="s" text-anchor="middle">JSON</text></g>
+<g><path class="p" d="M25 30H234L250 46V118H25Z"/><path class="f" d="M234 30V46H250Z"/><text x="137" y="62" class="b" text-anchor="middle">Source in another HDL</text><text x="137" y="83" class="m" text-anchor="middle">*.scala, *.vhd, *.bsv</text><text x="137" y="104" class="s" text-anchor="middle">Chisel, VHDL, Bluespec</text></g>
+<rect class="t" x="25" y="160" width="225" height="54" rx="4"/><text x="137" y="183" class="b" text-anchor="middle">firtool, GHDL or bsc</text><text x="137" y="202" class="s" text-anchor="middle">translates the source to Verilog</text>
+<path class="l" stroke-dasharray="5 4" d="M137 118V158" marker-end="url(#a)"/>
+<path class="l" stroke-dasharray="5 4" d="M107 214V280" marker-end="url(#a)"/>
 <path class="l" d="M845 118C845 140 900 140 910 158" marker-end="url(#a)"/>
 <path class="l" d="M1050 118C1050 140 990 140 980 158" marker-end="url(#a)"/>
 <rect class="t" x="795" y="160" width="300" height="54" rx="4"/><text x="945" y="183" class="b" text-anchor="middle">Sail</text><text x="945" y="202" class="s" text-anchor="middle">translates the model to SystemVerilog</text>
