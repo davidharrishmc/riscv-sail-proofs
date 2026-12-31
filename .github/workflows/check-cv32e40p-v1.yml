@@ -1,4 +1,4 @@
-# Run the proof of CV32E40P v1.0.0 from a clean copy on x86-64 and ARM.  Started by hand only.
+# Run the proof of CV32E40P v1.0.0 from a clean copy on x86-64 and ARM Linux, and the first try on a Mac too.  Started by hand only.
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 name: check-cv32e40p-v1
@@ -18,7 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        # the Mac has too little memory for the complete check
+        runner: ${{ fromJSON(inputs.part == 'first-try' && '["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15"]' || '["ubuntu-24.04", "ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     defaults:
@@ -27,7 +28,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Machine
-        run: uname -a; nproc; free -g; df -h .; sudo apt-get update -q && sudo apt-get install -yq time
+        run: |
+          uname -a; df -h .
+          if [ "$(uname)" = Darwin ]; then
+            sysctl hw.ncpu hw.memsize; brew install bash coreutils findutils flock gmp gnu-sed grep opam pkgconf; echo "TIME=/usr/bin/time -l" >> "$GITHUB_ENV"
+          else
+            nproc; free -g; sudo apt-get update -q && sudo apt-get install -yq time; echo "TIME=/usr/bin/time -v" >> "$GITHUB_ENV"
+          fi
       - name: Install the tools
         run: ./install-tools.sh ~/tools && echo ~/tools/bin >> "$GITHUB_PATH"
       - name: Fetch the RTL
@@ -38,19 +45,19 @@ jobs:
           CERTIFY: 1
         run: |
           mkdir ~/out
-          /usr/bin/time -v cv32e40p-v1/proof/core/check.sh ~/out/core 2>&1 | tee ~/out/core.log
-          /usr/bin/time -v cv32e40p-v1/proof/units/gate.sh ~/out/gate 2>&1 | tee ~/out/gate.log
-          /usr/bin/time -v cv32e40p-v1/proof/sail/samples.sh ~/out/samples 2>&1 | tee ~/out/samples.log
+          $TIME cv32e40p-v1/proof/core/check.sh ~/out/core 2>&1 | tee ~/out/core.log
+          $TIME cv32e40p-v1/proof/units/gate.sh ~/out/gate 2>&1 | tee ~/out/gate.log
+          $TIME cv32e40p-v1/proof/sail/samples.sh ~/out/samples 2>&1 | tee ~/out/samples.log
       # one job at a time, because the largest process needs 10 GB; the limit leaves time to save the logs
       - name: Complete check
         if: inputs.part == 'complete'
         timeout-minutes: 340
         run: |
           mkdir ~/out
-          /usr/bin/time -v cv32e40p-v1/check.sh ~/tools/sail-riscv ~/out 1 2>&1 | tee ~/out/check.log
+          $TIME cv32e40p-v1/check.sh ~/tools/sail-riscv ~/out 1 2>&1 | tee ~/out/check.log
       - name: Logs
         if: always()
-        run: df -h .; free -g; cd ~/out && find . \( -name '*.log' -o -name '*.txt' -o -name '*.check' \) -size -20M -print0 | tar czf ~/logs.tgz --null -T -
+        run: df -h .; cd ~/out && find . \( -name '*.log' -o -name '*.txt' -o -name '*.check' \) -size -20M -print0 | tar czf ~/logs.tgz --null -T -
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
