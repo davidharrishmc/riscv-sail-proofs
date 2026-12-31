@@ -14,9 +14,9 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-| Core | RTL | Lines of RTL | Sail model | Configuration | Result | Not covered, among others |
-|---|---|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | branch `master`, tag `cv32e40p_v1.0.0`, commit 120ac3ee, 2020-12-08 | 10,300 | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | RV32IMC, machine mode, no FPU, no PULP extensions | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
+| Core | RTL | Lines of RTL | Pipeline stages | Extensions and modes | Memory system | Sail model | Result | Not covered, among others |
+|---|---|---|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | branch `master`, tag `cv32e40p_v1.0.0`, commit 120ac3ee, 2020-12-08 | 10,300 | 4, in order, single issue | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm; machine mode | no caches, MMU or PMP; separate instruction and data buses (OBI); misaligned accesses in hardware | branch `master`, tag `0.17.1`, commit 23337e32, 2026-12-08 | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
 
 *Lines of RTL* counts the files that the proof reads, without comments and blank lines (`count-lines.py`). It includes code in these files that the proved configuration switches off.
 
@@ -147,7 +147,7 @@ So riscv-formal is much easier to use on a new or changed core. A proof of a cor
 | | |
 |---|---|
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
-| Proved configuration | RV32IMC, Zicsr, Zifencei, machine mode, interrupts, misaligned accesses; no FPU, no PULP extensions |
+| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses; no FPU, no PULP extensions |
 | Size of the RTL | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
 | Size of the proof | 5,800 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
 | State in proof 1 | 4,500 bits, core and description together |
