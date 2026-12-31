@@ -42,8 +42,12 @@ You do have to trust the translation of Sail to SystemVerilog with its repairs, 
 
 The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
 
-Each question is solved twice, because nobody can check the answer "there is no counterexample" by looking at it. The second time, CaDiCaL writes a proof, the certificate, and a verified program checks it.
-The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some of their steps are too hard for a certificate, and then two different solvers have to agree. The README of each core says which.
+Each question is checked twice, because nobody can check the answer "there is no counterexample" by looking at it. The second check is one of two:
+
+- *A certificate*, wherever possible. CaDiCaL solves the question again and writes a proof, and the verified program `cake_lpr` checks this proof. Then no solver has to be trusted.
+- *Another solver* that has to give the same answer, for steps that are too hard for a certificate, such as some about wide products. The README of each core lists them.
+
+The figure leaves out the separate proofs of large units, such as a multiplier or a divider.
 
 ### How the proof itself is tested
 
