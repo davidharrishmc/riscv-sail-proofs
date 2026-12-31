@@ -6,7 +6,7 @@ Each proof has its own directory. Its README states exactly what is proved, what
 **Who made this.** The proofs, the scripts and the texts were written by an AI (Claude, from Anthropic) under the direction of a human.
 No outside expert has reviewed them yet. Please read them with that in mind.
 The solvers check the logic, but only a reader can check that the right thing was proved. Every README lists where to look.
-Repeating a proof needs no AI. [The role of AI](#the-role-of-ai) says more.
+Repeating a proof needs no AI. [The role of AI](#the-role-of-ai) says more, and [CONTRIBUTING.md](CONTRIBUTING.md) says which contributions are welcome.
 
 ## Cores (RTL)
 
