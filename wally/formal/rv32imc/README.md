@@ -74,7 +74,7 @@ Each piece assumes something about the others. This table lists these assumption
 
 ### Gaps
 
-A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found twelve gaps between the pieces. All are closed:
+A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found twelve gaps, between the pieces or in what a piece claims, for both proofs. All are closed:
 
 - Arithmetic instructions that name x16–x31 had no link to Sail, because the link went through rv32e, which has only x1–x15. The `arith` part now compares them directly.
 - `step` ran no arithmetic, jump, M or FENCE instruction, so `minstret`, interrupts and the CSRs were argued on paper for them. It now runs all instructions, and `jump` and `arith` prove that these change no other state.

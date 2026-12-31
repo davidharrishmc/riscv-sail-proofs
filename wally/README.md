@@ -24,8 +24,8 @@ The directories have the same places as in cvw, so the scripts find `src` and `c
 
 A pass means that every step of the proof holds. It does not mean that nothing was missed. **The proof can pass although the core has a bug, if the bug is in one of these places:**
 
-- **Where the parts join.** The proof is made of many separate steps, and some blocks of the core are replaced by a simpler model that has its own proof. The tables below list every place where two parts have to fit together, and say who checks it. This has gone wrong three times. The proof of `rv32imc` passed with a data memory that was one word too short, and that of `rv32e` could not see a register file of 32 rows, of which only 16 are proved. In both, nothing compared the proved size with the size in the core. And the comparison with Sail could overlook that Sail raises an exception, because the export of Sail loses some, and our scripts did not repair that. The README of `rv32imc` lists these and the other gaps that were found and closed.
-- **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing.
+- **Where the parts join.** The proof is made of many separate steps, and some blocks of the core are replaced by a simpler model that has its own proof. The tables below list every place where two parts have to fit together, and say who checks it. This has gone wrong. The proof of `rv32imc` passed with a data memory that was one word too short, and that of `rv32e` could not see a register file of 32 rows, of which only 16 are proved. In both, nothing compared the proved size with the size in the core. And the comparison with Sail could overlook that Sail raises an exception, because the export of Sail loses some, and our scripts did not repair that. The README of `rv32imc` lists the [twelve gaps](formal/rv32imc/README.md#gaps) of both proofs that were found and closed, these three and the two in the next point among them.
+- **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing. This has gone wrong too. The comparison of the decoder with Sail, `decode` in `rv32imc` and the inventory in `rv32e`, did not claim that Sail raises no exception there. And FENCE of `rv32e` was compared with Sail only for one start value of three registers, not for every value. Both are repaired.
 - **Behind an assumption.** The assumptions are listed for each design in `assumptions.txt`, and a script compares that list with what Yosys has read. Only a reader can judge whether one excludes something that can happen.
 - **In the tools.** Yosys, yosys-slang and Sail's export are trusted, with the repairs of the export. A translation can also be kinder than the hardware. For example, the solver gives a memory every row that its address can name, also one that the RTL does not have.
 - **In Sail, or in a difference from Sail that is allowed.** Where Sail is wrong, the proof follows Sail.
@@ -35,6 +35,7 @@ A pass means that every step of the proof holds. It does not mean that nothing w
 ### Joints between the parts
 
 "Solver" means that a claim fails if the two sides do not fit. "Script" means that the scripts or the tools stop, or that both sides read the same file. "Reader only" means that nothing but reading the two texts shows it. For these rows, the last column says what a mistake would hide.
+In `rv32e`, a solver or a script checks 6 of the 12 rows completely, and 6 have a part that only a reader checks. In `rv32imc` it is 7 of the 22 rows, and 15 have such a part.
 
 **`rv32e`**
 
