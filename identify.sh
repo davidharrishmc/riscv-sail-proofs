@@ -14,11 +14,13 @@ commit_date() { TZ=UTC git -C "$1" show -s --format=%cd --date=format-local:%Y-%
 
 version() { # tool
   local program
+  command -v "$1" > /dev/null || return 1
   case $1 in
     yosys) yosys -V && yosys -Q -p 'plugin -i slang; slang_version' | grep ' revision ' ;; # yosys-slang calls itself sv-elab
     cake_lpr) # it has no option for its version
       program=$(readlink -f "$(command -v cake_lpr)")
-      if git -C "$(dirname "$program")" rev-parse HEAD > /dev/null 2>&1; then
+      # only its own checkout: in a directory inside another repository, git would give the commit of that repository
+      if [ "$(git -C "$(dirname "$program")" rev-parse --show-toplevel 2> /dev/null)" = "$(dirname "$program")" ]; then
         echo "commit $(git -C "$(dirname "$program")" rev-parse HEAD), $(commit_date "$(dirname "$program")")"
       else
         echo "sha256 $(sha256sum "$program" | cut -d ' ' -f 1)"
@@ -58,7 +60,8 @@ case ${1:-} in
       if text=$(version "$tool" 2>&1) && [ -n "$text" ]; then
         echo "TOOL $tool: $(echo "$text" | paste -s -d ';' - | sed 's/;/; /g')"
       else
-        echo "FAIL $tool does not give its version"; failed=1
+        command -v "$tool" > /dev/null && echo "FAIL $tool does not give its version" || echo "FAIL $tool is not installed, or not on PATH"
+        failed=1
       fi
     done
     exit $failed ;;
