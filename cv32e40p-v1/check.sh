@@ -30,10 +30,7 @@ inputs() {
   (cd "$here" && find cv32e40p/rtl cv32e40p/bhv proof -type f -not -path '*/__pycache__/*' -print0 | sort -z | xargs -0 sha256sum
    cd "$sail/model" && find . -name '*.sail*' -type f -print0 | sort -z | xargs -0 sha256sum) | sha256sum
 }
-release() { # the RTL is the release, without changes
-  [ "$(git -C "$here/cv32e40p" rev-parse HEAD)" = 120ac3ee79ef56a57fe07dd8701cd4ee94458fd5 ] && [ -z "$(git -C "$here/cv32e40p" status --porcelain)" ]
-}
-if release; then echo "PASS the RTL is the unchanged release"; else echo "FAIL the RTL is the unchanged release: it is not"; failed=1; fi
+"$here/identify.sh" "$sail" || { echo "FAIL both sides are the stated commits, unchanged: see above"; failed=1; }
 before=$(inputs)
 part core "$here/proof/core/check.sh" "$out/core"
 part units "$here/proof/units/check.sh" "$out/units"

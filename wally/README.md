@@ -4,7 +4,8 @@
 They prove that the RTL of `wallypipelinedcore` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing, between one reset and the next.
 No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there.
 
-- **RTL.** [CORE-V Wally](https://github.com/openhwfoundation/cvw), commit 9d7f7c91 of the main branch (2026-12-30), unchanged. `cvw-commit` holds the full hash.
+- **RTL.** [CORE-V Wally](https://github.com/openhwfoundation/cvw), main branch, unchanged.
+- **Versions.** "What was compared" has the exact commits, dates and tools.
 - **Configurations.** `config/rv32e`: RV32E, no traps and no privileged modes. `config/rv32imc`: RV32IMC with Zicsr, Zicntr and Zihpm, machine and user mode, interrupts, no caches, virtual memory or PMP. Both are unchanged.
 - **Limits.** The uncore, bus errors, debug, and instructions that the program itself has stored are not covered. For `rv32e`, nothing is said after an illegal instruction, ECALL, EBREAK or a misaligned access or jump.
 - **Author.** An AI (Claude) wrote these proofs under the direction of a human. No outside expert has reviewed them yet.
@@ -18,6 +19,42 @@ Each proof has a README with the exact statement, the assumptions, what is not c
 
 [formal/README.md](formal/README.md) describes the report, the patches to the Sail side, and how to add a configuration.
 The directories have the same places as in cvw, so the scripts find `src` and `config` where they are there.
+
+## What was compared
+
+| | RTL | Specification |
+|---|---|---|
+| Repository | [openhwfoundation/cvw](https://github.com/openhwfoundation/cvw) | [riscv/sail-riscv](https://github.com/riscv/sail-riscv) |
+| Branch | `main` | `master` |
+| Tag | none | `0.17.1` |
+| Commit | `9d7f7c91e73d0d3fed7232852b20b363e8b51c90` | `23337e32c831e3cb569f5c3ffd7e3bfea1c62524` |
+| Date of the commit (UTC) | 2026-12-31 | 2026-12-08 |
+| Used | `src/` and `config/`, unchanged | `model/`, unchanged; its export is repaired, see "Weaknesses" |
+
+The two proofs give the Sail model different configurations:
+
+| Proof | Configuration of the RTL | Configuration of Sail |
+|---|---|---|
+| `rv32e` | `config/rv32e/config.vh` of cvw | [formal/rv32e/sail/rv32e.json](formal/rv32e/sail/rv32e.json), which is part of the proof |
+| `rv32imc` | `config/rv32imc/config.vh` of cvw | `config/rv32imc/act/sail.json` of cvw, the same commit as the RTL |
+
+The reported runs ended on 2026-12-31, on x86-64 Linux, with these tools:
+
+| Tool | Version |
+|---|---|
+| SymbiYosys | 0.70-9, commit 79fc9ed, from the OSS CAD Suite of 2026-11-16 |
+| Yosys and yosys-smtbmc | 0.71+34, commit e419c4eef, from the same suite |
+| yosys-slang | commit fc131711d4e8, with slang 12.1.0 |
+| Bitwuzla | 0.9.1 |
+| Yices | 2.7.0 |
+| cvc5 | 1.0.1-dev.2, commit 77d0bec48 |
+| CaDiCaL | 2.1.3 |
+| `cake_lpr` | commit 2f20b1486c7c, 2026-12-15 |
+| Sail | 0.20.3, commit 60695b1ea377, with z3 4.13.0 |
+| `sail_riscv_sim` | 0.17.1 |
+
+`formal-wally` prints the same facts first (`SOURCE`, `RUN` and `TOOL`), and puts them into the report and the logs. It does not run if the Sail model is another commit or was changed.
+`./identify.sh ~/riscv-sail-tools/sail-riscv` prints only these lines.
 
 ## Running it
 
@@ -47,7 +84,7 @@ MUTANTS=1 bin/formal-wally rv32e rv32imc --tools ~/riscv-sail-tools -j 4     # a
 - The last line is `ALL STEPS PASSED`, and the exit code is 0, only if every step passed.
 - `PASS` and `FAIL` mean what the main README says. `formal-wally` prints `PASS` also for a certificate that `cake_lpr` accepted. The report calls it "PASS, proof checked by cake_lpr", and `formal/<config>/work/check.log` has `CHECKED`.
 - The report, `formal/work/report.md`, lists the assumptions that Yosys has read in the elaborated designs, the RTL included. `ASSUME` in `check.log` means the same.
-- The report also names the commit of the RTL and of the proofs, and says if a file differs from it.
+- The report also says if a file of the RTL or of the proofs differs from its commit.
 
 ### Another version of Wally
 
@@ -55,7 +92,7 @@ MUTANTS=1 bin/formal-wally rv32e rv32imc --tools ~/riscv-sail-tools -j 4     # a
 ./fetch-rtl.sh main                                       # the newest main branch, or any commit
 ```
 
-`formal-wally` then says at the start, at the end and in the title of the report that this is not the pinned commit.
+`formal-wally` then says at the start, at the end and in the title of the report that this is not the pinned commit. It does the same if you change a file of the RTL.
 If a step fails there, the RTL can still be right: the invariants name internal signals, and a change can break them. A counterexample from reset shows a program.
 Without an argument, `fetch-rtl.sh` goes back to the pinned commit. It replaces `src` and `config` only if they are unchanged.
 

@@ -34,21 +34,8 @@ RTL_GIT = ROOT / "cvw.git"
 PINNED = (ROOT / "cvw-commit").read_text().strip()
 WARNING = f"The RTL is NOT the unchanged pinned commit {PINNED}, which the README files are about"
 
-# Each tool that install-tools.sh puts in <prefix>/bin, and the arguments that print its version
-TOOLS = {
-    "sby": ["--version"],
-    "yosys": ["--version"],
-    "yosys-smtbmc": None,  # part of yosys
-    "bitwuzla": ["--version"],
-    "yices-smt2": ["--version"],
-    "cvc5": ["--version"],
-    "sail": ["--version"],
-    "z3": ["--version"],
-    "cadical": ["--version"],
-    "cake_lpr": None,  # has no version option
-    "sail_riscv_sim": ["--version"],
-}
-
+# The tools that install-tools.sh puts in <prefix>/bin and the proofs use
+TOOLS = ["sby", "yosys", "yosys-smtbmc", "bitwuzla", "yices-smt2", "cvc5", "sail", "z3", "cadical", "cake_lpr", "sail_riscv_sim"]
 
 # The variables of the caller that a check.sh gets.  Any other could be a setting that makes it prove less, or something else.
 KEEP = ["PATH", "HOME", "USER", "TMPDIR", "LANG", "LC_ALL", "TERM", "MUTANTS"]
@@ -68,21 +55,17 @@ def missing_tools(prefix: Path) -> list[str]:
     return missing
 
 
-def tool_versions(prefix: Path, env: dict[str, str]) -> list[str]:
-    """Return a Markdown list of the tools in the prefix."""
-    lines = []
-    for tool, args in TOOLS.items():
-        path = prefix / "bin" / tool
-        if not os.access(path, os.X_OK):
-            lines.append(f"- {tool}: MISSING")
-        elif args is not None:
-            result = subprocess.run([path, *args], capture_output=True, text=True, env=env)
-            version = result.stdout.strip().split("\n")[0] if result.returncode == 0 else ""
-            lines.append(f"- {tool}: {version or 'UNKNOWN'}")
-        else:
-            lines.append(f"- {tool}: `{path.resolve()}`")
-    lines.append(f"- sail-riscv: {git(prefix / 'sail-riscv', 'describe', '--tags', '--always', '--dirty') or 'UNKNOWN'}")
-    return lines
+def identify(prefix: Path, env: dict[str, str]) -> tuple[list[str], str]:
+    """Print and return the lines of identify.sh, which name both sides and the tools, and the reason not to run, or an empty string."""
+    result = subprocess.run([ROOT / "identify.sh", prefix / "sail-riscv"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+    # changed RTL may be tried, and source_state reports it.  The Sail model and the tools have to be right.
+    output = result.stdout.replace("FAIL RTL: ", "WARNING RTL: ")
+    print(output, end="", flush=True)
+    lines = output.splitlines()
+    problem = "; ".join(line.removeprefix("FAIL ") for line in lines if line.startswith("FAIL "))
+    if result.returncode != 0 and not problem and "WARNING RTL: " not in output:
+        problem = f"identify.sh ended with exit code {result.returncode}"
+    return lines, problem
 
 
 def difference(name: str, changes: str | None) -> list[str]:
@@ -137,8 +120,8 @@ class Check:
         else:
             print(f"{GREEN}PASS {self.config} {step}{NC}", flush=True)
 
-    def run(self, prefix: Path, env: dict[str, str], jobs: int) -> None:
-        """Run check.sh and record the result of every step."""
+    def run(self, prefix: Path, env: dict[str, str], jobs: int, identity: list[str]) -> None:
+        """Run check.sh and record the result of every step.  The log starts with the lines of identify.sh."""
         start = time.monotonic()
         self.out.mkdir(parents=True, exist_ok=True)
         command = [self.script, prefix / "sail-riscv", self.out, str(jobs)]
@@ -146,6 +129,7 @@ class Check:
             open(self.out / "check.log", "w") as log,
             subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env) as process,
         ):
+            log.write("".join(f"{line}\n" for line in identity))
             for line in process.stdout:
                 log.write(line)
                 log.flush()
@@ -221,19 +205,22 @@ def main():
     source, pinned = source_state()
     if not pinned:
         print(f"{RED}{WARNING}{NC}", flush=True)
-    missing = missing_tools(prefix)
-    if missing:
+    identity, problem = [], ""
+    if missing := missing_tools(prefix):
+        problem = f"the tools prefix lacks {', '.join(missing)}"
         print(f"{RED}Error: {prefix} lacks {', '.join(missing)}. Run install-tools.sh {prefix}{NC}", flush=True)
+    else:
+        identity, problem = identify(prefix, env)
 
     checks = []
     try:
         for config in configs:
             check = Check(config, env)
             checks.append(check)
-            if missing:
-                check.finish(f"not run, because the tools prefix lacks {', '.join(missing)}")
+            if problem:
+                check.finish(f"not run, because {problem}")
             else:
-                check.run(prefix, env, args.jobs)
+                check.run(prefix, env, args.jobs, identity)
     except KeyboardInterrupt:
         sys.exit(1)
 
@@ -248,10 +235,11 @@ def main():
         f"- Planted bugs: {'checked too' if env['MUTANTS'] == '1' else 'not checked; MUTANTS=1 does that'}",
         *source,
         "",
-        *(line for check in checks for line in check.report()),
-        "## Tools",
+        "## What was compared",
         "",
-        *tool_versions(prefix, env),
+        *([f"- {line}" for line in identity] or [f"Not known: {problem}"]),
+        "",
+        *(line for check in checks for line in check.report()),
     ]
     args.report.write_text("\n".join(lines) + "\n")
 
