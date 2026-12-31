@@ -17,6 +17,83 @@ It says nothing about other versions or configurations, synthesis or physical ti
 |---|---|---|---|---|
 | [CV32E40P](cv32e40p-v1/README.md) | `cv32e40p_v1.0.0`, commit 120ac3ee | RV32IMC, machine mode, no FPU, no PULP extensions | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
 
+### How a proof works
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420}, "themeVariables": {"clusterBkg": "#f6f8fa", "clusterBorder": "#d0d7de"}}}%%
+flowchart TB
+  rtl@{ shape: docs, label: "<b>RTL of the core</b><br/>Verilog or SystemVerilog<br/>unmodified, with its pipeline" }
+  spec@{ shape: docs, label: "<b>One-step description</b><br/>SystemVerilog, written for the proof<br/>one instruction at a time" }
+  sail@{ shape: docs, label: "<b>Official RISC-V model</b><br/>Sail<br/>one instruction at a time" }
+  p1["<b>Proof 1: over time</b><br/>The pipeline gives the same results,<br/>for any program of any length"]
+  p2["<b>Proof 2: one step</b><br/>Each instruction, trap and interrupt<br/>changes the state in the same way"]
+  res(["<b>The RTL does what the Sail model says</b>"])
+  rtl --> p1
+  spec --> p1
+  spec --> p2
+  sail --> p2
+  p1 --> res
+  p2 --> res
+  classDef src fill:#fff8c5,stroke:#9a6700,color:#111
+  classDef tool fill:#dbeafe,stroke:#2563eb,color:#111
+  classDef out fill:#dcfce7,stroke:#16a34a,color:#111
+  class rtl,spec,sail src
+  class p1,p2 tool
+  class res out
+```
+
+The one-step description divides a hard problem into two easier ones. Proof 1 is about the pipeline, and proof 2 is about the meaning of each instruction.
+**You do not have to trust this description.** If it said something else than Sail, proof 2 would fail, and if the RTL did something else than it says, proof 1 would fail.
+
+The next figure shows the files and the tools. Pages are source files, boxes are tools, and the labels on the arrows are the formats of the files that a tool writes.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420}, "themeVariables": {"clusterBkg": "#f6f8fa", "clusterBorder": "#d0d7de"}}}%%
+flowchart TB
+  rtl@{ shape: docs, label: "<b>RTL of the core</b><br/>Verilog or SystemVerilog<br/>unmodified" }
+  ref@{ shape: docs, label: "<b>Claims of proof 1</b><br/>SystemVerilog assertions<br/>what must agree in every cycle" }
+  spec@{ shape: docs, label: "<b>One-step description</b><br/>SystemVerilog<br/>written for the proof" }
+  eq@{ shape: docs, label: "<b>Claims of proof 2</b><br/>SystemVerilog assertions<br/>what must agree after a step" }
+  model@{ shape: docs, label: "<b>Official RISC-V model</b><br/>Sail<br/>sail-riscv" }
+  json@{ shape: doc, label: "<b>Options of the core</b><br/>JSON<br/>extensions, memory map" }
+  sail["<b>Sail</b><br/>translates the model"]
+  wrap["<b>Python scripts</b><br/>repair known errors of the translation"]
+  y1["<b>Yosys with yosys-slang</b><br/>Proof 1: over time"]
+  y2["<b>Yosys with yosys-slang</b><br/>Proof 2: one step, for each part of the ISA"]
+  bit["<b>yosys-smtbmc with an SMT solver</b><br/>searches for a counterexample"]
+  aig["<b>Yosys and a Python script</b><br/>write the same question as a SAT problem"]
+  cad["<b>CaDiCaL</b><br/>solves it again and writes a proof"]
+  cake["<b>cake_lpr</b><br/>verified checker of that proof"]
+  pass(["<b>PASS</b><br/>there is no counterexample"])
+  chk(["<b>CHECKED</b><br/>the solver need not be trusted"])
+  model --> sail
+  json --> sail
+  sail -->|"SystemVerilog (.sv)"| wrap
+  rtl --> y1
+  ref --> y1
+  spec --> y1
+  spec --> y2
+  eq --> y2
+  wrap -->|"SystemVerilog (.sv)"| y2
+  y1 -->|"RTLIL (.il)"| aig
+  y1 -->|"SMT-LIB (.smt2)"| bit
+  y2 -->|"RTLIL (.il)"| aig
+  y2 -->|"SMT-LIB (.smt2)"| bit
+  bit --> pass
+  aig -->|"DIMACS (.cnf)"| cad
+  cad -->|"DIMACS (.cnf) and LRAT (.lrat)"| cake
+  cake --> chk
+  classDef src fill:#fff8c5,stroke:#9a6700,color:#111
+  classDef tool fill:#dbeafe,stroke:#2563eb,color:#111
+  classDef out fill:#dcfce7,stroke:#16a34a,color:#111
+  class rtl,ref,spec,eq,model,json src
+  class sail,wrap,y1,y2,bit,aig,cad,cake tool
+  class pass,chk out
+```
+
+You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. Random programs that run on Sail's own simulator test the description and that translation.
+The figure leaves out the separate proofs of large units, such as a multiplier or a divider. Some steps have no certificate, and then two different solvers have to agree. The README of each core says which.
+
 ### Running a check of a core
 
 You need an x86-64 or ARM (aarch64) Linux machine with `bash`, `curl`, `git`, `make`, `patch`, `perl`, `python3` (3.9 or later) and a C++ compiler that knows C++20.
