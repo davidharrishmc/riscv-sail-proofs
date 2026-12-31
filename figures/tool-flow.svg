@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1010" width="1160" height="1010" role="img" aria-labelledby="t d">
+<!-- Copyright (C) 2026 David_Harris@hmc.edu -->
+<!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
+<title id="t">The files and the tools</title>
+<desc id="d">Source files, the tools that read them, and the files that each tool writes, from the RTL and the Sail model to the results PASS and CHECKED.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
+.b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
+.p{fill:#fff8c5;stroke:#9a6700;stroke-width:1.2}.f{fill:#e8d48a;stroke:#9a6700;stroke-width:1.2}
+.t{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}.o{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+.l{fill:none;stroke:#444;stroke-width:1.4}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#444"/></marker></defs>
+<rect width="1160" height="1010" rx="8" fill="#fff"/>
+<g><path class="p" d="M768 22H922L938 38V110H768Z"/><path class="p" d="M764 26H918L934 42V114H764Z"/><path class="p" d="M760 30H914L930 46V118H760Z"/><path class="f" d="M914 30V46H930Z"/><text x="845" y="62" class="b" text-anchor="middle">Official RISC-V model</text><text x="845" y="83" class="m" text-anchor="middle">*.sail</text><text x="845" y="104" class="s" text-anchor="middle">Sail</text></g>
+<g><path class="p" d="M970 30H1114L1130 46V118H970Z"/><path class="f" d="M1114 30V46H1130Z"/><text x="1050" y="62" class="b" text-anchor="middle">Options of the core</text><text x="1050" y="83" class="m" text-anchor="middle">sail.json</text><text x="1050" y="104" class="s" text-anchor="middle">JSON</text></g>
+<path class="l" d="M845 118C845 140 900 140 910 158" marker-end="url(#a)"/>
+<path class="l" d="M1050 118C1050 140 990 140 980 158" marker-end="url(#a)"/>
+<rect class="t" x="795" y="160" width="300" height="54" rx="4"/><text x="945" y="183" class="b" text-anchor="middle">Sail</text><text x="945" y="202" class="s" text-anchor="middle">translates the model to SystemVerilog</text>
+<path class="l" d="M945 214V230"/>
+<path class="p" d="M932 230H949L958 239V264H932Z"/><path class="f" d="M949 230V239H958Z"/><text x="967" y="245" class="m">*.sv</text><text x="967" y="262" class="s">SystemVerilog</text>
+<path class="l" d="M945 264V284" marker-end="url(#a)"/>
+<rect class="t" x="795" y="286" width="300" height="54" rx="4"/><text x="945" y="309" class="b" text-anchor="middle">Python scripts</text><text x="945" y="328" class="s" text-anchor="middle">repair known errors of the translation</text>
+<path class="l" d="M945 340V358"/>
+<path class="p" d="M932 358H949L958 367V392H932Z"/><path class="f" d="M949 358V367H958Z"/><text x="967" y="373" class="m">spec.sv</text><text x="967" y="390" class="s">SystemVerilog</text>
+<path class="l" d="M945 392C945 425 880 425 870 448" marker-end="url(#a)"/>
+<g><path class="p" d="M33 282H182L198 298V370H33Z"/><path class="p" d="M29 286H178L194 302V374H29Z"/><path class="p" d="M25 290H174L190 306V378H25Z"/><path class="f" d="M174 290V306H190Z"/><text x="107.5" y="322" class="b" text-anchor="middle">RTL of the core</text><text x="107.5" y="343" class="m" text-anchor="middle">*.v, *.sv</text><text x="107.5" y="364" class="s" text-anchor="middle">(System)Verilog</text></g>
+<g><path class="p" d="M218 282H367L383 298V370H218Z"/><path class="p" d="M214 286H363L379 302V374H214Z"/><path class="p" d="M210 290H359L375 306V378H210Z"/><path class="f" d="M359 290V306H375Z"/><text x="292.5" y="322" class="b" text-anchor="middle">Claims of proof 1</text><text x="292.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="292.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
+<g><path class="p" d="M403 282H557L573 298V370H403Z"/><path class="p" d="M399 286H553L569 302V374H399Z"/><path class="p" d="M395 290H549L565 306V378H395Z"/><path class="f" d="M549 290V306H565Z"/><text x="480" y="322" class="b" text-anchor="middle">One-step description</text><text x="480" y="343" class="m" text-anchor="middle">*.sv</text><text x="480" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
+<g><path class="p" d="M593 282H742L758 298V370H593Z"/><path class="p" d="M589 286H738L754 302V374H589Z"/><path class="p" d="M585 290H734L750 306V378H585Z"/><path class="f" d="M734 290V306H750Z"/><text x="667.5" y="322" class="b" text-anchor="middle">Claims of proof 2</text><text x="667.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="667.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
+<path class="l" d="M107 378C107 425 190 420 205 448" marker-end="url(#a)"/>
+<path class="l" d="M292 378V448" marker-end="url(#a)"/>
+<path class="l" d="M450 378C450 425 385 420 372 448" marker-end="url(#a)"/>
+<path class="l" d="M510 378C510 425 640 420 655 448" marker-end="url(#a)"/>
+<path class="l" d="M667 378C667 415 735 420 745 448" marker-end="url(#a)"/>
+<rect class="t" x="130" y="450" width="320" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">Proof 1: over time</text>
+<rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">Proof 2: one step, for each part of the ISA</text>
+<path class="l" d="M250 504V552"/>
+<path class="l" d="M730 504C730 535 262 525 262 552"/>
+<path class="l" d="M340 504C340 535 788 525 788 552"/>
+<path class="l" d="M800 504V552"/>
+<path class="p" d="M243 552H260L269 561V586H243Z"/><path class="f" d="M260 552V561H269Z"/><text x="278" y="567" class="m">refine.il, design.il</text><text x="278" y="584" class="s">RTLIL</text>
+<path class="p" d="M781 552H798L807 561V586H781Z"/><path class="f" d="M798 552V561H807Z"/><text x="816" y="567" class="m">refine.smt2, design.smt2</text><text x="816" y="584" class="s">SMT-LIB</text>
+<path class="l" d="M256 586V608" marker-end="url(#a)"/>
+<path class="l" d="M794 586V608" marker-end="url(#a)"/>
+<rect class="t" x="91" y="610" width="330" height="54" rx="4"/><text x="256" y="633" class="b" text-anchor="middle">Yosys and a Python script</text><text x="256" y="652" class="s" text-anchor="middle">write the same question as a SAT problem</text>
+<rect class="t" x="629" y="610" width="330" height="54" rx="4"/><text x="794" y="633" class="b" text-anchor="middle">yosys-smtbmc with an SMT solver</text><text x="794" y="652" class="s" text-anchor="middle">searches for a counterexample</text>
+<path class="l" d="M794 664V728" marker-end="url(#a)"/>
+<rect class="o" x="679" y="730" width="230" height="54" rx="27"/><text x="794" y="753" class="b" text-anchor="middle">PASS</text><text x="794" y="772" class="s" text-anchor="middle">there is no counterexample</text>
+<path class="l" d="M256 664V682"/>
+<path class="p" d="M243 682H260L269 691V716H243Z"/><path class="f" d="M260 682V691H269Z"/><text x="278" y="697" class="m">*.cnf</text><text x="278" y="714" class="s">DIMACS</text>
+<path class="l" d="M256 716V738" marker-end="url(#a)"/>
+<rect class="t" x="91" y="740" width="330" height="54" rx="4"/><text x="256" y="763" class="b" text-anchor="middle">CaDiCaL</text><text x="256" y="782" class="s" text-anchor="middle">solves it again and writes a proof</text>
+<path class="l" d="M256 794V812"/>
+<path class="p" d="M243 812H260L269 821V846H243Z"/><path class="f" d="M260 812V821H269Z"/><text x="278" y="827" class="m">*.lrat</text><text x="278" y="844" class="s">LRAT, the proof</text>
+<path class="l" d="M256 846V868" marker-end="url(#a)"/>
+<path class="l" d="M243 699H60V897H89" marker-end="url(#a)"/>
+<rect class="t" x="91" y="870" width="330" height="54" rx="4"/><text x="256" y="893" class="b" text-anchor="middle">cake_lpr</text><text x="256" y="912" class="s" text-anchor="middle">verified checker of that proof</text>
+<path class="l" d="M256 924V946" marker-end="url(#a)"/>
+<rect class="o" x="131" y="948" width="250" height="54" rx="27"/><text x="256" y="971" class="b" text-anchor="middle">CHECKED</text><text x="256" y="990" class="s" text-anchor="middle">the solver need not be trusted</text>
+</svg>

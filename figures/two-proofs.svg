@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 410" width="860" height="410" role="img" aria-labelledby="t d">
+<!-- Copyright (C) 2026 David_Harris@hmc.edu -->
+<!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
+<title id="t">Why there are two proofs</title>
+<desc id="d">Proof 1 shows that the RTL of the core agrees with a one-step description for any program. Proof 2 shows that each step of the description agrees with the official Sail model. Together: the RTL does what the Sail model says.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
+.b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
+.p{fill:#fff8c5;stroke:#9a6700;stroke-width:1.2}.f{fill:#e8d48a;stroke:#9a6700;stroke-width:1.2}
+.t{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}.o{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+.l{fill:none;stroke:#444;stroke-width:1.4}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#444"/></marker></defs>
+<rect width="860" height="410" rx="8" fill="#fff"/>
+<g><path class="p" d="M38 22H242L258 38V114H38Z"/><path class="p" d="M34 26H238L254 42V118H34Z"/><path class="p" d="M30 30H234L250 46V122H30Z"/><path class="f" d="M234 30V46H250Z"/><text x="140" y="62" class="b" text-anchor="middle">RTL of the core</text><text x="140" y="83" class="m" text-anchor="middle">*.v, *.sv</text><text x="140" y="104" class="s" text-anchor="middle">unmodified, with its pipeline</text></g>
+<g><path class="p" d="M328 22H532L548 38V114H328Z"/><path class="p" d="M324 26H528L544 42V118H324Z"/><path class="p" d="M320 30H524L540 46V122H320Z"/><path class="f" d="M524 30V46H540Z"/><text x="430" y="62" class="b" text-anchor="middle">One-step description</text><text x="430" y="83" class="m" text-anchor="middle">*.sv</text><text x="430" y="104" class="s" text-anchor="middle">one instruction at a time</text></g>
+<g><path class="p" d="M618 22H822L838 38V114H618Z"/><path class="p" d="M614 26H818L834 42V118H614Z"/><path class="p" d="M610 30H814L830 46V122H610Z"/><path class="f" d="M814 30V46H830Z"/><text x="720" y="62" class="b" text-anchor="middle">Official RISC-V model</text><text x="720" y="83" class="m" text-anchor="middle">*.sail</text><text x="720" y="104" class="s" text-anchor="middle">one instruction at a time</text></g>
+<path class="l" d="M140 122V188" marker-end="url(#a)"/>
+<path class="l" d="M390 122C390 160 290 150 260 188" marker-end="url(#a)"/>
+<path class="l" d="M470 122C470 160 570 150 600 188" marker-end="url(#a)"/>
+<path class="l" d="M720 122V188" marker-end="url(#a)"/>
+<rect class="t" x="50" y="190" width="300" height="80" rx="4"/><text x="200" y="215" class="b" text-anchor="middle">Proof 1: over time</text><text x="200" y="236" class="s" text-anchor="middle">The pipeline gives the same results,</text><text x="200" y="254" class="s" text-anchor="middle">for any program of any length</text>
+<rect class="t" x="510" y="190" width="300" height="80" rx="4"/><text x="660" y="215" class="b" text-anchor="middle">Proof 2: one step</text><text x="660" y="236" class="s" text-anchor="middle">Each instruction, trap and interrupt</text><text x="660" y="254" class="s" text-anchor="middle">changes the state in the same way</text>
+<path class="l" d="M200 270C200 310 330 300 350 334" marker-end="url(#a)"/>
+<path class="l" d="M660 270C660 310 530 300 510 334" marker-end="url(#a)"/>
+<rect class="o" x="250" y="336" width="360" height="44" rx="22"/><text x="430" y="363" class="b" text-anchor="middle">The RTL does what the Sail model says</text>
+</svg>
