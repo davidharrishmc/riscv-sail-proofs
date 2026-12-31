@@ -22,7 +22,7 @@ broken() { grep -o 'Assert failed in rv32imc_refine: .*' "$1/logfile.txt" | sed 
 while IFS='|' read -r name file guide expr; do
   [ "$only" != "  " ] && [[ "$only" != *" $name "* ]] && continue
   d=$work/$name
-  rm -rf "$d"; mkdir -p "$d"; cp -r "$root/src" "$d/src"
+  rm -rf "$d"; mkdir -p "$d"; cp -R "$root/src/." "$d/src"; chmod -R u+w "$d/src"
   sed -i -E "$expr" "$d/src/$file"
   if cmp -s "$d/src/$file" "$root/src/$file"; then echo "ERROR $name: the change does not apply"; fail=1; continue; fi
   # the search from reset; a guide narrows it to programs of one kind, which are still real programs

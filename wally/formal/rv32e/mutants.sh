@@ -18,7 +18,7 @@ report() { if [ "$1" = 0 ]; then echo "CAUGHT mutant $2"; else echo "FAIL mutant
 while IFS='|' read -r name file kind change; do
   [ "$only" != "  " ] && [[ "$only" != *" $name "* ]] && continue
   d=$out/$name
-  rm -rf "$d"; mkdir -p "$d"; cp -r "$src" "$d/src"
+  rm -rf "$d"; mkdir -p "$d"; cp -R "$src/." "$d/src"; chmod -R u+w "$d/src"
   if [ "$name" != unchanged ]; then
     sed -i -E "$change" "$d/src/$file"
     if cmp -s "$d/src/$file" "$src/$file"; then report 1 "$name: the change does not apply"; continue; fi

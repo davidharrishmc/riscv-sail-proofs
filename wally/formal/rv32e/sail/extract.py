@@ -115,6 +115,6 @@ for name in files:
 (out / "wally").mkdir()
 (out / "wally/insts.sail").write_text(drop(insts))
 for name in ("begin.sail", "step.sail"):
-    shutil.copy(here / name, out / "wally" / name)
+    shutil.copyfile(here / name, out / "wally" / name)
 files += ["wally/begin.sail", "wally/insts.sail", "wally/step.sail"]
 (out / "wally.files").write_text("\n".join(files) + "\n")

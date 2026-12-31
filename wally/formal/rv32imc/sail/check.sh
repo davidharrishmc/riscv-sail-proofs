@@ -50,7 +50,7 @@ run() { # part
   if [ $part = decode ]; then
     export_decode "$out/project/decode"
   elif [ $part = muldiv ]; then
-    mkdir -p "$out/muldiv" && : > "$out/muldiv/spec.sv" && : > "$out/muldiv/tops"
+    mkdir -p "$out/muldiv" && : > "$out/muldiv/spec.sv" && : > "$out/muldiv/tops" && : > "$out/muldiv/laws.ys"   # nothing of Sail is in it
   else
     python3 "$here/extract.py" "$model" "$out/project/$part" "${project[$part]}" "$out/sail.json" > "$out/$part.extract.txt" &&
       export_sv $part "$out/project/$part" "${top[$part]}"

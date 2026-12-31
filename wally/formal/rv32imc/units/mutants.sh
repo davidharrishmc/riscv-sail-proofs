@@ -38,7 +38,7 @@ while IFS='|' read -r name unit file expr; do
   dir=$work/$name
   rm -rf "$dir"
   mkdir -p "$dir"
-  cp -r "$root/src" "$dir/src"
+  cp -R "$root/src/." "$dir/src"; chmod -R u+w "$dir/src"
   sed -i -E "$expr" "$dir/src/$file"
   if cmp -s "$dir/src/$file" "$root/src/$file"; then echo "FAIL $name: the change does not apply"; bad=1; continue; fi
   (unit "$unit" "$dir/src") > "$dir/log" 2>&1
