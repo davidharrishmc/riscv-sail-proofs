@@ -27,13 +27,14 @@ It says nothing about other versions or configurations, synthesis or physical ti
 
 **The proofs:**
 
-| Core | RTL <sup>e</sup> | Sail model <sup>e</sup> | Result <sup>f</sup> | Not covered <sup>g</sup> |
-|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | `cv32e40p_v1.0.0` on `master`, commit 120ac3ee, 2020-12-08 | `0.17.1` on `master`, commit 23337e32, 2026-12-08 | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
+| Core | Result <sup>e</sup> | Not covered <sup>f</sup> |
+|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | Every step passes. No error of the RTL was found. | debug, bus errors, FPU, PULP, platform interrupts 16-31 against Sail |
 
-<sup>e</sup> The exact version that was compared: tag, branch, commit, and the date of the commit in UTC.<br>
-<sup>f</sup> *Every step passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
-<sup>g</sup> Only the largest gaps. The README of the core has the full list.
+<sup>e</sup> *Every step passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
+<sup>f</sup> Only the largest gaps. The README of the core has the full list.
+
+"Cores in numbers" names the exact version of the RTL and of the Sail model for each core.
 
 ### How a proof works
 
@@ -172,6 +173,8 @@ The small numbers refer to these definitions:
 
 | | |
 |---|---|
+| RTL | [openhwfoundation/cv32e40p](https://github.com/openhwfoundation/cv32e40p), branch `master`, tag `cv32e40p_v1.0.0`, commit `120ac3ee79ef`, 2020-12-08 |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
 | Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses; no FPU, no PULP extensions |
 | Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
