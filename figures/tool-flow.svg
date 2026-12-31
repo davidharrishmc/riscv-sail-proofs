@@ -20,7 +20,7 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="l" d="M945 214V230"/>
 <path class="p" d="M932 230H949L958 239V264H932Z"/><path class="f" d="M949 230V239H958Z"/><text x="967" y="245" class="m">*.sv</text><text x="967" y="262" class="s">SystemVerilog</text>
 <path class="l" d="M945 264V284" marker-end="url(#a)"/>
-<rect class="t" x="795" y="286" width="300" height="54" rx="4"/><text x="945" y="309" class="b" text-anchor="middle">Python scripts</text><text x="945" y="328" class="s" text-anchor="middle">repair known errors of the translation</text>
+<rect class="t" x="795" y="286" width="300" height="54" rx="4"/><text x="945" y="309" class="m" text-anchor="middle" style="font-size:15px">wrap.py</text><text x="945" y="328" class="s" text-anchor="middle">repair known errors of the translation</text>
 <path class="l" d="M945 340V358"/>
 <path class="p" d="M932 358H949L958 367V392H932Z"/><path class="f" d="M949 358V367H958Z"/><text x="967" y="373" class="m">spec.sv</text><text x="967" y="390" class="s">SystemVerilog</text>
 <path class="l" d="M945 392C945 425 880 425 870 448" marker-end="url(#a)"/>
@@ -43,7 +43,7 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="p" d="M781 552H798L807 561V586H781Z"/><path class="f" d="M798 552V561H807Z"/><text x="816" y="567" class="m">refine.smt2, design.smt2</text><text x="816" y="584" class="s">SMT-LIB</text>
 <path class="l" d="M256 586V608" marker-end="url(#a)"/>
 <path class="l" d="M794 586V608" marker-end="url(#a)"/>
-<rect class="t" x="91" y="610" width="330" height="54" rx="4"/><text x="256" y="633" class="b" text-anchor="middle">Yosys and a Python script</text><text x="256" y="652" class="s" text-anchor="middle">write the same question as a SAT problem</text>
+<rect class="t" x="91" y="610" width="330" height="54" rx="4"/><text x="256" y="633" class="b" text-anchor="middle">Yosys and <tspan font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">induct.py</tspan></text><text x="256" y="652" class="s" text-anchor="middle">write the same question as a SAT problem</text>
 <rect class="t" x="629" y="610" width="330" height="54" rx="4"/><text x="794" y="633" class="b" text-anchor="middle">yosys-smtbmc with an SMT solver</text><text x="794" y="652" class="s" text-anchor="middle">searches for a counterexample</text>
 <path class="l" d="M794 664V728" marker-end="url(#a)"/>
 <rect class="o" x="679" y="730" width="230" height="54" rx="27"/><text x="794" y="753" class="b" text-anchor="middle">PASS</text><text x="794" y="772" class="s" text-anchor="middle">there is no counterexample</text>
