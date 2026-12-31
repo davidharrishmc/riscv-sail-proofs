@@ -1,0 +1,65 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every constraint in the elaborated designs: assumptions, and registers with an initial value.  common/assumptions.py compares this list with the netlists,
+# so an assumption anywhere, the RTL included, fails the check if it is not here.
+# design ||| file ||| name ||| text ||| reason, and who proves it
+core ||| cv_refine.sv ||| Started ||| initial value 1'0 ||| History flag of the property file: marks the first cycle, where env_reset applies.
+core ||| cv_refine.sv ||| env_div ||| env_div: assume (dut.ex_stage_i.alu_i.alu_div_i.AnyResult == E.Val); ||| The same for the divider: units/div_equiv.sv under thm_divops.
+core ||| cv_refine.sv ||| env_drsp ||| env_drsp: assume (DN != 2'd0); ||| OBI: a response comes at least one cycle after its grant, one for each grant, in order.
+core ||| cv_refine.sv ||| env_hart ||| env_hart: assume (hart_id_i == Hart); ||| The manual says that hart_id_i does not change. Without it mhartid has no value to compare.
+core ||| cv_refine.sv ||| env_ifetch ||| env_ifetch: assume (~(I0Hit & IsV(instr_rdata_i)) | I0Ok | Visible); ||| A fetch of the tracked word returns a value that the word has held since the grant. A fetch asks for the whole word: OBI ties be to 1111 on this port.
+core ||| cv_refine.sv ||| env_irsp ||| env_irsp: assume (IN != 2'd0); ||| OBI, the same for fetches.
+core ||| cv_refine.sv ||| env_mul ||| env_mul: assume (dut.ex_stage_i.mult_i.AnyResult == E.Val); ||| Joins the free result of the machine with that of the multiplier model. units/mul_equiv.sv proves what the RTL returns under thm_mulops and thm_mulacc.
+core ||| cv_refine.sv ||| env_rdata ||| env_rdata: assume (D0We | Lanes(data_rdata_i, D0Be) == Lanes(D0, D0Be)); ||| The data bus returns, in the byte lanes that be asked for, what the granted stores left in the tracked word, or the word that the machine took for another address. Other lanes, and the data of a store response, are free. The machine takes an arbitrary word, so this leaves out no run.
+core ||| cv_refine.sv ||| env_reset ||| env_reset: assume (~rst_ni); ||| The run starts in reset. The integrator must do this; nothing is claimed before it.
+mul ||| mul_equiv.sv ||| Started ||| initial value 1'0 ||| Marks that cycle.
+mul ||| mul_equiv.sv ||| start_in_reset ||| start_in_reset: assume (~rst_n); ||| The first cycle is in reset, as in core (env_reset, same reset net).
+div ||| div_equiv.sv ||| Started ||| initial value 1'0 ||| Marks that cycle.
+div ||| div_equiv.sv ||| start_in_reset ||| start_in_reset: assume (~rst_n); ||| The first cycle is in reset, as in core (env_reset, same reset net).
+div ||| div_long.sv ||| long.Active ||| initial value 1'0 ||| History flag of the property file: no division has started yet.
+long ||| div_long.sv ||| Active ||| initial value 1'0 ||| History flag of the property file: no division has started yet.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_control$$auto$rtlil.cc:N:Not$N#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_control$$auto$rtlil.cc:N:Not$N#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_control_edge$\clk_i#sampled$N ||| initial value 1'1 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_control_edge$\clk_o#sampled$N ||| initial value 1'1 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_data$$Enabled$N#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_data$$N#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_data$$PlainEn$N#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| - ||| $auto$clkNfflogic.cc:N:sample_data$\D#sampled$N ||| initial value 1'0 ||| clk2fflogic: value of a signal before the first step. start_low sets the real first values.
+gate ||| gate_equiv.sv ||| hold_low ||| hold_low: assume ({en_i | scan_cg_en_i, D} == {EnQ, DQ}); ||| The enable and the data change only while the clock is high or as it rises, because they come from flops on the same clock or from inputs that the manual calls synchronous.
+gate ||| gate_equiv.sv ||| hold_rise ||| hold_rise: assume ({en_i | scan_cg_en_i, D, rst_n} == {EnQ, DQ, RstQ}); ||| The same at the rising edge, and reset does not change at that edge.
+gate ||| gate_equiv.sv ||| load.Q ||| initial value 1'0 ||| History flag of the property file: no load yet.
+gate ||| gate_equiv.sv ||| past.Q ||| initial value 4'0000 ||| Values one step ago; not read before start.Q is 1.
+gate ||| gate_equiv.sv ||| start.Q ||| initial value 1'0 ||| History flag of the property file: first step.
+gate ||| gate_equiv.sv ||| start_low ||| start_low: assume (~clk_i & ~rst_n); ||| The run starts with the clock low and in reset.
+sail_arith ||| arith_equiv.sv ||| misa ||| misa: assume (in_misa.bits == 32'h40001104); ||| reset for the first state, step (inv_out) for every later one.
+sail_arith ||| arith_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_even; step: inv_out and inv_spec.
+sail_decode ||| decode_equiv.sv ||| misa ||| misa: assume (in_misa.bits == 32'h40001104); ||| reset for the first state, step (inv_out) for every later one.
+sail_decode ||| decode_equiv.sv ||| vtype ||| vtype: assume (~in_vtype.bits[5]); ||| reset checks it for the first state. No vector instruction is legal, so nothing writes vtype.
+sail_jump ||| jump_equiv.sv ||| misa ||| misa: assume (in_misa.bits == 32'h40001104); ||| reset for the first state, step (inv_out) for every later one.
+sail_jump ||| jump_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_even; step: inv_out and inv_spec.
+sail_chain ||| chain_equiv.sv ||| inv ||| inv: assume ((in_mstatus.bits & ~64'h1888) == 0); ||| step: inv_out.
+sail_enabled ||| enabled_equiv.sv ||| known ||| known: assume (Ext <= Ext.last()); ||| Not a restriction: the type has only these values, the encoding has unused ones.
+sail_fetch ||| fetch_equiv.sv ||| csrs ||| csrs: assume (in_misa.bits == 32'h40001104 & (in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_fetch ||| fetch_equiv.sv ||| memory ||| memory: assume (PC < 32'h02000000 - (Compressed ? 32'd1 : 32'd3)); ||| The executable region of ACT's map. fetch_flat compares the fetches from all other addresses with the flat map.
+sail_fetch ||| fetch_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_even; step: inv_out and inv_spec.
+sail_fetch ||| fetch_equiv.sv ||| window ||| window: assume (in_w_base == PC); ||| memory.sail holds the 8 bytes from this address; the proof covers every PC.
+sail_access ||| access_equiv.sv ||| csrs ||| csrs: assume ((in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_access ||| access_equiv.sv ||| data_word ||| data_word: assume ((Load | Store) & ~Illegal & Instr[1:0] == 2'b11); ||| Selects loads and stores. decode proves that these are the words that Sail takes for them.
+sail_access ||| access_equiv.sv ||| window ||| window: assume (in_w_base == {MemAdr[31:2], 2'b00}); ||| memory.sail holds the 8 bytes from this address; the proof covers every address.
+sail_fetch_flat ||| fetch_equiv.sv ||| generator ||| generator: assume (PC > 32'h0100001F | PC < 32'h01000000 - (Compressed ? 32'd1 : 32'd3)); ||| Leaves out the 32 bytes of the interrupt generator in the flat map, and instructions that touch them. fetch compares those with ACT's map, where they are memory (cov_moved).
+sail_fetch_flat ||| fetch_equiv.sv ||| csrs ||| csrs: assume (in_misa.bits == 32'h40001104 & (in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_fetch_flat ||| fetch_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_even; step: inv_out and inv_spec.
+sail_fetch_flat ||| fetch_equiv.sv ||| window ||| window: assume (in_w_base == PC); ||| memory.sail holds the 8 bytes from this address; the proof covers every PC.
+sail_access_flat ||| access_equiv.sv ||| csrs ||| csrs: assume ((in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_access_flat ||| access_equiv.sv ||| data_word ||| data_word: assume ((Load | Store) & ~Illegal & Instr[1:0] == 2'b11); ||| Selects loads and stores. decode proves that these are the words that Sail takes for them.
+sail_access_flat ||| access_equiv.sv ||| window ||| window: assume (in_w_base == {MemAdr[31:2], 2'b00}); ||| memory.sail holds the 8 bytes from this address; the proof covers every address.
+sail_step ||| step_equiv.sv ||| custom ||| custom: assume ((CustomIE & CustomIP) == 0 | (~S.MIE & ~Waiting)); ||| Sail has no interrupts for platform use: the comparison leaves out the steps in which one is taken or wakes a waiting hart. core compares those with cv_priv.
+sail_step ||| step_equiv.sv ||| fetch_size ||| fetch_size: assume (in_w_rvc == (Word[1:0] != 2'b11)); ||| fetch: the size that the official fetch returns.
+sail_step ||| step_equiv.sv ||| inv_in ||| inv_in: assume (OkIn & in_mtval == 0 & in_mhpmevent[3][31:16] == 0 & ~PC[0] & in_written_trigger_index.tag == ZNONEZIZ8IZCETDATAZ5Z9ZK & in_minstretcfg.bits == 0); ||| reset for the first state; inv_out, inv_tval, inv_event and inv_spec prove it again after every step.
+sail_step ||| step_equiv.sv ||| only_one ||| only_one: assume (~(Csr & Adr inside {12'hC01, 12'hC81, 12'h7A0, 12'h7A1, 12'h7A2, 12'h7A3, 12'h7A4, 12'h7A8, 12'h7AA})); ||| chain proves that these are the only CSRs that one of the two lacks. The README lists them.
+sail_step ||| step_equiv.sv ||| other ||| other: assume (in_w_other == (~Illegal & ~Sys & ~Csr) & in_w_next == ExecNextPC); ||| arith, jump, access and muldiv compare what these instructions do.
+sail_step ||| step_equiv.sv ||| wait_in ||| wait_in: assume (Word == 32'h10500073 & in_nextPC == PC + 32'd4); ||| wait_ret and wait_out prove it when WFI starts to wait.
+units_sail_pair ||| expand_equiv.sv ||| misa_c ||| misa_c: assume (MisaC); ||| ../sail: reset and step prove that misa keeps its value, with C.
+units_sail_pair ||| expand_equiv.sv ||| pc_even ||| pc_even: assume (~PC0); ||| core: inv_even; ../sail: step (inv_out and inv_spec).
+units_sail_single ||| mdu_sail.sv ||| misa_m ||| misa_m: assume (MisaM); ||| ../sail: reset and step prove that misa keeps its value, with M.

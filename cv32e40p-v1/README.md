@@ -1,0 +1,264 @@
+# CV32E40P v1.0.0 does what the Sail RISC-V model says
+
+**Result.** The complete check passed: 218 steps passed, 43 proofs were accepted by a verified checker, and nothing failed.
+It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
+No error of the RTL was found.
+
+- **RTL.** The release `cv32e40p_v1.0.0` of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), commit 120ac3ee, unchanged. This is the RTL freeze that OpenHW lists with TRL 5. (The tag `v1.0.0` in the same repository is an older core.)
+- **Configuration.** RV32IMC, machine mode, no FPU, no PULP extensions, no cluster, one event counter. In parameters: `PULP_XPULP`, `PULP_CLUSTER`, `FPU` and `PULP_ZFINX` are 0, and `NUM_MHPMCOUNTERS` is 1.
+- **Limits.** Debug, bus errors, the FPU and the PULP extensions are not covered. Platform interrupts 16-31 are not compared with Sail. "What is not covered" has the full list.
+- **Author.** An AI (Claude) wrote this proof under the direction of a human. No outside expert has reviewed it yet.
+
+## The statement
+
+Take any interval that begins with `rst_ni` low in a clock cycle, and that ends at the next reset or when `debug_req_i` rises for the first time. In it, if every access
+reaches memory:
+
+> The core retires or traps instructions one at a time, in program order. After each one, x1-x31, the program counter, the CSRs and every word of data memory are what
+> Sail's `try_step` gives from the state before it. Sail is configured by `sail.json` for this core, or by the same file with a flat memory map.
+> Each load or store makes exactly the bus transfers that its address and size need (one, or two if it crosses a word), with their address, byte enables, direction and
+> data, in program order. No other data transfer is made. Fetches are word aligned.
+> Between two steps the core uses fewer than 220 clock cycles in which it does not wait for the bus, for `fetch_enable_i`, or in WFI for an interrupt.
+
+A *step* is an instruction that retires, or an exception or interrupt that is taken. Reset may come back at any time, and then the statement starts again from the
+first state. It says nothing across a reset, nor about a transfer that a reset cuts off.
+
+`sail.json` is the Sail configuration for this core from the RISC-V Architectural Certification Tests (ACT).
+
+What may be seen on the buses, also while the core is stalled:
+
+- **Data bus.** A transfer belongs to an instruction that is certain to execute; none is speculative. Up to two can wait for their response, while later instructions
+  already execute. So the memory can be behind the program, by the stores that are not yet granted. A request stays, with the same address and data, until it is granted.
+- **Instruction bus.** Up to two fetches can be open, also while the core waits for data, divides or goes to sleep. The core fetches ahead, so it can read addresses that
+  the program never executes, after a branch or before a trap. The statement does not say which addresses these are, only that they are aligned and that no
+  instruction executes from a wrong one. An integrator has to make sure that a fetch has no side effect.
+
+How to read the statement:
+
+- **Self-modifying code.** A fetch may return any value that the location has held since the last FENCE.I. After FENCE.I it is the present value.
+- **Counters.** `mcycle` counts the ticks of the core's gated clock, which stops in WFI. This is proved. Sail is given the core's values of `mcycle` and `mhpmcounter3`.
+  What `mhpmcounter3` counts is not specified. `minstret` is compared with Sail.
+- **Interrupts.** The core samples `irq_i` in a register. An interrupt that is pending there and enabled is taken before the next instruction, with Sail's priority.
+- **WFI.** Sail takes many steps to wait, which count as one instruction, and stops waiting after a limit. The core waits until an interrupt is pending and enabled in `mie`.
+- **Loads from devices.** Sail is given the word that the bus returned.
+
+Every address is covered, for code and for data, by at least one of the two memory maps for Sail. "Memory maps" below says which statement holds for which map.
+Only a load or store that goes on from the last address to address 0 is compared with neither.
+
+## Running it
+
+Install the tools as [the main README](../README.md) says, and put them on `PATH`. Then, in this directory:
+
+```bash
+./fetch-rtl.sh                                            # the unmodified RTL, into the directory cv32e40p
+```
+
+A first try. It took 8 minutes on a busy machine, and its largest process used 4.2 GB. It proves the pipeline against its one-step specification, and the treatment of the clock gate.
+Then it runs the test of that specification on the simulator of sail-riscv:
+
+```bash
+CERTIFY=1 proof/core/check.sh ~/cv32e40p-try/core
+proof/units/gate.sh ~/cv32e40p-try/gate
+proof/sail/samples.sh ~/cv32e40p-try/samples
+```
+
+The complete check:
+
+```bash
+./check.sh ~/riscv-sail-tools/sail-riscv ~/cv32e40p-out 2     # sail-riscv 0.17.1, the output directory, jobs
+```
+
+It ends with `ALL STEPS PASSED` and exit code 0 only if every step passes. The main README explains the words `PASS`, `CHECKED`, `FAIL` and `ASSUME`.
+It also compares the RTL with the release, and checks that no input file changes during the run.
+Do not use an output directory with other files: the check deletes its own old results there.
+
+These environment variables change a run:
+
+| Variable | Effect |
+|---|---|
+| `CERTIFY=0` | `check.sh` leaves out the certificates of the core |
+| `MUTANTS=1` | also breaks the RTL and the specification in many ways and checks that this is noticed. Takes hours more |
+| `LIMIT=<seconds>` | the time limit of each solver run or export. The default of `check.sh` is 40000 |
+
+To see whether the proof notices a change to the RTL that you choose, write it as a patch for the directory `cv32e40p` and run
+
+```bash
+proof/patch.sh <patch file> <new directory>
+```
+
+It reports a failure from reset (`RESET`), a failure of the proof only (`INDUCTION`) or no failure (`MISSED`), and runs the unchanged RTL as a control.
+
+## What is not covered
+
+- Debug mode, and everything after `debug_req_i` rises. It is proved that the core never enters debug mode without it.
+- The steps in which a platform interrupt (16-31) is taken or ends a WFI. They are proved against the hand-written specification `cv_priv.sv`, not against Sail, which has none.
+- A load or store that goes on from address 0xFFFFFFFF to address 0. Sail refuses it in both maps. The core makes two transfers, as `core` proves of the hand-written specification `cv_spec.sv`.
+- The meaning of `mhpmcounter3`, the APU, FPU, PULP and cluster configurations, the latch-based register file, synthesis and physical timing.
+- That the bus or an interrupt arrives. The bound on progress counts only cycles in which the core itself is the reason for waiting.
+- Bus errors and access faults. The core has no input for them, so it never traps for one. Sail does outside of its regions, which only the ACT map has.
+- Errors of Sail. Where Sail and the ISA manual differ, this proof follows Sail.
+
+## What is assumed
+
+`proof/assumptions.txt` lists every constraint of every elaborated design with its reason and what proves it. `proof/ties.txt` lists every instance input that a property
+file ties to a constant. Each build is compared with these lists, so an assumption anywhere, the RTL included, that is not listed fails the run.
+About the world outside the core there are only these:
+
+1. The first cycle is in reset (`env_reset`), and `hart_id_i` does not change (`env_hart`). The manual of the core calls it "usually static".
+2. The bus protocol OBI: a response comes at least one cycle after its grant, one for each grant, in order (`env_drsp`, `env_irsp`). When a grant or response comes is free.
+3. Memory is memory (`env_rdata`, `env_ifetch`): a load returns, in the byte lanes that `data_be_o` asks for, what the granted stores left there. The other lanes are
+   arbitrary. No other master writes the memory. The core has no bus error input.
+4. The clock gate is a latch-based cell, and its enable is stable while the clock is low (`gate_equiv.sv`).
+
+Every other input of the core is free in every cycle.
+
+## What you have to trust
+
+1. **Translation.** Yosys with yosys-slang, and its SMT2 and AIGER output. `proof/core/ungate.py`, which replaces the clock gate: its theorem is proved, its text edit is not. `setundef -anyseq` turns every
+   undefined bit into a free one.
+2. **The Sail export to SystemVerilog**, with the repairs and changes to its text in `proof/common/sail_sv.py` and the two `wrap.py`. One change repairs an error of the export
+   ([bugs/sail-sv-slice-width](bugs/sail-sv-slice-width/README.md)). Another one puts back exceptions that the export loses; it stops if one is still lost.
+   `extract.py` and `decode.py` say what they leave out of the Sail text. `decode` proves that no left-out clause matches an instruction word.
+3. **Hand-written Sail** for what another part proves: `step.sail`, `data.sail`, `memory.sail`, `access.sail`, `table.sail` in `proof/sail`, `begin.sail` and `step*.sail` in
+   `proof/units/sail`.
+4. **The Sail configurations:** `sail.json`, and the flat map that `proof/sail/config.py` makes from it. The simulator of sail-riscv accepts both. For the export `num_triggers` is 1
+   instead of 0 (the trigger extension Sdtrig is off).
+5. **The solvers, where there is no certificate.** A certificate is a proof from CaDiCaL that the verified checker `cake_lpr` accepted. With one, no solver has to be trusted, only the encoding of the
+   problem (`induct.py`, AIGER). There are certificates for:
+   - every formula of `core`, every one of `sail`, and the clock gate
+   - the 18 classes of `units/sail.sh` without `*` and `/`
+   - these steps of the multiplier and the divider: `width_`, `split1_`, `split3_`, `step1_`, `step2_` of `mul`, `long0_` and `step1_` to `step4_` of `div`
+
+   The other steps have no certificate, and two different solvers have to agree on each:
+
+   | Steps without a certificate | Solvers |
+   |---|---|
+   | lemmas `ring_expand`; `shift_out`; `low_same` and `bound_quot` | Yices, z3; Bitwuzla, Yices; Bitwuzla, Yices, z3 |
+   | products: `split2_`, `split4_`, `mul` `step3_` to `step8_` with `*` as an unknown function | Bitwuzla, Yices |
+   | `mul` `prod_lh` | Bitwuzla, z3 |
+   | `unique_result`, with integers for bit vectors | cvc5, z3 |
+   | `long1_` | Bitwuzla, cvc5, Yices |
+   | `long2_left`, `long2_low`, `long2_rest`, `long2_sum`, `long9_` | Bitwuzla, Yices |
+   | `long3_` to `long5_` | cvc5, z3 |
+   | `long6_` to `long8_`, `div` `step5_` with `*`, `/` and `%` as unknown functions | Bitwuzla, Yices |
+   | products against Sail; quotients against Sail | Bitwuzla, Yices; Bitwuzla, z3 |
+
+   Sail's interpreter is trusted for `reset()`. Bitwuzla alone is trusted for the covers, which only show that the assumptions leave something to prove.
+6. **Arguments on paper**, which no solver has checked:
+   - One arbitrary word of memory, one half of it and one value are tracked. The core cannot see which, so what holds for them holds for all.
+   - The specification picks an arbitrary load word and an arbitrary multiply or divide result at its step, and the bus or the unit returns that one later. For every run of the core there is
+     a choice for which this is no restriction.
+   - The steps join to a run: equal first states, equal states after each step, and the invariant of `step` in each.
+   - What is proved with unknown functions for `*`, `/` and `%` holds for the real ones.
+
+## Weaknesses
+
+- **The complete check has not yet run from this repository.** It passed in the directory where the proof was written. `check.sh` and `proof/` differ from the files of that run only in copyright and license comments.
+  From a clean copy, the installation and the first try passed, before the copyright notices were added. The complete run from a clean copy is still to do.
+- **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
+- **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
+- **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
+- **Some steps on multiply and divide have no certificate.** They rest on two solvers that agree.
+- **Some arguments are on paper.** Item 6 above lists them.
+- **Parts of the core are left out:** debug, bus errors, the FPU, the PULP extensions, and platform interrupts 16-31 against Sail.
+- **The proof fits only this RTL.** The invariants name internal signals of this exact version. After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
+- **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
+
+## Times
+
+The complete run with 2 jobs took 2 h 21 min of wall time and 3 h 7 min of CPU time. The largest process used 10.0 GB.
+The machine was shared and these jobs had the lowest priority, so the wall times say little.
+
+| Part | Result | Wall time |
+|---|---|---|
+| `core` | first cycle, induction, covers, certificates | 474 s |
+| `units` | multiplier and divider: every step with a certificate or two solvers | 158 s |
+| `gate` | first steps, induction, covers, certificates | below 1 s |
+| `unit-sail` | expansion of compressed instructions, products and quotients against Sail | 1,717 s |
+| `samples` | test on the simulator of sail-riscv | 53 s |
+| `sail` | ten parts with the ACT map, `access_flat` and `fetch_flat`, and the comparison of the exports for the two maps | 5,960 s |
+| `solver-files` | the 120 designs that a solver reads have only listed or proved constraints; 704 of these are assumptions that another step proves | 123 s |
+
+## Planted bugs
+
+A proof that passes could also be too weak. So errors were made on purpose, to see whether the proof notices them.
+A planted bug counts as caught only if the unchanged design passes the same check (the control).
+"From reset" means that a claim fails in a run that begins with reset, so the bug is real. "Induction" means that only a step of the proof fails, which does not show a wrong program.
+
+| Where | Planted | From reset | Induction | Missed |
+|---|---|---|---|---|
+| RTL of the core (`proof/core/mutants.txt`) | 32 | 30 | 1 (`sleep_busy`) | 1 (`wb_stall`) |
+| RTL of multiplier, divider, clock gate (`proof/units/mutants.txt`) | 18 | 17 | 1 (`div_zerosign`) | 0 |
+| RTL, a separate set ([planted-bugs](planted-bugs/README.md)) | 14 | 5 | 9 | 0 |
+
+- `wb_stall` changes only the timing: an ALU instruction leaves EX past an open load. No program can see it, so the statement does not forbid it.
+- `sleep_busy` breaks an invariant only. No claim failed in the first 11 cycles from reset, nor in 15 with programs of WFI and NOP. For `div_zerosign` none failed in 30 cycles.
+  Both are real: in simulation `sleep_busy` hangs or runs wrong after WFI, and `div_zerosign` gives a wrong quotient for a negative number divided by 0.
+- Of the 9 in the separate set that only the induction shows, 7 give wrong results in simulation. The other 2 are harmless by reading, and changed nothing in 40 runs: they break an invariant and are no test of the statement.
+- 30 errors were also planted in the specification (`cv_spec.sv`, `cv_priv.sv`). The comparison with Sail catches all 30, and the sample test 29. It misses `fence_i`, which has no effect that it can see.
+- The planted bugs ran beside the complete run, not in it.
+
+## How the pieces join
+
+| Part | Proves | How |
+|---|---|---|
+| `proof/core` | The pipeline does the same as a machine that makes one step at a time (`cv_spec.sv`: instructions, `cv_priv.sv`: CSRs and traps) | induction over clock cycles, from an invariant |
+| `proof/units` | The RTL of the multiplier and the divider meets the two models that stand for it in `core`. A latch-based clock gate with flops is flops with an enable. The expansion of compressed instructions, and the products and quotients, are Sail's | induction in named steps; equivalence with Sail |
+| `proof/sail` | One step of that machine is one step of Sail | equivalence of combinational functions |
+
+| Relies on | Proved by |
+|---|---|
+| Handshake and duration of multiplier and divider are those of the models | `units`: `step2_thm_ready`, `step2_thm_other` |
+| Their results, when operands and operation stay | `units`: `step7_thm`, `step8_low`, `step5_thm`; that they stay: `core`: `thm_mulops`, `thm_mulacc`, `thm_divops` |
+| Flops on the gated clock become flops with an enable (`core/ungate.py`) | `units/gate_equiv.sv` |
+| `cv_expand`, the expansion of compressed instructions, is right | `units/sail.sh`: every 16-bit word |
+| PC even, `misa` and the unused CSR bits constant | `core`: `inv_even`; `sail`: `reset` for the first state, `step` for every later one |
+| The lemmas that a step assumes are proved, and no design that a solver reads has a constraint outside the list | `common/solver_files.py`, on every file |
+| How other instructions change registers, PC and memory | `sail`: `arith`, `jump`, `access`, `access_flat`, `muldiv`, `fetch`, `fetch_flat` |
+
+`proof/sail/samples.sh` is a test, not a proof. Random programs with traps, interrupts, compressed and misaligned instructions run on the unmodified simulator of
+sail-riscv 0.17.1, and `cv_spec` and `cv_priv` have to agree with every step: 231,444 steps of 800 programs. It would show an error in the export or in the hand-written Sail that both sides of
+a proof share. It uses the ACT map, and also has the simulator check `sail.json`.
+
+## Memory maps
+
+The core has no memory map: it sends every address to the bus. Sail always has one. `sail.json` has executable memory only below 0x02000000, with a CLINT (the timer and software interrupts) and an
+interrupt generator above it. So the comparison is made with two maps, and every address is ordinary memory in at least one.
+
+| | ACT map (`sail.json`) | Flat map (`config.py flat`) |
+|---|---|---|
+| Regions | memory below 0x02000000, executable; I/O above, not executable | all 4 GiB, executable |
+| Sail's devices | CLINT 0x02000000-0x020BFFFF, interrupt generator 0x0C000000-0x0C00001F | the CLINT never answers; interrupt generator 0x01000000-0x0100001F |
+| Hart ID | that of `sail.json`; `step` holds for any | 4095 |
+| Fetch: `fetch`, `fetch_flat` | instructions that end below 0x02000000 | every instruction that does not touch the generator, also one that starts at 0xFFFFFFFE and goes on at 0 |
+| Loads and stores: `access`, `access_flat` | every one that does not touch a device, cross 0x02000000 or go on at address 0 | every one that does not touch the generator or go on at address 0 |
+| Everything else | `step`, `arith`, `jump`, `muldiv`, `decode`, `enabled`, `chain`, `reset` | the same: Sail writes the same SystemVerilog for both maps (`map`), and `reset` runs with both |
+
+For a whole program this means:
+
+- A program that does not touch the 32 bytes at 0x01000000 does what Sail does with the flat map, from the first instruction to the last. Sail's hart ID is 4095 there. So if the
+  program reads `mhartid`, `hart_id_i` has to be 4095 too.
+- A program with its code and data below 0x02000000 does what Sail does with the ACT map.
+- In any other program each step is still compared with Sail under one of the maps, and the registers and CSRs do not depend on which. But there is no single configuration of
+  Sail among these two for the whole run.
+
+Why these devices: Sail needs a CLINT as its source of time and the generator as its source of external interrupts. A CLINT does not answer a hart with ID 4095 or more. The
+generator always answers. The flat region has the type `IOMemory`, because Sail wants its devices in such a region. The type matters only for page tables, which the core does not
+have. The simulator of sail-riscv accepts both configurations.
+
+## Where Sail and the core differ by choice
+
+The proof of `step` states each of these exactly. Sail continues from the core's result, and the ISA allows both.
+
+| Case | Sail | Core |
+|---|---|---|
+| `mtvec` written with mode 2 or 3 | keeps the old mode | stores bit 0 |
+| `mcause` written with a code that Sail does not know | keeps the old value | stores bits 31 and 4:0 |
+| Bits 31:16 of `mhpmevent3` | stored | 0 |
+| `time`, `timeh` (0xC01, 0xC81) | exist | trap as illegal |
+| 0x7A0-0x7A4, 0x7A8, 0x7AA (trigger CSRs) | trap as illegal | read as constants or 0; writes are ignored outside debug mode |
+| Interrupts 16-31, for platform use | do not exist | exist, and come before the standard ones |
+| First `mtvec` and first PC | 0, and set by the platform | bits 31:8 of `mtvec_addr_i` with mode 1 (vectored), and bits 31:2 of `boot_addr_i` |
+| First `mcountinhibit` | 0 | 0xD, so the counters start stopped |
+
+No other CSR address exists in only one of the two: `chain` proves that for all 4096.

@@ -1,0 +1,10 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -581,7 +581,7 @@
+ 
+           3'b001: begin
+             alu_operator_o = ALU_SLL;  // Shift Left Logical by Immediate
+-            if (instr_rdata_i[31:25] != 7'b0)
++            if (instr_rdata_i[31:26] != 6'b0)
+               illegal_insn_o = 1'b1;
+           end

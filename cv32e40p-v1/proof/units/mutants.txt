@@ -1,0 +1,21 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# name ||| file ||| part and depth of the search from reset ||| occurrence/of ||| old ||| new
+mul_carry ||| rtl/cv32e40p_mult.sv ||| mul:8 ||| 1/1 ||| mulh_carry_q <= ~mulh_clearcarry & short_mac[32]; ||| mulh_carry_q <= 1'b0;
+mul_sign ||| rtl/cv32e40p_mult.sv ||| mul:8 ||| 1/1 ||| mulh_signed      = {short_signed_i[1], 1'b0}; ||| mulh_signed      = 2'b00;
+mul_subword ||| rtl/cv32e40p_mult.sv ||| mul:8 ||| 1/1 ||| mulh_subword     = 2'b01; ||| mulh_subword     = 2'b10;
+mul_shift ||| rtl/cv32e40p_mult.sv ||| mul:8 ||| 1/2 ||| mulh_imm         = 5'd16; ||| mulh_imm         = 5'd0;
+mul_steps ||| rtl/cv32e40p_mult.sv ||| mul:8 ||| 1/1 ||| mulh_NS          = FINISH; ||| mulh_NS          = IDLE_MULT;
+mul_ashift ||| rtl/cv32e40p_mult.sv ||| mul:8 ||| 2/2 ||| mulh_shift_arith = 1'b1; ||| mulh_shift_arith = 1'b0;
+mul_low ||| rtl/cv32e40p_mult.sv ||| mul:8 ||| 1/1 ||| assign int_op_a_msu = op_a_i ^ {32{int_is_msu}}; ||| assign int_op_a_msu = {1'b0, op_a_i[30:0]};
+div_equal ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| (AReg_DP == BReg_DP) | ||| 1'b0 |
+div_negative ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| {CompInv_SP, (BReg_DP[$high(BReg_DP):1])} ||| {1'b0, (BReg_DP[$high(BReg_DP):1])}
+div_byzero ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| ((|AReg_DP) | OpBIsZero_SI) ||| (|AReg_DP)
+div_zerosign ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| (~OpBIsZero_SI | OpCode_SI[1]) & ||| 
+div_count ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| Cnt_DP - 1 ||| Cnt_DP - 2
+div_last ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| if (CntZero_S) begin ||| if (Cnt_DP <= 1) begin
+div_hold ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| if(OutRdy_SI) begin ||| if(1'b1) begin
+div_rem ||| rtl/cv32e40p_alu_div.sv ||| div:40 ||| 1/1 ||| assign RemSel_SN  = (LoadEn_S) ? OpCode_SI[1] ||| assign RemSel_SN  = (LoadEn_S) ? OpCode_SI[0]
+gate_latch ||| bhv/cv32e40p_sim_clock_gate.sv ||| gate:8 ||| 1/1 ||| if (clk_i == 1'b0) ||| if (clk_i == 1'b0 | en_i)
+gate_scan ||| bhv/cv32e40p_sim_clock_gate.sv ||| gate:8 ||| 1/1 ||| clk_en <= en_i | scan_cg_en_i; ||| clk_en <= en_i;
+gate_phase ||| bhv/cv32e40p_sim_clock_gate.sv ||| gate:8 ||| 1/1 ||| if (clk_i == 1'b0) ||| if (clk_i == 1'b1)

@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_ex_stage.sv
++++ b/rtl/cv32e40p_ex_stage.sv
+@@ -410,7 +410,7 @@
+         if (regfile_we_i & ~lsu_err_i ) begin
+           regfile_waddr_lsu <= regfile_waddr_i;
+         end
+-      end else if (wb_ready_i) begin
++      end else if (1'b0) begin
+         // we are ready for a new instruction, but there is none available,
+         // so we just flush the current one out of the pipe
+         regfile_we_lsu    <= 1'b0;

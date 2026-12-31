@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_load_store_unit.sv
++++ b/rtl/cv32e40p_load_store_unit.sv
+@@ -231,7 +231,7 @@
+   begin
+     case (rdata_offset_q)
+       2'b00: rdata_w_ext = resp_rdata[31:0];
+-      2'b01: rdata_w_ext = {resp_rdata[ 7:0], rdata_q[31:8]};
++      2'b01: rdata_w_ext = {resp_rdata[ 7:0], rdata_q[23:0]};
+       2'b10: rdata_w_ext = {resp_rdata[15:0], rdata_q[31:16]};
+       2'b11: rdata_w_ext = {resp_rdata[23:0], rdata_q[31:24]};
+     endcase

@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_prefetch_controller.sv
++++ b/rtl/cv32e40p_prefetch_controller.sv
+@@ -329,7 +329,7 @@
+     // be flushed there)
+     if (branch_i || hwlp_flush_resp) begin
+       next_flush_cnt = cnt_q;
+-      if (resp_valid_i && (cnt_q > 0)) begin
++      if (resp_valid_i && (cnt_q > 1)) begin
+         next_flush_cnt = cnt_q - 1'b1;
+       end
+     end else if (hwlp_flush_resp_delayed) begin

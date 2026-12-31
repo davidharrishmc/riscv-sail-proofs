@@ -1,0 +1,10 @@
+--- a/rtl/cv32e40p_cs_registers.sv
++++ b/rtl/cv32e40p_cs_registers.sv
+@@ -1421,7 +1421,7 @@
+   genvar incr_gidx;
+   generate
+     for (incr_gidx=0; incr_gidx<32; incr_gidx++) begin : gen_mhpmcounter_increment
+-      assign mhpmcounter_increment[incr_gidx] = mhpmcounter_q[incr_gidx] + 1;
++      assign mhpmcounter_increment[incr_gidx] = {mhpmcounter_q[incr_gidx][63:32], mhpmcounter_q[incr_gidx][31:0] + 32'd1};
+     end
+   endgenerate

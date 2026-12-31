@@ -1,0 +1,35 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# name ||| file ||| guide (GUIDE in cv_refine.sv) ||| occurrence/of ||| old ||| new
+load_use ||| cv32e40p_controller.sv ||| 4 ||| 1/1 ||| ( (data_req_ex_i == 1'b1) && (regfile_we_ex_i == 1'b1) || ||| ( 1'b0 ||
+load_use_wb ||| cv32e40p_controller.sv ||| 3 ||| 1/1 ||| (wb_ready_i == 1'b0) && (regfile_we_wb_i == 1'b1) ||| 1'b0
+load_waw ||| cv32e40p_controller.sv ||| 131 ||| 1/1 ||| (regfile_waddr_ex_i == regfile_alu_waddr_id_i)) ) ||| 1'b0) )
+jalr_wb ||| cv32e40p_controller.sv ||| 11 ||| 1/1 ||| (((regfile_we_wb_i == 1'b1) && (reg_d_wb_is_reg_a_i == 1'b1)) || ||| (1'b0 ||
+fw_ex_b ||| cv32e40p_controller.sv ||| 4 ||| 1/1 ||| operand_b_fw_mux_sel_o = SEL_FW_EX; ||| operand_b_fw_mux_sel_o = SEL_REGFILE;
+illegal_cause ||| cv32e40p_controller.sv ||| 4 ||| 1/1 ||| csr_cause_o       = {1'b0, EXC_CAUSE_ILLEGAL_INSN}; ||| csr_cause_o       = {1'b0, EXC_CAUSE_BREAKPOINT};
+align_join ||| cv32e40p_aligner.sv ||| 4 ||| 1/1 ||| {fetch_rdata_i[15:0],r_instr_h[15:0]} ||| {fetch_rdata_i[31:16],r_instr_h[15:0]}
+align_hold ||| cv32e40p_aligner.sv ||| 4 ||| 1/1 ||| aligner_ready_o  = !fetch_valid_i; ||| aligner_ready_o  = 1'b1;
+align_branch ||| cv32e40p_aligner.sv ||| 4 ||| 1/1 ||| if(fetch_rdata_i[17:16] == 2'b11) begin ||| if(fetch_rdata_i[1:0] == 2'b11) begin
+fetch_flush ||| cv32e40p_prefetch_controller.sv ||| 28 ||| 1/1 ||| (fifo_valid || resp_valid_i) && !(branch_i || (flush_cnt_q > 0)); ||| (fifo_valid || resp_valid_i) && !branch_i;
+fetch_full ||| cv32e40p_prefetch_controller.sv ||| 84 ||| 1/3 ||| (fifo_cnt_masked + cnt_q < DEPTH) ||| (fifo_cnt_masked + cnt_q <= DEPTH)
+fetch_wait ||| cv32e40p_prefetch_controller.sv ||| 0 ||| 1/1 ||| branch_i ? aligned_branch_addr : trans_addr_q; ||| branch_i ? aligned_branch_addr : trans_addr_incr;
+fencei_pc ||| cv32e40p_if_stage.sv ||| 36 ||| 1/1 ||| branch_addr_n = pc_id_o + 4; ||| branch_addr_n = pc_id_o + 2;
+store_be ||| cv32e40p_load_store_unit.sv ||| 4 ||| 1/1 ||| 2'b10: data_be = 4'b0011; ||| 2'b10: data_be = 4'b0001;
+load_sign ||| cv32e40p_load_store_unit.sv ||| 4 ||| 1/1 ||| {{24{resp_rdata[23]}}, resp_rdata[23:16]} ||| {{24{resp_rdata[15]}}, resp_rdata[23:16]}
+load_cross ||| cv32e40p_load_store_unit.sv ||| 4 ||| 1/1 ||| {{16{resp_rdata[7]}}, resp_rdata[7:0], rdata_q[31:24]} ||| {{16{resp_rdata[7]}}, resp_rdata[7:0], rdata_q[23:16]}
+load_first ||| cv32e40p_load_store_unit.sv ||| 4 ||| 1/1 ||| if ((data_misaligned_ex_i == 1'b1) || (data_misaligned_o == 1'b1)) ||| if (data_misaligned_o == 1'b1)
+c_addi4spn ||| cv32e40p_compressed_decoder.sv ||| 4 ||| 1/1 ||| if (instr_i[12:5] == 8'b0)  illegal_instr_o = 1'b1; ||| 
+c_sw ||| cv32e40p_compressed_decoder.sv ||| 4 ||| 1/1 ||| {5'b0, instr_i[5], instr_i[12], 2'b01, instr_i[4:2], 2'b01, instr_i[9:7], 3'b010, instr_i[11:10], instr_i[6], 2'b00, OPCODE_STORE} ||| {5'b0, instr_i[6], instr_i[12], 2'b01, instr_i[4:2], 2'b01, instr_i[9:7], 3'b010, instr_i[11:10], instr_i[5], 2'b00, OPCODE_STORE}
+irq_mpie ||| cv32e40p_cs_registers.sv ||| 1 ||| 2/2 ||| mstatus_n.mpie = mstatus_q.mie; ||| mstatus_n.mpie = 1'b1;
+mret_mpie ||| cv32e40p_cs_registers.sv ||| 36 ||| 3/3 ||| mstatus_n.mpie = 1'b1; ||| mstatus_n.mpie = mstatus_q.mpie;
+csr_clear ||| cv32e40p_cs_registers.sv ||| 4 ||| 1/1 ||| csr_wdata_int = (~csr_wdata_i) & csr_rdata_o; ||| csr_wdata_int = csr_wdata_i & csr_rdata_o;
+mepc_align ||| cv32e40p_cs_registers.sv ||| 4 ||| 2/2 ||| mepc_n = csr_wdata_int & ~32'b1; ||| mepc_n = csr_wdata_int & ~32'b11;
+csr_twice ||| cv32e40p_id_stage.sv ||| 3 ||| 1/1 ||| end else if (csr_access_ex_o) begin ||| end else if (1'b0) begin
+irq_prio ||| cv32e40p_int_controller.sv ||| 33 ||| 1/1 ||| if      (irq_local_qual[31]) irq_id_ctrl_o = 5'd31; ||| if      (irq_local_qual[31]) irq_id_ctrl_o = 5'd30;
+irq_enable ||| cv32e40p_int_controller.sv ||| 1 ||| 1/1 ||| assign global_irq_enable = m_ie_i; ||| assign global_irq_enable = 1'b1;
+wfi_wake ||| cv32e40p_int_controller.sv ||| 33 ||| 1/1 ||| assign irq_wu_ctrl_o = |(irq_i & mie_bypass_i); ||| assign irq_wu_ctrl_o = |irq_i;
+sleep_busy ||| cv32e40p_sleep_unit.sv ||| 49 ||| 1/1 ||| if_busy_i || ctrl_busy_i || lsu_busy_i || apu_busy_i; ||| ctrl_busy_i || lsu_busy_i || apu_busy_i;
+wb_stall ||| cv32e40p_ex_stage.sv ||| 11 ||| 1/1 ||| & wb_ready_i & ~wb_contention) ||| & ~wb_contention)
+load_be ||| cv32e40p_load_store_unit.sv ||| 4 ||| 1/1 ||| assign trans_be    = data_be; ||| assign trans_be    = data_we_ex_i ? data_be : 4'b0001;
+load_be_misaligned ||| cv32e40p_load_store_unit.sv ||| 4 ||| 1/1 ||| 2'b01: data_be = 4'b1110; ||| 2'b01: data_be = data_we_ex_i ? 4'b1110 : 4'b0110;
+fetch_align ||| cv32e40p_prefetch_buffer.sv ||| 4 ||| 1/1 ||| {trans_addr[31:2], 2'b00} ||| {trans_addr[31:2], 2'b10}

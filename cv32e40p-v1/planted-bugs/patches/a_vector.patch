@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_core.sv
++++ b/rtl/cv32e40p_core.sv
+@@ -357,7 +357,7 @@
+   logic                             instr_err_pmp;
+ 
+   // Mux selector for vectored IRQ PC
+-  assign m_exc_vec_pc_mux_id = (mtvec_mode == 2'b0) ? 5'h0 : exc_cause;
++  assign m_exc_vec_pc_mux_id = exc_cause;
+   assign u_exc_vec_pc_mux_id = (utvec_mode == 2'b0) ? 5'h0 : exc_cause;
+ 
+   // PULP_SECURE == 0

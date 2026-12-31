@@ -1,0 +1,22 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every instance input that a property file ties to a constant or leaves open.  common/ties.py compares this list with the elaborated designs.
+# core, mul, div, arith, jump, muldiv, access and step have none: every input of the core is free, and so is every input of a specification that does not matter in a part.
+# design ||| instance.port ||| value ||| reason
+ring ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+width ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+shift ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+split ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+unique ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+long ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+low ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+bound ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+sail_decode ||| priv.TakeInt ||| all 0 ||| This part asks which words are illegal, which an interrupt would hide. step has the interrupts.
+sail_fetch ||| sail_globals.arg0 ||| all 0 ||| The unit value, the argument of Sail's fetch().
+sail_fetch_flat ||| sail_globals.arg0 ||| all 0 ||| The unit value, the argument of Sail's fetch().
+sail_chain ||| priv.Instr ||| ............00000010000001110011 ||| CSRRS x0, csr, x0: only reads, so it traps exactly if the CSR does not exist. The CSR address is free.
+sail_chain ||| priv.Illegal ||| all 0 ||| That word is legal and a CSR access, as decode proves.
+sail_chain ||| priv.Sys ||| all 0 ||| The same.
+sail_chain ||| priv.Csr ||| all 1 ||| The same.
+sail_chain ||| priv.TakeInt ||| all 0 ||| An interrupt would hide the exception. step has the interrupts.
+sail_chain ||| sail_globals.arg1 ||| 0100 ||| Machine mode, the only one: step (inv_out) proves that Sail's privilege never changes.

@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_alu_div.sv
++++ b/rtl/cv32e40p_alu_div.sv
+@@ -179,7 +179,7 @@
+ 
+   // get flags
+   assign RemSel_SN  = (LoadEn_S) ? OpCode_SI[1] : RemSel_SP;
+-  assign CompInv_SN = (LoadEn_S) ? OpBSign_SI   : CompInv_SP;
++  assign CompInv_SN = (LoadEn_S) ? OpBSign_SI & OpCode_SI[1] : CompInv_SP;
+   assign ResInv_SN  = (LoadEn_S) ? (~OpBIsZero_SI | OpCode_SI[1]) & OpCode_SI[0] & (OpA_DI[$high(OpA_DI)] ^ OpBSign_SI) : ResInv_SP;
+ 
+   assign AReg_DN   = (ARegEn_S)   ? AddOut_D : AReg_DP;
