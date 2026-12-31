@@ -206,8 +206,8 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Weaknesses
 
-- **The complete check has not yet run from this repository.** It passed in the directory where the proof was written. `check.sh` and `proof/` differ from the files of that run only in copyright and license comments.
-  From a clean copy, the installation and the first try passed, before the copyright notices were added. The complete run from a clean copy is still to do.
+- **The complete check has not yet run with the present scripts.** It passed from a clean copy of this repository at commit `f695fbc8eb2d` (2026-12-31), on GitHub, on x86-64 and on ARM Linux: 218 steps, 43 of them also with a certificate, as in the first run.
+  Since then `proof/` changed only in comments. `check.sh` now also names both sides and the tools and checks the commit of the Sail model, and `install-tools.sh` supports Macs.
 - **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
