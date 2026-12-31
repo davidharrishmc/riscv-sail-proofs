@@ -35,7 +35,8 @@ If a proof does not meet a point, its README says so.
 ## Work with other projects
 
 - Do not file an issue, open a pull request or post a comment in another project unless the maintainer approved the exact text. Follow the rules of that project about AI, and disclose AI.
-- Search for known issues first. Ask for a private report if an error looks like a security problem.
+- A workaround for an error of a tool has a comment next to it with a link to the issue and its state, or it says that there is no issue and names a reproducer in `bugs/`. When the version of the tool changes, check each one again and remove those that are no longer needed.
+- Search for known issues first, and test the newest version of the tool or core. Ask for a private report if an error looks like a security problem.
 
 ## Files
 

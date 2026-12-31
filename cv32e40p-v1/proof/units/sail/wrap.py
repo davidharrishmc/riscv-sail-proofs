@@ -5,7 +5,7 @@
 
 Usage: wrap.py <generated wallyspec.sv> <directory> pair|single
 
-Writes spec.sv: the generated file with the repairs that ../../common/sail_sv.py explains and these:
+Writes spec.sv: the generated file with the repairs that ../../common/sail_sv.py explains, with links to the issues of Sail, and these:
 
 Signed division goes to the functions of sdiv.svh, which are proved to give the same values.
 

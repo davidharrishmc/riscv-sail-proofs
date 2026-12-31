@@ -3,20 +3,27 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 """Repairs of the SystemVerilog that Sail 0.20.3 generates, shared by the wrap.py of each proof.
 
-repair(text) makes these changes:
-  - "enum [n:0]" becomes "enum logic [n:0]", as the SystemVerilog standard requires
+repair(text) makes these changes.  Those that name an issue or a directory in bugs/ repair an error of Sail.
+"sail2" is the main branch of Sail, looked at on 2026-12-31 at 7e51139a:
+  - "enum [n:0]" becomes "enum logic [n:0]", as the SystemVerilog standard requires.
+    https://github.com/rems-project/sail/issues/1899, open
   - the final $finish goes
   - "if (c); else $fatal" becomes "assert (c)", so that the proof also shows that no Sail assertion fails
   - arithmetic right shift copies the sign bit.  Sail generates one that always shifts in ones.
+    https://github.com/rems-project/sail/issues/1898, open, but fixed on sail2 by https://github.com/rems-project/sail/pull/1863
+    according to Sail's own test; not yet in a release
   - a sum or difference of vectors whose width is computed is truncated to that width.  Sail forgets this, so its carry
     could stay in the unused upper bits and change a later comparison.
+    https://github.com/rems-project/sail/issues/1902, open; the same pull request probably fixes it, not tested
   - updating a slice of a vector whose width is computed keeps the width of the vector.  Sail gives the result the width of the
     slice, so a later sign extension would take the wrong bit.
+    No issue; ../../bugs/sail-sv-slice-width shows it.  sail2 gives the right width
   - bit becomes logic.  A bit without a driver is 0, so every Boolean register would be false instead of arbitrary, and the
     proof would leave out the other states.  Only sail_have_exception stays a bit: Sail leaves it without a driver in a
     function that throws nothing, and means 0.
 
-join(text, used) then repairs what Sail loses where the paths of a function join, in the modules used.  Sail connects the exception
+join(text, used) then repairs what Sail loses where the paths of a function join, in the modules used.  No issue yet;
+../../bugs/sail-sv-lost-exception shows it, and sail2 still has it.  Sail connects the exception
 output of some modules to an exception from the middle of the function, computes the others, and never reads them, so "no exception"
 could hold although Sail threw.  Each such module gets the OR of its own output and of every exception that nothing reads.  That can
 only report more exceptions than Sail throws, so a proof that there is none stays sound.  The same error can hit the other outputs:
