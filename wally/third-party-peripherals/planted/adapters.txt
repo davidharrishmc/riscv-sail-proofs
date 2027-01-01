@@ -1,0 +1,165 @@
+# Errors planted in the adapters.  Option missed: the comparison cannot see this one, because the block ignores the signal
+# Read by ../plant.py: ### name | file | options | what the change means
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+### spi-sifive-write_lost | spi/spi_sifive.sv | - | a write of one register is lost
+--- old
+assign a_valid = Write ? Second : Req;
++++ new
+assign a_valid = Write ? Second & Offset != 8'h2C : Req;
+### spi-sifive-write_early | spi/spi_sifive.sv | - | a write acts in the first cycle of the access
+--- old
+assign a_valid = Write ? Second : Req;
++++ new
+assign a_valid = Write ? Req | Second : Req;
+### spi-sifive-read_late | spi/spi_sifive.sv | - | the data of a read is one cycle old or late
+--- old
+always_ff @(posedge clk) Loaded <= d_data;
++++ new
+always_ff @(posedge clk) if (Second) Loaded <= d_data;
+### spi-wally-address | spi/spi_wally.sv | - | another address
+--- old
+.PADDR(Offset)
++++ new
+.PADDR(Offset == 8'h2C ? 8'h28 : Offset)
+### spi-wally-loopback | spi/spi_wally.sv | - | MISO is connected to MOSI inside
+--- old
+p.SPI_LOOPBACK_TEST = 0;
++++ new
+p.SPI_LOOPBACK_TEST = 1;
+### spi-wally-strobes | spi/spi_wally.sv | missed | the wrong byte strobes
+--- old
+Offset[2] ? 8'hf0 : 8'h0f
++++ new
+Offset[2] ? 8'h0f : 8'hf0
+### gpio-sifive-write_early | gpio/gpio_sifive.sv | - | a write acts in the first cycle of the access
+--- old
+Write ? Second : Req;
++++ new
+Req;
+### gpio-sifive-read_late | gpio/gpio_sifive.sv | - | the data of a read is one cycle old or late
+--- old
+always_ff @(posedge clk) Loaded <= d_data;
++++ new
+logic [31:0] LoadedQ; always_ff @(posedge clk) {Loaded, LoadedQ} <= {LoadedQ, d_data};
+### gpio-sifive-pad_ie | gpio/gpio_sifive.sv | - | the pad ignores the input enable
+--- old
+(OutEnable & Out | ~OutEnable & In) & InEnable
++++ new
+(OutEnable & Out | ~OutEnable & In)
+### gpio-sifive-function | gpio/gpio_sifive.sv | - | two hardware functions exchanged
+--- old
+_o_oval(Function[0])
++++ new
+_o_oval(Function[1])
+### gpio-sifive-address | gpio/gpio_sifive.sv | - | another address
+--- old
+29'(Offset)
++++ new
+29'(Offset ^ 8'h04)
+### gpio-wally-write_early | gpio/gpio_wally.sv | - | a write acts in the first cycle of the access
+--- old
+.PENABLE(Second)
++++ new
+.PENABLE(1'b1)
+### gpio-wally-address | gpio/gpio_wally.sv | - | another address
+--- old
+.PADDR(Offset)
++++ new
+.PADDR(Offset ^ 8'h04)
+### gpio-wally-function | gpio/gpio_wally.sv | - | two hardware functions exchanged
+--- old
+28'b0, Function}
++++ new
+28'b0, Function[0], Function[1], Function[2], Function[3]}
+### gpio-wally-strobes | gpio/gpio_wally.sv | missed | the wrong byte strobes
+--- old
+8'hf0 : 8'h0f
++++ new
+8'h00 : 8'h00
+### pwm-sifive-write_early | pwm/pwm_sifive.sv | - | a write acts in the first cycle of the access
+--- old
+Write ? Second : Req;
++++ new
+Req;
+### pwm-sifive-read_late | pwm/pwm_sifive.sv | - | the data of a read is one cycle old or late
+--- old
+always_ff @(posedge clk) Loaded <= d_data;
++++ new
+logic [31:0] LoadedQ; always_ff @(posedge clk) {Loaded, LoadedQ} <= {LoadedQ, d_data};
+### pwm-sifive-order | pwm/pwm_sifive.sv | - | two outputs exchanged
+--- old
+.port_gpio_0(Gpio[0]), .port_gpio_1(Gpio[1])
++++ new
+.port_gpio_0(Gpio[1]), .port_gpio_1(Gpio[0])
+### pwm-sifive-address | pwm/pwm_sifive.sv | - | another address
+--- old
+29'(Offset)
++++ new
+29'(Offset ^ 8'h04)
+### pwm-wally-write_early | pwm/pwm_wally.sv | - | a write acts in the first cycle of the access
+--- old
+.PENABLE(Second)
++++ new
+.PENABLE(1'b1)
+### pwm-wally-address | pwm/pwm_wally.sv | - | another address
+--- old
+.PADDR(Offset)
++++ new
+.PADDR(Offset ^ 8'h04)
+### pwm-wally-strobes | pwm/pwm_wally.sv | missed | the wrong byte strobes
+--- old
+8'hf0 : 8'h0f
++++ new
+8'h00 : 8'h00
+### plic-sifive-read_late | plic/plic_sifive.sv | - | the data of a read is one cycle old or late
+--- old
+.tl_d_bits_data(Loaded)
++++ new
+.tl_d_bits_data(d_data)
+--- old
+  assign tl_ok
++++ new
+  logic [31:0] d_data;
+  always_ff @(posedge clk) Loaded <= d_data;
+  assign tl_ok
+### plic-sifive-address | plic/plic_sifive.sv | - | another address
+--- old
+28'(Offset)
++++ new
+28'(Offset ^ 26'h4)
+### plic-sifive-sources | plic/plic_sifive.sv | - | two sources exchanged
+--- old
+.request_2(Request[3])
++++ new
+.request_2(Request[4])
+### plic-sifive-contexts | plic/plic_sifive.sv | - | the two contexts exchanged
+--- old
+.pending_0(Notify[0]), .pending_1(Notify[1])
++++ new
+.pending_0(Notify[1]), .pending_1(Notify[0])
+### plic-wally-write_early | plic/plic_wally.sv | - | a write acts in the first cycle of the access
+--- old
+.PENABLE(Second)
++++ new
+.PENABLE(1'b1)
+### plic-wally-address | plic/plic_wally.sv | - | another address
+--- old
+.PADDR({2'b00, Offset})
++++ new
+.PADDR({2'b00, Offset ^ 26'h4})
+### plic-wally-sources | plic/plic_wally.sv | - | two sources exchanged
+--- old
+.UARTIntr(Request[10]), .GPIOIntr(Request[3])
++++ new
+.UARTIntr(Request[3]), .GPIOIntr(Request[10])
+### plic-wally-contexts | plic/plic_wally.sv | - | the two contexts exchanged
+--- old
+.MExtInt(Notify[0]), .SExtInt(Notify[1])
++++ new
+.MExtInt(Notify[1]), .SExtInt(Notify[0])
+### plic-wally-strobes | plic/plic_wally.sv | missed | the wrong byte strobes
+--- old
+8'hf0 : 8'h0f
++++ new
+8'h00 : 8'h00

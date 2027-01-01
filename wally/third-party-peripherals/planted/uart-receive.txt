@@ -1,0 +1,66 @@
+# Misreadings planted in the rules.  Options: all (every place), env=<define> (the condition of the simulation), noproof (the proof does not cover this case)
+# Read by ../plant.py: ### name | file | options | what the change means
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+### even_odd | uart/uart_receiver_rules.sv | - | even and odd parity exchanged
+--- old
+Odd = ~Lcr[4];
+    for
++++ new
+Odd = Lcr[4];
+    for
+### stick | uart/uart_receiver_rules.sv | - | stick parity gives the value of bit 4
+--- old
+if (Lcr[5]) Odd = ~Lcr[4];
++++ new
+if (Lcr[5]) Odd = Lcr[4];
+### stick_off | uart/uart_receiver_rules.sv | - | bit 5 has no effect
+--- old
+if (Lcr[5]) Odd
++++ new
+if (1'b0) Odd
+### msb | uart/uart_receiver_rules.sv | - | the most significant bit first
+--- old
+i < Bits & Got[i+1]
++++ new
+i < Bits & Got[4'(Bits - i)]
+### stop_all | uart/uart_receiver_rules.sv | - | the second stop bit is checked too, in place of the first
+--- old
+assign Last = Bits + 4'(Lcr[3]) + 1;
++++ new
+assign Last = Bits + 4'(Lcr[3]) + 1 + 4'(Lcr[2]);
+### length | uart/uart_receiver_rules.sv | - | bits 1:0 count from 6
+--- old
+assign Bits = 4'd5 +
++++ new
+assign Bits = 4'd6 +
+### parity_off | uart/uart_receiver_rules.sv | - | a parity error without the parity bit
+--- old
+Parity  = Lcr[3] & Got
++++ new
+Parity  = Got
+### framing | uart/uart_receiver_rules.sv | - | no framing error for a stop bit of 0
+--- old
+Framing = ~Got[Last];
++++ new
+Framing = 1'b0;
+### break_data | uart/uart_receiver_rules.sv | - | a break is a character of zeros, whatever the stop bit is
+--- old
+if (i <= Last & Got[i]) Low
++++ new
+if (i < Last & Got[i]) Low
+### break_many | uart/uart_receiver_rules.sv | - | a break gives one character after another
+--- old
+Waiting <= ~Line;
++++ new
+Waiting <= 1'b0;
+### middle | uart/uart_receiver_rules.sv | - | a bit is sampled at its end
+--- old
+if (Time[3:0] == 8)
++++ new
+if (Time[3:0] == 15)
+### false | uart/uart_receiver_rules.sv | - | a false start bit is taken
+--- old
+if (Time == 8 & Line) On <= 1'b0;
++++ new
+

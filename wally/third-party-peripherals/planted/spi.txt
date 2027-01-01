@@ -1,0 +1,119 @@
+# Misreadings planted in the rules.  Options: all (every place), env=<define> (the condition of the simulation), noproof (the proof does not cover this case)
+# Read by ../plant.py: ### name | file | options | what the change means
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+### phase | spi/spi_manual.sv | - | the phases of Table 84 exchanged
+--- old
+assign Sample  = Edge & (Leading ^ FPha);
++++ new
+assign Sample  = Edge & (Leading ^ ~FPha);
+### endian | spi/spi_manual.sv | - | endian = 1 sends the most significant bit first
+--- old
+assign Expect = FLsb ?
++++ new
+assign Expect = ~FLsb ?
+### align_tx | spi/spi_manual.sv | - | values shorter than 8 bits are right-aligned for MSB
+--- old
+Byte[~BitNum[2:0]]; 
++++ new
+Byte[3'(FLen - 4'd1 - BitNum)]; 
+### cssck_half | spi/spi_manual.sv | - | the implicit half period of cssck belongs to pha = 1
+--- old
+{2'b0, CsSck, 1'b0} + 11'(!Pha)
++++ new
+{2'b0, CsSck, 1'b0} + 11'(Pha)
+### cssck_none | spi/spi_manual.sv | - | no implicit half period in cssck
+--- old
+{2'b0, CsSck, 1'b0} + 11'(!Pha)
++++ new
+{2'b0, CsSck, 1'b0}
+### cssck_unit | spi/spi_manual.sv | - | cssck counts half periods
+--- old
+{2'b0, CsSck, 1'b0} + 11'(!Pha)
++++ new
+{3'b0, CsSck} + 11'(!Pha)
+### sckcs_half | spi/spi_manual.sv | - | the implicit half period of sckcs belongs to pha = 0
+--- old
+assign Behind   = {2'b0, SckCs, 1'b0} + 11'(FPhaQ)
++++ new
+assign Behind   = {2'b0, SckCs, 1'b0} + 11'(!FPhaQ)
+### sckcs_unit | spi/spi_manual.sv | - | sckcs counts half periods
+--- old
+assign Behind   = {2'b0, SckCs, 1'b0} + 11'(FPhaQ)
++++ new
+assign Behind   = {3'b0, SckCs} + 11'(FPhaQ)
+### intercs_more | spi/spi_manual.sv | - | intercs has an implicit half period too
+--- old
+assert (OffQ.Halves >= {2'b0, InterCs, 1'b0})
++++ new
+assert (OffQ.Halves > {2'b0, InterCs, 1'b0})
+### interxfr_more | spi/spi_manual.sv | - | interxfr has a whole implicit period
+--- old
+assert (EdgeQ.Halves > {2'b0, InterXfr, 1'b0})
++++ new
+assert (EdgeQ.Halves > {2'b0, InterXfr, 1'b0} + 11'd1)
+### div | spi/spi_manual.sv | - | a period of SCK is 2 sckdiv cycles
+--- old
+after = t.Cycles >= div ?
++++ new
+after = t.Cycles + 12'd1 >= div ?
+### pol | spi/spi_manual.sv | - | pol = 1 is inactive low
+--- old
+m_idle: assert (sck == Pol)
++++ new
+m_idle: assert (sck == ~Pol)
+### dir | spi/spi_manual.sv | - | dir = 1 fills the receive FIFO
+--- old
+RxQ <= RxQ + 4'(Last & ~FTx)
++++ new
+RxQ <= RxQ + 4'(Last & FTx)
+### txwm | spi/spi_manual.sv | - | txwm is raised at the watermark too
+--- old
+TxMark > 0
++++ new
+TxMark >= 0
+### rxwm | spi/spi_manual.sv | - | rxwm is raised at the watermark too
+--- old
+RxQ > 4'(RxMark)
++++ new
+RxQ >= 4'(RxMark)
+### ie | spi/spi_manual.sv | - | the two bits of ie exchanged
+--- old
+Enable <= Data[1:0];
++++ new
+Enable <= {Data[0], Data[1]};
+### csdef | spi/spi_manual.sv | - | csdef is the active level
+--- old
+(Mode == 3 ? 4'd0 : 4'd1 << FId)
++++ new
+(Mode == 3 ? 4'd0 : ~(4'd1 << FId))
+### off | spi/spi_manual.sv | - | OFF keeps the selected pin active
+--- old
+Mode == 3 ? 4'd0 : 4'd1 << FId
++++ new
+4'd1 << FId
+### auto | spi/spi_manual.sv | - | AUTO keeps CS active between frames, as HOLD
+--- old
+if (Mode == 0 & First) m_auto
++++ new
+if (Mode == 2 & First) m_auto
+### interlock | spi/spi_manual.sv | env=-DENV_FRAME noproof | a new setting acts during the frame
+--- old
+= First ? {Pol, Pha, Lsb, Tx, Len, Id, Def}
++++ new
+= ~Done | First ? {Pol, Pha, Lsb, Tx, Len, Id, Def}
+### hold | spi/spi_manual.sv | - | in HOLD, CS is released when all bytes are sent
+--- old
+if (HeldQ) m_hold: assert ((cs ^ Def) == 4'd1 << Id);
++++ new
+if (HeldQ & RestQ) m_hold: assert (cs == Def);
+### end | spi/spi_manual.sv | - | in AUTO, CS stays active after the last byte
+--- old
+~(Mode == 2 ? 4'd1 << Id : 4'd0)) == 0
++++ new
+4'd1 << Id) != 0 | Mode != 0
+### lenreg | spi/spi_manual.sv | - | fmt reads as 8 after reset in the bits 15:12
+--- old
+{12'b0, Len, 12'b0, Tx, Lsb, 2'b0};   8'h48
++++ new
+{16'b0, Len, 8'b0, Tx, Lsb, 2'b0};   8'h48

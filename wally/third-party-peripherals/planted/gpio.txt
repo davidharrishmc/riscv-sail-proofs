@@ -1,0 +1,69 @@
+# Misreadings planted in the rules.  Options: all (every place), env=<define> (the condition of the simulation), noproof (the proof does not cover this case)
+# Read by ../plant.py: ### name | file | options | what the change means
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+### rise_fall | gpio/gpio_rules.sv | - | rising and falling edges exchanged
+--- old
+Value & ~Sync2, Sync2 & ~Value}
++++ new
+Sync2 & ~Value, Value & ~Sync2}
+### high_low | gpio/gpio_rules.sv | - | high and low exchanged
+--- old
+{~Value, Value, 
++++ new
+{Value, ~Value, 
+### clear0 | gpio/gpio_rules.sv | - | a 0 clears a pending bit
+--- old
+Pending[i] & ~StoreData | Condition
++++ new
+Pending[i] & StoreData | Condition
+### clear_wins | gpio/gpio_rules.sv | - | the write wins over a condition in the same cycle
+--- old
+Pending[i] & ~StoreData | Condition[i]
++++ new
+(Pending[i] | Condition[i]) & ~StoreData
+### not_kept | gpio/gpio_rules.sv | - | a pending bit falls with its condition
+--- old
+Pending[i] <= Pending[i] | Condition[i];
++++ new
+Pending[i] <= Condition[i];
+### ie_gates | gpio/gpio_rules.sv | - | an interrupt that is not enabled does not become pending
+--- old
+Pending[i] <= Pending[i] | Condition[i];
++++ new
+Pending[i] <= Pending[i] | Condition[i] & Enable[i];
+### no_gate | gpio/gpio_rules.sv | - | input_val is not gated by input_en
+--- old
+ & InputEnable & 
++++ new
+ & 
+### no_sync | gpio/gpio_rules.sv | - | the input is sampled one cycle sooner
+--- old
+<= {LATE ? PinQ : Pin,
++++ new
+<= {LATE ? Pin : In,
+### xor_enable | gpio/gpio_rules.sv | - | out_xor inverts only an output that is enabled
+--- old
+= Driven ^ Invert;
++++ new
+= Driven ^ (Invert & OutEnable);
+### val_pin | gpio/gpio_rules.sv | - | output_val reads the level of the pin
+--- old
+8'h0C: LoadData = OutputValue;
++++ new
+8'h0C: LoadData = Out;
+### sel | gpio/gpio_rules.sv | - | iof_sel = 1 selects function 0
+--- old
+FunctionEnable[3:0] & ~FunctionSelect[3:0];
++++ new
+FunctionEnable[3:0] & FunctionSelect[3:0];
+### function_xor | gpio/gpio_rules.sv | - | out_xor does not act on a hardware function
+--- old
+= Driven ^ Invert;
++++ new
+= Driven ^ (Invert & ~32'(Active));
+### loop | gpio/gpio_rules.sv | - | an output does not read back
+--- old
+(OutEnable & Out | ~OutEnable & In)
++++ new
+In

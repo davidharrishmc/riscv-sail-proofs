@@ -1,0 +1,59 @@
+# Misreadings planted in the rules.  Options: all (every place), env=<define> (the condition of the simulation), noproof (the proof does not cover this case)
+# Read by ../plant.py: ### name | file | options | what the change means
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+### even_odd | uart/uart_line_rules.sv | - | even and odd parity exchanged
+--- old
+if (~Lcr[4]) Parity = ~Parity;
++++ new
+if (Lcr[4]) Parity = ~Parity;
+### stick | uart/uart_line_rules.sv | - | stick parity gives the value of bit 4
+--- old
+Parity = ~Lcr[4]; 
++++ new
+Parity = Lcr[4]; 
+### stick_off | uart/uart_line_rules.sv | - | bit 5 has no effect
+--- old
+if (Lcr[5])  Parity
++++ new
+if (1'b0)  Parity
+### msb | uart/uart_line_rules.sv | - | the most significant bit first
+--- old
+Expect = Byte[3'(Bit - 1)]
++++ new
+Expect = Byte[3'(DataBits - Bit)]
+### stop2 | uart/uart_line_rules.sv | - | bit 2 gives two stop bits with 5 data bits too
+--- old
+(Lcr[2] & Lcr[1:0] == 0 ? 4'd7 : 4'd15)
++++ new
+4'd15
+### stop1 | uart/uart_line_rules.sv | - | bit 2 has no effect
+--- old
++ 4'd1 + 4'(Lcr[2])
++++ new
++ 4'd1
+### stop_more | uart/uart_line_rules.sv | - | one stop bit more
+--- old
++ 4'd1 + 4'(Lcr[2])
++++ new
++ 4'd2 + 4'(Lcr[2])
+### parity_bits | uart/uart_line_rules.sv | - | the parity covers all 8 bits that were written
+--- old
+if (i < DataBits) Parity
++++ new
+Parity
+### length | uart/uart_line_rules.sv | - | bits 1:0 count from 6
+--- old
+DataBits = 4'd5 +
++++ new
+DataBits = 4'd6 +
+### parity_on | uart/uart_line_rules.sv | - | the parity bit is always sent
+--- old
+Lcr[3] & Bit == DataBits + 1
++++ new
+Bit == DataBits + 1
+### pulses | uart/uart_line_rules.sv | - | a bit has 15 pulses
+--- old
+4'(FIRST & Pulse)
++++ new
+4'(FIRST & Pulse) + 4'd1
