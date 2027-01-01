@@ -200,7 +200,7 @@ bin/formal-wally rv32e rv32imc --tools ~/riscv-sail-tools -j 4
 This runs the two complete checks with 4 jobs and takes hours. One step needs 12 GB of memory. [cores/cvw-rv32/README.md](cores/cvw-rv32/README.md) has a first try too.
 
 The times of Wally are from a server with x86-64 Linux that did other work too.
-The workflow [check-wally](.github/workflows/check-wally.yml) runs the first try or the complete check of Wally on x86-64 and ARM Linux, when someone starts it by hand. It has not run yet, so nothing of Wally has run on ARM or macOS.
+The workflow [check-wally](.github/workflows/check-wally.yml) runs the first try or the complete check of Wally on x86-64 and ARM Linux, when someone starts it by hand. Its first try passes on both, in about 10 minutes with the installation of the tools. The complete check of Wally has run only on the server so far, and nothing of it has run on macOS.
 
 `install-tools.sh` installs the tools for the proofs of cores, in fixed versions. Except for Verilator, they are the ones that the proofs used:
 

@@ -187,7 +187,7 @@ If a step fails there, the RTL can still be right: the invariants name internal 
 Until the pull request above is merged, main also has another memory map for the Sail side of `rv32imc` than the one that is proved here.
 Without an argument, `fetch-rtl.sh` goes back to the pinned commit. It replaces `src` and `config` only if they are unchanged.
 
-The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the first try or a complete check, for the pinned commit or for the newest main branch, when someone starts it by hand. It has not run yet.
+The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the first try or a complete check, for the pinned commit or for the newest main branch, when someone starts it by hand. So far only the first try has run there. It passed on x86-64 and on ARM Linux on 2027-01-01 ([log](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53180478755)).
 
 ## Weaknesses
 
@@ -197,7 +197,7 @@ The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the fir
 - **Some steps have no certificate.** Four lemmas on division rest on one solver, and other steps of the multiplier, the divider and the memories on two or three that agree. The README of `rv32imc` lists them.
 - **Some arguments are on paper.** These are the rows with "reader only" above, and the two READMEs have more on them.
 - **The proof fits only this RTL.** After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
-- **Only x86-64 Linux.** Nothing of this has run on ARM Linux or a Mac.
+- **Mostly x86-64 Linux.** The complete checks have run only there. On ARM Linux only the first try has run, and nothing on a Mac.
 
 ## Times
 
