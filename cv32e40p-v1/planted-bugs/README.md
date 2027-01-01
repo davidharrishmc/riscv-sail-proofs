@@ -4,7 +4,7 @@ These 14 errors were made on purpose in the RTL, to test the proof. They were ch
 Claude chose them, as it wrote the proof, so this is not an outside test.
 The proof noticed all 14, and the unchanged RTL passed the same check each time. The names that begin with `a_` were the first round, those with `b_` the second.
 
-- **From reset:** a claim about the core fails in a run that begins with reset. The bug is real.
+- **From reset:** a claim about the core fails in a run that begins with reset. This normally shows a real error.
 - **Induction:** only a step of the proof fails. This does not show a wrong program, so these were also simulated: the bench compares every store of 40 runs, with 8 seeds and 5 bus latencies.
   The unchanged core makes the right stores in all of its 40 runs.
 

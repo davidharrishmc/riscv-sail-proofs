@@ -1,0 +1,22 @@
+--- a/rtl/cv32e40p_obi_interface.sv
++++ b/rtl/cv32e40p_obi_interface.sv
+@@ -134,9 +134,7 @@
+         TRANSPARENT:
+         begin
+           if (obi_req_o && !obi_gnt_i) begin
+-            // OBI request not immediately granted. Move to REGISTERED state such that OBI address phase
+-            // signals can be kept stable while the transaction request (trans_*) can possibly change.
+-            next_state = REGISTERED;
++            next_state = TRANSPARENT;
+           end
+         end // case: TRANSPARENT
+ 
+@@ -204,7 +202,7 @@
+     // Always ready to accept a new transfer requests when previous A channel
+     // transfer has been granted. Note that cv32e40p_obi_interface does not limit
+     // the number of outstanding transactions in any way.
+-    assign trans_ready_o = (state_q == TRANSPARENT);
++    assign trans_ready_o = obi_gnt_i;
+ 
+   end
+   endgenerate

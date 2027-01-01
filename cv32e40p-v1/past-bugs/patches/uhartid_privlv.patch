@@ -1,0 +1,38 @@
+--- a/rtl/cv32e40p_cs_registers.sv
++++ b/rtl/cv32e40p_cs_registers.sv
+@@ -649,9 +649,9 @@
+ 
+       /* USER CSR */
+       // dublicated mhartid: unique hardware thread id (not official)
+-      CSR_UHARTID: csr_rdata_int = !PULP_XPULP ? 'b0 : hart_id_i;
++      CSR_UHARTID: csr_rdata_int = hart_id_i;
+       // current priv level (not official)
+-      CSR_PRIVLV: csr_rdata_int = !PULP_XPULP ? 'b0 : {30'h0, priv_lvl_q};
++      CSR_PRIVLV: csr_rdata_int = {30'h0, priv_lvl_q};
+       default:
+         csr_rdata_int = '0;
+     endcase
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2477,17 +2477,15 @@
+               CSR_LPCOUNT0,
+               CSR_LPSTART1,
+               CSR_LPEND1,
+-              CSR_LPCOUNT1,
+-              CSR_UHARTID :
++              CSR_LPCOUNT1 :
+                 if(!PULP_XPULP) csr_illegal = 1'b1;
+ 
++            CSR_UHARTID :
++                ;
++
+             // PRIVLV access
+             CSR_PRIVLV :
+-              if(!PULP_XPULP) begin
+-                csr_illegal = 1'b1;
+-              end else begin
+                 csr_status_o = 1'b1;
+-              end
+ 
+             // PMP register access
+             CSR_PMPCFG0,

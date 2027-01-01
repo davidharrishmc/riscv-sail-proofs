@@ -8,6 +8,7 @@ limit="${LIMIT:-7200}"             # seconds for each command
 solver="${SOLVER:-bitwuzla}"
 DEFINES="${DEFINES:-}"          # Verilog macros for the property files
 config=$out/sail.json keep=     # the configuration for Sail, and the registers that keep its value besides those of wrap.py
+CONFIGURED="htif_tohost_base pma_regions mvendorid marchid mimpid mconfigptr"      # the registers that only the configuration sets
 declare -A free=([arith]='t:\$mul t:\$div t:\$mod')      # cells whose results become arbitrary, which only makes a proof harder
 
 report() { # exit status, name, log
@@ -38,7 +39,9 @@ bitvector_update plain_vector_update bitvector_access plain_vector_access bitvec
 build() {
   local name=$1 top=$2 dir=$out/$1
   shift 2
-  rm -f "$dir/design.smt2" "$dir/design.il" "$dir/proof.log" "$dir/cover.log"      # never prove an old design after a failed build
+  rm -f "$dir/design.smt2" "$dir/design.il" "$dir/proof.log" "$dir/cover.log" "$dir/free.json"      # never prove an old design after a failed build
+  local free_json=      # muldiv has no export of Sail
+  [ ! -f "$dir/wallyspec.sv" ] || free_json="json -o $dir/free.json sail_toplevel\$*"
   # one compilation unit, so that the property file can use Sail's types
   printf '`include "%s"\n' "$dir/spec.sv" "${!#}" > "$dir/unit.sv"
   cat > "$dir/build.ys" << EOF
@@ -57,6 +60,7 @@ ${free[${top%_equiv}]:+delete */${free[${top%_equiv}]// / *\/}}
 # before any opt, so that every reader of an undriven in_* signal sees the same arbitrary value
 setundef -undriven -anyseq
 setundef -anyseq
+$free_json
 # each module once, before the copies
 opt -full
 flatten
@@ -74,6 +78,11 @@ write_smt2 -wires $dir/design.smt2
 EOF
   timeout "$limit" yosys -q -m slang -l "$dir/build.log" "$dir/build.ys" > "$dir/build.out" 2>&1 < /dev/null && [ -f "$dir/design.smt2" ] &&
     ! grep -q unconnected-input-port "$dir/build.out" || return 1        # an input added to cv_priv or cv_spec
+  if [ -n "$free_json" ]; then
+    python3 "$here/../common/free_registers.py" "$dir/free.json" "$dir/wallyspec.sv" --constant $CONFIGURED $keep > "$dir/free.txt" 2>&1
+    report $? "sail $name starts in any state of Sail's registers" "$dir/free.txt"
+    rm -f "$dir/free.json"
+  fi
   # without Sail's modules slang inlines the instances, so ties.py needs their ports
   local instance pairs= listed=${PART:-$name}      # a mutant has the lists of its part
   if [ $listed = muldiv ]; then

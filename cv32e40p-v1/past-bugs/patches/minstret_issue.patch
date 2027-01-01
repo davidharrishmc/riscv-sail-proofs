@@ -1,0 +1,25 @@
+--- a/rtl/cv32e40p_id_stage.sv
++++ b/rtl/cv32e40p_id_stage.sv
+@@ -1631,13 +1631,13 @@
+   // are being counted; the manner in which CSR instructions access the performance counters guarantees
+   // that this count will correspond to the retired isntructions count.
+   assign minstret = id_valid_o && is_decoding_o && !(illegal_insn_dec || ebrk_insn_dec || ecall_insn_dec);
++  assign mhpmevent_minstret_o = minstret;
+ 
+   always_ff @(posedge clk , negedge rst_n)
+   begin
+     if ( rst_n == 1'b0 )
+     begin
+       id_valid_q                 <= 1'b0;
+-      mhpmevent_minstret_o       <= 1'b0;
+       mhpmevent_load_o           <= 1'b0;
+       mhpmevent_store_o          <= 1'b0;
+       mhpmevent_jump_o           <= 1'b0;
+@@ -1654,7 +1654,6 @@
+       // Helper signal
+       id_valid_q                 <= id_valid_o;
+       // ID stage counts
+-      mhpmevent_minstret_o       <= minstret;
+       mhpmevent_load_o           <= minstret && data_req_id && !data_we_id;
+       mhpmevent_store_o          <= minstret && data_req_id && data_we_id;
+       mhpmevent_jump_o           <= minstret && ((ctrl_transfer_insn_in_id == BRANCH_JAL) || (ctrl_transfer_insn_in_id == BRANCH_JALR));

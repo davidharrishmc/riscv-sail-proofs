@@ -1,0 +1,12 @@
+--- a/rtl/cv32e40p_compressed_decoder.sv
++++ b/rtl/cv32e40p_compressed_decoder.sv
+@@ -287,8 +287,7 @@
+                 end
+               end else begin
+                 if (instr_i[11:7] == 5'b0) begin
+-                  // Hint -> add x0, x0, rs2
+-                  instr_o = {7'b0, instr_i[6:2], instr_i[11:7], 3'b0, instr_i[11:7], OPCODE_OP};
++                  instr_o = {32'h00_10_00_73};
+                 end else begin
+                   // c.add -> add rd, rd, rs2
+                   instr_o = {7'b0, instr_i[6:2], instr_i[11:7], 3'b0, instr_i[11:7], OPCODE_OP};

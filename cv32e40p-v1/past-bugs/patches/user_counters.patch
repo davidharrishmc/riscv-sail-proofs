@@ -1,0 +1,15 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2435,11 +2435,7 @@
+               CSR_HPMCOUNTER24H, CSR_HPMCOUNTER25H, CSR_HPMCOUNTER26H, CSR_HPMCOUNTER27H,
+               CSR_HPMCOUNTER28H, CSR_HPMCOUNTER29H, CSR_HPMCOUNTER30H, CSR_HPMCOUNTER31H :
+                 // Read-only and readable from user mode only if the bit of mcounteren is set
+-                if((csr_op != CSR_OP_READ) || (PULP_SECURE && (current_priv_lvl_i != PRIV_LVL_M) && !mcounteren_i[instr_rdata_i[24:20]])) begin
+-                  csr_illegal = 1'b1;
+-                end else begin
+-                  csr_status_o = 1'b1;
+-                end
++                csr_illegal = 1'b1;
+ 
+             // This register only exists in user mode
+             CSR_MCOUNTEREN :

@@ -1,0 +1,10 @@
+--- a/rtl/cv32e40p_id_stage.sv
++++ b/rtl/cv32e40p_id_stage.sv
+@@ -556,7 +556,7 @@
+ 
+   // kill instruction in the IF/ID stage by setting the instr_valid_id control
+   // signal to 0 for instructions that are done
+-  assign clear_instr_valid_o = id_ready_o | halt_id | branch_taken_ex;
++  assign clear_instr_valid_o = id_ready_o | halt_id;
+ 
+   assign branch_taken_ex = branch_in_ex_o && branch_decision_i;

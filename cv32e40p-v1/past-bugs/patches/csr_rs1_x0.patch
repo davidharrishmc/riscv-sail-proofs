@@ -1,0 +1,12 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2339,8 +2339,8 @@
+           //   then do not perform a write action
+           unique case (instr_rdata_i[13:12])
+             2'b01:   csr_op   = CSR_OP_WRITE;
+-            2'b10:   csr_op   = instr_rdata_i[19:15] == 5'b0 ? CSR_OP_READ : CSR_OP_SET;
+-            2'b11:   csr_op   = instr_rdata_i[19:15] == 5'b0 ? CSR_OP_READ : CSR_OP_CLEAR;
++            2'b10:   csr_op   = CSR_OP_SET;
++            2'b11:   csr_op   = CSR_OP_CLEAR;
+             default: csr_illegal = 1'b1;
+           endcase

@@ -1,0 +1,71 @@
+--- a/rtl/cv32e40p_controller.sv
++++ b/rtl/cv32e40p_controller.sv
+@@ -530,8 +530,11 @@
+                 if(illegal_insn_i || is_hwlp_illegal) begin
+ 
+                   halt_if_o         = 1'b1;
+-                  halt_id_o         = 1'b0;
+-                  ctrl_fsm_ns       = id_ready_i ? FLUSH_EX : DECODE;
++                  halt_id_o         = 1'b1;
++                  csr_save_id_o     = 1'b1;
++                  csr_save_cause_o  = !debug_mode_q;
++                  csr_cause_o       = {1'b0, EXC_CAUSE_ILLEGAL_INSN};
++                  ctrl_fsm_ns       = FLUSH_EX;
+                   illegal_insn_n    = 1'b1;
+ 
+                 end else begin
+@@ -565,7 +568,11 @@
+                         ctrl_fsm_ns  = DBG_FLUSH;
+                       end else begin
+                         // otherwise just a normal ebreak exception
+-                        ctrl_fsm_ns = id_ready_i ? FLUSH_EX : DECODE;
++                        halt_id_o        = 1'b1;
++                        csr_save_id_o    = 1'b1;
++                        csr_save_cause_o = 1'b1;
++                        csr_cause_o      = {1'b0, EXC_CAUSE_BREAKPOINT};
++                        ctrl_fsm_ns      = FLUSH_EX;
+                       end
+ 
+                     end
+@@ -577,9 +584,12 @@
+                     end
+ 
+                     ecall_insn_i: begin
+-                      halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
+-                      ctrl_fsm_ns           = id_ready_i ? FLUSH_EX : DECODE;
++                      halt_if_o        = 1'b1;
++                      halt_id_o        = 1'b1;
++                      csr_save_id_o    = 1'b1;
++                      csr_save_cause_o = !debug_mode_q;
++                      csr_cause_o      = {1'b0, current_priv_lvl_i == PRIV_LVL_U ? EXC_CAUSE_ECALL_UMODE : EXC_CAUSE_ECALL_MMODE};
++                      ctrl_fsm_ns      = FLUSH_EX;
+                     end
+ 
+                     fencei_insn_i: begin
+@@ -896,25 +906,6 @@
+           //check done to prevent data harzard in the CSR registers
+           ctrl_fsm_ns = FLUSH_WB;
+ 
+-          if(illegal_insn_q) begin
+-            csr_save_id_o     = 1'b1;
+-            csr_save_cause_o  = !debug_mode_q;
+-            csr_cause_o       = {1'b0, EXC_CAUSE_ILLEGAL_INSN};
+-          end else begin
+-            unique case (1'b1)
+-              ebrk_insn_i: begin
+-                csr_save_id_o     = 1'b1;
+-                csr_save_cause_o  = 1'b1;
+-                csr_cause_o       = {1'b0, EXC_CAUSE_BREAKPOINT};
+-              end
+-              ecall_insn_i: begin
+-                csr_save_id_o     = 1'b1;
+-                csr_save_cause_o  = !debug_mode_q;
+-                csr_cause_o       = {1'b0, current_priv_lvl_i == PRIV_LVL_U ? EXC_CAUSE_ECALL_UMODE : EXC_CAUSE_ECALL_MMODE};
+-              end
+-              default:;
+-            endcase // unique case (1'b1)
+-          end
+ 
+         end
+       end

@@ -3,7 +3,8 @@
 # Usage: patch.sh <patch file> <work directory> ["guide..."]
 # The patch is for a copy of the directory cv32e40p, such as the output of diff -u or git diff; the RTL itself is not changed.
 #   PROOF      the assertions that fail in the first cycle or the induction step of the whole proof
-#   RESET      a theorem fails in a run from reset, so the change is a real error.  *.vcd in the work directory shows it
+#   RESET      a theorem fails in a run from reset.  Read it, *.vcd in the work directory: this is normally a real error, but thm_exres and
+#              thm_trap also fix some inner timing of this version (../past-bugs/README.md, R25 and R41)
 #   INDUCTION  the proof fails, and no search from reset found a run up to its depth or time limit
 #   MISSED     the proof passes: the change is not an error, or the proof does not see it
 #   CONTROL    the unchanged RTL passes the same search to the same step, and the same proof if only that failed

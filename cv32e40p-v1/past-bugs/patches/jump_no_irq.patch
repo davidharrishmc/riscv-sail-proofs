@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_controller.sv
++++ b/rtl/cv32e40p_controller.sv
+@@ -494,7 +494,7 @@
+                 ctrl_fsm_ns       = DBG_FLUSH;
+                 debug_req_entry_n = 1'b1;
+               end
+-            else if (irq_req_ctrl_i && ~debug_mode_q)
++            else if (irq_req_ctrl_i && ~debug_mode_q && ~jump_in_dec)
+               begin
+                 // Taken IRQ
+                 hwlp_mask_o       = PULP_XPULP ? 1'b1 : 1'b0;

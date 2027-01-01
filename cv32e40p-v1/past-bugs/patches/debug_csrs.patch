@@ -1,0 +1,14 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2454,11 +2454,7 @@
+               CSR_DPC,
+               CSR_DSCRATCH0,
+               CSR_DSCRATCH1 :
+-                if(!debug_mode_i) begin
+-                  csr_illegal = 1'b1;
+-              end else begin
+                 csr_status_o = 1'b1;
+-              end
+ 
+             // Debug Trigger register access
+             CSR_TSELECT,

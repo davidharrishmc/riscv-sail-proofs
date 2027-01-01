@@ -1,0 +1,31 @@
+--- a/rtl/cv32e40p_controller.sv
++++ b/rtl/cv32e40p_controller.sv
+@@ -921,7 +921,7 @@
+ 
+       IRQ_FLUSH_ELW:
+       begin
+-        if (PULP_CLUSTER == 1'b1) begin
++        begin
+           is_decoding_o = 1'b0;
+ 
+           halt_if_o     = 1'b1;
+@@ -961,7 +961,7 @@
+ 
+       ELW_EXE:
+       begin
+-        if (PULP_CLUSTER == 1'b1) begin
++        begin
+           is_decoding_o = 1'b0;
+ 
+           halt_if_o   = 1'b1;
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -477,7 +477,7 @@
+ 
+           // special p.elw (event load)
+           if (instr_rdata_i[14:12] == 3'b110) begin
+-            if (PULP_CLUSTER && (instr_rdata_i[6:0] == OPCODE_LOAD)) begin
++            if (instr_rdata_i[6:0] == OPCODE_LOAD) begin
+               data_load_event_o = 1'b1;
+             end else begin
+               // p.elw only valid for PULP_CLUSTER = 1; p.elw with post increment does not exist

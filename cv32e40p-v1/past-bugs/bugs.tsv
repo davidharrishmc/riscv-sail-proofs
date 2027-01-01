@@ -1,0 +1,137 @@
+row	class	issue	date	fixing commit	pull request	what went wrong	subject	kind of patch	patch	reason of the class	doubt
+R01	RUN	#1	2016-04-26	df014ec	-	JALR to an odd address: bit 0 of the target is not cleared	pipeline	REVERSED	jalr_lsb	-	-
+R02	RUN	#2, #47	2020-05-18	668a9c9	339	CSRRS/CSRRC with rs1=x0 (also the immediate forms) counts as a CSR write	decoding	REVERSED	csr_rs1_x0	-	-
+R03	RUN	#333	2020-05-13	2e95ab2	337	mvendorid, marchid, mimpid and mtval give an illegal instruction exception	decoding	REVERSED	csr_ids_illegal	-	-
+R04	RUN	#335, 2nd half of #130	2020-05-29	9b21083	356	writes to the read-only ID CSRs do not trap	decoding	REVERSED	csr_ro_write	-	-
+R05	RUN	#137, #187	2020-05-19	c1d6f27	344	c.jr with rs1=x0 (reserved) executes as a jump	decoding	REVERSED	cjr_x0	-	-
+R06	RUN	#116	2020-06-03	bec6c9e	359	compressed HINT encodings trap as illegal instructions	decoding	REVERSED	hints_illegal	-	-
+R07	RUN	#135	2020-05-18	e96842f	342	dret outside debug mode executes instead of trapping	decoding	REVERSED	dret_mmode	-	-
+R08	RUN	#136, #139	2020-05-03	4e15e0a	326	dcsr, dpc, dscratch0/1 accessible outside debug mode	decoding	REVERSED	debug_csrs	-	-
+R09	RUN	1st half of #130	2020-05-03	4e15e0a	326	access to a CSR that does not exist does not trap	decoding	REVERSED	csr_missing	-	-
+R10	RUN	#438	2020-08-19	9ab1bf5	451	uret without user mode acts as a no-operation	decoding	REVERSED	uret_nop	-	-
+R11	RUN	#254	2020-03-31	44d4299, 9373be2	285	mtvec cannot be written	CSR	REVERSED	mtvec_fixed	-	-
+R12	RUN	-	2020-06-09	a25c221	358	mtvec bit 1 (reserved mode) can be written	CSR	REVERSED	mtvec_mode_bit1	-	at that time only the user-mode branch of the RTL wrote the mode
+R13	RUN	#378	2020-06-23	5266113	383	mtvec.MODE cannot be written, always vectored	CSR	REVERSED	mtvec_mode_fixed	-	-
+R14	RUN	#378	2020-06-23	5266113	383	vector address of an interrupt is one bit too long, so the base is shifted	interrupt	REVERSED	irq_vector_shift	-	-
+R15	RUN	#401	2020-07-09	3deb558	403	mtvec does not take mtvec_addr_i at the start	CSR	REVERSED	mtvec_reset	-	more an added feature than a corrected error
+R16	RUN	#362, #55	2020-07-01	ec5e7a3	391	load with funct3=110 executes as p.elw without PULP_CLUSTER instead of trapping	decoding	REBUILT	elw_no_cluster	-	p.elw is a PULP instruction, but the wrong result is a legal opcode in the plain core; two later guards of the ELW states had to go too
+R17	RUN	#388	2020-07-07	814e062	399	access to the trigger CSRs from M-mode traps	decoding	REVERSED	trigger_csrs	-	the trigger is debug, but the CSR access is an M-mode instruction and the README covers it
+R18	RUN	#432	2020-08-18	85d47b9	450	cycle, instret and hpmcounter (user addresses) trap	decoding	REVERSED	user_counters	-	-
+R19	RUN	#448	2020-08-18	85d47b9	450	mcounteren exists although there is no user mode	decoding	REVERSED	mcounteren_legal	-	-
+R20	RUN	#381	2020-07-07	1a8c69a	398	UHARTID and PRIVLV readable without PULP	decoding	REVERSED	uhartid_privlv	-	custom PULP CSRs, but the wrong result is a legal CSR in the plain core
+R21	RUN	#439, #440, #441, #442	2020-08-19	92b2300	451	a legal instruction is reported illegal because the one before it was illegal and did not complete	interrupt	REVERSED	illegal_sticky	-	-
+R22	RUN	#460	2020-09-08	f501b33	491	csrw mepc does not flush the pipeline: an interrupt right behind it has its mepc overwritten	CSR	REVERSED	flush_mepc	-	-
+R23	RUN	- (review of #460)	2020-09-10	cf32771	491	the same for mcause	CSR	REVERSED	flush_mcause	-	-
+R24	RUN	-	2020-09-23	3ba7de4 (merge)	511	csrw mtvec does not flush the pipeline: an interrupt right behind it can use the old vector	CSR	REVERSED	flush_mtvec	-	-
+R25	RUN	#429 (part 1)	2020-09-15	de2a9e0	504	accesses to the counter CSRs do not flush the pipeline: wrong counts	CSR	REVERSED	flush_counters	-	may be without effect in v1.0.0, because the counting changed later
+R26	RUN	#503	2020-09-20	dd1eeca	511	an interrupt that the csrw mie just before it switched off is still taken	interrupt	REBUILT	mie_stale	-	-
+R27	RUN	#533	2020-10-01	b322748	535	illegal instructions count in minstret	CSR	REVERSED	minstret_illegal	-	-
+R28	RUN	#540 (thread), #533	2020-10-08	fabe3b4	535	ecall and ebreak count in minstret	CSR	REVERSED	minstret_ecall	-	-
+R29	RUN	#540	2020-10-08	fabe3b4	535	minstret counts one cycle too early: a read of minstret counts itself	CSR	REVERSED	minstret_issue	-	-
+R30	RUN	#128, #50	2020-05-01	dfdf3c7	322	the instruction address changes while the request waits for its grant	bus	REBUILT	instr_addr_unstable	-	the README leaves out which addresses are fetched, but not the request protocol in the claims
+R31	RUN	#318, #176	2020-05-01	dfdf3c7	322	the second transfer of a misaligned access has nonzero low address bits	bus	REVERSED	data_addr_lsb	-	-
+R32	RUN	#28 (part 1)	2017-12-04	1e2d8a3	-	a CSR instruction stalled in EX writes rd again with the new CSR value	pipeline	REVERSED	csr_rd_rewrite	-	-
+R33	RUN	#119, #28 (part 2)	2019-09-19	8d1dce0	-	mepc bit 0 can be written	CSR	REVERSED	mepc_lsb	-	-
+R34	RUN	#26	2019-03-26	9b61297, aba807b	-	fence and fence.i trap as illegal instructions	decoding	REVERSED	fence_illegal	-	-
+R35	RUN	#63, #150	2019-09-20	2bad101, cbd0dab	-	0x9042 (c.add x0,x16) decodes as ebreak	decoding	REBUILT	cebreak_bits	-	-
+R36	RUN	#56	2018-12-20	7f10f5c	-	hang: ecall or ebreak right after a mul never completes	pipeline	REVERSED	ecall_after_mul	-	-
+R37	RUN	#58	2017-12-11	2a8e0bb	-	the instruction after a taken branch executes when it waits for a load	pipeline	REVERSED	branch_load_kill	-	-
+R38	RUN	#32, #37	2018-06-28	dd71d96	-	the load hazard is missed while the load waits in WB: old register value used	pipeline	REVERSED	load_we_late	-	-
+R39	RUN	#152	2019-09-19	4071da1	-	ecall, ebreak, mret and wfi encodings with nonzero rs1 or rd are accepted	decoding	REVERSED	system_fields	-	-
+R40	RUN	#227	2020-02-12	8dcd43b	231	a read of mip shows only the interrupts enabled in mie	CSR	REVERSED	mip_masked	-	-
+R41	RUN	#256	2020-04-20	cad0c76, c584efc	313	mepc, mcause, mstatus of illegal, ebreak and ecall written before the instruction before them completes	CSR	REVERSED	trap_csrs_early	-	reported against the tracer; perhaps no architectural difference
+R42	RUN	#325	2020-05-11	2661d84	361	the flush of wfi, fence, xret, ecall, ebreak, illegal starts before ID may go on	pipeline	REVERSED	flush_before_ready	-	reported against the tracer; in v1.0.0 it also stops the counting of wfi, fence and xret
+R43	RUN	#100	<=2020-07-14	not found (thread: "no longer seeing this bug")	-	ebreak does not clear mstatus.MIE	CSR	REBUILT	ebreak_mie	-	fixing commit not found
+R44	RUN	#9	2017-04-13	c84a271, 315b94c	-	a loop of one jump cannot be interrupted	interrupt	REBUILT	jump_no_irq	-	the old interrupt logic is gone; rebuilt from the report
+R45	RUN	#10	2019-06-04	1ed807e	-	mscratch does not exist: reads 0, writes are lost	CSR	REVERSED	mscratch_missing	-	the report calls it a missing feature
+R46	RUN	#309	2020-03-27	c81bb7f	278	UIE and UPIE of mstatus can be written although user mode and N are not implemented	CSR	REBUILT	mstatus_user_bits	-	the fix hard-wired PULP_SECURE to 0; the forcing of the two bits is older (69f5734, 2017) and is what the patch removes
+R47	RUN	#142	2020-06-19	f040494	376	custom CSRs at standard addresses: 0xC10 (hpmcounter16) reads the privilege level, 0x014 reads the hart id	decoding	REBUILT	custom_csr_addr	-	custom PULP CSRs, but at that time not guarded, so the wrong values showed in the plain core; near R20
+F01	NOFIT	#449	2020-08-19	0274b48	-	instruction lost after a retracted interrupt when ID stalls	-	-	-	state IRQ_FLUSH and instr_valid_irq_flush_q were removed by dd1eeca; no place in v1.0.0 where an accepted interrupt can still be withdrawn	-
+F02	NOFIT	#160	2019-09-18	5b90deb	-	instruction lost when an interrupt is withdrawn (exc_kill)	-	-	-	exc_kill and IRQ_FLUSH are gone, as for #449	-
+F03	NOFIT	#14	2018-02-15	(rewrite of the prefetch FIFO)	-	prefetch FIFO loses or corrupts instructions under stalls (seen with debug halt)	-	-	-	fetch_fifo was replaced by a plain FIFO and the aligner; the old pointer error has no counterpart	-
+F04	NOFIT	#19	2017-09-14	cccd707	-	core goes to sleep after an illegal instruction or ecall	-	-	-	it came from the level of fetch_enable_i in FLUSH_WB; in v1.0.0 the controller sees only a sticky bit, so the wrong sleep would be a new error	-
+F05	NOFIT	#323	2020-06-02	806065b	-	the non-maskable interrupt is masked by mstatus.MIE	-	-	-	the NMI was removed from the core	-
+F06	NOFIT	#336	2020-06-02	806065b	-	NMI bit in mie and mip	-	-	-	the NMI was removed from the core	-
+F07	NOFIT	-	2020-04-23	6d2801f	-	CSRRC on PCCR, PCMR, PCER gives wdata & ~old	-	-	-	these CSRs were removed (replaced by the standard counters)	-
+N01	NOEFFECT	#126, #257	2020-05-01	dfdf3c7	-	combinational path from rvalid to req	-	-	-	timing path only	-
+N02	NOEFFECT	#127	2020-05-01	dfdf3c7	-	request depends on grant	-	-	-	combinational dependency only; no wrong transfer reported	-
+N03	NOEFFECT	#80, #129, #317	2020-05-01	dfdf3c7	-	dead states in the load/store unit	-	-	-	not reachable	-
+N04	NOEFFECT	#371	2020-07-07	4dfa999	-	path from rvalid to the performance counters	-	-	-	timing path only	-
+N05	NOEFFECT	#424	2020-07-21	daa9cdd	-	missing case item csr_save_ex_i	-	-	-	only with data_err, which the core ties off	-
+N06	NOEFFECT	#434	2020-08-31	0c3be8c	-	taken bge followed by div takes 36 cycles	-	-	-	speed only	-
+N07	NOEFFECT	#470	2020-09-20	dd1eeca	-	interrupt latency can be shorter	-	-	-	speed only	-
+N08	NOEFFECT	#393	2020-07-06	ae68624	-	enum inside a generate block	-	-	-	a synthesis tool rejects it, same function	-
+N09	NOEFFECT	-	2020-05-01	52c220c	-	undriven signals, inferred latch trap_base_addr	-	-	-	lint; same values where the signal is used	-
+N10	NOEFFECT	-	2020-05-02	e01d093	-	width mismatch warning	-	-	-	lint	-
+N11	NOEFFECT	-	2020-09-22	e3ea5e8	-	loop in jr_stall_o in some simulators	-	-	-	functionally equivalent	-
+N12	NOEFFECT	-	2020-12-02	acc55e6	-	construct that DC Shell rejects	-	-	-	tool only	-
+O01	OUT	#31	2018-03-08	-	-	[RISCY CORE] Problem with executing ecall instruction when there's a halt request pending	-	-	-	needs debug, which the README leaves out	-
+O02	OUT	#35	2018-03-21	-	-	[RISCY CORE] ALU and debug register write request conflict in debug mode	-	-	-	needs debug, which the README leaves out	-
+O03	OUT	#60	2019-01-05	-	-	CSR access via debug interface	-	-	-	needs debug, which the README leaves out	-
+O04	OUT	#102	2019-08-04	-	-	spike alignment - mcause --> debug mode & mstatus mie --> 0	-	-	-	needs debug, which the README leaves out	-
+O05	OUT	#143	2019-09-04	-	-	DPC writes treated differently based on PULP_SECURE parameter	-	-	-	needs debug, which the README leaves out	-
+O06	OUT	#185	2019-10-11	-	-	Exceptions update CSRs while in Debug Mode	-	-	-	needs debug, which the README leaves out	-
+O07	OUT	#334	2020-05-12	d45ac18	-	Debug_req pulse width (bug)	-	-	-	needs debug, which the README leaves out	-
+O08	OUT	#395	2020-07-06	f38e5fd	-	debug_req_q in reset statement has a missing "<"	-	-	-	needs debug, which the README leaves out	-
+O09	OUT	#404	2020-07-10	6ddeb5a	-	Missed debug_req_i pulse	-	-	-	needs debug, which the README leaves out	-
+O10	OUT	#418	2020-07-17	a308855, b37627c	-	Simultaneous request of debug, trigger, and interrupt	-	-	-	needs debug, which the README leaves out	-
+O11	OUT	#443	2020-08-06	fe66c92, c7ab9ad, ecaa607, 7fc1363	-	Incorrect DCSR value read/ written	-	-	-	needs debug, which the README leaves out	-
+O12	OUT	#445	2020-08-11	-	-	Stepie bit in DCSR not implemented	-	-	-	needs debug, which the README leaves out	-
+O13	OUT	#489	2020-09-08	-	-	Debug Mode : ebreak instruction does not update dpc, dcsr before retire	-	-	-	needs debug, which the README leaves out	-
+O14	OUT	#490	2020-09-08	6c75978	-	Debug Mode : dpc contains wrong value after dret to trigger match address==data2	-	-	-	needs debug, which the README leaves out	-
+O15	OUT	#496	2020-09-11	-	-	The step or resume operation is error(depc error) when the SW/HW bp is set in a J instruction	-	-	-	needs debug, which the README leaves out	-
+O16	OUT	#509	2020-09-18	dd1eeca	-	Core executes wrong instruction	-	-	-	needs debug, which the README leaves out	-
+O17	OUT	#529	2020-09-30	c636701, d7cb64e	-	Wrong dcsr.cause after sleep	-	-	-	needs debug, which the README leaves out	-
+O18	OUT	#563	2020-11-02	66bc864	-	CV32E40P does not signal  signal 'halted', 'running', 'havereset' to the Debug Module	-	-	-	needs debug, which the README leaves out	-
+O19	OUT	#27	2018-03-06	-	-	Hardware loop counter does not decrement if loop end boundary spans across an uncompressed instruction	-	-	-	needs hardware loops, which the README leaves out	-
+O20	OUT	#30	2018-03-06	-	-	Execution hang with hardware loops and timer interrupts	-	-	-	needs hardware loops, which the README leaves out	-
+O21	OUT	#107	2019-08-04	-	-	IRQ arrive on the last instruction of HW loop	-	-	-	needs hardware loops, which the README leaves out	-
+O22	OUT	#148	2019-09-05	-	-	Instruction corrupted on return from interrupt to last instruciton of HW loop	-	-	-	needs hardware loops, which the README leaves out	-
+O23	OUT	#158	2019-09-11	-	-	last instruction of the HW loop glitch happen without IRQs	-	-	-	needs hardware loops, which the README leaves out	-
+O24	OUT	#177	2019-10-02	-	-	hw loop initialization	-	-	-	needs hardware loops, which the README leaves out	-
+O25	OUT	#186	2019-10-15	-	-	cornercase situation lp.setupi + IRQ	-	-	-	needs hardware loops, which the README leaves out	-
+O26	OUT	#189	2019-11-03	-	-	HW Loop Rd after Wr error	-	-	-	needs hardware loops, which the README leaves out	-
+O27	OUT	#190	2019-11-05	-	-	Comb Loop	-	-	-	needs hardware loops, which the README leaves out	-
+O28	OUT	#191	2019-11-06	-	-	Hw Loop initialization (another case)	-	-	-	needs hardware loops, which the README leaves out	-
+O29	OUT	#406	2020-07-13	-	-	Re-introduce Hardware Loop functionality	-	-	-	needs hardware loops, which the README leaves out	-
+O31	OUT	#104	2019-08-04	-	-	issue with 2 negative values on p.clipur	-	-	-	needs PULP or cluster, which the README leaves out	-
+O32	OUT	#105	2019-08-04	-	-	issue with pv.dotup.sci.h instruction	-	-	-	needs PULP or cluster, which the README leaves out	-
+O33	OUT	#106	2019-08-04	-	-	pv.sdotup.sci.b instruction issue	-	-	-	needs PULP or cluster, which the README leaves out	-
+O35	OUT	#196	2019-11-13	-	-	ELW replay when not needed	-	-	-	needs PULP or cluster, which the README leaves out	-
+O37	OUT	#363	2020-06-11	872e9a5	-	Wrong (none) bypass usage by pv.cplxconj	-	-	-	needs PULP or cluster, which the README leaves out	-
+O38	OUT	#365	2020-06-12	-	-	bit manipulation: RTL does not match spec for p.extract permutations and p.clb	-	-	-	needs PULP or cluster, which the README leaves out	-
+O39	OUT	#372	2020-06-17	872e9a5	-	pv.cplxconj decoding and tracing	-	-	-	needs PULP or cluster, which the README leaves out	-
+O40	OUT	#373	2020-06-17	d9f50a4, ec5e7a3	-	p.elw rD, Imm(rs1!) should not exist	-	-	-	needs PULP or cluster, which the README leaves out	-
+O41	OUT	#379	2020-06-22	ec5e7a3	-	Cannot gate clock for WFI when PULP_CLUSTER = 1	-	-	-	needs PULP or cluster, which the README leaves out	-
+O42	OUT	#407	2020-07-13	-	-	pv.cplxmul.(r/i)( /.div2/div4/div8) incorrect functionality	-	-	-	needs PULP or cluster, which the README leaves out	-
+O43	OUT	#48	2018-09-21	-	-	FP to Int / Int to FP conversions always signed	-	-	-	needs FPU, which the README leaves out	-
+O44	OUT	#51	2018-11-20	-	-	Bug for fclass instr ????	-	-	-	needs FPU, which the README leaves out	-
+O45	OUT	#52	2018-11-21	-	-	Bug for fle/flt/feq ???	-	-	-	needs FPU, which the README leaves out	-
+O46	OUT	#53	2018-11-21	-	-	Bug for fadd.s ???	-	-	-	needs FPU, which the README leaves out	-
+O47	OUT	#65	2019-03-22	-	-	Don't support FCVT.WU.S and FCVT.S.WU?	-	-	-	needs FPU, which the README leaves out	-
+O48	OUT	#83	2019-06-25	-	-	Decoder bug for casting instruction FP to INT	-	-	-	needs FPU, which the README leaves out	-
+O49	OUT	#311	2020-04-21	8763f98	-	False read depency for apu instr. when fetch_valid signal is 0	-	-	-	needs FPU, which the README leaves out	-
+O50	OUT	#20	2017-09-06	-	-	issue in writing logic of utvec_n	-	-	-	needs user mode, which the README leaves out	-
+O51	OUT	#81	2019-06-20	-	-	No Exception when code in User mode attempts to write in Machine mode register	-	-	-	needs user mode, which the README leaves out	-
+O53	OUT	#77	2019-06-11	-	-	Typo in riscv_pmp.sv	-	-	-	needs PMP, which the README leaves out	-
+O54	OUT	#255	2020-03-10	f066bb1	-	Tracer does not log fence.i instruction	-	-	-	needs tracer or testbench, which the README leaves out	-
+O55	OUT	#292	2020-04-05	b0a1c99	-	Duplicate Case Item in riscv_tracer.sv	-	-	-	needs tracer or testbench, which the README leaves out	-
+O56	OUT	#294	2020-04-05	d052aa8	-	Use of blocking assignments in always_ff block	-	-	-	needs tracer or testbench, which the README leaves out	-
+O57	OUT	#302	2020-04-08	4afa53f	-	Retire signal not correct for misaligned accesses	-	-	-	needs tracer or testbench, which the README leaves out	-
+O58	OUT	#329	2020-05-08	-	-	tracer out of order for half-word aligned fence.i	-	-	-	needs tracer or testbench, which the README leaves out	-
+O59	OUT	#71	2019-05-15	-	-	Load/Store exceptions completely broken?	-	-	-	needs bus errors, which the README leaves out	-
+O60	OUT	#221	2020-01-31	eab3505	-	SCM-based register file is not cleared at reset	-	-	-	needs latch register file, which the README leaves out	-
+O61	OUT	-	2020-05-26	33fe574	-	exceptions in debug mode	-	-	-	needs debug, which the README leaves out	-
+O62	OUT	-	2020-06-29	2b0557b	-	single step ordering	-	-	-	needs debug, which the README leaves out	-
+O63	OUT	-	2020-09-30	5ec45f3	-	debug cause when ebreak entry meets debug_req	-	-	-	needs debug, which the README leaves out	-
+O64	OUT	-	2020-10-01	c2ddbdb	-	priority of debug_req and single step	-	-	-	needs debug, which the README leaves out	-
+O65	OUT	-	2020-10-06	6ac4a06	-	order of the debug causes	-	-	-	needs debug, which the README leaves out	-
+O66	OUT	-	2020-07-07	a383079, e41f88f	-	access rule of the trigger registers while the feature was new	-	-	-	needs debug, which the README leaves out	-
+O67	OUT	-	2020-09-24	88650c2	-	complex PULP instructions with bit 12 set not illegal	-	-	-	needs PULP or cluster, which the README leaves out	-
+O68	OUT	-	2020-07	525268b (merge)	-	misa X bit with PULP	-	-	-	needs PULP or cluster, which the README leaves out	-
+O69	OUT	-	2020-09-10	cf32771 (part)	-	PRIVLV and ucause not in the flush group	-	-	-	needs PULP or cluster, user mode, which the README leaves out	-
+O70	OUT	-	2020-01-21	08c1000	-	FPU instruction latency in the decoder	-	-	-	needs FPU, which the README leaves out	-
+O71	OUT	-	2020-02-25	1544563	-	misa A bit with the A extension	-	-	-	needs A extension, which the README leaves out	-
+O72	OUT	-	2020-09-15	de2a9e0 (part, #429 part 2)	-	events counted wrongly by mhpmcounter3	-	-	-	needs meaning of mhpmcounter3, which the README leaves out	-
+O73	OUT	-	2020-09-23	f50d34f	-	stalls of flushed instructions counted by mhpmcounter3	-	-	-	needs meaning of mhpmcounter3, which the README leaves out	-
+O74	OUT	-	2020-10-08	fabe3b4 (part)	-	other events counted a cycle early or for trapping instructions	-	-	-	needs meaning of mhpmcounter3, which the README leaves out	-

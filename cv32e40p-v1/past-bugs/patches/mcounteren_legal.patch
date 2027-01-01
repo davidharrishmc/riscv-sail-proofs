@@ -1,0 +1,15 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2443,11 +2443,7 @@
+ 
+             // This register only exists in user mode
+             CSR_MCOUNTEREN :
+-              if(!PULP_SECURE) begin
+-                csr_illegal = 1'b1;
+-              end else begin
+-                csr_status_o = 1'b1;
+-              end
++              csr_status_o = 1'b1;
+ 
+             // Debug register access
+             CSR_DCSR,

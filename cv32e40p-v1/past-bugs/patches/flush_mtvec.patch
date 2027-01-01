@@ -1,0 +1,18 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2367,7 +2367,6 @@
+             // These are valid CSR registers
+             CSR_MSTATUS,
+               CSR_MEPC,
+-              CSR_MTVEC,
+               CSR_MCAUSE :
+                 // Not illegal, but treat as status CSR for side effect handling
+                 csr_status_o = 1'b1;
+@@ -2376,6 +2375,7 @@
+             CSR_MISA,
+               CSR_MIE,
+               CSR_MSCRATCH,
++              CSR_MTVEC,
+               CSR_MTVAL,
+               CSR_MIP :
+                 ; // do nothing, not illegal

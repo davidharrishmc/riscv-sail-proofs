@@ -1,0 +1,10 @@
+--- a/rtl/cv32e40p_controller.sv
++++ b/rtl/cv32e40p_controller.sv
+@@ -484,7 +484,6 @@
+           begin: blk_decode_level1 // now analyze the current instruction in the ID stage
+ 
+             is_decoding_o = 1'b1;
+-            illegal_insn_n = 1'b0;
+ 
+             if ( (debug_req_pending || trigger_match_i) & ~debug_mode_q )
+               begin

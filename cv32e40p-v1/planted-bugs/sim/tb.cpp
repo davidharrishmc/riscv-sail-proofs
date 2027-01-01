@@ -6,7 +6,7 @@
 //   0x7f0  irq_i gets this value
 //   0x7f4  irq_i gets this value 600 cycles later
 //   0x7f8  1: the timer interrupt toggles at random
-// The last line is END, or HANG after 20,000 cycles without a store, or LIMIT after 6,000,000 cycles.
+// The last line is END, or HANG after 400,000 cycles without a store, or LIMIT after 40,000,000 cycles.
 
 #include "Vcv32e40p_core.h"
 #include "verilated.h"
@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
   core->debug_req_i = 0;
   core->eval();
 
-  for (long time = 0; time < 6000000; time++) {
+  for (long time = 0; time < 40000000; time++) {
     // the inputs change while the clock is low
     core->rst_ni = time > 4;
     core->instr_rvalid_i = !fetches.empty() && fetches.front().time <= time;
@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
     core->eval();
     core->clk_i = 0;
     core->eval();
-    if (time - last_store > 20000) {
+    if (time - last_store > 400000) {
       puts("HANG");
       return 0;
     }

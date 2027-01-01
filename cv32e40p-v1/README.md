@@ -1,6 +1,6 @@
 # CV32E40P v1.0.0 does what the Sail RISC-V model says
 
-**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `22270f45186f` (2026-12-31): 231 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
+**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `fa4f33db6697` (2026-12-31): 233 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
 It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
 No error of the RTL was found.
 
@@ -117,6 +117,7 @@ proof/patch.sh <patch file> <new directory>
 ```
 
 It reports a failure from reset (`RESET`), a failure of the proof only (`INDUCTION`) or no failure (`MISSED`), and runs the unchanged RTL as a control.
+A `RESET` is normally a real error, but read the failing run: two claims also depend on the inner timing of this version.
 
 ## What is not covered
 
@@ -197,6 +198,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 | **CSRs of the description and of Sail.** | `sail_abstract` in `step_equiv.sv` maps the registers of Sail to those of the description. | Mostly the solver: `step` also compares the value that a CSR read returns with Sail's, so a wrong map fails there. The map itself: reader only. |
 | **From one step to the next.** Parts assume facts about the state before a step, such as an even PC. | `step` proves them again for the state after it, `reset` for the first state. `assumptions.txt` names the part that proves each one. | A script checks that no assumption is missing from the list. That the named part proves the same fact: reader only. A mistake would leave out states that the core can reach. |
 | **The first state.** | `reset.py` compares the state after Sail's `reset()` with the values that `core` starts from, except `mtvec` and `mcountinhibit`, whose reset value the ISA leaves open. | Script. The list of these values is a copy, compared by a reader only. A mistake would hide a wrong reset value. |
+| **Any state before a step.** The export of Sail has modules that set its registers to their initial values. If one stayed, the comparison would hold only for that value, and every other step would still pass. | `wrap.py` removes them, except for the registers that only the configuration sets: `htif_tohost_base`, `pma_regions`, `mvendorid`, `marchid`, `mimpid`, `mconfigptr`, and with the flat map `mhartid`. | Script: in each netlist, every bit of every other register of Sail has its own arbitrary value (`free_registers.py`). |
 | **Classes of instructions.** `jump`, `arith`, `muldiv`, `access` and `step` each take some. | `decode` proves for every word whether it is legal, and which words are in the M, CSR, load, store and fence classes. In `step`, `data.sail` stands for the other classes. | Solver for `decode`. That the classes together are all instructions, and that `data.sail` leaves out only what the others prove: reader only. A mistake would leave an instruction, or an effect of one, without a comparison. |
 | **Compressed instructions.** | `units/sail.sh` proves that each one does in Sail what the 32-bit instruction from `cv_expand` does. The other parts use that one. | Solver for each class of words, and a script that every instruction of Sail's file is in one class. |
 | **Fetch and execution.** `step` gets the instruction as an input. | `fetch` proves that Sail's `fetch()` returns the same word and size, and changes nothing else. | Solver on each side. That `step.sail` returns what `fetch` proves: reader only. A mistake would hide an error in what is fetched. |
@@ -206,7 +208,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Weaknesses
 
-- **The complete check has not yet run with the present files.** It passed with those of commit `22270f45186f`. Since then the joint of the multiplier and divider got one more script (`joint.py`) and `div_equiv.sv` one more claim (`step2_pass`), and both have passed by themselves.
+- **The complete check has not yet run with the present files.** It passed with those of commit `fa4f33db6697`. Since then the comparison with Sail got one more step (`free_registers.py`). It passes for all 30 parts that it reads, by itself.
 - **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
@@ -215,6 +217,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 - **Some joints are checked only by reading.** The table above lists them. The aim is to replace the reading by a proof.
 - **Parts of the core are left out:** debug, bus errors, the FPU, the PULP extensions, and platform interrupts 16-31 against Sail.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version. After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
+- **Two claims are stricter than the statement.** `thm_exres` and `thm_trap` also fix some inner timing of this version, so they can fail on a changed core that is right. "Past bugs" has an example of each.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
 
 ## Times
@@ -236,7 +239,7 @@ The machine was shared and these jobs had the lowest priority, so the wall times
 
 A proof that passes could also be too weak. So errors were made on purpose, to see whether the proof notices them.
 A planted bug counts as caught only if the unchanged design passes the same check (the control).
-"From reset" means that a claim fails in a run that begins with reset, so the bug is real. "Induction" means that only a step of the proof fails, which does not show a wrong program.
+"From reset" means that a claim fails in a run that begins with reset. That normally shows a real error; "Past bugs" has two exceptions. "Induction" means that only a step of the proof fails, which does not show a wrong program.
 
 | Where | Planted | From reset | Induction | Missed |
 |---|---|---|---|---|
@@ -250,11 +253,31 @@ A planted bug counts as caught only if the unchanged design passes the same chec
 - Of the 9 in the separate set that only the induction shows, 7 give wrong results in simulation. The other 2 are harmless by reading, and changed nothing in 40 runs: they break an invariant and are no test of the statement.
 - 30 errors were also planted in the specification (`cv_spec.sv`, `cv_priv.sv`). The comparison with Sail catches all 30, and the sample test 29. It misses `fence_i`, which has no effect that it can see.
 - The rule between the core and its multiplier and divider (`core/mdu_rule.sv`) was changed in 8 ways (`units/rule_mutants.txt`). The proofs of the units notice the 5 that make it weaker, and the induction of `core` the 3 that make it wrong.
+- A register of Sail was fixed on purpose in two parts, `enabled` and `units/sail.sh addi`. `free_registers.py` found both, and no other step did.
 - The planted bugs ran beside the complete run, not in it.
 
 ## Past bugs
 
-A test with real bugs from the history of the core is running. Its summary will be here when it is complete.
+Would the proof notice a real bug? To find out, errors that were fixed in the history of this core were put back into v1.0.0. List, patches and predictions were frozen before the first run.
+Whoever wrote the proof was told not to look at the issues and the history of the core.
+
+| | Bugs |
+|---|---|
+| found in the issues and commits before v1.0.0 | 136 |
+| left out: outside the statement (70), without a wrong result (12), or without a place in the code of v1.0.0 (7) | 89 |
+| **put back and run** | **47** |
+| caught from reset, and the failing run shows the reported error | 35 |
+| caught by the induction only; simulation shows the error for each | 9 |
+| the proof fails, but not because of the reported error | 3 |
+| missed | 0 |
+
+- 18 of the 47 are simple decoding bugs, which one instruction shows. All 18 are among the 35.
+- Of the 3 in the last but one row, one was caught through a side effect of the old RTL. In the other two the changed core did nothing wrong in the failing run: two claims, `thm_exres` and `thm_trap`, depend on the inner timing of this version.
+- The best known interrupt bug of the core (issues 449 and 160) could not be tried, because its logic was redesigned before v1.0.0.
+- The test was not perfectly blind. The author of the proof had seen titles of commits and of later pull requests, but none that describes a bug of this list. Author and tester were two instances of the same AI.
+- It ran with the proof files of commit `4a1bcb8`, before the joint of the multiplier and divider was rewritten.
+
+[past-bugs](past-bugs/README.md) has the list, the patches, every result, and how to run it again.
 
 ## How the pieces join
 

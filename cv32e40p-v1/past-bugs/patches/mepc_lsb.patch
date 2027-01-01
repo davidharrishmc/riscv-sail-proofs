@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_cs_registers.sv
++++ b/rtl/cv32e40p_cs_registers.sv
+@@ -1003,7 +1003,7 @@
+       end
+       // mepc: exception program counter
+       CSR_MEPC: if (csr_we_int) begin
+-        mepc_n = csr_wdata_int & ~32'b1; // force 16-bit alignment
++        mepc_n = csr_wdata_int;
+       end
+       // mcause
+       CSR_MCAUSE: if (csr_we_int) mcause_n = {csr_wdata_int[31], csr_wdata_int[4:0]};

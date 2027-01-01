@@ -42,6 +42,7 @@ select -assert-none t:*dlatch* t:*ff*
 # before any other pass, so that every reader of an undriven in_* signal sees the same arbitrary value
 setundef -undriven -anyseq
 setundef -anyseq
+json -o $dir/free.json
 opt_clean -purge
 chformal -lower
 opt -full
@@ -56,6 +57,10 @@ write_smt2 -wires $dir/design.smt2
 EOF
   yosys -q -m slang -l "$dir/build.log" "$dir/build.ys" > "$dir/build.out" 2>&1 || { report 1 "sail $class build" "$dir/build.out"; exit 1; }
   local code=0 inlined=
+  python3 "$here/../common/free_registers.py" "$dir/free.json" "$dir/wallyspec.sv" > "$dir/free.txt" 2>&1 || code=1
+  report $code "sail_$class starts in any state of Sail's registers" "$dir/free.txt"
+  rm -f "$dir/free.json"
+  code=0
   if [ $kind = single ]; then
     ports "$dir/result.json" mdu_result $files; inlined="result=$dir/result.json"
   else

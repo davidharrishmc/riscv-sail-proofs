@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2468,7 +2468,7 @@
+               CSR_TINFO,
+               CSR_MCONTEXT,
+               CSR_SCONTEXT :
+-                if(DEBUG_TRIGGER_EN != 1)
++                if(!debug_mode_i || DEBUG_TRIGGER_EN != 1)
+                   csr_illegal = 1'b1;
+ 
+             // Hardware Loop register, UHARTID access
