@@ -1,0 +1,50 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# name ||| file ||| guide (GUIDE in cve2_refine.sv), and @step for a search in this step only ||| occurrence/of ||| old ||| new
+# Our own planted bugs, one place each.  wfi_wake and sleep_clock make the core sleep on, which breaks thm_progress
+# after 53 cycles, and thm_wakes, its form for one fixed program (GUIDE bit 256), in fewer.  sleep_progress is the bug of sleep_clock, with
+# thm_progress itself as the only claim about it (GUIDE bit 1024).  mutate.py checks that the old text is there.
+be_split ||| cve2_load_store_unit.sv ||| 0 ||| 1/1 ||| 2'b10:   data_be = 4'b0011; ||| 2'b10:   data_be = 4'b0111;
+be_byte ||| cve2_load_store_unit.sv ||| 0 ||| 1/1 ||| 2'b01:   data_be = 4'b0010; ||| 2'b01:   data_be = 4'b0011;
+be_first ||| cve2_load_store_unit.sv ||| 0 ||| 1/1 ||| 2'b01:   data_be = 4'b1110; ||| 2'b01:   data_be = 4'b1111;
+be_half ||| cve2_load_store_unit.sv ||| 0 ||| 1/1 ||| 2'b01:   data_be = 4'b0110; ||| 2'b01:   data_be = 4'b0011;
+wdata_rotate ||| cve2_load_store_unit.sv ||| 0 ||| 1/1 ||| {lsu_wdata_i[ 7:0], lsu_wdata_i[31: 8]} ||| {lsu_wdata_i[15:8], lsu_wdata_i[31: 8]}
+load_cross ||| cve2_load_store_unit.sv ||| 0 ||| 1/1 ||| {16'h0000, data_rdata_i[7:0], rdata_q[31:24]} ||| {16'h0000, data_rdata_i[7:0], rdata_q[23:16]}
+split_error ||| cve2_load_store_unit.sv ||| 4 ||| 1/1 ||| lsu_err_d = data_err_i | pmp_err_q; ||| lsu_err_d = 1'b0;
+error_address ||| cve2_load_store_unit.sv ||| 4@11 ||| 1/1 ||| addr_update = data_gnt_i & ~(data_err_i | pmp_err_q); ||| addr_update = data_gnt_i;
+split_grant ||| cve2_load_store_unit.sv ||| 2 ||| 1/1 ||| ls_fsm_ns = data_gnt_i ? IDLE : WAIT_GNT; ||| ls_fsm_ns = IDLE;
+error_write ||| cve2_load_store_unit.sv ||| 4 ||| 1/1 ||| data_rvalid_i & ~data_or_pmp_err & ~data_we_q; ||| data_rvalid_i & ~data_we_q;
+fetch_discard ||| cve2_prefetch_buffer.sv ||| 8 ||| 1/1 ||| instr_rvalid_i & ~branch_discard_q[0]; ||| instr_rvalid_i;
+fetch_stored ||| cve2_prefetch_buffer.sv ||| 8 ||| 1/1 ||| assign stored_addr_d = instr_addr; ||| assign stored_addr_d = fetch_addr_q;
+fetch_full ||| cve2_prefetch_buffer.sv ||| 2@13 ||| 1/1 ||| ~&(fifo_busy | rdata_outstanding_rev); ||| ~&fifo_busy;
+fetch_redirect ||| cve2_prefetch_buffer.sv ||| 8 ||| 1/1 ||| valid_req_q & (branch_i | discard_req_q); ||| valid_req_q & branch_i;
+error_half ||| cve2_fetch_fifo.sv ||| 517@16 ||| 1/1 ||| (err_q[1] & ~err_q[0]) ||| err_q[1]
+fifo_unaligned ||| cve2_fetch_fifo.sv ||| 0 ||| 1/1 ||| {rdata_q[1][15:0], rdata[31:16]} ||| {in_rdata_i[15:0], rdata[31:16]}
+irq_lowest ||| cve2_controller.sv ||| 113@15 ||| 1/1 ||| for (int i = 15; i >= 0; i--) begin ||| for (int i = 0; i <= 15; i++) begin
+irq_cause ||| cve2_controller.sv ||| 113 ||| 1/1 ||| exc_cause_o = EXC_CAUSE_IRQ_SOFTWARE_M; ||| exc_cause_o = EXC_CAUSE_IRQ_TIMER_M;
+irq_late ||| cve2_controller.sv ||| 113 ||| 1/1 ||| if ((enter_debug_mode || handle_irq) && (stall || instr_valid_i)) begin ||| if (enter_debug_mode && (stall || instr_valid_i)) begin
+irq_enable ||| cve2_controller.sv ||| 113 ||| 1/1 ||| (irq_pending_i & csr_mstatus_mie_i) ||| irq_pending_i
+store_cause ||| cve2_controller.sv ||| 4 ||| 1/1 ||| exc_cause_o = EXC_CAUSE_STORE_ACCESS_FAULT; ||| exc_cause_o = EXC_CAUSE_LOAD_ACCESS_FAULT;
+illegal_mtval ||| cve2_controller.sv ||| 0 ||| 1/1 ||| {16'b0, instr_compressed_i} : instr_i; ||| instr_i : instr_i;
+wfi_wake ||| cve2_controller.sv ||| 257@40 ||| 1/1 ||| if (irq_nm_i || irq_pending_i || debug_req_i ||| if (irq_nm_i || (irq_pending_i && csr_mstatus_mie_i) || debug_req_i
+sleep_busy ||| cve2_core.sv ||| 57@8 ||| 1/1 ||| assign core_busy_o = ctrl_busy | if_busy | lsu_busy; ||| assign core_busy_o = ctrl_busy | lsu_busy;
+sleep_clock ||| cve2_top.sv ||| 257@40 ||| 1/1 ||| (core_busy_q | debug_req_i | irq_pending | irq_nm_i); ||| ((core_busy_q & ~irq_pending) | debug_req_i | irq_nm_i);
+sleep_progress ||| cve2_top.sv ||| 1281@74 ||| 1/1 ||| (core_busy_q | debug_req_i | irq_pending | irq_nm_i); ||| ((core_busy_q & ~irq_pending) | debug_req_i | irq_nm_i);
+test_gate ||| cve2_top.sv ||| 176@14 ||| 1/1 ||| .scan_cg_en_i(test_en_i), ||| .scan_cg_en_i(1'b0),
+csr_set ||| cve2_cs_registers.sv ||| 0 ||| 1/1 ||| csr_wdata_i | csr_rdata_o; ||| csr_wdata_i ^ csr_rdata_o;
+trap_mpie ||| cve2_cs_registers.sv ||| 0 ||| 1/1 ||| mstatus_d.mpie = mstatus_q.mie; ||| mstatus_d.mpie = 1'b1;
+mret_mpie ||| cve2_cs_registers.sv ||| 0 ||| 1/1 ||| mstatus_d.mpie = 1'b1; ||| mstatus_d.mpie = mstatus_q.mpie;
+minstret_inhibit ||| cve2_cs_registers.sv ||| 48 ||| 1/1 ||| mhpmcounter_incr[2] & ~mcountinhibit[2] ||| mhpmcounter_incr[2] & ~mcountinhibit[0]
+mcycle_high ||| cve2_counter.sv ||| 48 ||| 1/1 ||| counter_load[31:0]  = counter[31:0]; ||| counter_load[31:0]  = counter_val_i;
+csr_flush ||| cve2_id_stage.sv ||| 113 ||| 1/1 ||| (csr_op_o == CSR_OP_WRITE || csr_op_o == CSR_OP_SET) ||| csr_op_o == CSR_OP_WRITE
+branch_stall ||| cve2_id_stage.sv ||| 0 ||| 1/1 ||| stall_branch     = branch_decision_i; ||| stall_branch     = 1'b0;
+fencei_nop ||| cve2_decoder.sv ||| 2048@12 ||| 3/3 ||| jump_set_o       = 1'b1; ||| jump_set_o       = 1'b0;
+mulhsu_sign ||| cve2_decoder.sv ||| 0 ||| 1/1 ||| multdiv_signed_mode_o = 2'b01; ||| multdiv_signed_mode_o = 2'b11;
+branch_unsigned ||| cve2_alu.sv ||| 0 ||| 1/1 ||| is_greater_equal = operand_a_i[31] ^ (cmp_signed); ||| is_greater_equal = operand_a_i[31];
+c_swsp ||| cve2_compressed_decoder.sv ||| 0 ||| 1/1 ||| {4'b0, instr_i[8:7], instr_i[12], instr_i[6:2], 5'h02, 3'b010, ||| {4'b0, instr_i[7], instr_i[8], instr_i[12], instr_i[6:2], 5'h02, 3'b010,
+c_lwsp_x0 ||| cve2_compressed_decoder.sv ||| 0 ||| 1/1 ||| if (instr_i[11:7] == 5'b0)  illegal_instr_o = 1'b1; ||| 
+case_overlap ||| cve2_controller.sv ||| 4 ||| 1/1 ||| end else if (ecall_insn) begin ||| end if (ecall_insn) begin
+imd_write ||| cve2_id_stage.sv ||| 0 ||| 1/1 ||| imd_val_q[i] <= imd_val_d_ex_i[i]; ||| imd_val_q[i] <= imd_val_d_ex_i[0];
+md_alu ||| cve2_decoder.sv ||| 0 ||| 10/10 ||| alu_operator_o = ALU_ADD; ||| alu_operator_o = ALU_SUB;
+md_drop ||| cve2_id_stage.sv ||| 0 ||| 1/1 ||| assign mult_en_id      = instr_executing ? mult_en_dec ||| assign mult_en_id      = instr_executing & instr_first_cycle ? mult_en_dec
+crash_address ||| cve2_core.sv ||| 0 ||| 1/1 ||| crash_dump_o.last_data_addr = lsu_addr_last; ||| crash_dump_o.last_data_addr = data_addr_o;

@@ -1,0 +1,27 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# name ||| file in rtl/ ||| part:funct3 mask (GUIDE in md_equiv.sv)@step of the search ||| occurrence/of ||| old ||| new
+# Our own planted bugs, one place each.  The first operation can start in step 1; MUL ends in its cycle 2, MULH* in 3, a division in 36, one by zero in 1.
+# The search looks at one late step, so the environment can wait before the first operation or run several.
+mul_albh_sign ||| cve2_multdiv_fast.sv ||| md:2@8 ||| 1/2 ||| sign_b    = signed_mode_i[1] & op_b_i[31]; ||| sign_b    = 1'b0;
+mul_mulhsu ||| cve2_multdiv_fast.sv ||| md:4@8 ||| 2/2 ||| sign_b    = signed_mode_i[1] & op_b_i[31]; ||| sign_b    = signed_mult & op_b_i[31];
+mul_ahbl_sign ||| cve2_multdiv_fast.sv ||| md:4@8 ||| 1/2 ||| sign_a    = signed_mode_i[0] & op_a_i[31]; ||| sign_a    = signed_mode_i[1] & op_a_i[31];
+mul_accum_sign ||| cve2_multdiv_fast.sv ||| md:6@8 ||| 2/2 ||| {16{signed_mult & imd_val_q_i[0][33]}} ||| {16{1'b0}}
+mul_accum_high ||| cve2_multdiv_fast.sv ||| md:2@8 ||| 2/2 ||| accum        = imd_val_q_i[0]; ||| accum        = {2'b0, imd_val_q_i[0][31:0]};
+mul_low ||| cve2_multdiv_fast.sv ||| md:1@8 ||| 1/1 ||| mac_res_d    = {2'b0, mac_res[15:0], imd_val_q_i[0][15:0]}; ||| mac_res_d    = {2'b0, mac_res[15:0], imd_val_q_i[0][31:16]};
+mul_second ||| cve2_multdiv_fast.sv ||| md:3@10 ||| 2/3 ||| mult_state_d = ALBL; ||| mult_state_d = ALBH;
+div_zero ||| cve2_multdiv_fast.sv ||| md:48@8 ||| 1/1 ||| op_remainder_d = '1; ||| op_remainder_d = '0;
+rem_zero ||| cve2_multdiv_fast.sv ||| md:192@8 ||| 1/1 ||| op_remainder_d = {2'b0, op_a_i}; ||| op_remainder_d = {2'b0, op_b_i};
+div_overflow ||| cve2_multdiv_fast.sv ||| md:16@38 ||| 1/1 ||| (div_change_sign) ? {2'h0, alu_adder_i} : imd_val_q_i[0]; ||| (div_change_sign) ? {2'h0, alu_adder_i} : {2'h0, imd_val_q_i[0][31] & ~div_sign_a, imd_val_q_i[0][30:0]};
+rem_sign ||| cve2_multdiv_fast.sv ||| md:64@38 ||| 1/1 ||| assign rem_change_sign = div_sign_a; ||| assign rem_change_sign = div_sign_a ^ div_sign_b;
+div_count ||| cve2_multdiv_fast.sv ||| md:32@38 ||| 1/1 ||| (div_counter_q == 5'd1) ? MD_LAST ||| (div_counter_q == 5'd2) ? MD_LAST
+div_large ||| cve2_multdiv_fast.sv ||| md:32@38 ||| 1/1 ||| is_greater_equal = imd_val_q_i[0][31]; ||| is_greater_equal = 1'b0;
+div_after_zero ||| cve2_multdiv_fast.sv ||| md:16@40 ||| 1/1 ||| div_by_zero_d  = equal_to_zero_i; ||| div_by_zero_d  = equal_to_zero_i | div_by_zero_q;
+div_second ||| cve2_multdiv_fast.sv ||| md:16@8 ||| 1/2 ||| md_state_d = MD_IDLE; ||| md_state_d = MD_FINISH;
+div_hang ||| cve2_multdiv_fast.sv ||| md:32@38 ||| 1/1 ||| md_state_d  = MD_FINISH; ||| md_state_d  = equal_to_zero_i ? MD_CHANGE_SIGN : MD_FINISH;
+alu_carry ||| cve2_alu.sv ||| md:16@38 ||| 1/1 ||| adder_in_a = multdiv_operand_a_i; ||| adder_in_a = {multdiv_operand_a_i[32:1], 1'b0};
+imd_wide ||| cve2_ex_block.sv ||| md:8@8 ||| 1/1 ||| multdiv_sel ? multdiv_imd_val_d[0] : ||| multdiv_sel ? {2'b0, multdiv_imd_val_d[0][31:0]} :
+imd_enable ||| cve2_ex_block.sv ||| md:32@38 ||| 1/1 ||| multdiv_sel ? multdiv_imd_val_we : alu_imd_val_we; ||| multdiv_sel ? {2{multdiv_imd_val_we[1]}} & {1'b0, 1'b1} : alu_imd_val_we;
+gate_latch ||| cve2_clock_gate.sv ||| gate ||| 1/1 ||| if (clk_i == 1'b0) ||| if (clk_i == 1'b0 | en_i)
+gate_scan ||| cve2_clock_gate.sv ||| gate ||| 1/1 ||| clk_en <= en_i | scan_cg_en_i; ||| clk_en <= en_i;
+gate_phase ||| cve2_clock_gate.sv ||| gate ||| 1/1 ||| if (clk_i == 1'b0) ||| if (clk_i == 1'b1)
