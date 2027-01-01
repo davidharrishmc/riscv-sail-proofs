@@ -9,7 +9,7 @@ We found no rule that misreads its manual. We found one known error of Wally (SP
 **What it is not.** These comparisons are neither Theorem 1 (RTL vs. One-Step) nor Theorem 2 (One-Step vs. Sail) of a core. Sail does not describe these peripherals.
 A rule that all sides read wrongly in the same way would not be found.
 
-**Author.** An AI (Claude, from Anthropic) wrote the rules, the scripts and this text under the direction of a human. No outside expert has reviewed them.
+**Author.** An AI (Claude, from Anthropic) wrote the rules, the scripts and this text under the direction of a human. Another AI agent reviewed them and repeated the run. No outside expert has.
 
 ## Results
 
@@ -44,7 +44,8 @@ A *switch* turns one rule into what the other design does, because it departs fr
 | UART 16550 of OpenCores | [olofk/uart16550](https://github.com/olofk/uart16550) | `master` | `dbc4d72fd5d12423cce84a3520900b3d79bfcd9b` | 2024-04-09 | LGPL-2.1-or-later |
 | `obi_uart` of PULP | [pulp-platform/obi_peripherals](https://github.com/pulp-platform/obi_peripherals) | `main` | `d8454a28d984e1422d3a6738543703cba915dd91` | 2026-08-24 | SHL-0.51 |
 
-Wally is the configuration rv64gc. None of this RTL is changed, and none of it is copied here: `fetch.sh` gets it by commit, and also the libraries that it needs.
+Wally is the configuration rv64gc. None of this RTL is copied here: `fetch.sh` gets it by commit, and also the libraries that it needs. It is not changed, with one exception:
+`job.sh` takes the `$write` out of Wally's `uartPC16550D.sv`, which prints each character that is sent during a simulation and is no hardware.
 The SiFive blocks and the PLIC are written in Chisel. `generator/` makes SystemVerilog from them, and the run checks its checksum. `fetch.sh` has the commits of the libraries.
 
 | Manual | Version |
@@ -65,7 +66,7 @@ The SiFive blocks and the PLIC are written in Chisel. `generator/` makes SystemV
 
 ## Running it
 
-Install the tools with `../../install-tools.sh`, and Java 11 to 21 and a C++20 compiler. Then, with an empty directory:
+Install the tools with `../install-tools.sh`, and Java 11 to 21 and a C++20 compiler. Then, with an empty directory:
 
 ```sh
 ./run.sh ~/peripheral-work
@@ -199,7 +200,7 @@ So Wally leaves out sckcs here. SiFive follows the manual.
 **The RTL of pull request 2272**, merged with 2237, at commit `4c94c5387ef821d50c2619d4650373480a641017`, was run apart from the above. At rest all rules are proved for every run.
 In random simulation with settings written during a frame, writes of csid, csdef and csmode give no failure in 2,000 episodes each, while without the fix most episodes fail.
 sckdiv gives none if it is written at least two edges of SCK before the end of the frame. A new sckmode acts on bytes that already wait in HOLD and OFF, which is intended.
-One corner of sckmode in AUTO with all delays 0 is not fixed; the pull request describes it. The release at rest without sckcs is as before.
+sckmode is not fixed in every case: in AUTO, if it is written while another byte waits, the next byte can still lose edges of the clock. The release at rest without sckcs is as before.
 
 Not compared: dual and quad lanes, the flash interface, and lengths 0 and 9 to 15. The manual allows length 0. Wally sends 16 bits for it, and says so in `spi_apb.sv`.
 

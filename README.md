@@ -9,6 +9,7 @@ No outside expert has reviewed them yet. Please read them with that in mind.
 The solvers check the logic, but only a reader can check that the right thing was proved. Every README lists where to look.
 **Floating-point arithmetic is the exception.** Sail has no definition of it: its model calls an external C library for each operation.
 So the proofs of [floating-point units](#floating-point-units-fpus) compare with the rules of IEEE 754, written in the theorem prover ACL2, and not with Sail.
+**Peripherals are another exception.** Sail does not describe a UART or an SPI controller. Their [rules](#peripherals) are our reading of a manual.
 
 Repeating a proof needs no AI. [The role of AI](#the-role-of-ai) says more, and [CONTRIBUTING.md](CONTRIBUTING.md) says which contributions are welcome.
 
@@ -233,6 +234,25 @@ The [interim result for Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md) h
 
 You do not have to trust the integer specification, because it is in the middle of two proofs, like the one-step description of a core. You do have to trust the rules in ACL2.
 The rounding is from a library that has been in use for a long time, but the RISC-V rules for NaNs and flags were written for this proof ([fp/acl2/rvfp.lisp](fp/acl2/rvfp.lisp)).
+
+## Peripherals
+
+Sail has no peripherals, so the rules for them are our own reading of a manual. If we misread a sentence, the RTL and the rules can agree and both be wrong.
+[Wally's peripherals compared with third-party designs](cvw-peripherals/README.md) checks the same rules on designs that other people built for the same manual.
+
+| Peripheral | Manual | Other design | The rules on the other design | The rules on CORE-V Wally |
+|---|---|---|---|---|
+| SPI, settings written at rest | SiFive FU540-C000 | SiFive | proved, except five rules from which it departs | proved |
+| SPI, settings written during a frame | SiFive FU540-C000 | SiFive | simulated, passes | simulated, **fails**: [known error](https://github.com/openhwfoundation/cvw/issues/2271) of the RTL |
+| GPIO | SiFive FU540-C000 | SiFive | proved | proved |
+| PWM | SiFive FU540-C000 | SiFive | proved, except two rules from which it departs | proved |
+| PLIC, 14 sources | RISC-V PLIC 1.0.0 | Rocket Chip | proved | proved |
+| UART, registers | PC16550D data sheet | OpenCores uart16550 | proved, under many conditions | not in this repository yet |
+| UART, transmitter | PC16550D data sheet | OpenCores uart16550 | proved | proved |
+| UART, receiver | PC16550D data sheet | OpenCores uart16550 | proved, for a line within limits | not in this repository yet |
+
+*Proved* means for runs of any length from reset, under the conditions that the page lists, with checked certificates. We found no rule that misreads its manual.
+This is not a proof against Sail, and it does not say that a core drives its peripherals correctly. A sentence that all designs and we read wrongly in the same way would not be found.
 
 ## Cores in numbers
 

@@ -6,7 +6,7 @@
 set -euo pipefail
 dir=${1:?usage: fetch.sh <directory>}
 mkdir -p "$dir"; dir=$(cd "$dir" && pwd)
-identify=$(cd "$(dirname "$0")/../.." && pwd)/identify.sh
+identify=$(cd "$(dirname "$0")/.." && pwd)/identify.sh
 get() { # name, repository, branch, tag or -, commit, directories to check out (all without them)
   local d="$dir/$1" name=$1 url=$2 branch=$3 tag=$4 commit=$5; shift 5
   if [ "$(git -C "$d" rev-parse -q --verify HEAD 2> /dev/null)" != "$commit" ]; then
