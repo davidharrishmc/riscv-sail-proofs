@@ -222,6 +222,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 - **Two claims are stricter than the statement.** `thm_exres` and `thm_trap` also fix some inner timing of this version, so they can fail on a changed core that is right. "Past bugs" has an example of each.
 - **The tests with planted and past bugs were not all repeated with the present files.** The past bugs ran with those of commit `4a1bcb8`. Since then the rule for the multiplier and divider was rewritten, and Theorem 2 got more claims.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
+- **Newer rules of `AGENTS.md` are not met yet.** There is no list of the inputs and outputs of the core with the claims about each, no list of the values that the description takes from the RTL, and no planted bugs at places that a program chose.
 
 ## Times
 

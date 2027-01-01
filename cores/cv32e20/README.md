@@ -228,6 +228,7 @@ Why the two proofs do not lean on each other in a circle: take a run of the real
 - **Some joints and arguments are checked only by reading.** The table above lists them.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
+- **Newer rules of `AGENTS.md` are not met yet.** There is a list of the outputs with the claims about each, but none of the inputs, no list of the values that the description takes from the RTL, and no planted bugs at places that a program chose.
 
 ## Times
 
