@@ -1,13 +1,13 @@
 # fetched by fetch-rtl.sh
 /cores/cv32e40p-v1/cv32e40p/
 /cores/cv32e20/cve2/
-# fetched by cvw-rv32/fetch-rtl.sh
-/cvw-rv32/cvw.git/
-/cvw-rv32/src/
-/cvw-rv32/config/
+# fetched by cores/cvw-rv32/fetch-rtl.sh
+/cores/cvw-rv32/cvw.git/
+/cores/cvw-rv32/src/
+/cores/cvw-rv32/config/
 # written by the checks of Wally
-/cvw-rv32/formal/work/
-/cvw-rv32/formal/*/work/
+/cores/cvw-rv32/formal/work/
+/cores/cvw-rv32/formal/*/work/
 # written by the run.sh of each reproducer
 /cores/*/bugs/*/out/
 sail_smt_cache

@@ -6,7 +6,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 #
 # Run the formal proofs in formal/<config>/check.sh and write a Markdown report.
-# First install the tools with ../install-tools.sh and get the RTL with fetch-rtl.sh.  formal/README.md describes the proofs and the
+# First install the tools with ../../install-tools.sh and get the RTL with fetch-rtl.sh.  formal/README.md describes the proofs and the
 # check.sh contract.  It checks src and config next to formal, and reports which commit of cvw they are and whether it is the pinned one.
 # The last line is ALL STEPS PASSED, and the exit code is 0, only if every step passed.
 #
@@ -186,7 +186,7 @@ def main():
     if not configs:
         sys.exit(f"{RED}Error: there is no formal/<config>/check.sh{NC}")
     if args.tools is None:
-        sys.exit(f"{RED}Error: give the tools prefix with --tools or FORMAL_TOOLS. ../install-tools.sh installs the tools.{NC}")
+        sys.exit(f"{RED}Error: give the tools prefix with --tools or FORMAL_TOOLS. ../../install-tools.sh installs the tools.{NC}")
     if missing_rtl := [name for name in ("src", "config") if not (ROOT / name).is_dir()]:
         sys.exit(f"{RED}Error: {ROOT} lacks {' and '.join(missing_rtl)}. Run fetch-rtl.sh there{NC}")
     if args.jobs < 1:

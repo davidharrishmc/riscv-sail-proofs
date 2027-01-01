@@ -7,7 +7,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# = 1 ] || { echo "usage: identify.sh <sail-riscv 0.17.1 checkout>" >&2; exit 1; }
-identify=$here/../identify.sh failed=0
+identify=$here/../../identify.sh failed=0
 pinned=$(cat "$here/cvw-commit")
 rtl() { GIT_DIR=$here/cvw.git GIT_WORK_TREE=$here "$@"; }     # the git directory of src and config, which fetch-rtl.sh writes
 # The pinned commit is main and a pull request that is not merged.  Print both, and fail if the pull request changes more than settings of reference models.

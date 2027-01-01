@@ -15,10 +15,10 @@ The README of each directory has the exact statement, what has to be trusted, an
 
 ## Running
 
-In the directory `cvw-rv32`:
+In the directory `cores/cvw-rv32`:
 
 ```bash
-../install-tools.sh ~/riscv-sail-tools                    # once; no root needed
+../../install-tools.sh ~/riscv-sail-tools                    # once; no root needed
 ./fetch-rtl.sh                                            # once; the RTL
 bin/formal-wally rv32e --tools ~/riscv-sail-tools         # one configuration
 bin/formal-wally --tools ~/riscv-sail-tools               # every configuration
@@ -30,7 +30,7 @@ With `MUTANTS=1`, on a machine that was busy with other work, `rv32e` took 28 mi
 A missing tool, or a step that gives no result, is a failure.
 `MUTANTS` is the only variable of your environment that changes what a run does. The scripts below have other settings, for work on one part by hand, and `formal-wally` and every `check.sh` clear them.
 
-The [main README](../../README.md) lists the tools and their versions. These proofs use all of them but Verilator.
+The [main README](../../../README.md) lists the tools and their versions. These proofs use all of them but Verilator.
 
 ## Reading the report
 

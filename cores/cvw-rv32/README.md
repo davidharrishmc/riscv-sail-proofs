@@ -144,7 +144,7 @@ The reported runs ended on 2026-12-31, on x86-64 Linux, with these tools:
 
 ## Running it
 
-Install the tools as [the main README](../README.md) says. Then, in this directory:
+Install the tools as [the main README](../../README.md) says. Then, in this directory:
 
 ```bash
 ./fetch-rtl.sh                                            # the unmodified RTL and configurations, into src and config
@@ -183,7 +183,7 @@ If a step fails there, the RTL can still be right: the invariants name internal 
 Until the pull request above is merged, main also has another memory map for the Sail side of `rv32imc` than the one that is proved here.
 Without an argument, `fetch-rtl.sh` goes back to the pinned commit. It replaces `src` and `config` only if they are unchanged.
 
-The workflow [check-wally](../.github/workflows/check-wally.yml) runs the first try or a complete check, for the pinned commit or for the newest main branch, when someone starts it by hand. It has not run yet.
+The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the first try or a complete check, for the pinned commit or for the newest main branch, when someone starts it by hand. It has not run yet.
 
 ## Weaknesses
 
