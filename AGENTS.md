@@ -52,5 +52,5 @@ If a proof does not meet a point, its README says so.
 - Pull before you push, and never force a push to `main`. Sign commits, and name the AI as co-author.
 - Keep `main` runnable. A change from outside comes as a pull request, and the maintainer decides what is merged.
 - Run `shellcheck` on changed scripts, and the first try of the proof that you changed.
-- A new or changed proof also changes the table of cores in the main README, and its numbers under "Cores in numbers". Give measured numbers only. Count lines of RTL with `count-lines.py`, for the files that the proof reads.
+- Each push of a new or changed proof of a core also updates the main README, in the same push: the table of cores, and the numbers under "Cores in numbers". This holds for an interim result too. Its row says "interim, not a finished proof", and its page lists the known weak places first. Give measured numbers only. Count lines of RTL with `count-lines.py`, for the files that the proof reads.
 - Workflows start by hand only, because a complete run takes hours.

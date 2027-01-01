@@ -2,7 +2,7 @@
 
 This repository holds formal proofs against the official [Sail RISC-V model](https://github.com/riscv/sail-riscv), with everything needed to run them again.
 Each proof has its own directory. Its README states exactly what is proved, what is left out, and what you have to trust.
-The proofs in the table of cores are finished. An interim result is marked as one.
+The table of cores marks a proof that is not finished as interim.
 
 **Who made this.** The proofs, the scripts and the texts were written by an AI (Claude, from Anthropic) under the direction of a human.
 No outside expert has reviewed them yet. Please read them with that in mind.
@@ -18,6 +18,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Not covered <sup>f</sup> |
 |---|---|---|---|---|---|---|---|
 | [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP |
+| [CORE-V Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
@@ -26,7 +27,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 <sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
 
-**Interim result, not a finished proof:** [CORE-V Wally rv64gc, 2026-12-28](wally-rv64gc-interim-2026-12-28/README.md). All steps of one run passed, but we have since found places where that proof claims too little or where nobody checked that its parts fit.
+**About the interim result for Wally rv64gc.** All steps of its run on 2026-12-28 passed, but we have since found places where that proof claims too little or where nobody checked that its parts fit.
 Its page lists them first. Do not cite it as a verification of the core. A corrected proof will replace it.
 
 **What the proofs cost**, to check and to write:
@@ -217,6 +218,27 @@ Notable:
 - The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
 - The planted bug that was missed is in effect a harmless change of timing. Proof 1 passed with it without an edit.
 - The translation from Sail had errors that hid some exceptions. The first results of proof 2 were void because of that, and were run again after a repair.
+
+### CORE-V Wally rv64gc, interim
+
+**This is not a finished proof.** [Its page](wally-rv64gc-interim-2026-12-28/README.md) lists the known weak places first.
+
+| | |
+|---|---|
+| RTL | [openhwfoundation/cvw](https://github.com/openhwfoundation/cvw), branch `main`, commit `a203939bdd90`, 2026-12-25, configuration `config/rv64gc` |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
+| Size of the RTL <sup>1</sup> | 11,300 lines in 194 files, without the peripherals |
+| Size of the proof | 30,300 lines in `formal/rv64gc` and `formal/fp`, with comments and the lists of planted bugs |
+| Time to check <sup>5</sup> | 9 h 20 min of wall time with 4 jobs, on a busy machine on 2026-12-28. CPU time and the largest process were not measured |
+| – pipeline | 2 h 12 min, and 1 h 24 min for the conditions on programs |
+| – one-step description against Sail | 2 h 13 min |
+| – integer units and decompressor | 1 h 17 min |
+| – floating point | 48 min in ACL2, and 15 min for its connection to the pipeline |
+| – caches, TLBs, page-table walker, PMP | 35 min |
+| – comparison of the parts | 36 min |
+| Steps <sup>7</sup> | 1,072 passed, 546 of them also with a certificate |
+| Planted bugs in the pipeline <sup>8</sup> | 88 of 90 caught with a run that shows the error or by the PMP proof; for 2 only the induction fails. These tests were separate runs |
+| Errors in this RTL that the statement leaves out | 5, with issues |
 
 ## The role of AI
 
