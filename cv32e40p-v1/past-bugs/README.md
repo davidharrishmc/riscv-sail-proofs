@@ -93,7 +93,7 @@ The first search had not found these, because it did not get deep enough in its 
 | R24 | `thm_pc` | 14 | 223 s | the core uses the mode of `mtvec` from before the CSRRWI |
 | R21 | `thm_trap` | 15 | 179 s | a legal FENCE is handled as illegal |
 
-The unchanged RTL passed the searches of R14, R26, R44, R43 and R21 to the step at which the bug fails, or further. The same control for R22, R23 and R24 is still running.
+The unchanged RTL passed each of these searches to the step at which the bug fails, or further. For R22, R23 and R24 it passed up to step 14, and then reached the time limit.
 R36 is a hang. The claim on progress allows 220 cycles, which such a search cannot reach.
 
 **Smaller patches for R42 and R25** are in [later](later). With `flush_counters_not3.patch`, which leaves out `mhpmcounter3`, only an invariant fails (`inv_status`), and 40 simulations show no difference. That these two changes are harmless is not proved.

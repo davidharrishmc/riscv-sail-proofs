@@ -38,7 +38,7 @@ search() {
 row() {
   local id=$1 name=$2 options=$3 depth=$4 step claims
   search "$id" "$name" "$options" "$depth" || { echo "ERROR     $id $name: see $out/$id"; failed=1; return; }
-  if ! grep -q 'Status: FAILED' "$out/$id/log.txt"; then echo "MISSED    $id $name: no failure found, see $out/$id/log.txt"; failed=1; return; fi
+  if ! grep -q 'Status: FAILED' "$out/$id/log.txt"; then echo "NOTHING   $id $name: no failure found, see $out/$id/log.txt"; failed=1; return; fi
   step=$(grep -aoE 'step [0-9]+' "$out/$id/log.txt" | tail -1 | grep -oE '[0-9]+')
   claims=$(grep -aoE 'Assert failed in cv_refine: [^ ]*' "$out/$id/log.txt" | sed 's/.*: //' | sort -u | tr '\n' ' ')
   echo "RESET     $id $name: ${claims}at step $step"

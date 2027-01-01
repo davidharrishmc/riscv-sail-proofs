@@ -6,10 +6,10 @@
 #   RESET      a theorem fails in a run from reset.  Read it, *.vcd in the work directory: this is normally a real error, but thm_exres and
 #              thm_trap also fix some inner timing of this version (../past-bugs/README.md, R25 and R41)
 #   INDUCTION  the proof fails, and no search from reset found a run up to its depth or time limit
-#   MISSED     the proof passes: the change is not an error, or the proof does not see it
+#   PASSES     the proof passes with the change.  Somebody has to decide: either no program goes wrong (PASS), or the proof does not see the error (MISSED)
 #   CONTROL    the unchanged RTL passes the same search to the same step, and the same proof if only that failed
 # The searches from reset of the core use the guides (GUIDE in core/cv_refine.sv) one after the other, LIMIT=1800 seconds each.
-# Exits 0 only if every changed file is in the proof, no change is missed and every control passes.
+# Exits 0 only if every changed file is in the proof, the proof fails for every change and every control passes.
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail
@@ -53,7 +53,7 @@ core() {
   local dir=$work/core guide line step broken result=
   mkdir -p "$dir"
   DEFS="" "$here/core/build.sh" "$dir/full" "$TREE/rtl" > "$dir/full.txt" 2>&1 || { echo "ERROR     core: build, see $dir/full.txt"; return 1; }
-  if solve "$dir/full" "$dir/base.log" && solve "$dir/full" "$dir/step.log" -i; then echo "MISSED    core: the proof passes"; return 1; fi
+  if solve "$dir/full" "$dir/base.log" && solve "$dir/full" "$dir/step.log" -i; then echo "PASSES    core: the proof passes with the change"; return 1; fi
   broken=$(fails "$dir"/base.log "$dir"/step.log)
   [ -n "$broken" ] || { echo "UNKNOWN   core: no answer for the proof, see $dir"; return 1; }
   echo "PROOF     core: $broken"

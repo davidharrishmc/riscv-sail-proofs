@@ -17,7 +17,7 @@ one() {
   failed=$(grep -a '^FAIL' "$work/proof.txt" | sed 's/^FAIL //; s/: see.*//' | sort -u)
   if [ "$side" = core ]; then failed=$(grep -x 'core first cycle\|core induction' <<< "$failed"); other=$(grep -a '^FAIL core \(build\|has only\)' "$work/proof.txt")
   else other=$(grep -v "${side}joint" <<< "$failed"); fi
-  if [ -z "$failed" ]; then echo "MISSED    $name"; elif [ -n "$other" ]; then echo "ERROR     $name: $other"
+  if [ -z "$failed" ]; then echo "PASSES    $name"; elif [ -n "$other" ]; then echo "ERROR     $name: $other"
   else echo "NOTICED   $name: $(tr '\n' ';' <<< "$failed")"; fi
 }
 export -f one; export here

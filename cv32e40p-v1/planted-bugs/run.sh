@@ -15,7 +15,7 @@ export out here patches
 one() {
   local code=0
   "$here/../proof/patch.sh" "$patches/$1.patch" "$out/$1" > "$out/$1.log" 2>&1 || code=1
-  echo "$1: $(grep -E '^(RESET|INDUCTION|MISSED|CONTROL|FAIL|ERROR|UNKNOWN|CAUGHT|NOT|patch.sh)' "$out/$1.log" | tr -s ' ' | tr '\n' ';')"
+  echo "$1: $(grep -E '^(RESET|INDUCTION|PASSES|CONTROL|FAIL|ERROR|UNKNOWN|CAUGHT|NOT|patch.sh)' "$out/$1.log" | tr -s ' ' | tr '\n' ';')"
   return $code
 }
 export -f one

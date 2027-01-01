@@ -19,7 +19,7 @@ one() {
   if [ "$part" = gate ]; then LIMIT=$limit "$here/gate.sh" "$work/proof" "$work/copy" > "$work/proof.txt" 2>&1; il=$work/proof/gate.il
   else ONLY=$part LIMIT=$limit "$here/check.sh" "$work/proof" "$work/copy/rtl" > "$work/proof.txt" 2>&1; il=$work/proof/$part/design.il; fi
   failed=$(grep -a '^FAIL' "$work/proof.txt" | sed 's/^FAIL //; s/: see.*//' | head -3 | tr '\n' ';')
-  if [ "$name" != control ] && [ -z "$failed" ]; then echo "MISSED    $name"; return 1; fi
+  if [ "$name" != control ] && [ -z "$failed" ]; then echo "PASSES    $name"; return 1; fi
   [ -f "$il" ] || { echo "ERROR     $name: $failed"; return 1; }
   # the theorems alone, from reset, for the multiplier and the divider with the operands of GUIDE
   if [ "$part" != gate ]; then

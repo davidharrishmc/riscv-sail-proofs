@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Break the RTL in the ways of mutants.txt.  Then the control: the unchanged RTL passes each of the same guided searches from
 # reset, as far as the last step at which a mutant failed.  Usage: mutants.sh <work directory> [jobs]
-# ONLY="name|name" runs some mutants.  Exits 0 if no mutant is missed and every control passes.
+# ONLY="name|name" runs some mutants.  Exits 0 if the proof fails for every mutant and every control passes.
 # Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1

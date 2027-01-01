@@ -43,4 +43,4 @@ One bug took between 100 s and 2 h 50 min on a busy machine, and all 14 together
 
 `sim/run.sh` runs the program `sim/directed.S` on 10 of the bugs: the 9 that only the induction shows, and `b_misalign`.
 All its runs took 10 minutes on a busy machine.
-It also runs `sim/wfi_div.S` on three changes from `../proof`: `sleep_busy` and `div_zerosign`, which are real errors, and `wb_stall`, which no program can see.
+It also runs `sim/wfi_div.S` on three changes from `../proof`: `sleep_busy` and `div_zerosign`, which are real errors, and `wb_stall`, which changes only the timing (40 of 40 runs right).

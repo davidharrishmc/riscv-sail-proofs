@@ -6,7 +6,7 @@
 //   0x7f0  irq_i gets this value
 //   0x7f4  irq_i gets this value 600 cycles later
 //   0x7f8  1: the timer interrupt toggles at random
-// The last line is END, or HANG after 400,000 cycles without a store, or LIMIT after 40,000,000 cycles.
+// The last line is END, or HANG after 400,000 cycles without a store, or LIMIT after 40,000,000 cycles or 20,000 stores.
 
 #include "Vcv32e40p_core.h"
 #include "verilated.h"
@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
   fclose(program);
 
   std::deque<Response> fetches, loads;  // granted transfers whose response is still to come
-  long last_store = 0, change_at = 0;
+  long last_store = 0, change_at = 0, stores = 0;
   bool toggling = argc > 4 && atoi(argv[4]) == 1, timer = false;
   uint32_t level = 0, next_level = 0;
 
@@ -84,6 +84,10 @@ int main(int argc, char** argv) {
         }
         printf("%x %x %x\n", address, bytes, data);
         last_store = time;
+        if (++stores > 20000) {
+          puts("LIMIT");
+          return 0;
+        }
         if (address == 0x7f0) level = data;
         if (address == 0x7f4) {
           next_level = data;

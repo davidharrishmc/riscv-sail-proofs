@@ -116,7 +116,8 @@ To see whether the proof notices a change to the RTL that you choose, write it a
 proof/patch.sh <patch file> <new directory>
 ```
 
-It reports a failure from reset (`RESET`), a failure of the proof only (`INDUCTION`) or no failure (`MISSED`), and runs the unchanged RTL as a control.
+It reports a failure from reset (`RESET`), a failure of the proof only (`INDUCTION`) or that the proof passes with the change (`PASSES`), and runs the unchanged RTL as a control.
+After `PASSES` somebody has to decide whether the change is harmless or was missed.
 A `RESET` is normally a real error, but read the failing run: two claims also depend on the inner timing of this version.
 
 ## What is not covered
@@ -242,13 +243,14 @@ A proof that passes could also be too weak. So errors were made on purpose, to s
 A planted bug counts as caught only if the unchanged design passes the same check (the control).
 "From reset" means that a claim fails in a run that begins with reset. That normally shows a real error; "Past bugs" has two exceptions. "Induction" means that only a step of the proof fails, which does not show a wrong program.
 
-| Where | Planted | From reset | Induction | Missed |
-|---|---|---|---|---|
-| RTL of the core (`proof/core/mutants.txt`) | 32 | 30 | 1 (`sleep_busy`) | 1 (`wb_stall`) |
-| RTL of multiplier, divider, clock gate (`proof/units/mutants.txt`) | 18 | 17 | 1 (`div_zerosign`) | 0 |
-| RTL, a separate set ([planted-bugs](planted-bugs/README.md)) | 14 | 5 | 9 | 0 |
+| Where | Planted | From reset | Induction | Passes, harmless | Missed |
+|---|---|---|---|---|---|
+| RTL of the core (`proof/core/mutants.txt`) | 32 | 30 | 1 (`sleep_busy`) | 1 (`wb_stall`) | 0 |
+| RTL of multiplier, divider, clock gate (`proof/units/mutants.txt`) | 18 | 17 | 1 (`div_zerosign`) | 0 | 0 |
+| RTL, a separate set ([planted-bugs](planted-bugs/README.md)) | 14 | 5 | 9 | 0 | 0 |
 
-- `wb_stall` changes only the timing: an ALU instruction leaves EX past an open load. No program can see it, so the statement does not forbid it.
+- `wb_stall` changes only the timing: an ALU instruction leaves EX past an open load. It can be neither too early nor in the way: the controller (`load_stall_o`) already holds every instruction in ID that reads or writes the register of an open load.
+  In simulation 40 of 40 runs made the same stores, with such loads among them. So that the proof passes is right.
 - `sleep_busy` breaks an invariant only. No claim failed in the first 11 cycles from reset, nor in 15 with programs of WFI and NOP. For `div_zerosign` none failed in 30 cycles.
   Both are real: in simulation `sleep_busy` hangs or runs wrong after WFI, and `div_zerosign` gives a wrong quotient for a negative number divided by 0.
 - Of the 9 in the separate set that only the induction shows, 7 give wrong results in simulation. The other 2 are harmless by reading, and changed nothing in 40 runs: they break an invariant and are no test of the statement.
