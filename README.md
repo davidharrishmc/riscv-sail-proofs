@@ -35,11 +35,11 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 | Core | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>i</sup> | To write: tokens the AI read <sup>i</sup> |
 |---|---|---|---|---|---|
 | [CV32E40P](cv32e40p-v1/README.md) | 3.1 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
-| [CORE-V Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | not measured yet | not measured yet | not measured yet |
+| [CORE-V Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
 
 <sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
-<sup>i</sup> From the logs of the AI agents that wrote the proof, for CV32E40P in 585 calls of the AI model. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start.
+<sup>i</sup> From the logs of the AI agents that wrote the proof, for CV32E40P in 585 calls of the AI model. For Wally rv64gc, 5,553 calls of the seven agents whose files are in the run, until the files were frozen for it; trials of other methods for floating point are not counted. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start.
 
 [Cores in numbers](#cores-in-numbers) has the details of each core, with the exact versions of the RTL and of the Sail model.
 
@@ -238,6 +238,7 @@ Notable:
 | – floating point | 48 min in ACL2, and 15 min for its connection to the pipeline |
 | – caches, TLBs, page-table walker, PMP | 35 min |
 | – comparison of the parts | 36 min |
+| Time to write <sup>4</sup> | about 69 hours by seven AI agents, up to six at a time, starting from scripts of the rv32e and rv32imc proofs; 6.0 million tokens of AI output in 5,553 calls of the model |
 | Steps <sup>7</sup> | 1,072 passed, 546 of them also with a certificate |
 | Planted bugs in the pipeline <sup>8</sup> | 88 of 90 caught with a run that shows the error or by the PMP proof; for 2 only the induction fails. These tests were separate runs |
 | Errors in this RTL that the statement leaves out | 5, with issues |
