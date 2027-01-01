@@ -7,6 +7,8 @@ netlist checks
 netlist checks of the searches from reset
 netlist checks of the units
 netlist checks of the comparison with Sail
+free registers of Sail
+free registers of Sail in the units
 specification against rv32e_spec proof
 specification against rv32e_spec cover
 certificate spec.base

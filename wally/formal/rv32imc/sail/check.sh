@@ -76,6 +76,10 @@ done
 for pid in "${pids[@]}"; do wait $pid || failed=1; done
 # they have no register, so no start value is allowed
 JOBS=$jobs netlist_check "netlist checks of the comparison with Sail" "$out/netlists.log" "$out"/sby_*
+# all registers but these are arbitrary before the step.  wrap.py has the same list.  muldiv and reset have no step of Sail
+pairs=()
+for part in $only; do case $part in muldiv | reset) ;; *) pairs+=("$out/sby_$part/model/registers.json" "$out/$part/wallyspec.sv") ;; esac; done
+free_registers "free registers of Sail" "$out/registers.log" "htif_tohost_base pma_regions mvendorid marchid mimpid mhartid mconfigptr" "${pairs[@]}"
 
 if [ "${MUTANTS:-0}" != 0 ]; then . "$here/mutants.sh"; fi
 

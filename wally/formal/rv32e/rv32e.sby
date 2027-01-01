@@ -96,12 +96,13 @@ elif part in ("sail", "samples"):
     dir = f"{out}/sail/{name}"
     top, files = ("sail_equiv", f'-G CLASS="{name}" {here}/rv32e_spec.sv') if part == "sail" else ("samples_equiv", "")
     # setundef comes before any opt, so that every reader of an undriven in_* signal sees the same arbitrary value
+    registers = "write_json ../model/registers.json\n" if part == "sail" else ""          # for free_registers.py
     output(f"""read_slang --top {top} -I {out}/sail/{name} -I {lib} {out}/sail/{name}/spec.sv {out}/sail/{name}/wrap.sv {files} {here}/sail/{top}.sv
 hierarchy -check -top {top}
 proc
 flatten
 select -assert-none t:*dlatch* t:*ff*
-{tidy}chformal -lower
+{tidy}{registers}chformal -lower
 {finish}
 script {dir}/laws.ys""")
     if task.startswith("samples_") and task.endswith("_cover"):   # samples_<class> proves them
@@ -121,7 +122,10 @@ read_rtlil modules.il
 hierarchy -check -top {top}
 proc
 select -assert-none t:$*dlatch* t:$*ff*
-{tidy}opt -full
+{tidy}select sail_toplevel$*
+write_json -selected ../model/registers.json
+select -clear
+opt -full
 flatten
 opt_clean -purge
 chformal -lower

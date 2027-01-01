@@ -42,6 +42,7 @@ select -assert-none t:*dlatch* t:*ff*
 # before any other pass, so that every reader of an undriven in_* signal sees the same arbitrary value
 setundef -undriven -anyseq
 setundef -anyseq
+write_json $dir/registers.json
 opt_clean -purge
 chformal -lower
 opt -full

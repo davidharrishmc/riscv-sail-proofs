@@ -18,6 +18,7 @@ if [ "${1:-}" = --steps ]; then
   printf '%s\n' "core induction" "core first cycle" "core covers"
   printf "core_extstall %s $stall\n" induction "first cycle" covers
   printf '%s\n' "core netlist" "core_extstall netlist $stall" "netlist checks"{,\ of\ the\ comparison\ with\ Sail}
+  printf "free registers of Sail, %s\n" classes decoder
   printf "joint regfile %s\n" base induction
   printf "joint regfile %s $stall\n" base induction
   printf "$unused %s\n" base induction
@@ -77,6 +78,10 @@ solve "${tasks[@]}" "${tasks[@]/%/_cover}"
 solve {enabled,decode}{,_cover}
 # it has no register, so no start value is allowed
 JOBS=$jobs netlist_check "netlist checks of the comparison with Sail" "$out/netlists_sail.log" "$out"/sby_{sail,samples,enabled,decode}*
+pairs=()
+for class in "${classes[@]}"; do pairs+=("$out/sby_sail_$class/model/registers.json" "$out/sail/$class/wallyspec.sv"); done
+free_registers "free registers of Sail, classes" "$out/registers.log" "" "${pairs[@]}"
+free_registers "free registers of Sail, decoder" "$out/registers_decode.log" "" "$out"/{sby_enabled/model/registers.json,decode/enabled/wallyspec.sv,sby_decode/model/registers.json,decode/decode/wallyspec.sv}
 for class in "${classes[@]}"; do
   sby_pass "sail $class" "$out/sby_sail_$class"{,_cover}
   sby_pass "sail samples $class" "$out/sby_samples_$class"{,_cover}

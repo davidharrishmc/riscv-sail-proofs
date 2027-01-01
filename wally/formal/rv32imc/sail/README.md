@@ -79,7 +79,7 @@ Times on a shared 16-core machine (2026-12-26), one part at a time, with the cer
 1. **Everything that `../../rv32e/README.md` lists for the tools**: yosys-slang, Yosys, and Sail 0.20.3's SystemVerilog backend with the corrections there.
 2. **For each part, `cake_lpr` and the translation to CNF** by Yosys and `../../common/induct.py`. The solvers need not be trusted, except Bitwuzla for the covers. `reset` is not a solver proof; see item 8.
 3. **Two of those corrections matter most here.** Without the truncation of sums, a fetch at 0x419FFFFC seems to be inside a memory region. Without arbitrary Booleans, a proof would silently skip compressed instructions and faults.
-4. **The changes in `wrap.py`:** registers start arbitrary instead of with Sail's initial value, global constants are computed by Yosys, and each module is read once and then connected.
+4. **The changes in `wrap.py`:** registers start arbitrary instead of with Sail's initial value, except for seven that the configuration sets (the step `free registers of Sail` checks this in the netlists), global constants are computed by Yosys, and each module is read once and then connected.
 5. **The hand-written Sail:**
    - `step.sail`: `fetch()` returns an input, and `transform_exception_context` asserts that there is no hypervisor extension and does nothing
    - `data.sail`: a load or store traps as an input says, or retires. Every other instruction without a clause in the export retires.

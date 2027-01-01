@@ -41,3 +41,17 @@ netlist_check() { # step, log, directory... -- option of check_netlist.py...: th
   if [ ${#netlists[@]} -gt 0 ] && "$(dirname "${BASH_SOURCE[0]}")/joints/check_netlist.py" "${netlists[@]}" -j "${JOBS:-1}" "${@:2}" > "$log" 2>&1; then echo "PASS $name"
   else echo "FAIL $name: see $log"; failed=1; fi
 }
+
+free_registers() { # step, log, registers that the configuration sets, then a netlist and its export...: a comparison with Sail begins in any state (free_registers.py)
+  local name=$1 log=$2 constant bad=0 netlists=()
+  read -ra constant <<< "$3"
+  shift 3
+  [ $# -gt 0 ] || bad=1
+  : > "$log"
+  while [ $# -gt 0 ]; do
+    "$(dirname "${BASH_SOURCE[0]}")/free_registers.py" "$1" "$2" --constant "${constant[@]}" >> "$log" 2>&1 || bad=1
+    netlists+=("$1")
+    shift 2
+  done
+  if [ $bad = 0 ]; then echo "PASS $name"; rm -f "${netlists[@]}"; else echo "FAIL $name: see $log"; failed=1; fi
+}

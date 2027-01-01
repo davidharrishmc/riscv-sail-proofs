@@ -35,6 +35,7 @@ start = text.index("\nmodule sail_toplevel(")
 end = text.index("endmodule", start)
 top = text[start:end]
 states = re.findall(r"(?m)^    (\S.*?) in_(\w+);$", top)  # (type, register)
+arrays = re.findall(r"(?m)^    \S.*? out_(\w+) \[(\d+)\];$", top)  # registers that are arrays; each copy of Sail has its own, and nothing may change them
 written = [name for name in re.findall(r"(?m)^    \S.*? out_(\w+);$", top) if name in dict((n, t) for t, n in states)]
 top = re.sub(r"(?m)^    \S.*? in_\w+;\n", "", top)
 top = re.sub(r"(?m)^    sail_setup_reg_\w+ \w+\(in_\w+\);\n", "", top)
@@ -48,11 +49,15 @@ lines = ["module sail_state ("]
 lines += [f"  input {kind} {arg}," for kind, arg in args]
 lines += [f"  input {kind} in_{name}," for kind, name in states]
 lines += [f"  output {kinds[name]} out_{name}," for name in written]
+lines += ["  output logic Kept,"]
 lines += [f"  output {re.search(r'output (.*) sail_return', top).group(1)} Ret, output logic Exception);"]
 lines += ["  sail_toplevel sail_globals(.sail_return(Ret), .*);"]
 # the backend leaves out the flag if nothing in the export can throw
 lines += ["  assign Exception = " + ("sail_globals.sail_have_exception;" if "sail_have_exception;" in top else "1'b0;")]
 lines += [f"  assign out_{name} = sail_globals.out_{name};" for name in written]
+lines += ["  always_comb begin", "    Kept = 1'b1;"]
+lines += [f"    for (int i = 0; i < {size}; i++) if (sail_globals.out_{name}[i] != sail_globals.in_{name}[i]) Kept = 1'b0;" for name, size in arrays]
+lines += ["  end"]
 lines += ["endmodule", ""]
 xregs = [name for name in kinds if re.fullmatch(r"x\d+", name)]
 
@@ -67,11 +72,11 @@ if sys.argv[3] == "pair":
     lines += ["  output logic PC0, MisaC, Load, Store, output logic [31:0] NextPC, output logic RegChange);"]
     lines += [f"  {kind} in_{name};" for kind, name in states]
     lines += [f"  {kinds[name]} o16_{name}, o32_{name};" for name in written]
-    lines += ["  logic Exc16, Exc32;"]
-    lines += [instance("s16", ".arg0(1'b1), .arg1(Word), .Ret(Code16), .Exception(Exc16)", "o16")]
-    lines += [instance("s32", ".arg0(1'b0), .arg1(Instr), .Ret(Code32), .Exception(Exc32)", "o32")]
+    lines += ["  logic Exc16, Exc32, Kept16, Kept32;"]
+    lines += [instance("s16", ".arg0(1'b1), .arg1(Word), .Ret(Code16), .Exception(Exc16), .Kept(Kept16)", "o16")]
+    lines += [instance("s32", ".arg0(1'b0), .arg1(Instr), .Ret(Code32), .Exception(Exc32), .Kept(Kept32)", "o32")]
     lines += ["  assign Exception = Exc16 | Exc32;"]
-    lines += ["  assign Same = &{" + ", ".join(f"o16_{n} == o32_{n}" for n in written) + "};"]
+    lines += ["  assign Same = Kept16 & Kept32 & (&{" + ", ".join(f"o16_{n} == o32_{n}" for n in written) + "});"]
     lines += [f"  assign PC0 = {'in_PC[0]' if 'PC' in kinds else chr(39) + '0'};", "  assign MisaC = in_misa.bits[2];"]
     lines += ["  assign Load = o16_mem_load;", "  assign Store = o16_mem_store;", "  assign NextPC = o16_nextPC - in_PC;"]
     changed = [f"o16_{n} != in_{n}" for n in xregs if n in written] or ["1'b0"]
@@ -82,7 +87,7 @@ else:
     lines += ["module sail_single (input logic [31:0] Instr, output logic Ok, MisaM, output logic [31:0] XIn[32], XOut[32]);"]
     lines += [f"  {kind} in_{name};" for kind, name in states]
     lines += [f"  {kinds[name]} o_{name};" for name in written]
-    lines += ["  logic Ret, Exception;", instance("s", ".arg0(Instr), .Ret(Ret), .Exception(Exception)", "o")]
+    lines += ["  logic Ret, Exception;", instance("s", ".arg0(Instr), .Ret(Ret), .Exception(Exception), .Kept()", "o")]
     lines += ["  assign Ok = Ret & ~Exception;", "  assign MisaM = in_misa.bits[12];", "  assign XIn[0] = '0;", "  assign XOut[0] = '0;"]
     for i in range(1, 32):
         lines += [f"  assign XIn[{i}] = in_x{i};", f"  assign XOut[{i}] = o_x{i};"]

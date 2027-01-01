@@ -74,7 +74,7 @@ Each piece assumes something about the others. This table lists these assumption
 
 ### Gaps
 
-A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found thirteen gaps, between the pieces or in what a piece claims, for both proofs. All are closed:
+A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found fourteen gaps, between the pieces or in what a piece claims, for both proofs. All are closed:
 
 - Arithmetic instructions that name x16–x31 had no link to Sail, because the link went through rv32e, which has only x1–x15. The `arith` part now compares them directly.
 - `step` ran no arithmetic, jump, M or FENCE instruction, so `minstret`, interrupts and the CSRs were argued on paper for them. It now runs all instructions, and `jump` and `arith` prove that these change no other state.
@@ -87,7 +87,8 @@ A search for something that one piece assumes and no other proves, and later a s
 - `core` proved the RTL of its memories at one size, and nothing compared it with the size that the core asks for. So the proof passed with a data memory that was one word too short. The memories are now proved inside the core, at the size that they have there.
 - The same was true for the register file. For `rv32imc`, a program would have shown the difference, but the proof of `rv32e` could not see it. The register file is now proved inside the core too, in both.
 - The model of the instruction memory gave the contents of its row even before the first read after power-up, which the RTL need not do. Nothing but reading the two texts could show that. The model now gives any value until the first read. The proof passes with it, so this hid no error.
-- For `rv32e`, FENCE was compared with Sail only for the initial values of `menvcfg`, `senvcfg` and `henvcfg`, although the text said that every register starts arbitrary. `wrap.py` now removes these initial values, as it did for `rv32imc`, and the `netlist checks` of both configurations fail if a netlist has a start value that is not in a list.
+- For `rv32e`, FENCE was compared with Sail only for the initial values of `menvcfg`, `senvcfg` and `henvcfg`, although the text said that every register starts arbitrary. `wrap.py` now removes these initial values, as it did for `rv32imc`, and a step of each comparison with Sail (`free registers`) fails if a register has a value before the step. With the old files it finds these three.
+- The comparison of a compressed instruction with its expansion in Sail left out the registers that are arrays, `mhpmcounter` and `mhpmevent`. Sail passes them on unchanged for all of these instructions, so this hid no error. The claim `Same` now includes them.
 - The SystemVerilog that Sail exports can lose an exception, so a claim that Sail raises none could hold although it did. `common/sail_sv.py` now puts these exceptions back, and stops if one is still lost. It also repairs two wrong lengths of slices. And `decode` and the comparison of the compressed instructions did not say everywhere that Sail throws no exception. Now each comparison does.
 
 Two conditions have no machine-checked proof:

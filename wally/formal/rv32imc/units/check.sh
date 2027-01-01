@@ -19,4 +19,7 @@ echo "== The official Sail model: compressed instructions, MUL, DIV and REM"
 "$here/sail.sh" "$out/sail" "$model" "$JOBS" || failed=1
 . "$here/../../common/sby.sh"
 netlist_check "netlist checks of the units" "$out/netlists.log" "$out"/{mdu,sail} -- --starts "$here/starts.txt"
+pairs=()
+for dir in "$out"/sail/sail_*; do pairs+=("$dir/registers.json" "$dir/wallyspec.sv"); done
+free_registers "free registers of Sail in the units" "$out/registers.log" "" "${pairs[@]}"
 exit $failed

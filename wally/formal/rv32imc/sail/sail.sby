@@ -56,6 +56,7 @@ elif part:
         files = []
     # in arith the results of these cells become arbitrary, which only makes the proof harder.  opt_expr first computes 2 * l, a length
     free = f"opt_expr\ndelete */t:$mul */t:$div */t:$mod\n{tidy}" if part == "arith" else ""
+    registers = "" if part == "muldiv" else "select sail_toplevel$*\nwrite_json -selected ../model/registers.json\nselect -clear\n"     # for free_registers.py
     # wrap.py explains __box.  setundef comes before any opt, so that every reader of an undriven in_* signal sees the same arbitrary value.
     # opt runs on each module once, before the copies.  It can leave undefined bits, which write_smt2 would read as 0; make them arbitrary too.
     # An input that is added to rv32imc_priv or rv32imc_spec must not stay unconnected.
@@ -68,7 +69,7 @@ read_rtlil modules.il
 hierarchy -check -top {part}_equiv
 proc
 select -assert-none t:$*dlatch* t:$*ff*
-{tidy}{free}opt -full
+{tidy}{registers}{free}opt -full
 flatten
 opt_clean -purge
 chformal -lower
