@@ -1,6 +1,6 @@
 # CV32E40P v1.0.0 does what the Sail RISC-V model says
 
-**Result.** The complete check passed on ARM Linux, with the proof files of commit `b4e199f` (2026-12-31): 273 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
+**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `b4e199f` (2026-12-31): 273 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
 It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
 No error of the RTL was found.
 
@@ -225,7 +225,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Times
 
-The complete run took 1 h 44 min of wall time and 1 h 48 min of CPU time, with 1 job on a free GitHub runner with ARM Linux. The largest process used 10.0 GB.
+The complete run took 1 h 44 min of wall time and 1 h 48 min of CPU time, with 1 job on a free GitHub runner with ARM Linux. The largest process used 10.0 GB. On a runner with x86-64 Linux it took 2 h 27 min.
 
 | Part | Result | Wall time |
 |---|---|---|

@@ -149,7 +149,7 @@ cd cv32e40p-v1
 The last line runs the complete check with 2 jobs. It takes hours and needs a process of 10 GB.
 [cv32e40p-v1/README.md](cv32e40p-v1/README.md) has a short first try that takes minutes.
 
-The complete check has passed on a free GitHub runner with ARM Linux and 16 GB, from a clean copy and with 1 job, in 1 h 44 min. The times of CV32E40P are from this run. With earlier proof files it also passed on x86-64 Linux, in 2 h 9 min.
+The complete check has passed on free GitHub runners with 16 GB, from a clean copy and with 1 job: in 1 h 44 min on ARM Linux, and in 2 h 27 min on x86-64 Linux. The times of CV32E40P are from the run on ARM Linux.
 On macOS only the first try has run, and it passes. The runners with a Mac have too little memory for the complete check.
 The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on ARM Linux, when someone starts it by hand.
 
