@@ -1,6 +1,6 @@
 # CV32E40P v1.0.0 does what the Sail RISC-V model says
 
-**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `22270f45186f` (2026-12-31): 231 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
+**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `fa4f33db6697` (2026-12-31): 233 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
 It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
 No error of the RTL was found.
 
@@ -116,7 +116,9 @@ To see whether the proof notices a change to the RTL that you choose, write it a
 proof/patch.sh <patch file> <new directory>
 ```
 
-It reports a failure from reset (`RESET`), a failure of the proof only (`INDUCTION`) or no failure (`MISSED`), and runs the unchanged RTL as a control.
+It reports a failure from reset (`RESET`), a failure of the proof only (`INDUCTION`) or that the proof passes with the change (`PASSES`), and runs the unchanged RTL as a control.
+After `PASSES` somebody has to decide whether the change is harmless or was missed.
+A `RESET` is normally a real error, but read the failing run: two claims also depend on the inner timing of this version.
 
 ## What is not covered
 
@@ -190,13 +192,14 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 | Joint | What links the two sides | Checked by |
 |---|---|---|
-| **Multiplier and divider.** `core` replaces them with models that return any result. | One file, `core/mdu_rule.sv`, says what an M instruction gives to the unit in each cycle, and when the result counts. `core` proves that the pipeline keeps this rule (`thm_mulrule`, `thm_divrule`). `units` proves that the RTL has the timing of the models, and that under the same rule its result is the right function of `funct3`, `rs1` and `rs2` (`mul_joint.sv`, `div_joint.sv`). | Solver, with the same files on both sides. A script shows that the rule does not depend on a result of the same cycle, so the argument is not circular. That the instances in `mul_joint.sv` and `div_joint.sv` watch the same signals of the unit as those in `cv_refine.sv`: reader only. |
+| **Multiplier and divider.** `core` replaces them with models that return any result. | One file, `core/mdu_rule.sv`, says what an M instruction gives to the unit in each cycle, and when the result counts. `core` proves that the pipeline keeps this rule (`thm_mulrule`, `thm_divrule`). `units` proves that the RTL has the timing of the models, and that under the same rule its result is the right function of `funct3`, `rs1` and `rs2` (`mul_joint.sv`, `div_joint.sv`). | Solver, with the same files on both sides. A script compares the netlists of both proofs, so that the rule watches the same signals of the unit in each (`joint.py`). Another one shows that the rule does not depend on a result of the same cycle, so the argument is not circular. |
 | **M results and Sail.** | `units` proves the RTL and Sail against the same functions (`mul_product.sv`, `mdu_result.sv`). `muldiv` and `decode` prove which function an instruction needs. | Solver, with the same files on both sides. |
 | **Clock gate.** `core` turns the gated clock into an enable. | `gate_equiv.sv` proves this for one flip-flop. `ungate.py` does it for all of them in the netlist. | Solver for the one flip-flop. The script stops if the gated clock drives anything but the clock of rising-edge flip-flops. That its edit is what was proved: reader only. A mistake would hide an error around sleep and wake-up. |
-| **The one-step description.** Proof 1 compares the RTL with it, proof 2 compares it with Sail. | Both read the same files, `cv_spec.sv` and `cv_priv.sv`. | The files are the same. That each proof connects the ports with the same meaning: reader only. A mistake would hide a difference in the state or value on that port. |
+| **The one-step description.** Theorem 1 compares the RTL with it, Theorem 2 compares it with Sail. | Both read the same files, `cv_spec.sv` and `cv_priv.sv`. | The files are the same. That each proof connects the ports with the same meaning: reader only. A mistake would hide a difference in the state or value on that port. |
 | **CSRs of the description and of Sail.** | `sail_abstract` in `step_equiv.sv` maps the registers of Sail to those of the description. | Mostly the solver: `step` also compares the value that a CSR read returns with Sail's, so a wrong map fails there. The map itself: reader only. |
 | **From one step to the next.** Parts assume facts about the state before a step, such as an even PC. | `step` proves them again for the state after it, `reset` for the first state. `assumptions.txt` names the part that proves each one. | A script checks that no assumption is missing from the list. That the named part proves the same fact: reader only. A mistake would leave out states that the core can reach. |
 | **The first state.** | `reset.py` compares the state after Sail's `reset()` with the values that `core` starts from, except `mtvec` and `mcountinhibit`, whose reset value the ISA leaves open. | Script. The list of these values is a copy, compared by a reader only. A mistake would hide a wrong reset value. |
+| **Any state before a step.** The export of Sail has modules that set its registers to their initial values. If one stayed, the comparison would hold only for that value, and every other step would still pass. | `wrap.py` removes them, except for the registers that only the configuration sets: `htif_tohost_base`, `pma_regions`, `mvendorid`, `marchid`, `mimpid`, `mconfigptr`, and with the flat map `mhartid`. | Script: in each netlist, every bit of every other register of Sail has its own arbitrary value (`free_registers.py`). |
 | **Classes of instructions.** `jump`, `arith`, `muldiv`, `access` and `step` each take some. | `decode` proves for every word whether it is legal, and which words are in the M, CSR, load, store and fence classes. In `step`, `data.sail` stands for the other classes. | Solver for `decode`. That the classes together are all instructions, and that `data.sail` leaves out only what the others prove: reader only. A mistake would leave an instruction, or an effect of one, without a comparison. |
 | **Compressed instructions.** | `units/sail.sh` proves that each one does in Sail what the 32-bit instruction from `cv_expand` does. The other parts use that one. | Solver for each class of words, and a script that every instruction of Sail's file is in one class. |
 | **Fetch and execution.** `step` gets the instruction as an input. | `fetch` proves that Sail's `fetch()` returns the same word and size, and changes nothing else. | Solver on each side. That `step.sail` returns what `fetch` proves: reader only. A mistake would hide an error in what is fetched. |
@@ -206,6 +209,8 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Weaknesses
 
+- **The complete check has not yet run with the present files.** It passed with those of commit `fa4f33db6697`. Since then the comparison with Sail got one more step (`free_registers.py`). It passes for all 30 parts that it reads, by itself.
+- **Theorem 2 says nothing about some registers of Sail.** The comparison of traps, CSR instructions and interrupts makes no claim about registers of Sail that this core does not have, mostly those of S mode and the hypervisor, nor about `mcounteren`, `mseccfg`, `msip`, `mtimecmp` and some bits of `mip`. If Sail changed one of them, the proof would not show it. The comparison allows any value of them before the step. Found on 2026-12-31; a claim for each is being added.
 - **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
@@ -214,6 +219,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 - **Some joints are checked only by reading.** The table above lists them. The aim is to replace the reading by a proof.
 - **Parts of the core are left out:** debug, bus errors, the FPU, the PULP extensions, and platform interrupts 16-31 against Sail.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version. After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
+- **Two claims are stricter than the statement.** `thm_exres` and `thm_trap` also fix some inner timing of this version, so they can fail on a changed core that is right. "Past bugs" has an example of each.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
 
 ## Times
@@ -235,25 +241,46 @@ The machine was shared and these jobs had the lowest priority, so the wall times
 
 A proof that passes could also be too weak. So errors were made on purpose, to see whether the proof notices them.
 A planted bug counts as caught only if the unchanged design passes the same check (the control).
-"From reset" means that a claim fails in a run that begins with reset, so the bug is real. "Induction" means that only a step of the proof fails, which does not show a wrong program.
+"From reset" means that a claim fails in a run that begins with reset. That normally shows a real error; "Past bugs" has two exceptions. "Induction" means that only a step of the proof fails, which does not show a wrong program.
 
-| Where | Planted | From reset | Induction | Missed |
-|---|---|---|---|---|
-| RTL of the core (`proof/core/mutants.txt`) | 32 | 30 | 1 (`sleep_busy`) | 1 (`wb_stall`) |
-| RTL of multiplier, divider, clock gate (`proof/units/mutants.txt`) | 18 | 17 | 1 (`div_zerosign`) | 0 |
-| RTL, a separate set ([planted-bugs](planted-bugs/README.md)) | 14 | 5 | 9 | 0 |
+| Where | Planted | From reset | Induction | Passes, harmless | Missed |
+|---|---|---|---|---|---|
+| RTL of the core (`proof/core/mutants.txt`) | 32 | 30 | 1 (`sleep_busy`) | 1 (`wb_stall`) | 0 |
+| RTL of multiplier, divider, clock gate (`proof/units/mutants.txt`) | 18 | 17 | 1 (`div_zerosign`) | 0 | 0 |
+| RTL, a separate set ([planted-bugs](planted-bugs/README.md)) | 14 | 5 | 9 | 0 | 0 |
 
-- `wb_stall` changes only the timing: an ALU instruction leaves EX past an open load. No program can see it, so the statement does not forbid it.
+- `wb_stall` changes only the timing: an ALU instruction leaves EX past an open load. It can be neither too early nor in the way: the controller (`load_stall_o`) already holds every instruction in ID that reads or writes the register of an open load.
+  In simulation 40 of 40 runs made the same stores, with such loads among them. So that the proof passes is right.
 - `sleep_busy` breaks an invariant only. No claim failed in the first 11 cycles from reset, nor in 15 with programs of WFI and NOP. For `div_zerosign` none failed in 30 cycles.
   Both are real: in simulation `sleep_busy` hangs or runs wrong after WFI, and `div_zerosign` gives a wrong quotient for a negative number divided by 0.
 - Of the 9 in the separate set that only the induction shows, 7 give wrong results in simulation. The other 2 are harmless by reading, and changed nothing in 40 runs: they break an invariant and are no test of the statement.
 - 30 errors were also planted in the specification (`cv_spec.sv`, `cv_priv.sv`). The comparison with Sail catches all 30, and the sample test 29. It misses `fence_i`, which has no effect that it can see.
 - The rule between the core and its multiplier and divider (`core/mdu_rule.sv`) was changed in 8 ways (`units/rule_mutants.txt`). The proofs of the units notice the 5 that make it weaker, and the induction of `core` the 3 that make it wrong.
+- A register of Sail was fixed on purpose in two parts, `enabled` and `units/sail.sh addi`. `free_registers.py` found both, and no other step did.
 - The planted bugs ran beside the complete run, not in it.
 
 ## Past bugs
 
-A test with real bugs from the history of the core is running. Its summary will be here when it is complete.
+Would the proof notice a real bug? To find out, errors that were fixed in the history of this core were put back into v1.0.0. List, patches and predictions were frozen before the first run.
+Whoever wrote the proof was told not to look at the issues and the history of the core.
+
+| | Bugs |
+|---|---|
+| found in the issues and commits before v1.0.0 | 136 |
+| left out: outside the statement (70), without a wrong result (12), or without a place in the code of v1.0.0 (7) | 89 |
+| **put back and run** | **47** |
+| caught from reset, and the failing run shows the reported error | 35 |
+| caught by the induction only; simulation shows the error for each | 9 |
+| the proof fails, but not because of the reported error | 3 |
+| missed | 0 |
+
+- 18 of the 47 are simple decoding bugs, which one instruction shows. All 18 are among the 35.
+- Of the 3 in the last but one row, one was caught through a side effect of the old RTL. In the other two the changed core did nothing wrong in the failing run: two claims, `thm_exres` and `thm_trap`, depend on the inner timing of this version.
+- The best known interrupt bug of the core (issues 449 and 160) could not be tried, because its logic was redesigned before v1.0.0.
+- The test was not perfectly blind. The author of the proof had seen titles of commits and of later pull requests, but none that describes a bug of this list. Author and tester were two instances of the same AI.
+- It ran with the proof files of commit `4a1bcb8`, before the joint of the multiplier and divider was rewritten.
+
+[past-bugs](past-bugs/README.md) has the list, the patches, every result, and how to run it again.
 
 ## How the pieces join
 

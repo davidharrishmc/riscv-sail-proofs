@@ -63,6 +63,7 @@ module div_equiv import cv32e40p_pkg::*; (
     if (State != 2'd1) step1_count: assert (Cnt == 0);
     step2_thm_ready: assert (ready_o == ReadyM & comparison_result_o == CompM);
     if (~IsDiv) step2_thm_other: assert (result_o == ResultM);
+    if (IsDiv)  step2_pass:      assert (ResultM == model.alu_div_i.AnyResult);          // so env_div of ../core is about the result of the ALU
     if (State != 0 & Kept) begin
       step3_flags: assert (dut.alu_div_i.RemSel_SP == Rem & dut.alu_div_i.CompInv_SP == SB & dut.alu_div_i.ResInv_SP == ((B != 0 | Rem) & Signed & (A[31] ^ SB)));
       if (B != 0) begin

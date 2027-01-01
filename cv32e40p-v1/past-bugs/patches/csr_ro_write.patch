@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2362,7 +2362,7 @@
+               CSR_MARCHID,
+               CSR_MIMPID,
+               CSR_MHARTID :
+-                if(csr_op != CSR_OP_READ) csr_illegal = 1'b1;
++                ;
+ 
+             // These are valid CSR registers
+             CSR_MSTATUS,

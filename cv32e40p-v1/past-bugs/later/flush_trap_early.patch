@@ -1,0 +1,42 @@
+--- a/rtl/cv32e40p_controller.sv	2026-12-31 05:19:15.211540192 -0800
++++ b/rtl/cv32e40p_controller.sv	2026-12-31 05:19:15.279539247 -0800
+@@ -530,8 +530,8 @@
+                 if(illegal_insn_i || is_hwlp_illegal) begin
+ 
+                   halt_if_o         = 1'b1;
+-                  halt_id_o         = 1'b0;
+-                  ctrl_fsm_ns       = id_ready_i ? FLUSH_EX : DECODE;
++                  halt_id_o         = 1'b1;
++                  ctrl_fsm_ns       = FLUSH_EX;
+                   illegal_insn_n    = 1'b1;
+ 
+                 end else begin
+@@ -554,7 +554,7 @@
+ 
+                     ebrk_insn_i: begin
+                       halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
++                      halt_id_o     = 1'b1;
+ 
+                       if (debug_mode_q)
+                         // we got back to the park loop in the debug rom
+@@ -565,7 +565,7 @@
+                         ctrl_fsm_ns  = DBG_FLUSH;
+                       end else begin
+                         // otherwise just a normal ebreak exception
+-                        ctrl_fsm_ns = id_ready_i ? FLUSH_EX : DECODE;
++                        ctrl_fsm_ns = FLUSH_EX;
+                       end
+ 
+                     end
+@@ -578,8 +578,8 @@
+ 
+                     ecall_insn_i: begin
+                       halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
+-                      ctrl_fsm_ns           = id_ready_i ? FLUSH_EX : DECODE;
++                      halt_id_o     = 1'b1;
++                      ctrl_fsm_ns           = FLUSH_EX;
+                     end
+ 
+                     fencei_insn_i: begin

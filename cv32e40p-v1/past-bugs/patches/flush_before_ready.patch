@@ -1,0 +1,65 @@
+--- a/rtl/cv32e40p_controller.sv
++++ b/rtl/cv32e40p_controller.sv
+@@ -530,8 +530,8 @@
+                 if(illegal_insn_i || is_hwlp_illegal) begin
+ 
+                   halt_if_o         = 1'b1;
+-                  halt_id_o         = 1'b0;
+-                  ctrl_fsm_ns       = id_ready_i ? FLUSH_EX : DECODE;
++                  halt_id_o             = 1'b1;
++                      ctrl_fsm_ns           = FLUSH_EX;
+                   illegal_insn_n    = 1'b1;
+ 
+                 end else begin
+@@ -554,7 +554,7 @@
+ 
+                     ebrk_insn_i: begin
+                       halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
++                      halt_id_o     = 1'b1;
+ 
+                       if (debug_mode_q)
+                         // we got back to the park loop in the debug rom
+@@ -565,33 +565,33 @@
+                         ctrl_fsm_ns  = DBG_FLUSH;
+                       end else begin
+                         // otherwise just a normal ebreak exception
+-                        ctrl_fsm_ns = id_ready_i ? FLUSH_EX : DECODE;
++                        ctrl_fsm_ns = FLUSH_EX;
+                       end
+ 
+                     end
+ 
+                     wfi_active: begin
+                       halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
+-                      ctrl_fsm_ns           = id_ready_i ? FLUSH_EX : DECODE;
++                      halt_id_o             = 1'b1;
++                      ctrl_fsm_ns           = FLUSH_EX;
+                     end
+ 
+                     ecall_insn_i: begin
+                       halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
+-                      ctrl_fsm_ns           = id_ready_i ? FLUSH_EX : DECODE;
++                      halt_id_o             = 1'b1;
++                      ctrl_fsm_ns           = FLUSH_EX;
+                     end
+ 
+                     fencei_insn_i: begin
+                       halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
+-                      ctrl_fsm_ns           = id_ready_i ? FLUSH_EX : DECODE;
++                      halt_id_o             = 1'b1;
++                      ctrl_fsm_ns           = FLUSH_EX;
+                     end
+ 
+                     mret_insn_i | uret_insn_i | dret_insn_i: begin
+                       halt_if_o     = 1'b1;
+-                      halt_id_o     = 1'b0;
+-                      ctrl_fsm_ns           = id_ready_i ? FLUSH_EX : DECODE;
++                      halt_id_o             = 1'b1;
++                      ctrl_fsm_ns           = FLUSH_EX;
+                     end
+ 
+                     csr_status_i: begin

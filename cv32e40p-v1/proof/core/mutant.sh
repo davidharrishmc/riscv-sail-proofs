@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One mutant: RESET if a theorem fails in a run from reset, INDUCTION if only the induction step fails, MISSED if nothing fails.
+# One mutant: RESET if a theorem fails in a run from reset, INDUCTION if only the induction step fails, PASSES if nothing fails (../patch.sh).
 # The name "control" runs the same search on the unchanged RTL, which has to pass up to the depth: CONTROL or FAIL.
 # The name "patch" takes the RTL from the directory TREE, for ../patch.sh, which has already run the induction step.
 # Usage: mutant.sh <name> <guide> <work directory> [depth] [limit s]
@@ -26,6 +26,6 @@ fi
 if grep -q 'Status: FAILED' "$work/reset.log"; then echo "RESET     $name: $(fails "$work/reset.log")at $(laststep "$work/reset.log"), guide $guide"; exit 0; fi
 if [ "$name" = patch ]; then echo "SEARCH    patch: no failure from reset to $(laststep "$work/reset.log"), guide $guide"; exit 0; fi
 timeout "$limit" yosys-smtbmc -s bitwuzla --presat -i -t 1 "$work/full/refine.smt2" 2>&1 | stdbuf -oL tr '\r\b' '\n\n' | grep -a --line-buffered '##' > "$work/step.log"
-if grep -q 'Status: PASSED' "$work/step.log"; then echo "MISSED    $name"; exit 1; fi
+if grep -q 'Status: PASSED' "$work/step.log"; then echo "PASSES    $name"; exit 1; fi
 if grep -q 'Status: FAILED' "$work/step.log"; then echo "INDUCTION $name: $(fails "$work/step.log")(no failure from reset to $(laststep "$work/reset.log"))"; exit 0; fi
 echo "UNKNOWN   $name: time limit"; exit 1

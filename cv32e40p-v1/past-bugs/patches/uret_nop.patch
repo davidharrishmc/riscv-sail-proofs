@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2285,8 +2285,7 @@
+ 
+               12'h002:  // uret
+               begin
+-                illegal_insn_o = (PULP_SECURE) ? 1'b0 : 1'b1;
+-                uret_insn_o    = ~illegal_insn_o;
++                uret_insn_o   = (PULP_SECURE) ? 1'b1 : 1'b0;
+                 uret_dec_o     = 1'b1;
+               end

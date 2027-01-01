@@ -1,0 +1,14 @@
+--- a/rtl/cv32e40p_cs_registers.sv
++++ b/rtl/cv32e40p_cs_registers.sv
+@@ -1255,9 +1255,9 @@
+         mstatus_q      <= mstatus_n ;
+       end else begin
+         mstatus_q  <= '{
+-                uie:  1'b0,
++                uie:  mstatus_n.uie,
+                 mie:  mstatus_n.mie,
+-                upie: 1'b0,
++                upie: mstatus_n.upie,
+                 mpie: mstatus_n.mpie,
+                 mpp:  PRIV_LVL_M,
+                 mprv: 1'b0

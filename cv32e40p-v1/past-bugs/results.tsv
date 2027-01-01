@@ -1,0 +1,48 @@
+row	patch	predicted	result	fails at	control	wall time	CPU s	largest process kB	shows the reported behavior	what the failing run shows
+R01	jalr_lsb	RESET	RESET	thm_pc at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	3:02	116	189276	yes	jalr with an odd sum: decode goes on at 0x181, Sail at 0x180
+R02	csr_rs1_x0	RESET	RESET	thm_exres thm_trap at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:42	55	185460	yes	csrrci s2,mhartid,0 traps (counts as a write), Sail reads
+R03	csr_ids_illegal	RESET	RESET	thm_exres thm_trap at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:42	58	173232	yes	read of mvendorid traps, Sail reads
+R04	csr_ro_write	RESET	RESET	thm_instr thm_pc at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:11	54	172852	yes	csrrwi a4,mhartid,11 executes, Sail traps
+R05	cjr_x0	RESET	RESET	thm_instr thm_pc at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	3:14	111	188392	yes	c.jr x0 (0x8002) jumps to 0, Sail traps
+R06	hints_illegal	RESET	RESET	thm_exres at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:45	62	172960	yes	c.slli with shift amount 0 traps, Sail executes a HINT
+R07	dret_mmode	RESET	RESET	thm_instr thm_pc at step 10, guide 36	guide 36: the unchanged RTL passes to step 10	1:59:36	6428	920404	yes	dret jumps (XRET_JUMP) and the core goes on at 0, Sail traps
+R08	debug_csrs	RESET	RESET	regs[4].thm_reg at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	2:51	108	184616	yes	csrrw tp,dcsr,tp executes and writes, Sail traps
+R09	csr_missing	RESET	RESET	thm_instr thm_pc at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:36	51	187428	yes	access to CSR 0xFFF executes, Sail traps
+R10	uret_nop	RESET	RESET	thm_pc at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:18	51	188816	yes	uret goes on to the next instruction, Sail traps
+R11	mtvec_fixed	RESET	RESET	thm_tvec at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	2:37	121	185936	yes	csrrwi mtvec changes nothing
+R12	mtvec_mode_bit1	RESET	RESET	thm_exres at step 10, guide 36	guide 36: the unchanged RTL passes to step 10	2:03:30	6715	821076	yes	csrrwi mtvec,18 stores mode 2, the next csrrsi reads 2
+R13	mtvec_mode_fixed	RESET	RESET	thm_tvec at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	2:50	122	184916	yes	csrrw mtvec with 0 leaves the mode at 1
+R14	irq_vector_shift	RESET	INDUCTION	inv_pcF	core: the proof of the unchanged RTL passes	2:32:40	8985	1099124	-	only the induction step fails, so there is no run
+R15	mtvec_reset	RESET	RESET	thm_tvec at step 4, guide 4	guide 4: the unchanged RTL passes to step 4	1:34	67	185604	yes	mtvec is 0 and not mtvec_addr_i at the first fetch
+R16	elw_no_cluster	RESET	RESET	thm_adr thm_xfer at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:17	54	190708	yes	load with funct3=110 starts a bus read (p.elw), Sail traps
+R17	trigger_csrs	RESET	RESET	thm_trap at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:20	57	165424	yes	csrr tselect traps, the statement reads a constant
+R18	user_counters	RESET	RESET	thm_trap at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:32	63	165772	yes	read of hpmcounter25h traps, Sail reads
+R19	mcounteren_legal	RESET	RESET	regs[10].thm_reg at step 8, guide 4	guide 4: the unchanged RTL passes to step 8	25:29	1214	429784	yes	csrr a0,mcounteren writes a0 and goes on, Sail traps
+R20	uhartid_privlv	RESET	RESET	thm_pc at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:11	59	175164	yes	csrr 0xCC0 (UHARTID) goes on, Sail traps
+R21	illegal_sticky	INDUCTION	INDUCTION	inv_illq	core: the proof of the unchanged RTL passes	2:33:36	8692	985508	-	only the induction step fails, so there is no run
+R22	flush_mepc	INDUCTION	INDUCTION	inv_status	core: the proof of the unchanged RTL passes	2:33:56	8662	1013400	-	only the induction step fails, so there is no run
+R23	flush_mcause	INDUCTION	INDUCTION	inv_status	core: the proof of the unchanged RTL passes	2:34:49	8463	859484	-	only the induction step fails, so there is no run
+R24	flush_mtvec	INDUCTION	INDUCTION	inv_status	core: the proof of the unchanged RTL passes	2:36:31	6693	801192	-	only the induction step fails, so there is no run
+R25	flush_counters	INDUCTION	RESET	thm_exres at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	3:05	107	187864	no	csrrwi s9,mhpmcounter3 reads 1, which the csrrwi before it wrote: right by the ISA. The statement expects 0, because it takes the value of counter 3 from the core and assumes that no write is still in EX. No wrong count is shown
+R26	mie_stale	RESET	INDUCTION	thm_nowint	core: the proof of the unchanged RTL passes	2:32:58	8995	1066772	-	only the induction step fails, so there is no run
+R27	minstret_illegal	RESET	RESET	thm_instret at step 10, guide 36	guide 36: the unchanged RTL passes to step 10	2:08:15	5622	792184	yes	an illegal instruction with the counter on raises the minstret event
+R28	minstret_ecall	RESET	RESET	thm_instret at step 10, guide 36	guide 36: the unchanged RTL passes to step 10	2:02:31	6299	819916	yes	ecall raises the minstret event
+R29	minstret_issue	RESET	RESET	thm_instret at step 9, guide 4	guide 4: the unchanged RTL passes to step 9	2:24:47	7621	1008396	yes	an instruction raises the minstret event while still in ID, one cycle early (the count is seen, not the value read by csrr)
+R30	instr_addr_unstable	RESET	RESET	thm_obi_i at step 5, guide 0	guide 0: the unchanged RTL passes to step 5	2:01:49	6275	894308	yes	request at 0x1fff0150 without grant, the next cycle asks for 0
+R31	data_addr_lsb	RESET	RESET	thm_adr at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	2:16	118	188636	yes	lw from 6: the second transfer goes to 0xa and not to 8
+R32	csr_rd_rewrite	RESET	RESET	thm_exres at step 8, guide 3	guide 3: the unchanged RTL passes to step 8	1:00:12	3519	720076	yes	csrrwi stalled in EX: rd gets 0 and then the new CSR value 2
+R33	mepc_lsb	RESET	RESET	thm_trapcsrs at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	2:44	129	187636	yes	csrrsi mepc,1 sets bit 0
+R34	fence_illegal	RESET	RESET	thm_trap at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	1:58	103	167852	yes	fence traps, Sail executes it
+R35	cebreak_bits	RESET	RESET	thm_trap at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:14	65	189552	yes	c.add x0,x16 (0x9042) traps as ebreak, Sail executes a HINT
+R36	ecall_after_mul	INDUCTION	INDUCTION	inv_rank	core: the proof of the unchanged RTL passes	2:36:19	6127	746644	-	only the induction step fails, so there is no run
+R37	branch_load_kill	RESET	RESET	thm_instr thm_pc at step 8, guide 4	guide 4: the unchanged RTL passes to step 8	19:27	1133	429188	yes	c.jr t0 behind a taken beq issues, Sail is at the branch target
+R38	load_we_late	RESET	RESET	thm_instr thm_pc at step 8, guide 3	guide 3: the unchanged RTL passes to step 8	54:33	3215	790404	yes	c.bnez s0 issues before the data of lw s0 arrive
+R39	system_fields	RESET	RESET	thm_trapcsrs at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	2:08	109	160968	yes	0x00108073 (ebreak with rs1=1) traps as ebreak, Sail as illegal instruction
+R40	mip_masked	RESET	RESET	thm_exres at step 6, guide 1	guide 1: the unchanged RTL passes to step 6	1:01:15	3539	721712	yes	irq bit 3 is pending and mie is 0: csrrw s4,mip reads 0, Sail reads 8
+R41	trap_csrs_early	INDUCTION	RESET	thm_trap at step 5, guide 4	guide 4: the unchanged RTL passes to step 5	1:54	47	163732	no	the first instruction is illegal and traps with the right cause and pc, but in DECODE and not in FLUSH_EX, which thm_trap asks for. No instruction before it is overtaken
+R42	flush_before_ready	RESET	RESET	thm_instret at step 10, guide 36	guide 36: the unchanged RTL passes to step 10	1:57:46	6891	823084	no	mret does not count in minstret. The old RTL did that too, but issue 325 reports the time of the mepc and mstatus update, which this run does not show
+R43	ebreak_mie	RESET	INDUCTION	thm_status	core: the proof of the unchanged RTL passes	2:34:04	7068	836972	-	only the induction step fails, so there is no run
+R44	jump_no_irq	RESET	INDUCTION	thm_nowint	core: the proof of the unchanged RTL passes	2:32:49	9000	1115664	-	only the induction step fails, so there is no run
+R45	mscratch_missing	RESET	RESET	thm_trapcsrs at step 7, guide 4	guide 4: the unchanged RTL passes to step 7	1:47	97	184632	yes	csrrwi mscratch,4 is lost
+R46	mstatus_user_bits	RESET	RESET	thm_exres at step 10, guide 36	guide 36: the unchanged RTL passes to step 10	2:10:52	5720	794448	yes	csrrsi mstatus,7 sets UIE, the next csrrw reads 0x1801
+R47	custom_csr_addr	RESET	RESET	thm_pc at step 6, guide 4	guide 4: the unchanged RTL passes to step 6	1:05	50	186324	yes	access to 0x014 goes on, Sail traps (the 0xC10 half is not what this run shows)

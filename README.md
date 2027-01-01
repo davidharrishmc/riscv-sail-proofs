@@ -1,7 +1,8 @@
 # Proofs against the Sail RISC-V model
 
-This repository holds finished formal proofs against the official [Sail RISC-V model](https://github.com/riscv/sail-riscv), with everything needed to run them again.
+This repository holds formal proofs against the official [Sail RISC-V model](https://github.com/riscv/sail-riscv), with everything needed to run them again.
 Each proof has its own directory. Its README states exactly what is proved, what is left out, and what you have to trust.
+The table of cores marks a proof that is not finished as interim.
 
 **Who made this.** The proofs, the scripts and the texts were written by an AI (Claude, from Anthropic) under the direction of a human.
 No outside expert has reviewed them yet. Please read them with that in mind.
@@ -19,6 +20,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP |
 | [Wally rv32e](wally/README.md) | 2,200 | 5 stages, in order | RV32E | M | no caches, MMU or PMP; one AHB bus | passes, no RTL error found | exceptions, misaligned accesses, bus errors |
 | [Wally rv32imc](wally/README.md) | 4,200 | 5 stages, in order | RV32IMC, Zicsr, Zicntr, Zihpm | MU | no caches, MMU or PMP; local instruction and data memories, one AHB bus | passes, no RTL error found | bus errors, debug, fetching stored code |
+| [CORE-V Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
@@ -27,6 +29,9 @@ It says nothing about other versions or configurations, synthesis or physical ti
 <sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
 
+**About the interim result for Wally rv64gc.** All steps of its run on 2026-12-28 passed, but we have since found places where that proof claims too little or where nobody checked that its parts fit.
+Its page lists them first. Do not cite it as a verification of the core. A corrected proof will replace it.
+
 **What the proofs cost**, to check and to write:
 
 | Core | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>i</sup> | To write: tokens the AI read <sup>i</sup> |
@@ -34,10 +39,11 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | [CV32E40P](cv32e40p-v1/README.md) | 3.1 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
 | [Wally rv32e](wally/README.md) | TODO-FINAL | TODO-FINAL | about 2 hours | 0.31 million | 1.8 million new, 46 million read again |
 | [Wally rv32imc](wally/README.md) | TODO-FINAL | TODO-FINAL | about 13 hours | 1.1 million | 6.8 million new, 239 million read again |
+| [CORE-V Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
 
 <sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
-<sup>i</sup> From the logs of the AI agents that wrote the proof, in 585 calls of the AI model. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start. The Wally rows are counted in the same way, from 225 and 1,048 calls, up to the first complete run of each on 2026-12-25 and 12-26. They include the agent that gave out the work, whose calls were divided by hand between the topics, and the [blind test](wally/formal/rv32e/README.md#blind-test-with-past-bugs) of `rv32e`. The later work on both together, such as the repairs of gaps and the move to this repository, is not in the rows: TODO-FINAL.
+<sup>i</sup> From the logs of the AI agents that wrote the proof, for CV32E40P in 585 calls of the AI model. For Wally rv64gc, 5,553 calls of the seven agents whose files are in the run, until the files were frozen for it; trials of other methods for floating point are not counted. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start. The rows of Wally rv32e and rv32imc are counted in the same way, from 225 and 1,048 calls, up to the first complete run of each on 2026-12-25 and 12-26. They include the agent that gave out the work, whose calls were divided by hand between the topics, and the [blind test](wally/formal/rv32e/README.md#blind-test-with-past-bugs) of `rv32e`. The later work on both together, such as the repairs of gaps and the move to this repository, is not in the rows: TODO-FINAL.
 
 [Cores in numbers](#cores-in-numbers) has the details of each core, with the exact versions of the RTL and of the Sail model.
 
@@ -46,7 +52,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 `ALL STEPS PASSED` means that each step holds. It does not mean that nothing was missed. **A proof here can pass although the core has a bug, if the bug is in one of these places:**
 
 - **Where the parts join.** A proof is made of many separate steps, and some blocks of the core, such as a memory or a multiplier, are replaced by a simpler model that has its own proof. That the parts fit together is in some places checked by a solver, and in others only argued in the text. This has gone wrong: the proof of Wally `rv32imc` passed with a data memory that was one word too short, because nothing compared the size that was proved with the size that the core uses. A test with past bugs showed it, and it is repaired.
-- **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing. This has gone wrong too: a part of the Wally proofs compared which instructions Sail decodes, but did not claim that Sail raises no exception there. And FENCE of Wally `rv32e` was compared with Sail only for one start value of three registers. Both are repaired.
+- **In what the claims leave out.** A solver proves the claims that were written, and does not notice one that is missing. This has gone wrong too: a part of the Wally proofs compared which instructions Sail decodes, but did not claim that Sail raises no exception there. And FENCE of Wally `rv32e` was compared with Sail only for one start value of three registers. And nothing claimed that loads, stores and fetches leave the other registers of Sail unchanged. All three are repaired.
 - **Behind an assumption.** If an assumption excludes something that can happen, bugs that need it are invisible.
 - **In the tools.** Yosys and the translation of Sail to SystemVerilog are trusted. The translation loses some exceptions of Sail, for example. The scripts of both cores put them back, but those of Wally did not do so at first. A translation can also be kinder than the hardware, for example by giving a memory a row that the RTL does not have.
 - **In Sail, or in a difference from Sail that is allowed.** Where Sail is wrong, the proof follows Sail. If the settings of Sail and of the core disagree, a step fails, except for the differences that the README of the core lists as legal choices, such as parts of the memory map. A person has to judge those.
@@ -56,37 +62,56 @@ The README of each core has a table of its joints, which says for each whether a
 
 ### How a proof works
 
-![The RTL and the official Sail model are each compared with a one-step description. Proof 1 covers any program of any length, proof 2 covers each single step.](figures/two-proofs.svg)
+![The RTL and the official Sail model are each compared with a one-step description. Theorem 1 covers any program of any length, Theorem 2 covers each single step.](figures/two-theorems.svg)
 
-The one-step description divides a hard problem into two easier ones. Proof 1 is about the pipeline, and proof 2 is about the meaning of each instruction.
-**You do not have to trust this description.** If it said something else than Sail, proof 2 would fail, and if the RTL did something else than it says, proof 1 would fail. This holds as far as the parts of the two proofs fit together, see above.
+The one-step description divides a hard problem into two easier ones, each with a theorem of its own:
+
+- **Theorem 1, RTL vs. One-Step:** the core does the same as the one-step description, for any program of any length. It is about the pipeline.
+- **Theorem 2, One-Step vs. Sail:** the description does the same as Sail, for every single step. It is about the meaning of each instruction.
+
+The proof is the evidence that a theorem holds.
+
+**You do not have to trust this description.** If it said something else than Sail, the proof of Theorem 2 would fail, and if the RTL did something else than it says, the proof of Theorem 1 would fail. This holds as far as the parts of the proofs fit together, see above.
 
 The next figure shows the files and the tools. Large pages are source files, boxes are tools, and small pages are the files that a tool writes. File names can differ between cores.
 
 ![The source files, the tools that read them, and the files that each tool writes, down to the results PASS and CHECKED](figures/tool-flow.svg)
 
-You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. For CV32E40P and Wally `rv32e`, random programs that run on Sail's own simulator test the description and that translation.
+You do have to trust three things: `extract.py`, which cuts one part after the other out of the Sail model and replaces some pieces, such as the memory; the translation of Sail to SystemVerilog, with its repairs; and Yosys. For CV32E40P and Wally `rv32e`, random programs that run on Sail's own simulator test the description, the cuts and that translation.
 
 The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
 
-Each question is solved and then confirmed:
+Each theorem is divided into many claims. For each claim there is a question: is there a case in which it fails? Every question of both theorems is solved and then confirmed:
 
-1. *Solve.* An SMT solver such as Bitwuzla searches for a counterexample. If there is one, it shows it. If there is none, it only says so: we get no evidence from it that somebody could check.
-2. *Confirm.* So a second tool has to confirm every "there is no counterexample", in one of two ways:
-   - *With a certificate*, wherever possible. CaDiCaL solves the question again and writes each step of its reasoning down. This is the certificate, and the verified program `cake_lpr` checks it. Then neither solver has to be trusted.
-   - *With a second SMT solver* that has to give the same answer. This is for questions that CaDiCaL cannot solve in reasonable time, such as some about wide products. There is no certificate then, so one has to trust that two independent solvers do not make the same mistake. The README of each core lists these steps. The exception are four lemmas on division for Wally `rv32imc`, which rest on one solver.
+- **Solve.** An SMT solver such as Bitwuzla searches for a counterexample. If there is one, it shows it. If there is none, it only says so: we get no evidence from it that somebody could check.
+- **Confirm.** So a second tool has to confirm every "there is no counterexample", in one of two ways:
+  - *With a certificate*, wherever possible. CaDiCaL solves the question again and writes each step of its reasoning down. This is the certificate, and the verified program `cake_lpr` checks it. Then neither solver has to be trusted.
+  - *With a second SMT solver* that has to give the same answer. This is for questions that CaDiCaL cannot solve in reasonable time, such as some about wide products. There is no certificate then, so one has to trust that two independent solvers do not make the same mistake. The README of each core lists these steps. The exception are four lemmas on division for Wally `rv32imc`, which rest on one solver.
 
-The figure leaves out the separate proofs of large units, such as a multiplier or a divider.
+The figure leaves out:
+
+- the separate proofs of large units, such as a multiplier or a divider. The proof of Theorem 1 uses only the rule that they prove. Their steps are solved and confirmed in the same way
+- the covers, which show that the assumptions leave something to prove. One solver finds an example for each
+- the state after reset, which Sail's interpreter computes
 
 ### How the proof itself is tested
 
 A proof that passes could still be too weak, for example because of an assumption that is too strong. So we also run it on RTL that is known to be wrong:
 
-![The same check runs on the unchanged RTL, on RTL with a planted bug and on RTL with a past bug put back. The unchanged RTL has to pass. A bug is caught from reset, caught by the induction, or missed.](figures/testing-the-proof.svg)
+![The same check runs on the unchanged RTL, on RTL with a planted bug and on RTL with a past bug put back. If the check passes, this is right (PASS), or a bug was missed (MISSED). If it fails, there is a failing program from reset (RESET), or only a step of the proof fails (INDUCTION).](figures/testing-the-proof.svg)
 
 - **Planted bugs** are errors that we make on purpose.
 - **Past bugs** are real errors from the history of the core. We take their fix out again.
 - **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core. The test with past bugs is meant to be blind.
+
+The check has four possible results:
+
+- **PASS**: the check passes, and it should. This has to be the result for the unchanged RTL. It is also right for a planted change that makes no program go wrong, such as one that only changes the timing.
+- **RESET**: the solver shows a program that starts from reset and for which the RTL does not do what the model does. This is a reproducer. It normally shows a real error, but somebody has to read it, because a few claims also depend on the timing inside the core.
+- **INDUCTION**: a step of the proof fails, but the search from reset found no failing program. The proof starts this step from any state that its invariants allow, and the solver shows one from which it goes wrong. Nobody knows yet whether a program can reach that state. There may be a real bug that needs a longer program than the search can cover, or the change may be harmless and only break an invariant. Simulation or a closer look can decide.
+- **MISSED**: the check passes, but a program can go wrong. The proof is too weak and has to be repaired.
+
+The check itself cannot tell PASS from MISSED. So for each planted change that passes, somebody has to show why it is harmless.
 
 The README of each core sums up these tests, with the bugs that were missed.
 
@@ -95,23 +120,23 @@ The README of each core sums up these tests, with the bugs that were missed.
 **Writing it is the hard part. Checking it is not.** An AI or a person has to find the description and the invariants, by trying, reading counterexamples and trying again.
 After that a check runs unattended, and gives the same answer each time. The next section has the numbers for each core.
 
-**Proof 1 is much faster to check than proof 2.** For CV32E40P it took 11 minutes, and proof 2 took 2 hours 8 minutes. There are three reasons:
+**The proof of Theorem 1 is much faster to check than that of Theorem 2.** For CV32E40P it took 11 minutes, and that of Theorem 2 took 2 hours 8 minutes. There are three reasons:
 
-- *The two sides of proof 1 are alike.* The description is written for this proof, and the invariants tell the solver how each pipeline stage relates to it. The solver only has to check one clock cycle. The multiplier and the divider are proved on their own.
-- *The two sides of proof 2 are not.* Sail describes all of RISC-V in a general way, for example with loops over the bytes of an access. Its translation is large: the largest problem of proof 2 is a file of 71 MB, and that of proof 1 has 1.7 MB.
-- *Proof 2 has about 30 parts.* Each starts with its own translation of the Sail model, which is more than a third of the work, and most end with a certificate.
+- *The two sides of Theorem 1 are alike.* The description is written for this proof, and the invariants tell the solver how each pipeline stage relates to it. The solver only has to check one clock cycle. The multiplier and the divider are proved on their own.
+- *The two sides of Theorem 2 are not.* Sail describes all of RISC-V in a general way, for example with loops over the bytes of an access. Its translation is large: the largest problem for Theorem 2 is a file of 71 MB, and that for Theorem 1 has 1.7 MB.
+- *Theorem 2 has about 30 parts.* Each starts with its own translation of the Sail model, which is more than a third of the work, and most end with a certificate.
 
-The effort to write them was the other way round. Proof 1 needed most of the invariants and the failed attempts, because it has to explain the pipeline.
+The effort to write the proofs was the other way round. Theorem 1 needed most of the invariants and the failed attempts, because it has to explain the pipeline.
 
-**After a change of the RTL**, proof 1 always has to run again. Proof 2 never reads the RTL, so it has to run again only if the one-step description changes.
+**After a change of the RTL**, Theorem 1 always has to be proved again. The proof of Theorem 2 never reads the RTL, so it has to run again only if the one-step description changes.
 (For Wally `rv32imc` it does read the decompressor, which the description uses too, and the configuration.)
 The description says what each instruction does, and nothing about the pipeline. So it changes only if a program can see the difference, or if the core makes other bus transfers:
 
 | Change | What to do |
 |---|---|
-| Nothing that an invariant mentions, such as a cleanup or some changes of timing | run proof 1 again |
-| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then run proof 1. The description stays the same |
-| What a program can see, such as a new instruction or CSR | also change the description, and prove it against Sail again: the parts of proof 2 that it affects while working, and all of proof 2 for the final result |
+| Nothing that an invariant mentions, such as a cleanup or some changes of timing | prove Theorem 1 again |
+| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then prove Theorem 1. The description stays the same |
+| What a program can see, such as a new instruction or CSR | also change the description, and prove it against Sail again: the parts of Theorem 2 that it affects while working, and all of Theorem 2 for the final result |
 
 We have measured one case, and that change was small. Wally went from commit a203939b to 9d7f7c91: 25 lines added and 12 removed in 10 RTL files.
 A write to one half of a counter now replaces the increment, a new parameter turns off an input that stalls the core, and the time limit of WFI waits for one more condition.
@@ -121,15 +146,15 @@ Apart from the README files, 173 lines were added and 93 removed. No existing in
 
 | Added lines | Why |
 |---|---|
-| about 15 | the claims and the description follow the new rule for the counters. Without this, proof 1 cannot pass |
+| about 15 | the claims and the description follow the new rule for the counters. Without this, the proof of Theorem 1 cannot pass |
 | 3 | planted bugs whose place in the RTL has changed |
 | the rest | not needed to pass: a second, weaker proof for the core with that input turned on, and new planted bugs |
 
 These numbers leave out a later repair of the proof itself, which had nothing to do with this change of the RTL.
 This does not show what a new pipeline stage or a new instruction would cost.
 
-**In continuous integration (CI)**, proof 1 of a small core is fast enough to run on each pull request that changes the RTL. Its largest part took 4 minutes for CV32E40P on a free GitHub runner.
-Proof 2 is needed only when the description, the options of the core, Sail or a tool changes, so it can run at night or before a release.
+**In continuous integration (CI)**, the proof of Theorem 1 for a small core is fast enough to run on each pull request that changes the RTL. Its largest part took 4 minutes for CV32E40P on a free GitHub runner.
+Theorem 2 has to be proved again only when the description, the options of the core, Sail or a tool changes, so this can run at night or before a release.
 But a red result does not always mean a bug: an invariant may only be out of date. Somebody has to be able to repair the proof, or the check should give a warning and not block the change.
 
 ### Running a check of a core
@@ -188,6 +213,7 @@ Each proof names the branch, the commit and the date of both sides, and the vers
 - `SOURCE` names one side of the comparison or the proof itself, with branch, commit and date. `RUN` and `TOOL` give the date of the run, the machine and the version of each tool.
 - The last line is `ALL STEPS PASSED`, and the exit code is 0, only if every step passed. A missing tool or a step without an answer is a failure.
 - `PASS` stands before each step that passed.
+- `PASS` after a solver step means that one solver found no counterexample. It counts only once it is confirmed, by `CHECKED` or by a `PASS` of a second solver.
 - `CHECKED` means that CaDiCaL solved the step again and wrote a proof, and that `cake_lpr` accepted this proof.
 - `FAIL` names the step and its log.
 - `ASSUME` lists each assumption in the proof files with its place. Assumptions limit what is proved, so read them.
@@ -234,24 +260,47 @@ The small numbers refer to these definitions:
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
 | Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses in hardware; no FPU, no PULP extensions |
 | Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
-| Size of the proof <sup>2</sup> | 6,000 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
-| State in proof 1 <sup>3</sup> | 4,600 bits, core and description together |
+| Size of the proof <sup>2</sup> | 6,000 lines, of which the one-step description has 340 and the claims and invariants of Theorem 1 have 680 |
+| State in Theorem 1 <sup>3</sup> | 4,600 bits, core and description together |
 | Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
 | Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
-| – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
-| – proof 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
+| – Theorem 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
+| – Theorem 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
 | – tests and audits | 3 min |
-| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in proof 1 |
+| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in Theorem 1 |
 | Disk | 3.5 GB of output |
-| Steps <sup>7</sup> | 231 passed, 46 of them also with a certificate |
-| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
+| Steps <sup>7</sup> | 233 passed, 46 of them also with a certificate |
+| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the other one changes only the timing, which the proof allows, so it passes |
+| Past bugs put back into the RTL | 47, and the proof fails for all: 35 with a run that shows the error, 9 by the induction, 3 for another reason ([details](cv32e40p-v1/README.md#past-bugs)) |
 | Errors found in the RTL | none |
 
 Notable:
 
 - The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
-- The planted bug that was missed is in effect a harmless change of timing. Proof 1 passed with it without an edit.
-- The translation from Sail had errors that hid some exceptions. The first results of proof 2 were void because of that, and were run again after a repair.
+- The planted bug that was not caught is in effect a harmless change of timing. The proof of Theorem 1 passed with it without an edit.
+- The translation from Sail had errors that hid some exceptions. The first results for Theorem 2 were void because of that, and were run again after a repair.
+
+### CORE-V Wally rv64gc, interim
+
+**This is not a finished proof.** [Its page](wally-rv64gc-interim-2026-12-28/README.md) lists the known weak places first.
+
+| | |
+|---|---|
+| RTL | [openhwfoundation/cvw](https://github.com/openhwfoundation/cvw), branch `main`, commit `a203939bdd90`, 2026-12-25, configuration `config/rv64gc` |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
+| Size of the RTL <sup>1</sup> | 11,300 lines in 194 files, without the peripherals |
+| Size of the proof | 30,300 lines in `formal/rv64gc` and `formal/fp`, with comments and the lists of planted bugs |
+| Time to check <sup>5</sup> | 9 h 20 min of wall time with 4 jobs, on a busy machine on 2026-12-28. CPU time and the largest process were not measured |
+| – pipeline | 2 h 12 min, and 1 h 24 min for the conditions on programs |
+| – one-step description against Sail | 2 h 13 min |
+| – integer units and decompressor | 1 h 17 min |
+| – floating point | 48 min in ACL2, and 15 min for its connection to the pipeline |
+| – caches, TLBs, page-table walker, PMP | 35 min |
+| – comparison of the parts | 36 min |
+| Time to write <sup>4</sup> | about 69 hours by seven AI agents, up to six at a time, starting from scripts of the rv32e and rv32imc proofs; 6.0 million tokens of AI output in 5,553 calls of the model |
+| Steps <sup>7</sup> | 1,072 passed, 546 of them also with a certificate |
+| Planted bugs in the pipeline <sup>8</sup> | 88 of 90 caught with a run that shows the error or by the PMP proof; for 2 only the induction fails. These tests were separate runs |
+| Errors in this RTL that the statement leaves out | 5, with issues |
 
 ## The role of AI
 
@@ -279,7 +328,7 @@ What counts is that the solvers check the output:
 - The [proof of CHERIoT-Ibex](https://arxiv.org/abs/2502.04738) translated a Sail model to SystemVerilog, and proved the core for runs of any length with a commercial tool (2025).
   It is the closest to the proofs here. [Ibex](https://github.com/lowRISC/ibex/tree/master/dv/formal) has a similar proof.
 - [ACL2](https://www.cs.utexas.edu/~moore/acl2/) is a theorem prover, not an AI. It has long been used for floating-point hardware, where solvers alone often get stuck.
-  The [proposed proof of the Wally rv64gc core](https://github.com/openhwfoundation/cvw/pull/2260) uses it for the FPU. No proof here uses it so far.
+  The [interim result for the Wally rv64gc core](wally-rv64gc-interim-2026-12-28/README.md) uses it for the FPU. No finished proof here uses it so far.
 
 What changes is who does the slow part. The authors of the CHERIoT-Ibex proof write that their invariants "are almost entirely discovered iteratively and manually by observing counterexample traces".
 The AI does the same loop, only faster: CV32E40P took about 14 hours from the first file to the complete run that passed, with about 40 failed inductions on the way for the core alone.
@@ -289,7 +338,7 @@ This is one small core, and not a controlled comparison. Those experts also had 
 
 The files are under the Solderpad Hardware License 2.1, or at your option the Apache License 2.0 (`Apache-2.0 WITH SHL-2.1`, see [LICENSE](LICENSE)), if they do not say otherwise.
 
-- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of CORE-V Wally, which are in [wally](wally/README.md). The files say so. The proof of CV32E40P does not rest on the proofs of Wally.
+- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of CORE-V Wally, which are in [wally](wally/README.md). The files say so. The proof of CV32E40P does not rest on the proofs of Wally. `wally-rv64gc-interim-2026-12-28` has an interim version of the proof for rv64gc.
 - The files in `wally` belong to the [CORE-V Wally](https://github.com/openhwfoundation/cvw) project and keep its notices. The RTL itself is not in this repository.
 - `cv32e40p-v1/proof/sail/sail.json` is the Sail configuration for this core from the [RISC-V Architectural Certification Tests](https://github.com/riscv/riscv-arch-test), Copyright (c) 2026 Eclipse Foundation, under Apache-2.0.
 - Some scripts hold short pieces of the text of [sail-riscv](https://github.com/riscv/sail-riscv), which is under a BSD two-clause licence. Its notice is in [LICENSES/sail-riscv.txt](LICENSES/sail-riscv.txt).

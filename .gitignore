@@ -11,3 +11,6 @@ __pycache__/
 # written by the run.sh of each reproducer
 /*/bugs/*/out/
 sail_smt_cache
+__pycache__/
+/wally-rv64gc-interim-2026-12-28/src/
+/wally-rv64gc-interim-2026-12-28/config/

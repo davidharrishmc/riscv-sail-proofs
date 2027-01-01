@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_cs_registers.sv
++++ b/rtl/cv32e40p_cs_registers.sv
+@@ -954,7 +954,7 @@
+     hwlp_regid_o             = '0;
+     exception_pc             = pc_id_i;
+     priv_lvl_n               = priv_lvl_q;
+-    mtvec_n                  = csr_mtvec_init_i ? mtvec_addr_i[31:8] : mtvec_q;
++    mtvec_n      = mtvec_q;
+     utvec_n                  = '0;              // Not used if PULP_SECURE == 0
+     pmp_reg_n.pmpaddr        = '0;              // Not used if PULP_SECURE == 0
+     pmp_reg_n.pmpcfg_packed  = '0;              // Not used if PULP_SECURE == 0

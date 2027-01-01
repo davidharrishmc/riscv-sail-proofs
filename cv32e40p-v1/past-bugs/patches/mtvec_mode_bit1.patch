@@ -1,0 +1,11 @@
+--- a/rtl/cv32e40p_cs_registers.sv
++++ b/rtl/cv32e40p_cs_registers.sv
+@@ -995,7 +995,7 @@
+       // mtvec: machine trap-handler base address
+       CSR_MTVEC: if (csr_we_int) begin
+         mtvec_n      = csr_wdata_int[31:8];
+-        mtvec_mode_n = {1'b0, csr_wdata_int[0]}; // Only direct and vectored mode are supported
++        mtvec_mode_n = csr_wdata_int[1:0];
+       end
+       // mscratch: machine scratch
+       CSR_MSCRATCH: if (csr_we_int) begin

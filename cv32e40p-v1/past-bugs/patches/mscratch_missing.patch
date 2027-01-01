@@ -1,0 +1,21 @@
+--- a/rtl/cv32e40p_cs_registers.sv
++++ b/rtl/cv32e40p_cs_registers.sv
+@@ -538,7 +538,6 @@
+       // mtvec: machine trap-handler base address
+       CSR_MTVEC: csr_rdata_int = {mtvec_q, 6'h0, mtvec_mode_q};
+       // mscratch: machine scratch
+-      CSR_MSCRATCH: csr_rdata_int = mscratch_q;
+       // mepc: exception program counter
+       CSR_MEPC: csr_rdata_int = mepc_q;
+       // mcause: exception cause
+@@ -997,10 +996,6 @@
+         mtvec_n      = csr_wdata_int[31:8];
+         mtvec_mode_n = {1'b0, csr_wdata_int[0]}; // Only direct and vectored mode are supported
+       end
+-      // mscratch: machine scratch
+-      CSR_MSCRATCH: if (csr_we_int) begin
+-        mscratch_n = csr_wdata_int;
+-      end
+       // mepc: exception program counter
+       CSR_MEPC: if (csr_we_int) begin
+         mepc_n = csr_wdata_int & ~32'b1; // force 16-bit alignment

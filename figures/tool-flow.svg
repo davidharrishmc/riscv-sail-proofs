@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1065" width="1160" height="1065" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1600" width="1160" height="1600" role="img" aria-labelledby="t d">
 <!-- Copyright (C) 2026 David_Harris@hmc.edu -->
 <!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
 <title id="t">The files and the tools</title>
-<desc id="d">Source files, the tools that read them, and the files that each tool writes, from the RTL and the Sail model to the results PASS and CHECKED. Every question is checked twice.</desc>
+<desc id="d">Source files, the tools that read them, and the files that each tool writes, from the RTL and the Sail model to the results PASS and CHECKED. Every claim of both theorems is solved, and then confirmed by a certificate or by a second solver.</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 .b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
@@ -11,15 +11,21 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 .l{fill:none;stroke:#444;stroke-width:1.4}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#444"/></marker></defs>
-<rect width="1160" height="1065" rx="8" fill="#fff"/>
+<rect width="1160" height="1600" rx="8" fill="#fff"/>
 <g><path class="p" d="M768 22H922L938 38V110H768Z"/><path class="p" d="M764 26H918L934 42V114H764Z"/><path class="p" d="M760 30H914L930 46V118H760Z"/><path class="f" d="M914 30V46H930Z"/><text x="845" y="62" class="b" text-anchor="middle">Official RISC-V model</text><text x="845" y="83" class="m" text-anchor="middle">*.sail</text><text x="845" y="104" class="s" text-anchor="middle">Sail</text></g>
 <g><path class="p" d="M970 30H1114L1130 46V118H970Z"/><path class="f" d="M1114 30V46H1130Z"/><text x="1050" y="62" class="b" text-anchor="middle">Options of the core</text><text x="1050" y="83" class="m" text-anchor="middle">sail.json</text><text x="1050" y="104" class="s" text-anchor="middle">JSON</text></g>
+<path class="l" d="M845 118V158" marker-end="url(#a)"/>
+<path class="l" d="M1000 118C1000 142 935 138 922 158" marker-end="url(#a)"/>
+<rect class="t" x="740" y="160" width="210" height="54" rx="4"/><text x="845" y="183" class="m" text-anchor="middle" style="font-size:15px">extract.py</text><text x="845" y="202" class="s" text-anchor="middle">cuts out one part of the ISA</text>
+<path class="l" d="M845 214V229" marker-end="url(#a)"/>
+<path class="p" d="M832 230H849L858 239V264H832Z"/><path class="f" d="M849 230V239H858Z"/><text x="867" y="245" class="m">*.sail</text><text x="867" y="262" class="s">Sail, for that part</text>
+<path class="l" d="M845 264V284" marker-end="url(#a)"/>
+<path class="l" d="M1060 118V284" marker-end="url(#a)"/>
+<g transform="translate(0 126)">
 <g><path class="p" d="M25 30H234L250 46V118H25Z"/><path class="f" d="M234 30V46H250Z"/><text x="137" y="62" class="b" text-anchor="middle">Source in another HDL</text><text x="137" y="83" class="m" text-anchor="middle">*.scala, *.vhd, *.bsv</text><text x="137" y="104" class="s" text-anchor="middle">Chisel, VHDL, Bluespec</text></g>
 <rect class="t" x="25" y="160" width="225" height="54" rx="4"/><text x="137" y="183" class="b" text-anchor="middle">firtool, GHDL or bsc</text><text x="137" y="202" class="s" text-anchor="middle">translates the source to Verilog</text>
 <path class="l" stroke-dasharray="5 4" d="M137 118V158" marker-end="url(#a)"/>
 <path class="l" stroke-dasharray="5 4" d="M107 214V280" marker-end="url(#a)"/>
-<path class="l" d="M845 118C845 140 900 140 910 158" marker-end="url(#a)"/>
-<path class="l" d="M1050 118C1050 140 990 140 980 158" marker-end="url(#a)"/>
 <rect class="t" x="795" y="160" width="300" height="54" rx="4"/><text x="945" y="183" class="b" text-anchor="middle">Sail</text><text x="945" y="202" class="s" text-anchor="middle">translates the model to SystemVerilog</text>
 <path class="l" d="M945 214V229" marker-end="url(#a)"/>
 <path class="p" d="M932 230H949L958 239V264H932Z"/><path class="f" d="M949 230V239H958Z"/><text x="967" y="245" class="m">*.sv</text><text x="967" y="262" class="s">SystemVerilog</text>
@@ -29,38 +35,42 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="p" d="M932 358H949L958 367V392H932Z"/><path class="f" d="M949 358V367H958Z"/><text x="967" y="373" class="m">spec.sv</text><text x="967" y="390" class="s">SystemVerilog</text>
 <path class="l" d="M945 392C945 425 880 425 870 448" marker-end="url(#a)"/>
 <g><path class="p" d="M33 282H182L198 298V370H33Z"/><path class="p" d="M29 286H178L194 302V374H29Z"/><path class="p" d="M25 290H174L190 306V378H25Z"/><path class="f" d="M174 290V306H190Z"/><text x="107.5" y="322" class="b" text-anchor="middle">RTL of the core</text><text x="107.5" y="343" class="m" text-anchor="middle">*.v, *.sv</text><text x="107.5" y="364" class="s" text-anchor="middle">(System)Verilog</text></g>
-<g><path class="p" d="M218 282H367L383 298V370H218Z"/><path class="p" d="M214 286H363L379 302V374H214Z"/><path class="p" d="M210 290H359L375 306V378H210Z"/><path class="f" d="M359 290V306H375Z"/><text x="292.5" y="322" class="b" text-anchor="middle">Claims of proof 1</text><text x="292.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="292.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
+<g><path class="p" d="M218 282H367L383 298V370H218Z"/><path class="p" d="M214 286H363L379 302V374H214Z"/><path class="p" d="M210 290H359L375 306V378H210Z"/><path class="f" d="M359 290V306H375Z"/><text x="292.5" y="322" class="b" text-anchor="middle">Claims, Theorem 1</text><text x="292.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="292.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
 <g><path class="p" d="M403 282H557L573 298V370H403Z"/><path class="p" d="M399 286H553L569 302V374H399Z"/><path class="p" d="M395 290H549L565 306V378H395Z"/><path class="f" d="M549 290V306H565Z"/><text x="480" y="322" class="b" text-anchor="middle">One-step description</text><text x="480" y="343" class="m" text-anchor="middle">*.sv</text><text x="480" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
-<g><path class="p" d="M593 282H742L758 298V370H593Z"/><path class="p" d="M589 286H738L754 302V374H589Z"/><path class="p" d="M585 290H734L750 306V378H585Z"/><path class="f" d="M734 290V306H750Z"/><text x="667.5" y="322" class="b" text-anchor="middle">Claims of proof 2</text><text x="667.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="667.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
+<g><path class="p" d="M593 282H742L758 298V370H593Z"/><path class="p" d="M589 286H738L754 302V374H589Z"/><path class="p" d="M585 290H734L750 306V378H585Z"/><path class="f" d="M734 290V306H750Z"/><text x="667.5" y="322" class="b" text-anchor="middle">Claims, Theorem 2</text><text x="667.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="667.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
 <path class="l" d="M107 378C107 425 190 420 205 448" marker-end="url(#a)"/>
 <path class="l" d="M292 378V448" marker-end="url(#a)"/>
 <path class="l" d="M450 378C450 425 385 420 372 448" marker-end="url(#a)"/>
 <path class="l" d="M510 378C510 425 640 420 655 448" marker-end="url(#a)"/>
 <path class="l" d="M667 378C667 415 735 420 745 448" marker-end="url(#a)"/>
-<rect class="t" x="130" y="450" width="320" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">Proof 1: over time</text>
-<rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">Proof 2: one step, for each part of the ISA</text>
-<path class="l" d="M248 504V551" marker-end="url(#a)"/>
-<path class="l" d="M730 504V508Q730 516 722 516H273Q265 516 265 524V551" marker-end="url(#a)"/>
-<path class="l" d="M340 504V520Q340 528 348 528H778Q786 528 786 536V551" marker-end="url(#a)"/>
-<path class="l" d="M803 504V552" marker-end="url(#a)"/>
-<path class="p" d="M243 552H260L269 561V586H243Z"/><path class="f" d="M260 552V561H269Z"/><text x="278" y="567" class="m">refine.il, design.il</text><text x="278" y="584" class="s">RTLIL</text>
-<path class="p" d="M781 552H798L807 561V586H781Z"/><path class="f" d="M798 552V561H807Z"/><text x="816" y="567" class="m">refine.smt2, design.smt2</text><text x="816" y="584" class="s">SMT-LIB</text>
-<rect x="40" y="612" width="440" height="440" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-<rect x="500" y="612" width="300" height="226" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-<rect x="820" y="612" width="325" height="226" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-<text x="272" y="634" class="b">2. Confirm: certificate</text>
-<text x="546" y="634" class="b">1. Solve</text>
-<text x="866" y="634" class="b">2. Or confirm: second solver</text>
-<path class="l" d="M256 586V648" marker-end="url(#a)"/>
-<path class="l" d="M788 586V590Q788 598 780 598H538Q530 598 530 606V648" marker-end="url(#a)"/>
-<path class="l" stroke-dasharray="5 4" d="M800 586V590Q800 598 808 598H842Q850 598 850 606V648" marker-end="url(#a)"/>
-<rect class="t" x="515" y="650" width="270" height="54" rx="4"/><text x="650" y="673" class="b" text-anchor="middle">yosys-smtbmc, SMT solver</text><text x="650" y="692" class="s" text-anchor="middle">for example Bitwuzla</text>
-<rect class="t" x="835" y="650" width="295" height="54" rx="4"/><text x="982.5" y="673" class="b" text-anchor="middle">yosys-smtbmc, another SMT solver</text><text x="982.5" y="692" class="s" text-anchor="middle">for example Yices, z3 or cvc5</text>
-<path class="l" d="M650 704V766" marker-end="url(#a)"/>
-<path class="l" stroke-dasharray="5 4" d="M982 704V766" marker-end="url(#a)"/>
-<rect class="o" x="535" y="768" width="230" height="54" rx="27"/><text x="650" y="791" class="b" text-anchor="middle">PASS</text><text x="650" y="810" class="s" text-anchor="middle">an answer only, no certificate</text>
-<rect class="o" x="867" y="768" width="230" height="54" rx="27"/><text x="982" y="791" class="b" text-anchor="middle">PASS</text><text x="982" y="810" class="s" text-anchor="middle">same answer, no certificate</text>
-<g transform="translate(0 40)">
+<rect class="t" x="115" y="450" width="350" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">writes the questions of Theorem 1: RTL vs. One-Step</text>
+<rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">writes the questions of Theorem 2: One-Step vs. Sail</text>
+<path class="l" d="M290 504V542" marker-end="url(#a)"/>
+<path class="l" d="M780 504V542" marker-end="url(#a)"/>
+<rect x="40" y="544" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="567" class="b" text-anchor="middle">The questions of both theorems: is there a case in which this claim fails?</text><text x="592.5" y="586" class="s" text-anchor="middle">Each claim goes through everything below. A theorem is proved when all its claims are confirmed.</text>
+<path class="l" d="M592 598V616" marker-end="url(#a)"/>
+<rect x="130" y="618" width="925" height="246" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="592.5" y="642" class="b" text-anchor="middle">Solve</text>
+<path class="p" d="M579 656H596L605 665V690H579Z"/><path class="f" d="M596 656V665H605Z"/><text x="614" y="671" class="m">*.smt2</text><text x="614" y="688" class="s">SMT-LIB</text>
+<path class="l" d="M592 690V712" marker-end="url(#a)"/>
+<rect class="t" x="457" y="714" width="270" height="54" rx="4"/><text x="592" y="737" class="b" text-anchor="middle">yosys-smtbmc, SMT solver</text><text x="592" y="756" class="s" text-anchor="middle">for example Bitwuzla</text>
+<path class="l" d="M727 741H768" marker-end="url(#a)"/>
+<rect fill="#fee2e2" stroke="#dc2626" stroke-width="1.2" x="770" y="714" width="270" height="54" rx="27"/><text x="905" y="737" class="b" text-anchor="middle">Counterexample</text><text x="905" y="756" class="s" text-anchor="middle">FAIL: the RTL or the proof is wrong</text>
+<path class="l" d="M592 768V790" marker-end="url(#a)"/>
+<rect fill="#fff" stroke="#57606a" stroke-width="1.2" x="442" y="792" width="300" height="54" rx="27"/><text x="592" y="815" class="b" text-anchor="middle">No counterexample</text><text x="592" y="834" class="s" text-anchor="middle">printed as PASS, but not confirmed yet</text>
+<path class="l" d="M592 846V884" marker-end="url(#a)"/>
+<rect x="40" y="886" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="909" class="b" text-anchor="middle">Confirm every “no counterexample”: another solver answers the same question, in one of two ways</text><text x="592.5" y="928" class="s" text-anchor="middle">because an SMT solver gives no evidence that somebody could check</text>
+<path class="l" d="M410 940V958" marker-end="url(#a)"/>
+<path class="l" d="M832 940V958" marker-end="url(#a)"/>
+<rect x="190" y="960" width="440" height="500" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="410" y="984" class="b" text-anchor="middle">With a certificate</text>
+<rect x="670" y="960" width="325" height="284" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="832.5" y="984" class="b" text-anchor="middle">Or with a second SMT solver</text>
+<path class="p" d="M397 998H414L423 1007V1032H397Z"/><path class="f" d="M414 998V1007H423Z"/><text x="432" y="1013" class="m">*.il</text><text x="432" y="1030" class="s">RTLIL</text>
+<path class="l" d="M410 1032V1054" marker-end="url(#a)"/>
+<path class="p" d="M819 998H836L845 1007V1032H819Z"/><path class="f" d="M836 998V1007H845Z"/><text x="854" y="1013" class="m">*.smt2</text><text x="854" y="1030" class="s">SMT-LIB</text>
+<path class="l" d="M832 1032V1054" marker-end="url(#a)"/>
+<rect class="t" x="684.5" y="1056" width="295" height="54" rx="4"/><text x="832" y="1079" class="b" text-anchor="middle">yosys-smtbmc, another SMT solver</text><text x="832" y="1098" class="s" text-anchor="middle">for example Yices, z3 or cvc5</text>
+<path class="l" d="M832 1110V1172" marker-end="url(#a)"/>
+<rect class="o" x="697" y="1174" width="270" height="54" rx="27"/><text x="832" y="1197" class="b" text-anchor="middle">Confirmed: second PASS</text><text x="832" y="1216" class="s" text-anchor="middle">same answer, but no certificate</text>
+<g transform="translate(154 446)">
 <path class="l" d="M256 794V811" marker-end="url(#a)"/>
 <rect class="t" x="91" y="610" width="330" height="54" rx="4"/><text x="256" y="633" class="b" text-anchor="middle">Yosys and <tspan font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">induct.py</tspan></text><text x="256" y="652" class="s" text-anchor="middle">write the same question as a SAT problem</text>
 <path class="l" d="M256 664V681" marker-end="url(#a)"/>
@@ -72,6 +82,7 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="l" d="M243 699H60V897H89" marker-end="url(#a)"/>
 <rect class="t" x="91" y="870" width="330" height="54" rx="4"/><text x="256" y="893" class="b" text-anchor="middle">cake_lpr</text><text x="256" y="912" class="s" text-anchor="middle">verified checker of the certificate</text>
 <path class="l" d="M256 924V946" marker-end="url(#a)"/>
-<rect class="o" x="131" y="948" width="250" height="54" rx="27"/><text x="256" y="971" class="b" text-anchor="middle">CHECKED</text><text x="256" y="990" class="s" text-anchor="middle">the solver need not be trusted</text>
+<rect class="o" x="131" y="948" width="250" height="54" rx="27"/><text x="256" y="971" class="b" text-anchor="middle">Confirmed: CHECKED</text><text x="256" y="990" class="s" text-anchor="middle">the solver need not be trusted</text>
+</g>
 </g>
 </svg>

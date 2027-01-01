@@ -16,7 +16,7 @@ for tool in yosys yosys-smtbmc bitwuzla yices-smt2 z3 cvc5 sail cadical cake_lpr
 done
 sail=$(realpath "$1") out=$(realpath -m "$2") jobs=${3:-2}
 mkdir -p "$out"
-rm -rf "$out"/{core,units,gate,unit-mutants,rule-mutants,unit-sail,samples,sail}    # so that no step can use an old result
+rm -rf "$out"/{core,units,joint,gate,unit-mutants,rule-mutants,unit-sail,samples,sail}    # so that no step can use an old result
 unset ONLY REUSE EXPORT CLASSES DEFS DEFINES BUILD_ONLY PART TREE SOLVER                           # settings that would leave something out or use something again
 export LIMIT=${LIMIT:-40000} CERTIFY=${CERTIFY:-1} MUTANTS=${MUTANTS:-0} PYTHONDONTWRITEBYTECODE=1
 failed=0
@@ -34,6 +34,7 @@ inputs() {
 before=$(inputs)
 part core "$here/proof/core/check.sh" "$out/core"
 part units "$here/proof/units/check.sh" "$out/units"
+part joint "$here/proof/units/joint.sh" "$out/core" "$out/units" "$out/joint"
 part gate "$here/proof/units/gate.sh" "$out/gate"
 [ "$MUTANTS" != 1 ] || part unit-mutants "$here/proof/units/mutants.sh" "$out/unit-mutants" "$jobs"
 [ "$MUTANTS" != 1 ] || part rule-mutants "$here/proof/units/rule_mutants.sh" "$out/rule-mutants" "$jobs"
