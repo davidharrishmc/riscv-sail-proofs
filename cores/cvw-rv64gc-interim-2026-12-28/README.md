@@ -101,7 +101,7 @@ The proof leaves these out. Conditions 1, 2 and 5 above avoid them. No fix was m
 | During `ExternalStall`, a store that crosses a cache line and traps can overwrite another line | [cvw 2235](https://github.com/openhwfoundation/cvw/issues/2235), item 1 | [pull request 2251](https://github.com/openhwfoundation/cvw/pull/2251) (Hold off exceptions during ExternalStall), on top of 2214 |
 | During `ExternalStall`, a page fault of a load or store can be lost, and its walk repeats | [cvw 2254](https://github.com/openhwfoundation/cvw/issues/2254) | [pull request 2251](https://github.com/openhwfoundation/cvw/pull/2251) too |
 | After SINVAL.VMA with an ASID, a fetch can go on during its own page-table walk | [cvw 2253](https://github.com/openhwfoundation/cvw/issues/2253) | [pull request 2255](https://github.com/openhwfoundation/cvw/pull/2255) (Flush the fetches behind sinval.vma) |
-| A TLB entry of one paging mode can translate another address in another mode | [cvw 2231](https://github.com/openhwfoundation/cvw/issues/2231) | no pull request yet; the issue has a patch |
+| A TLB entry of one paging mode can translate another address in another mode | [cvw 2231](https://github.com/openhwfoundation/cvw/issues/2231) | [pull request 2273](https://github.com/openhwfoundation/cvw/pull/2273) (Compare the whole VPN in the TLB in every satp mode) |
 
 ## What the run does show
 
