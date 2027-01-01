@@ -1,11 +1,11 @@
-# The fused multiply-add of CVFPU gives the IEEE 754 result
+# Add, multiply and fused multiply-add of CVFPU give the IEEE 754 results
 
 **Result.** Proved for all operands and all five rounding modes, in half, single and double precision. No error was found in the RTL. All 16 planted bugs were caught.
 
 - **RTL.** `fpnew_fma` of [CVFPU](https://github.com/openhwgroup/cvfpu) (also called FPnew), unchanged, with its own multiplier.
 - **Configuration.** `NumPipeRegs = 0`, `FpFormat` = half, single and double.
 - **Other operations.** Compare, minimum, maximum, sign injection and classify have [a proof of their own](acl2/README.md).
-- **Limits.** Only the four fused operations, in the unit alone and without pipeline registers. "What is not covered" has the list.
+- **Limits.** Only the operations of `fpnew_fma`, in the unit alone and without pipeline registers. "What is not covered" has the list.
 - **Author.** An AI (Claude) wrote this proof under the direction of a human. No outside expert has reviewed it yet.
 
 ## What was compared
@@ -36,13 +36,26 @@ The tools, from the log of the run:
 
 ## The statement
 
-For all 64-bit values `A`, `B`, `C`, each of the formats half, single and double, each rounding mode RNE, RTZ, RDN, RUP and RMM, and each of `fmadd`, `fmsub`, `fnmsub` and `fnmadd`:
+For all 64-bit values `A`, `B`, `C`, each of the formats half, single and double, each rounding mode RNE, RTZ, RDN, RUP and RMM, and each of these operations:
 
-> `result_o` and `status_o` of `fpnew_fma` are the result and the five flags that `rv-fma` in `../acl2/rvfp.lisp` defines, which is the exact ±A×B±C, rounded once.
+> `result_o` and `status_o` of `fpnew_fma` are the result and the five flags that `../acl2/rvfp.lisp` defines, which is the exact value, rounded once.
+
+| Instruction | `op_i` | Value | Definition |
+|---|---|---|---|
+| `fmadd`, `fmsub`, `fnmsub`, `fnmadd` | `FMADD` or `FNMSUB` | ±A×B±C | `rv-fma` |
+| `fadd`, `fsub` | `ADD` | B±C. CVFPU adds its operands 1 and 2, and A can be anything | `rv-add` |
+| `fmul` | `MUL` | A×B, and C can be anything | `rv-mul` |
 
 - `is_boxed_i` says for each operand whether its upper bits are all ones. An operand that is not boxed counts as the canonical NaN, as RISC-V asks for.
-- The operations are given as `FMADD` or `FNMSUB` in `op_i`, with `op_mod_i` to negate the addend.
+- `op_mod_i` negates the addend. It is 0 for `MUL`, for which CVFPU does not define it.
 - Underflow is detected after rounding. NaN results are the canonical NaN. Infinity times zero raises the invalid flag also if the addend is a quiet NaN.
+
+### Add and multiply
+
+CVFPU calculates B±C as 1×B±C, and A×B as A×B−0, or A×B+0 if the mode rounds down. So there is no second proof for them, but two small additions to the first one:
+
+1. `cvfpu_top.sv` gives the specification the constant 1 or 0 in place of the operand that is not used. The step `q_op` proves that the RTL then works on the same operands.
+2. `../acl2/addmul.lisp` proves that `rv-add` and `rv-mul` are `rv-fma` with these constants, with the right sign of a zero result and the right flags. `add-link-d`, `mul-link-d` and those of the other formats put the two together.
 
 ## Assumptions
 
@@ -51,7 +64,7 @@ There is one: `top_mode`, that the rounding mode is one of the five. The others 
 
 ## What is not covered
 
-- `ADD`, `SUB` and `MUL`, which use the same unit with other operands.
+- `ADDS`, another operation code of CVFPU, which the unit treats like `ADD`.
 - The pipeline registers (`NumPipeRegs` above 0), the handshake, `flush_i`, tags, and `fpnew_top` with its arbitration. A core that contains CVFPU usually has pipeline registers.
 - `fpnew_fma_multi`, which is another module, and vectors.
 - The other operations: conversions, division, square root. Those of `fpnew_noncomp` are in [acl2/README.md](acl2/README.md).
