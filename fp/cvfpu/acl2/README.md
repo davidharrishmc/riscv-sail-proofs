@@ -45,7 +45,7 @@ cd fp
 ./fetch-rtl.sh cvfpu
 acl2/install.sh ~/riscv-sail-tools 4                                      # once, if the link to IEEE 754 was not checked before
 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-try 4        # 4 min
-BUGS=1 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-out 4 # with the planted bugs: 29 min, 48 min of CPU time, largest process 3.4 GB
+BUGS=1 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-out 4 # with the planted bugs: 28 min, 47 min of CPU time, largest process 3.4 GB
 ```
 
 ## Planted bugs
@@ -57,4 +57,6 @@ The control is a copy without a change, which passes the same way.
 **All 17 were caught.** One of them, `only_double`, is an error in double precision alone: the theorems for half and single precision pass with it, and one for double fails.
 No past bug of CVFPU was tried.
 
-What you have to trust is in [fp/README.md](../../README.md#what-you-have-to-trust). For this proof it is less: the rules in `rvfp.lisp`, ACL2 with its reader of SystemVerilog, and the trust tags of its books.
+What you have to trust is in [fp/README.md](../../README.md#what-you-have-to-trust). For this proof it is less: the rules in `rvfp.lisp`, ACL2 with its reader of SystemVerilog, the trust tags of its books, `noncomp_top.sv`, and `check-fpu.py`, which empties a region of `fpnew_pkg.sv` that is not for synthesis.
+
+Another AI agent, which had not seen the work on this proof, reviewed it on 2027-01-01 and found nothing wrong in it.

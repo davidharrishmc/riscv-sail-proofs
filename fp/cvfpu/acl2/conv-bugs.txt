@@ -19,3 +19,4 @@ to_int_nan	cvfpu/src/fpnew_cast_multi.sv	if (input_sign_q && !info_q.is_nan)	if 
 box_nan	cvfpu/src/fpnew_classifier.sv	is_nan        = !is_boxed || (	is_nan        = (
 to_int_neg	cvfpu/src/fpnew_cast_multi.sv	(input_sign_q & op_mod_q2 & ~rounded_int_res_zero)	(input_sign_q & op_mod_q2)
 to_int_extend	cvfpu/src/fpnew_cast_multi.sv	'{default: special_res[INT_WIDTH-1]}	'{default: 1'b0}
+extension_bit	cvfpu/src/fpnew_cast_multi.sv	extension_bit = dst_is_int_q ? int_result[WIDTH-1] : 1'b1;	extension_bit = 1'b1;

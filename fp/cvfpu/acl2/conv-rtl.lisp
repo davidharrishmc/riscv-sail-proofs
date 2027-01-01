@@ -13,8 +13,9 @@
 (local (include-book "centaur/vl/loader/top" :dir :system))
 (local (include-book "oslib/ls" :dir :system))
 
-; ACL2 reads the unmodified source.  A module that it cannot translate stops the book.
-(defconsts (*conv* state)
+; ACL2 reads the source; check-fpu.py has emptied the regions that are marked as not for synthesis.  A module that it cannot translate stops the book.
+; *conv* has half, single and double precision, and *conv-sd* only single and double.
+(defconsts (*conv* *conv-sd* state)
   (b* (((mv load state)
         (vl::vl-load (vl::make-vl-loadconfig
           :start-files '("cvfpu/src/fpnew_pkg.sv" "common_cells/src/cf_math_pkg.sv" "common_cells/src/lzc.sv" "cvfpu/src/fpnew_classifier.sv"
@@ -23,5 +24,9 @@
        ((mv err design ?good bad)
         (vl::vl-design->sv-design "conv_top" (vl::vl-loadresult->design load) (vl::make-vl-simpconfig)))
        (- (and err (raise "~@0" err)))
+       (- (and (vl::vl-design->mods bad) (raise "not translated: ~x0" (vl::vl-modulelist->names (vl::vl-design->mods bad)))))
+       ((mv err design-sd ?good bad)
+        (vl::vl-design->sv-design "conv_top_sd" (vl::vl-loadresult->design load) (vl::make-vl-simpconfig)))
+       (- (and err (raise "~@0" err)))
        (- (and (vl::vl-design->mods bad) (raise "not translated: ~x0" (vl::vl-modulelist->names (vl::vl-design->mods bad))))))
-    (mv design state)))
+    (mv design design-sd state)))
