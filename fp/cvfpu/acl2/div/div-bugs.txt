@@ -2,7 +2,7 @@
 rounds_single	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_ctrl.v	(ex1_single) ? 5'b00110 :	(ex1_single) ? 5'b00101 :
 rounds_double	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_ctrl.v	(ex1_double) ? 5'b01101 :	(ex1_double) ? 5'b01100 :
 digit_9	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_with_sqrt.v	part_rem[11:0] < digit_bound_9[11:0]	part_rem[11:0] < digit_bound_8[11:0]
-last_negative	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_with_sqrt.v	assign vdiv_qt_rt[QT_WIDTH-1:0] = srt_remainder[REM_WIDTH-1] 	assign vdiv_qt_rt[QT_WIDTH-1:0] = 1'b0 
+last_negative	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_round.v	assign frac_rtz_sub_1 = ex3_qt_zero && vfdsu_ex3_rem_sign;	assign frac_rtz_sub_1 = 1'b0;
 sign	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	ex1_op0_sign ^ ex1_op1_sign	ex1_op0_sign | ex1_op1_sign
 half_subnormal	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	assign ex1_half_expnt1_zero        = ~|ex1_oper1[14:10];	assign ex1_half_expnt1_zero        = ~|ex1_oper1[14:11];
 signaling	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	assign ex1_div_nv  = ex1_op0_snan || 	assign ex1_div_nv  = 
@@ -13,4 +13,4 @@ single_exact	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_r
 half_exact	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_round.v	~|total_qt_rt_58[45:42]	~|total_qt_rt_58[44:42]
 half_largest	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_pack.v	{48'hffffffffffff,vfdsu_ex4_result_sign,5'h1e,{10{1'b1}}}	{48'hffffffffffff,vfdsu_ex4_result_sign,5'h1f,{10{1'b1}}}
 single_infinity	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_pack.v	{32'hffffffff,vfdsu_ex4_result_sign,8'hff,23'b0}	{32'h0,vfdsu_ex4_result_sign,8'hff,23'b0}
-box_top	div_top.sv	&b[63:32], &a[63:32]	&b[63:32], &a[62:32]
+box_top	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	assign ex1_oper0_high_all1         = ex1_single ? &ex1_oper0[63:32]	assign ex1_oper0_high_all1         = ex1_single ? &ex1_oper0[62:32]

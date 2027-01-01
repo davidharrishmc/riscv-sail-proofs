@@ -19,13 +19,13 @@ HERE = Path(__file__).resolve().parent
 COMMIT = "bc6f4f49e81a0711214a8d91f0d06e0e084d2204"
 SHARED = ["rvfp", "iround-base", "iround", "order", "sat"]  # the books of this directory that the books of an FPU use
 MORE = {"conv": ["isum", "arith", "karith"]}  # and more of them for some books
-AFTER = {"conv": ["conv-more"]}  # books with more theorems, which the planted bugs do not need
+AFTER = {"conv": ["conv-more"], "div": ["div-example"]}  # more books, which the planted bugs do not need
 # A long proof has many books: those about numbers only, and those over the RTL, which every planted bug needs again.  The last one has the theorems.
 NUMBERS = {"div": ["rvdiv", "r16", "table16", "digit16", "quot16"]}
 STEPS = {
     "div": [
         *("div-rtl", "div-run", "round-rtl", "run-base", "rounds-base", "rounds-a", "rounds-b", "start", "special", "expo"),
-        *("post-base", "post-h", "post-s", "post-d-a", "post-d-b", "join16", "finish16", "close16", "chain", "div-example", "div"),
+        *("post-base", "post-h", "post-s", "post-d-a", "post-d-b", "join16", "finish16", "close16", "chain", "div"),
     ],
 }
 MORE["div"] = MORE["conv"]
@@ -201,6 +201,8 @@ def main():
         print(f"NOTE {path}: {count} region between translate_off and translate_on, which is not for synthesis, is left out", flush=True)
     text = "".join(p.read_text() for p in work.glob("*.lisp"))
     say(not re.search(r"skip-proofs|defaxiom|set-ld-skip-proofsp|:lrat-check nil", text), "no book skips a proof or assumes something")
+    own = "".join(p.read_text() for p in work.glob("*.lisp") if p.name != "sat.lisp")
+    say(not re.search(r"defttag|defattach|progn!", own), "no book but sat.lisp, which connects the SAT solver, changes what ACL2 trusts")
     after = AFTER.get(book, [])
     certify(acl2, work, jobs, out / "cert.log", book, *after)
     for name in [*SHARED, *own_books(book)]:

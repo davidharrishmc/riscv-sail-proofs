@@ -1,5 +1,5 @@
 // div_top.sv: the unmodified divider and square root unit of CVFPU (THMULTI, from the C910) on 64-bit registers, for half, single and double
-// The boxing of the operands is what fpnew_top does; the unit extends its result itself.
+// is_boxed_i is driven as in fpnew_top, but the unit does not read it: it looks at the upper bits of the operands itself.
 // Copyright (C) 2026 David_Harris@hmc.edu
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 module div_top (
