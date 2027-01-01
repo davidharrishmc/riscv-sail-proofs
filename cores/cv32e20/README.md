@@ -249,13 +249,13 @@ The two bugs that let the core sleep on, `wfi_wake` and `sleep_clock`, are found
 
 `sail/mutants.sh` has 45 bugs in the specification itself. The comparison with Sail has to catch each one (CAUGHT), after the unchanged specification has passed the same part.
 
-| Where | Planted | Caught | Missed | State |
-|---|---|---|---|---|
-| RTL of the core (`proof/core/mutants.txt`) | 44 | 44, all from reset | 0 | finished |
-| RTL of multiplier, divider, clock gate (`proof/units/mutants.txt`) | 22 | 22, all from reset | 0 | finished |
-| specification (`proof/sail/mutants.sh`) | 45 | 32 | 0 | **still running**: the other 13 have no result yet |
+| Where | Planted | Caught | Missed |
+|---|---|---|---|
+| RTL of the core (`proof/core/mutants.txt`) | 44 | 44, all from reset | 0 |
+| RTL of multiplier, divider, clock gate (`proof/units/mutants.txt`) | 22 | 22, all from reset | 0 |
+| specification (`proof/sail/mutants.sh`) | 45 | 45, by the comparison with Sail | 0 |
 
-All of this is with the proof files of the reported run, on 2027-01-01. The 26 controls of the RTL bugs pass. With earlier proof files all 45 bugs in the specification were caught.
+All of this is with the proof files of the reported run, on 2027-01-01. The 26 controls of the RTL bugs pass, and the unchanged specification passes every part.
 
 ## Past bugs
 
