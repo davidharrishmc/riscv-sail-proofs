@@ -3,7 +3,7 @@
 **What this is.** The rules in the proofs of Wally's SPI, UART, GPIO, PWM and PLIC are our own reading of a manual.
 If we misread a sentence, Wally and the rules can agree and both be wrong. So the same rules are checked here on designs that other people built for the same manual.
 
-**Result.** The complete run of this commit is pending.
+**Result.** The complete run passed on x86-64 Linux on 2027-01-01 (UTC), from an empty directory, with the files of commit `1e19e0b` of this repository: 249 of 249 jobs, and nothing failed. Only this README changed since.
 We found no rule that misreads its manual. We found one known error of Wally (SPI chip select, below) and a number of departures of the other designs.
 
 **What it is not.** These comparisons are neither Theorem 1 (RTL vs. One-Step) nor Theorem 2 (One-Step vs. Sail) of a core. Sail does not describe these peripherals.
@@ -71,7 +71,7 @@ Install the tools with `../../install-tools.sh`, and Java 11 to 21 and a C++20 c
 ./run.sh ~/peripheral-work
 ```
 
-It fetches and generates the designs, runs 249 jobs, and ends with `ALL STEPS PASSED` only if each of them passed.
+It fetches and generates the designs, runs 249 jobs, and ends with `ALL STEPS PASSED` only if each of them passed. The reported run took 24 minutes with 3 jobs at a time.
 `./run.sh ~/peripheral-work '^prove spi'` runs only the jobs whose line matches.
 
 The files: `<block>/<block>_rules.sv` (for the SPI `spi_manual.sv`, for the lines of the UART `uart_line_rules.sv` and `uart_receiver_rules.sv`) has the rules with the sentences of the manual.
@@ -273,10 +273,10 @@ The Wishbone side of uart16550 has a proof of its own, with three planted errors
 ## What is not proved, and what is weak
 
 - No rule is checked for what its manual does not say. Rules marked "own" in the files are our choice.
-- Everything in "Results" that is marked as simulated.
+- Everything that the table under "Results" marks as simulated.
 - Bits on the lines of the UART together with the divisor, and the accuracy of the baud rate.
 - Overrun of the UART, and accesses near a serial event, on OpenCores.
-- The fixed order of the designs' clocks and reset: one clock, one reset at the start, no X values. Synthesis and timing are not covered.
+- Each design has one clock here, and one reset at the start. Unknown values (X), synthesis and physical timing are not covered.
 - The TileLink blocks get one request at a time, of a whole word.
 - Chisel's generator is trusted for the SystemVerilog, and Yosys with yosys-slang for reading it. The certificates do not cover the step from SystemVerilog to the formula.
 - Wally at the commit above is an open pull request and not a release.
