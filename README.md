@@ -43,13 +43,13 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 |---|---|---|---|---|---|
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 1.8 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
 | [CV32E20](cores/cv32e20/README.md) | 1.4 core-hours | 7.8 GB | about 24 hours | 0.62 million | 13.1 million new, 131 million read again |
-| [Wally rv32e](cores/cvw-rv32/README.md) | TODO-FINAL | TODO-FINAL | about 2 hours | 0.31 million | 1.8 million new, 46 million read again |
-| [Wally rv32imc](cores/cvw-rv32/README.md) | TODO-FINAL | TODO-FINAL | about 13 hours | 1.1 million | 6.8 million new, 239 million read again |
+| [Wally rv32e](cores/cvw-rv32/README.md) | 0.84 core-hours | 4.2 GB | about 2 hours | 0.31 million | 1.8 million new, 46 million read again |
+| [Wally rv32imc](cores/cvw-rv32/README.md) | 4.0 core-hours | 12.3 GB | about 13 hours | 1.1 million | 6.8 million new, 239 million read again |
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
 
-<sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
+<sup>g</sup> Of one complete run, with certificates and without planted bugs. Those of Wally shared a busy server, which makes the CPU time somewhat higher: two runs of `rv32imc` took 4.0 and 4.6 core-hours.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
-<sup>i</sup> From the logs of the AI agents that wrote the proof, for CV32E40P in 585 calls of the AI model and for CV32E20 in 629. For Wally rv64gc, 5,553 calls of the seven agents whose files are in the run, until the files were frozen for it; trials of other methods for floating point are not counted. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start. The rows of Wally rv32e and rv32imc are counted in the same way, from 225 and 1,048 calls, up to the first complete run of each on 2026-12-25 and 12-26. They include the agent that gave out the work, whose calls were divided by hand between the topics, and the [blind test](cores/cvw-rv32/formal/rv32e/README.md#blind-test-with-past-bugs) of `rv32e`. The later work on both together, such as the repairs of gaps and the move to this repository, is not in the rows: TODO-FINAL.
+<sup>i</sup> From the logs of the AI agents that wrote the proof, for CV32E40P in 585 calls of the AI model and for CV32E20 in 629. For Wally rv64gc, 5,553 calls of the seven agents whose files are in the run, until the files were frozen for it; trials of other methods for floating point are not counted. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start. The rows of Wally rv32e and rv32imc are counted in the same way, from 225 and 1,048 calls, up to the first complete run of each on 2026-12-25 and 12-26. They include the agent that gave out the work, whose calls were divided by hand between the topics, and the [blind test](cores/cvw-rv32/formal/rv32e/README.md#blind-test-with-past-bugs) of `rv32e`. The later work on both together, such as the repairs of gaps and the move to this repository, is not in the rows. From 2026-12-29 to 2027-01-01, the agent that did it made 1,150 calls, wrote 1.4 million tokens and read 15.8 million new and 250 million again. The work of other agents for it, such as the scripts for the joints, is not counted.
 
 [Cores in numbers](#cores-in-numbers) has the details of each core, with the exact versions of the RTL and of the Sail model.
 
@@ -370,6 +370,48 @@ Notable:
 | Planted bugs in the RTL <sup>8</sup> | 66 of 66 caught, all with a run from reset |
 | Past bugs put back into the RTL | 18 of 19 caught, all with a run from reset; the other one is outside the statement ([details](cores/cv32e20/README.md#past-bugs)) |
 | Errors found in the RTL | none |
+
+### CORE-V Wally rv32e
+
+| | |
+|---|---|
+| RTL | [openhwfoundation/cvw](https://github.com/openhwfoundation/cvw), branch `dh/sail-platform`, no tag, commit `9d081ced22f9`, 2026-12-31: `main` and [four commits that change no RTL](cores/cvw-rv32/README.md#the-commit-of-wally) |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
+| Core | 32-bit, 5-stage in-order pipeline, single issue, one AHB bus for instructions and data |
+| Proved configuration | `config/rv32e`: RV32E, no traps, no privileged modes, no CSRs |
+| Size of the RTL <sup>1</sup> | 2,200 lines in 29 files, without comments and blank lines |
+| Size of the proof <sup>2</sup> | 1,770 lines in `formal/rv32e`, and 2,050 in `formal/common`, which `rv32imc` uses too. The one-step description has 150 of them, and the file with the claims and invariants of Theorem 1 has 390 |
+| State in Theorem 1 <sup>3</sup> | 1,900 bits, core and description together |
+| Time to write <sup>4</sup> | about 2 hours with AI, 0.31 million tokens of AI output in 225 calls of the model, for the first complete run. Later repairs are counted with those of `rv32imc` |
+| Time to check <sup>5</sup> | 21 min with 4 jobs, 50 min of CPU time, on a busy server |
+| Largest process <sup>6</sup> | 4.2 GB |
+| Disk | 1.5 GB of output |
+| Steps <sup>7</sup> | 81 in all: 47 `PASS` and 34 `CHECKED` |
+| Planted bugs in the RTL <sup>8</sup> | 14 of 14 caught, 10 with a run from reset |
+| Past bugs put back into the RTL | 2 concern this core: one makes an invariant fail, and one is not caught, because it is harmless here ([details](cores/cvw-rv32/README.md#past-bugs)). In a separate [blind test](cores/cvw-rv32/formal/rv32e/README.md#blind-test-with-past-bugs) of an early version, the proof failed for the 7 bugs of 12 that can change a program |
+| Errors found in the RTL | none |
+
+### CORE-V Wally rv32imc
+
+| | |
+|---|---|
+| RTL and Sail model | the same commits as for `rv32e` |
+| Core | 32-bit, 5-stage in-order pipeline, single issue, local instruction and data memories, one AHB bus |
+| Proved configuration | `config/rv32imc`: RV32IMC, Zicsr, Zicntr, Zihpm, machine and user mode, interrupts; no caches, virtual memory or PMP |
+| Size of the RTL <sup>1</sup> | 4,200 lines in 57 files, without comments and blank lines |
+| Size of the proof <sup>2</sup> | 5,910 lines in `formal/rv32imc`, and the shared 2,050 in `formal/common`. The one-step description has 360 of them, and the file with the claims and invariants of Theorem 1 has 680 |
+| State in Theorem 1 <sup>3</sup> | 5,100 bits, core and description together |
+| Time to write <sup>4</sup> | about 13 hours with AI, 1.1 million tokens of AI output in 1,048 calls of the model, for the first complete run. Later repairs took more, see <sup>i</sup> [above](#cores-rtl) |
+| Time to check <sup>5</sup> | 2 h 3 min with 4 jobs, 4.0 h of CPU time, on a busy server |
+| – Theorem 1 | 27 min, with the covers, the models of the blocks and the weaker statement |
+| – multiplier, divider and decompressor | 28 min |
+| – Theorem 2 | 69 min |
+| Largest process <sup>6</sup> | 12.3 GB |
+| Disk | 3.7 GB of output |
+| Steps <sup>7</sup> | 409 in all: 346 `PASS` and 63 `CHECKED` |
+| Planted bugs in the RTL <sup>8</sup> | 54 in the core: 39 caught with a run from reset, 2 by the induction only, 11 in the proof of a block, 1 by the check of the assumptions; the core proof misses the other one, and the proof of the decompressor catches it. 20 in the multiplier, divider and decompressor: all caught. Another 42 in the description, the claims and the Sail export: all caught ([details](cores/cvw-rv32/README.md#planted-bugs)) |
+| Past bugs put back into the RTL | 8 concern this core: 4 caught with a run from reset, 1 makes an invariant fail, 3 were not caught. Two of these are harmless here; the third showed a gap in the proof, which is closed ([details](cores/cvw-rv32/README.md#past-bugs)) |
+| Errors found in the RTL | none in this configuration. With `EXTERNAL_STALL_SUPPORTED` = 1, which it does not set, there is [one known problem](cores/cvw-rv32/formal/rv32imc/README.md#known-problem-of-the-rtl); no fix was merged on 2027-01-01 |
 
 ### CORE-V Wally rv64gc, interim
 

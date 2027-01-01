@@ -25,7 +25,7 @@ bin/formal-wally --tools ~/riscv-sail-tools               # every configuration
 ```
 
 `--jobs` sets the number of parallel jobs, and `FORMAL_TOOLS` can take the place of `--tools`.
-With `MUTANTS=1`, on a machine that was busy with other work, `rv32e` took 28 minutes and `rv32imc` 4 hours, both with 4 jobs. Without the mutants, `rv32imc` took 2 hours with 4 jobs.
+On a machine that was busy with other work, with 4 jobs, `rv32e` took 21 minutes and `rv32imc` 2 to 3 hours. With `MUTANTS=1` they took 25 minutes and 7 hours 48 minutes. [Times](../README.md#times) has the details.
 `formal-wally` prints PASS or FAIL for each step and exits with an error if any step fails.
 A missing tool, or a step that gives no result, is a failure.
 `MUTANTS` is the only variable of your environment that changes what a run does. The scripts below have other settings, for work on one part by hand, and `formal-wally` and every `check.sh` clear them.

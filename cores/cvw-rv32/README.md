@@ -1,6 +1,6 @@
 # CORE-V Wally rv32e and rv32imc do what the Sail RISC-V model says
 
-**Result.** The complete checks passed: all 67 steps of `rv32e` and all 338 of `rv32imc`. A verified checker accepted 30 and 47 certificates in them.
+**Result.** The complete checks passed: all 81 steps of `rv32e` and all 409 of `rv32imc`. A verified checker accepted 34 and 63 certificates in them. [Times](#times) says which commit ran.
 Together with the arguments that only a reader can check, which [What is not proved](#what-is-not-proved) lists, they show that the RTL of `wallypipelinedcore` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing, between one reset and the next.
 No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there ([cvw issue 2213](https://github.com/openhwfoundation/cvw/issues/2213)). The proposed fix is [pull request 2214](https://github.com/openhwfoundation/cvw/pull/2214) (Hold off interrupts during ExternalStall). It was not merged on 2027-01-01, and its changes are not in the commit that was proved.
 
@@ -128,7 +128,7 @@ The two cores give the Sail model different configurations:
 | `rv32e` | `config/rv32e/config.vh` of cvw | [formal/rv32e/sail/rv32e.json](formal/rv32e/sail/rv32e.json), which is part of the proof |
 | `rv32imc` | `config/rv32imc/config.vh` of cvw | `config/rv32imc/act/sail.json` of cvw, the same commit as the RTL |
 
-The reported runs ended on 2026-12-31, on x86-64 Linux, with these tools:
+The reported runs ended on 2027-01-01, on x86-64 Linux, with these tools:
 
 | Tool | Version |
 |---|---|
@@ -158,10 +158,10 @@ A first try. It proves each pipeline against its one-step specification, and the
 
 ```bash
 export PATH=~/riscv-sail-tools/bin:$PATH
-mkdir -p ~/wally-try
-(cd formal/rv32e && sby -f -d ~/wally-try/rv32e rv32e.sby core)
-(cd formal/rv32imc/core && sby -f -d ~/wally-try/rv32imc core.sby core)
-ONLY=jump formal/rv32imc/sail/check.sh ~/riscv-sail-tools/sail-riscv/model ~/wally-try/sail 1
+try=~/wally-try; mkdir -p $try
+(cd formal/rv32e && ./joints.sh ../../src $try/rv32e/net_core && OUT=$try/rv32e sby -f -d $try/rv32e/core rv32e.sby core)
+(cd formal/rv32imc/core && ./joints.sh ../../../src $try/rv32imc/net_core && OUT=$try/rv32imc sby -f -d $try/rv32imc/core core.sby core)
+ONLY=jump formal/rv32imc/sail/check.sh ~/riscv-sail-tools/sail-riscv/model $try/sail 1
 ```
 
 The complete checks:
@@ -192,7 +192,6 @@ The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the fir
 ## Weaknesses
 
 - **No outside review.** An AI wrote the statements, the proofs and these texts. No outside expert has checked them.
-- **The complete checks have not yet run from this repository.** They passed in the cvw repository, where the proofs were written, on the same RTL and the same proof files and scripts. Only `bin/formal-wally` and the texts differ.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. `rv32e` tests this with random programs on Sail's own simulator. `rv32imc` has no such test.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
 - **Some steps have no certificate.** Four lemmas on division rest on one solver, and other steps of the multiplier, the divider and the memories on two or three that agree. The README of `rv32imc` lists them.
@@ -202,15 +201,22 @@ The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the fir
 
 ## Times
 
-On a shared machine, with 4 jobs at the lowest priority, so the wall times say little:
+All runs are complete runs from a clean clone on 2027-01-01, at the lowest priority on a machine that they shared with other work and with each other. So the wall times say little, and the CPU time is somewhat higher than on a free machine.
 
-| Check | Planted bugs | Steps | Wall time |
-|---|---|---|---|
-| `rv32e` | with | 67 | 28 min |
-| `rv32imc` | without | 338 | 1 h 53 min |
-| `rv32imc` | with | 338 | 4 h 8 min |
+| Check | Planted bugs | Commit of this repository | Steps, all passed | CPU time | Largest process | Wall time |
+|---|---|---|---|---|---|---|
+| `rv32e` | without | `1a13795` | 81 | 0.84 core-hours | 4.2 GB | 21 min with 4 jobs |
+| `rv32e` | without | `6e6c76c` | 81 | not measured | not measured | 52 min with 2 jobs |
+| `rv32e` | with | `1a13795` | 81 | 0.92 core-hours | 4.2 GB | 25 min with 4 jobs |
+| `rv32imc` | without | `1a13795` | 409 | 4.6 core-hours | 12.3 GB | 3 h 2 min with 4 jobs |
+| `rv32imc` | without | `a6617c1` | 409 | 4.0 core-hours | 12.3 GB | 2 h 3 min with 4 jobs |
+| `rv32imc` | with | `1a13795` | 409 | 8.5 core-hours | 12.3 GB | 7 h 48 min with 4 jobs |
 
-`step` in `formal/rv32imc/sail` alone needs 12 GB of memory. The output takes 0.6 GB for `rv32e` and 3.8 GB for `rv32imc`.
+The full names are `1a13795d0574050e31ef9f2e83a1d89890be58a7`, `6e6c76c2115e4e343a0c971e7963cad0f81e34ee` and `a6617c1a82065931fb06dc98be91ae006e062c27`.
+In `1a13795` this directory was `cvw-rv32` at the top of the repository. It is `cores/cvw-rv32` in the other two and now. So the runs with planted bugs were made before this change of paths. From the new place, five planted bugs were run alone and caught: `quot_rem`, `mul_stall`, `c_lui_zero`, `load_byte` and `assume_nostall`.
+No file that a proof or a check reads differs between these three commits and the one that you read, except for paths, comments and printed text in `bin/formal-wally`, `identify.sh` and `fetch-rtl.sh`.
+
+`step` in `formal/rv32imc/sail` alone needs the 12.3 GB of memory. The output takes 1.5 GB for `rv32e` and 3.7 GB for `rv32imc`, and 11.8 GB for `rv32imc` with planted bugs.
 
 ## Planted bugs
 
@@ -223,6 +229,7 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 | RTL of the `rv32imc` core | 54 | 39 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 11 in the register file, the memories, the multiplier or the divider: the comparison with the model fails. 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
 | Specification of `rv32imc` | 33 | | | 33: the comparison with Sail fails |
+| Claims of the comparison of `rv32imc` with Sail | 5, one claim or exception taken away in each | | | 5: the check `complete` names the register that no claim is about |
 | Repair of the Sail export | 3 | | | 3: the check at its end refuses the export |
 | The same, with that check turned off | 1 | | | 1: a claim about the length of a vector fails |
 

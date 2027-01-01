@@ -49,11 +49,11 @@ jobs:
         run: |
           mkdir ~/out
           failed=0
-          (cd cores/cvw-rv32/formal/rv32e && /usr/bin/time -v sby -f -d ~/out/rv32e rv32e.sby core 2>&1 | tee ~/out/rv32e.log) || failed=1
-          (cd cores/cvw-rv32/formal/rv32imc/core && /usr/bin/time -v sby -f -d ~/out/rv32imc core.sby core 2>&1 | tee ~/out/rv32imc.log) || failed=1
+          (cd cores/cvw-rv32/formal/rv32e && ./joints.sh ../../src ~/out/rv32e/net_core && OUT=~/out/rv32e /usr/bin/time -v sby -f -d ~/out/rv32e/core rv32e.sby core 2>&1 | tee ~/out/rv32e.log) || failed=1
+          (cd cores/cvw-rv32/formal/rv32imc/core && ./joints.sh ../../../src ~/out/rv32imc/net_core && OUT=~/out/rv32imc /usr/bin/time -v sby -f -d ~/out/rv32imc/core core.sby core 2>&1 | tee ~/out/rv32imc.log) || failed=1
           ONLY=jump /usr/bin/time -v cores/cvw-rv32/formal/rv32imc/sail/check.sh ~/tools/sail-riscv/model ~/out/sail 1 2>&1 | tee ~/out/sail.log || failed=1
           exit $failed
-      # two jobs, because the largest process needs 8 GB; the limit leaves time to save the logs
+      # two jobs, because the largest process needs 12 GB; the limit leaves time to save the logs
       - name: Complete check
         if: inputs.part != 'first-try'
         timeout-minutes: 340

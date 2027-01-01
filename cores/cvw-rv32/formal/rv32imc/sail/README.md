@@ -44,20 +44,19 @@ An export gives each register of Sail a value before the step (`in_*`) and one a
 It prints PASS or FAIL for each proof and its covers, and CHECKED for a certificate that `cake_lpr` accepted, and exits 0 only if all pass.
 `ONLY="jump step"` runs some parts, and `MUTANTS=1` also checks that changes to the specification are caught, and that an export without the repair of lost exceptions or of the length of a slice is refused.
 
-Times on a shared 16-core machine (2026-12-26), one part at a time, with the certificates. `step` needs 12 GB, for the preparation of its certificate.
+Times in the complete run of 2027-01-01, on a shared machine with up to four parts at once, with the certificates. `step` needs 12 GB, for the preparation of its certificate. `reset` was not timed.
 
 | Part | Sail's export | Everything |
 |---|---|---|
-| `decode` | 2.2 min | 2.6 min |
-| `enabled` | 1 min | 1.5 min |
-| `jump` | 1 min | 1.2 min |
-| `arith` | 1 min | 3.8 min |
-| `muldiv` | none | 5 s |
-| `reset` | none | 2.2 min |
-| `step` | 1.3 min | 24 min |
-| `access` | 2.4 min | 6.3 min |
-| `fetch` | 2.1 min | 2.9 min |
-| `chain` | 1.9 min | 2.3 min |
+| `decode` | 6.5 min | 7.9 min |
+| `enabled` | 2.6 min | 4.1 min |
+| `jump` | 2.3 min | 3.7 min |
+| `arith` | 2.9 min | 10 min |
+| `muldiv` | none | 13 s |
+| `step` | 3.4 min | 69 min |
+| `access` | 3.5 min | 13 min |
+| `fetch` | 3.8 min | 6.4 min |
+| `chain` | 4.2 min | 5.2 min |
 
 ## How it works
 
