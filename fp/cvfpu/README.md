@@ -60,7 +60,7 @@ CVFPU calculates B±C as 1×B±C, and A×B as A×B−0, or A×B+0 if the mode ro
 ## Assumptions
 
 There is one: `top_mode`, that the rounding mode is one of the five. The others are reserved, and `frm` or the instruction then traps before the FPU is used.
-`check.sh` prints the list from the design that the solvers read (`ASSUME`). Without pipeline registers no output depends on the clock, reset or handshake inputs, which are tied to constants.
+`check.sh` prints the list from the design that the solvers read (`ASSUME`). Without pipeline registers the result and the flags do not depend on the clock, reset or handshake inputs, which are tied to constants.
 
 ## What is not covered
 
@@ -92,7 +92,7 @@ One complete run with 4 jobs at low priority, on a busy server with x86-64 Linux
 - **1,161 steps have a certificate**: CaDiCaL solved them, and the verified checker `cake_lpr` accepted its proof.
 - **15 steps have none.** Two different solvers gave the same answer. The 5 claims are facts about products in [../lemmas/products.sv](../lemmas/products.sv).
 - A lemma that is the same in two parts is proved once.
-- An independent review by another AI agent of the proof of the fused multiply-add led to a stricter audit in `prove.py`, which this run used. Add, subtract and multiply were added after that review and have not been reviewed.
+- An independent review by another AI agent of the proof of the fused multiply-add led to a stricter audit in `prove.py`, which this run used. Another agent reviewed add, subtract and multiply on 2027-01-01 and found nothing wrong in them.
 - The link of the specification to IEEE 754 is a separate run, with add and multiply: 52 min, 54 min of CPU time, largest process 17.7 GB.
 
 ## Planted bugs

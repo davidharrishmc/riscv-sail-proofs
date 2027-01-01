@@ -13,7 +13,7 @@
 (local (include-book "centaur/vl/loader/top" :dir :system))
 (local (include-book "oslib/ls" :dir :system))
 
-; ACL2 reads the unmodified source.  A module that it cannot translate stops the book.
+; ACL2 reads the source; check-fpu.py has emptied the regions that are marked as not for synthesis.  A module that it cannot translate stops the book.
 (defconsts (*noncomp* state)
   (b* (((mv load state)
         (vl::vl-load (vl::make-vl-loadconfig

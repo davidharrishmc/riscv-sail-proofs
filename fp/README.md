@@ -119,7 +119,7 @@ The two proofs here are examples of a design that works on IEEE numbers (CVFPU) 
 
 - **The definition** in `acl2/rvfp.lisp`, and Russinoff's library.
 - **The join of the two proofs.** The theorems in ACL2 take the product of the significands as an input `p`, with the condition that it is the product, and a rounding mode of at most 4. The top file of each FPU
-  gives the specification that product. No tool sees both halves at once.
+  gives the specification that product, and for add and multiply of CVFPU also the constants 1, +0 and -0, which `acl2/addmul.lisp` states again. No tool sees both halves at once.
 - **Two readers of SystemVerilog.** Yosys with yosys-slang reads the RTL and the specification for the solvers. ACL2 has its own reader (VL and SV) and reads only the specification. A different meaning of the
   specification in the two would go unnoticed.
 - **Yosys** for the translation to the solvers, and `prove.py` for the last step to the format of the SAT solver. A certificate is only about the result of that. Neither is verified.

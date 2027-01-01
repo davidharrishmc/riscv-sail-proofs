@@ -19,6 +19,8 @@ HERE = Path(__file__).resolve().parent
 COMMIT = "bc6f4f49e81a0711214a8d91f0d06e0e084d2204"
 SHARED = ["rvfp", "iround-base", "iround", "order", "sat"]  # the books of this directory that the books of an FPU use
 MORE = {"conv": ["isum", "arith", "karith"]}  # and more of them for some books
+AFTER = {"conv": ["conv-more"]}  # books with more theorems, which the planted bugs do not need
+THEOREMS = {"noncomp": 27, "conv": 102}  # so many theorems there have to be
 RTL = {"cvfpu": ["cvfpu/src", "common_cells/src", "common_cells/include"]}
 OFF = re.compile(r"^[ \t]*// pragma translate_off\n.*?^[ \t]*// pragma translate_on\n", re.MULTILINE | re.DOTALL)
 failed = False
@@ -45,7 +47,7 @@ def sources(work, fpu, book):
     for name in SHARED:
         write(work, name, (HERE / f"{name}.lisp").read_text())
     own = HERE.parent / fpu / "acl2"
-    for name in (f"{book}-rtl", book):
+    for name in (f"{book}-rtl", book, *AFTER.get(book, [])):
         write(work, name, (own / f"{name}.lisp").read_text())
     return rtl(work, fpu, book)
 
@@ -150,18 +152,20 @@ def main():
         print(f"NOTE {path}: {count} region between translate_off and translate_on, which is not for synthesis, is left out", flush=True)
     text = "".join(p.read_text() for p in work.glob("*.lisp"))
     say(not re.search(r"skip-proofs|defaxiom|set-ld-skip-proofsp|:lrat-check nil", text), "no book skips a proof or assumes something")
-    certify(acl2, work, jobs, out / "cert.log", book)
-    for name in [*SHARED, f"{book}-rtl", book]:
+    after = AFTER.get(book, [])
+    certify(acl2, work, jobs, out / "cert.log", book, *after)
+    for name in [*SHARED, f"{book}-rtl", book, *after]:
         purpose = re.search(r"^; Purpose: (.*)", (work / f"{name}.lisp").read_text(), re.MULTILINE)[1]
         say((work / f"{name}.cert").exists(), f"{name}: {purpose}")
-    log = work / f"{book}.cert.out"
-    theorems = re.findall(rf"Form:  \( DEFTHM ({fpu.upper()}-\S+)", log.read_text()) if log.exists() else []
+    logs = [work / f"{name}.cert.out" for name in (book, *after)]
+    theorems = [t for log in logs if log.exists() for t in re.findall(rf"Form:  \( DEFTHM ({fpu.upper()}-\S+)", log.read_text())]
     print(f"THEOREMS {len(theorems)}: {' '.join(t.lower() for t in theorems)}", flush=True)
+    say(len(theorems) == len(set(theorems)) == THEOREMS[book], f"there are {THEOREMS[book]} different theorems")
     if os.environ.get("BUGS") == "1" and not failed:
         planted(acl2, work, fpu, book, jobs, out / "bugs.log")
     own = HERE.parent / fpu / "acl2"
     same = all(filecmp.cmp(HERE / f"{n}.lisp", work / f"{n}.lisp", False) for n in SHARED)
-    same &= all(filecmp.cmp(own / n, work / n, False) for n in (f"{book}.lisp", f"{book}-rtl.lisp", f"{book}_top.sv"))
+    same &= all(filecmp.cmp(own / n, work / n, False) for n in (f"{book}.lisp", f"{book}-rtl.lisp", f"{book}_top.sv", *(f"{n}.lisp" for n in after)))
     say(same, "inputs did not change during the run")
     used = resource.getrusage(resource.RUSAGE_CHILDREN)
     print(f"TIME {time.time() - start:.0f} s, {used.ru_utime + used.ru_stime:.0f} s of CPU time, largest process {used.ru_maxrss / (1e9 if sys.platform == 'darwin' else 1e6):.1f} GB")
