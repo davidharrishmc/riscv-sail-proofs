@@ -153,6 +153,7 @@ Each proof names the branch, the commit and the date of both sides, and the vers
 - `SOURCE` names one side of the comparison or the proof itself, with branch, commit and date. `RUN` and `TOOL` give the date of the run, the machine and the version of each tool.
 - The last line is `ALL STEPS PASSED`, and the exit code is 0, only if every step passed. A missing tool or a step without an answer is a failure.
 - `PASS` stands before each step that passed.
+- `PASS` after a solver step means that one solver found no counterexample. It counts only once it is confirmed, by `CHECKED` or by a `PASS` of a second solver.
 - `CHECKED` means that CaDiCaL solved the step again and wrote a proof, and that `cake_lpr` accepted this proof.
 - `FAIL` names the step and its log.
 - `ASSUME` lists each assumption in the proof files with its place. Assumptions limit what is proved, so read them.

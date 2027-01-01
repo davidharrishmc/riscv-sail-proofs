@@ -209,6 +209,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 ## Weaknesses
 
 - **The complete check has not yet run with the present files.** It passed with those of commit `fa4f33db6697`. Since then the comparison with Sail got one more step (`free_registers.py`). It passes for all 30 parts that it reads, by itself.
+- **Proof 2 says nothing about some registers of Sail.** The comparison of traps, CSR instructions and interrupts makes no claim about registers of Sail that this core does not have, mostly those of S mode and the hypervisor, nor about `mcounteren`, `mseccfg`, `msip`, `mtimecmp` and some bits of `mip`. If Sail changed one of them, the proof would not show it. The comparison allows any value of them before the step. Found on 2026-12-31; a claim for each is being added.
 - **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
