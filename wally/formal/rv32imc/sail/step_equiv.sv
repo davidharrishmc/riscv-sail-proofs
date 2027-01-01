@@ -183,8 +183,9 @@ module step_equiv (
     keep_ids:  assert (out_mvendorid == in_mvendorid & out_marchid == in_marchid & out_mimpid == in_mimpid & out_mhartid == in_mhartid &
                        out_mconfigptr == in_mconfigptr);
     // supervisor mode, the hypervisor extension and the trigger module, which this configuration does not have
-    keep_sup:  assert (out_scounteren == in_scounteren & out_stvec == in_stvec & out_sepc == in_sepc & out_scause == in_scause & out_stval == in_stval &
-                       out_mseccfg == in_mseccfg);
+    keep_sup:  assert (out_scounteren == in_scounteren & out_stvec == in_stvec & out_sepc == in_sepc & out_scause == in_scause & out_stval == in_stval);
+    // Sail clears the bits of Zicfilp and Zkr in mseccfg when misa is written.  No CSR of this configuration reads them
+    keep_seccfg: assert (out_mseccfg.bits == (in_mseccfg.bits & ~(CsrWrite & Instr[31:20] == 12'h301 ? 64'h700 : 64'h0)));
     keep_hyp:  assert (out_hstatus == in_hstatus & out_hedeleg == in_hedeleg & out_hideleg == in_hideleg & out_hcounteren == in_hcounteren &
                        out_hgeie == in_hgeie & out_hgatp == in_hgatp & out_htimedelta == in_htimedelta & out_htval == in_htval &
                        out_htinst == in_htinst & out_vsstatus == in_vsstatus &
