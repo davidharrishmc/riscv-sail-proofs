@@ -51,9 +51,9 @@ while IFS='|' read -r name part claim result; do
   else
     yosys -q -p "read_rtlil $out/sby_$part/src/modules.il; cd ${part}_equiv; select -assert-count 1 c:$claim; delete c:$claim; cd; write_rtlil $dir/claims.il" > "$dir/build.log" 2>&1
   fi
-  log=$dir/complete/complete.log
+  log=$dir/complete/complete.log                     # below, the whole name has to match: a longer one is another register
   if UNCOMPARED=$list "$here/complete.sh" "$name" "$dir/claims.il" "$dir/complete" ${part}_equiv $part > "$dir/result.txt"; then echo "FAIL mutant $name is not caught: see $log"; failed=1
-  elif grep -qs "Assert failed in .*determined_$result " "$log"; then echo "CAUGHT mutant $name in $part: no claim about $result"
+  elif grep -qsE "Assert failed in [^ ]+ ([^ ]+[.])?determined_$result( |\$)" "$log"; then echo "CAUGHT mutant $name in $part: no claim about $result"
   else echo "FAIL mutant $name: stopped for another reason, see $log"; failed=1; fi
   rm -f "$dir/claims.il" "$dir"/complete/{modules,box,determined}.il "$dir"/complete/{box.json,determined.smt2}
 done << 'LIST'

@@ -86,7 +86,7 @@ Times on a shared 16-core machine (2026-12-26), one part at a time, with the cer
 ## What you have to trust
 
 1. **Everything that `../../rv32e/README.md` lists for the tools**: yosys-slang, Yosys, and Sail 0.20.3's SystemVerilog backend with the corrections there.
-2. **For each part, `cake_lpr` and the translation to CNF** by Yosys and `../../common/induct.py`. The solvers need not be trusted, except Bitwuzla for the covers. `reset` is not a solver proof; see item 8.
+2. **For each part, `cake_lpr` and the translation to CNF** by Yosys and `../../common/induct.py`. The solvers need not be trusted, except Bitwuzla for the covers. `reset` is not a solver proof; see item 9.
 3. **Two of those corrections matter most here.** Without the truncation of sums, a fetch at 0x419FFFFC seems to be inside a memory region. Without arbitrary Booleans, a proof would silently skip compressed instructions and faults.
 4. **The changes in `wrap.py`:** registers start arbitrary instead of with Sail's initial value, except for seven that the configuration sets (the step `free registers of Sail` checks this in the netlists), global constants are computed by Yosys, and each module is read once and then connected.
 5. **The hand-written Sail:**
@@ -96,7 +96,8 @@ Times on a shared 16-core machine (2026-12-26), one part at a time, with the cer
    - `top.sail`, `jump.sail`, `arith.sail`, `access.sail`: they call the official functions
 6. **Changes to official text in `extract.py`:** the list of memory regions is unrolled, an access is not split (an assertion checks that it would not be), `translateAddr` keeps only the case without translation (asserted), large functions are divided, the LR/SC reservation is an input, and messages and event reports are dropped.
 7. **Two changes to the configuration in `config.py`**, which the stock simulator still accepts: `num_triggers` is 1 instead of 0, because Sail cannot export an empty vector, and the memory regions are copied to separate names. The host interface (HTIF) is off.
-8. **For `reset`, Sail's interpreter** instead of the export. It is one run, of a function without inputs.
+8. **`determined.py`**, which builds the question whether the claims leave out a result of Sail, and the reasons in `uncompared.txt`. They decide no claim: if one of them is wrong, a register of Sail could be without a claim, as it was before this check existed.
+9. **For `reset`, Sail's interpreter** instead of the export. It is one run, of a function without inputs.
 
 ## Where Wally and Sail make different legal choices
 
@@ -111,6 +112,18 @@ The proofs show that the two differ only in the cases below. Section names are t
 | Some accesses to peripherals | See below | See below | Each platform defines its own physical memory attributes |
 
 `mhpmcounter3`–`6` are compared for reads, writes and access rights. What they count is the platform's choice: Sail has no events here.
+
+### Registers of Sail that no program can read here
+
+The specification and the core have no register for these three, because `rv32imc` does not have their extensions. Sail has them, and changes them:
+
+| Register | When Sail changes it | Claim in `step` |
+|---|---|---|
+| `mtval2`, `mtinst` | Every trap to machine mode sets them to 0 | `keep_mtval2` |
+| `mseccfg` | A write to `misa` clears bits 8 to 10, which belong to Zkr and Zicfilp | `keep_seccfg` |
+
+This is not a difference that a program can see: reading any of their CSRs is an illegal instruction in both, which `chain` and `step` prove for every CSR number.
+The first versions of these claims said that the registers never change. They were wrong, and the solver refuted them.
 
 ### The memory map
 
