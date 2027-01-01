@@ -84,15 +84,15 @@ None of this finds a mistake in the definition `rv-fma` itself. For that, read i
 export PATH=~/riscv-sail-tools/bin:$PATH
 cd fp
 ./fetch-rtl.sh cvfpu                              # the unmodified RTL
-FORMATS=h ./check.sh cvfpu ~/cvfpu-try 2          # a first try, in half precision: 45 min of CPU time
-BUGS=1 ./check.sh cvfpu ~/cvfpu-out 4             # everything: 2 h 34 min, of which the planted bugs 1 h 27 min
+FORMATS=h ./check.sh cvfpu ~/cvfpu-try 2          # a first try, in half precision: 51 min of CPU time
+BUGS=1 ./check.sh cvfpu ~/cvfpu-out 4             # everything: 2 h 45 min, of which the planted bugs 1 h 42 min
 ```
 
 The link to IEEE 754 needs ACL2, which only this step uses:
 
 ```bash
 acl2/install.sh ~/riscv-sail-tools 4              # once, 1 h 21 min; 2.1 GB of disk
-acl2/check.sh ~/riscv-sail-tools ~/link-out 4     # 1 h 35 min, and a process of 17.5 GB
+acl2/check.sh ~/riscv-sail-tools ~/link-out 4     # 52 min, and a process of 17.7 GB
 ```
 
 Both scripts end with `ALL STEPS PASSED` only if every step passed. The complete result needs both, for the same specification: compare the SHA-256 of `fma_spec.sv` that both print. The main README explains `PASS`, `CHECKED` and `SOURCE`.

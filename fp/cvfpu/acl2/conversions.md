@@ -48,8 +48,8 @@ The operation and the formats are constants when ACL2 makes a function out of th
 The tools are installed as for the [simple operations](README.md#running-it).
 
 ```bash
-acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-try 4        # @TRY@
-BUGS=1 acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-out 4 # with the planted bugs: @FULL@
+acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-try 4        # 9 min
+BUGS=1 acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-out 4 # with the planted bugs: 33 min, 54 min of CPU time, largest process 3.4 GB
 ```
 
 ## Planted bugs
@@ -64,4 +64,4 @@ In a first try, three other changes were not caught, and the theorems passed wit
 - Two removed a test for NaN boxing that is there twice: the classifier already makes an operand that is not boxed a NaN.
 - One removed the lowest sticky bit. The operand is at least 65 places above it, and a conversion to floating point shifts by at most 54.
 
-No past bug of CVFPU was tried. An error in the rules for conversions in `rvfp.lisp` was not planted either: `arith.lisp` would fail before the RTL is compared.
+No past bug of CVFPU was tried. An error in the rules for conversions in `rvfp.lisp` was not planted either.
