@@ -5,7 +5,7 @@ Together with the arguments that only a reader can check, which [What is not pro
 No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there ([cvw issue 2213](https://github.com/openhwfoundation/cvw/issues/2213)). The proposed fix is [pull request 2214](https://github.com/openhwfoundation/cvw/pull/2214) (Hold off interrupts during ExternalStall). It was not merged on 2027-01-01, and its changes are not in the commit that was proved.
 
 - **RTL.** [CORE-V Wally](https://github.com/openhwfoundation/cvw): the RTL of the main branch of 2026-12-31, unchanged.
-- **One pull request that is not merged.** The proofs use a commit that adds settings for the reference models to main, from [pull request 2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). It is not a fix of the RTL. [The commit of Wally](#the-commit-of-wally) has the details, and "What was compared" the versions of the tools.
+- **One pull request that is not merged.** The proofs use a commit that adds settings for the reference models to main, from the first four commits of [pull request 2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). It is not a fix of the RTL. [The commit of Wally](#the-commit-of-wally) has the details, and "What was compared" the versions of the tools.
 - **Configurations.** `config/rv32e`: RV32E, no traps and no privileged modes. `config/rv32imc`: RV32IMC with Zicsr, Zicntr and Zihpm, machine and user mode, interrupts, no caches, virtual memory or PMP. Both are unchanged.
 - **Limits.** The uncore, bus errors, debug, and instructions that the program itself has stored are not covered. For `rv32e`, nothing is said after an illegal instruction, ECALL, EBREAK or a misaligned access or jump.
 - **Author.** An AI (Claude) wrote these proofs under the direction of a human. No outside expert has reviewed them yet.
@@ -30,12 +30,16 @@ The directories have the same places as in cvw, so the scripts find `src` and `c
 | | |
 |---|---|
 | Base | branch `main` of openhwfoundation/cvw, commit `9d7f7c91e73d0d3fed7232852b20b363e8b51c90`, 2026-12-31 |
-| Added | the four commits of [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). On 2027-01-01 it was open and **not merged** |
-| Pinned, and proved | the last of these four, `9d081ced22f9bf5c86476574795bdbc66abb353f`, 2026-12-31 |
+| Added | the first four commits of [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). On 2027-01-01 it was open and **not merged** |
+| Pinned, and proved | the fourth commit of the pull request, `9d081ced22f9bf5c86476574795bdbc66abb353f`, 2026-12-31 |
+| Not in the pinned commit | the fifth commit of the pull request, `78f77e5928082f1d11b9778ffe30e75fbf9de43e` (Place Sail's optional device tree in DTIM on Wally configurations without boot ROM), 2027-01-01 |
 
 **The pull request changes no RTL.** `src` and every `config.vh` are those of main. In `src` and `config` it changes only settings of reference models: the `sail.json` of six configurations, and three files for ImperasDV.
 The proofs read one of these files, `config/rv32imc/act/sail.json`. There, Sail gets one memory region for each device that `config.vh` has. On main it has one region for all devices, and a boot ROM that this configuration does not have.
 `rv32e` reads none of them. It has its own settings for Sail.
+
+**The fifth commit** is newer than the pin. It changes `dtb_address` in the `sail.json` of `rv32i`, `rv32imc` and `rv64i`, and a comment there. This is the address of a device tree, which Sail's simulator can put into memory and into `a1` before a program starts. No claim of these proofs is about it.
+We exported Sail again for every comparison of `rv32imc` with the `sail.json` of that commit. All the generated SystemVerilog is identical, byte for byte, to that of the run that is reported here, and Sail's reset gives the same state. This compares the exports. It does not repeat the proof.
 
 `fetch-rtl.sh` gets both commits. `identify.sh` compares them, and `formal-wally` does not run if anything but such settings differs. Both commits and the changed files are in its report.
 The proofs will move to main when the pull request is merged.
@@ -111,7 +115,7 @@ Planted and past bugs test all this, but they cannot show that no gap is left.
 | | RTL | Specification |
 |---|---|---|
 | Repository | [openhwfoundation/cvw](https://github.com/openhwfoundation/cvw) | [riscv/sail-riscv](https://github.com/riscv/sail-riscv) |
-| Branch | `dh/sail-platform`, which is [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270), not merged; see [above](#the-commit-of-wally) | `master` |
+| Branch | `dh/sail-platform`, the fourth of the five commits of [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270), not merged; see [above](#the-commit-of-wally) | `master` |
 | Tag | none | `0.17.1` |
 | Commit | `9d081ced22f9bf5c86476574795bdbc66abb353f` | `23337e32c831e3cb569f5c3ffd7e3bfea1c62524` |
 | Date of the commit (UTC) | 2026-12-31 | 2026-12-08 |

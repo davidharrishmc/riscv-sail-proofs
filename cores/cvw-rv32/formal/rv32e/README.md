@@ -5,8 +5,8 @@ More exactly, the core refines the RV32E instructions extracted from that model,
 The proof covers programs of any length and any bus and stall timing.
 It does not change the RTL.
 
-**Version of Wally.** Commit `9d081ced22f9bf5c86476574795bdbc66abb353f` of 2026-12-31. It is main at `9d7f7c91e73d0d3fed7232852b20b363e8b51c90` of 2026-12-31 and [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration), which was open and not merged on 2027-01-01.
-The pull request changes no RTL and no `config.vh`, and this proof reads none of the files that it changes. The proof will move to main when the pull request is merged. [The commit of Wally](../../README.md#the-commit-of-wally) has more.
+**Version of Wally.** Commit `9d081ced22f9bf5c86476574795bdbc66abb353f` of 2026-12-31. It is main at `9d7f7c91e73d0d3fed7232852b20b363e8b51c90` of 2026-12-31 and the first four commits of [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration), which was open and not merged on 2027-01-01.
+The pull request changes no RTL and no `config.vh`, and this proof reads none of the files that it changes. It has a fifth commit, `78f77e5928082f1d11b9778ffe30e75fbf9de43e` of 2027-01-01, which is not in the pinned one and changes nothing for this proof. The proof will move to main when the pull request is merged. [The commit of Wally](../../README.md#the-commit-of-wally) has more.
 
 The configuration is the one in `config/rv32e/config.vh`, unchanged. It has `EXTERNAL_STALL_SUPPORTED` = 0, so the core ignores `ExternalStall`.
 
