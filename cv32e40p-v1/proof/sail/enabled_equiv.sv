@@ -8,11 +8,13 @@ module enabled_equiv (
   input t_extension Ext
 );
   logic Same;
-  sail_toplevel sail_globals(.arg0(Ext), .sail_return(Same));
+  `include "sail_state.svh"
+  sail_toplevel sail_globals(.arg0(Ext), .sail_return(Same), .*);
 
   always_comb begin
     known:     assume (Ext <= Ext.last());        // the encoding has unused values
     same:      assert (Same);
+    kept:      assert (sail_same);                // asking changes nothing
     cov_m:     cover (Ext == Ext_M);
     cov_h:     cover (Ext == Ext_H);
   end

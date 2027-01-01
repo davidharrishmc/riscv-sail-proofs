@@ -65,6 +65,8 @@ module access_equiv (
   // Sail refuses an access that leaves the address space or lies in two of its regions
   assign Region = Last >= MemAdr & (MemAdr[31:25] == 0) == (Last[31:25] == 0);
   `endif
+  logic Silent;            // no claim here.  For ../common/determined.py
+  assign Silent = Device | ~Region;
   always_comb begin
     // Only 32-bit loads and stores.  decode_equiv.sv proves which words those are; compressed ones expand to them.
     data_word: assume ((Load | Store) & ~Illegal & Instr[1:0] == 2'b11);

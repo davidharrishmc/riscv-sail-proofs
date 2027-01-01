@@ -18,7 +18,7 @@ only fit the generated text to Yosys and to the proof:
   - the registers before and after the step are ports of sail_toplevel; sail_state.svh declares signals for them, and
     sail_same, which is 1 if no register changes, except x1-x31, nextPC and the w_* registers of the stand-ins in this directory, and
     HAS_NEXTPC, which is 0 if nothing in the export reads or writes nextPC.  sail_fixed is 1 if none of the registers that only the
-    configuration sets changes
+    configuration sets changes.  sail_rest is 1 if none of the registers changes that step_equiv.sv does not compare one by one
 """
 
 import json
@@ -114,5 +114,10 @@ same = "logic sail_same;\nassign sail_same = " + " & ".join(f"(in_{n} == out_{n}
 same += f"localparam logic HAS_NEXTPC = 1'b{int('out_nextPC' in names)};\n"
 fixed = [f"(in_{n} == out_{n})" for n in kept if n in (*CONSTANT, "mhartid")]
 same += "logic sail_fixed;\nassign sail_fixed = " + " & ".join(["1'b1", *fixed]) + ";\n"
+# what step_equiv.sv compares itself; ../common/determined.py proves that nothing is left out
+COMPARED = r"PC|cur_privilege|elp|mstatus|medeleg|menvcfg|minstret|misa|mie|mip|mideleg|mtvec|mcause|mepc|mscratch|mseccfg|mcountinhibit|mtval|mtval2|mtinst|mcycle|mtime|minstretcfg|hart_state"
+COMPARED += r"|mhpm(event|counter)\[([3-9]|\d\d)\]|written_trigger_index|written_event_index|minstret_increment"
+rest = [f"(in_{n} == out_{n})" for n in kept if not re.fullmatch(COMPARED, n)]
+same += "logic sail_rest;\nassign sail_rest = " + " & ".join(["1'b1", *rest]) + ";\n"
 declared = "".join(f"{kind} {name}{size};\n" for kind, name, size in state)
 (out / "sail_state.svh").write_text("// The registers before the step (in_*) and after it (out_*)\n" + declared + same)

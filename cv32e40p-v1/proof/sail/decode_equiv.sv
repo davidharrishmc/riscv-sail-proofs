@@ -44,6 +44,7 @@ module decode_equiv (
   always_comb vtype: assume (~in_vtype.bits[5]);
 
   always_comb begin
+    no_change: assert (sail_same & ~sail_have_exception);         // decoding changes nothing
     kept:      assert ((Mine & ~KEPT) == '0);                     // the clauses that extract.py leaves out never match
     begin
       legal:   assert (Illegal == (Mine == '0) | Sys);            // over all words, except the SYSTEM words

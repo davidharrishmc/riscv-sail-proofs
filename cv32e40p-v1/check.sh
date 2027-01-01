@@ -17,7 +17,7 @@ done
 sail=$(realpath "$1") out=$(realpath -m "$2") jobs=${3:-2}
 mkdir -p "$out"
 rm -rf "$out"/{core,units,joint,gate,unit-mutants,rule-mutants,unit-sail,samples,sail}    # so that no step can use an old result
-unset ONLY REUSE EXPORT CLASSES DEFS DEFINES BUILD_ONLY PART TREE SOLVER                           # settings that would leave something out or use something again
+unset ONLY REUSE EXPORT CLASSES DEFS DEFINES BUILD_ONLY PART TREE SOLVER CERT UNCOMPARED                           # settings that would leave something out or use something again
 export LIMIT=${LIMIT:-40000} CERTIFY=${CERTIFY:-1} MUTANTS=${MUTANTS:-0} PYTHONDONTWRITEBYTECODE=1
 failed=0
 part() { # name, command

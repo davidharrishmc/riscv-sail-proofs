@@ -1,0 +1,19 @@
+# The exceptions of common/determined.py: results of Sail that the claims of a comparison do not fix.  Columns: part, register, when, reason.
+# The property file defines the signals of the column "when".
+jump .* Silent arith, access, step or ../units compares this word
+arith .* Silent jump, access, step or ../units compares this word
+arith x\d+ MulDiv ../units/mdu_sail.sv compares what the M instructions write
+access(_flat)? stdout always text for the user of the simulator
+access(_flat)? .* Silent the access is to a device of Sail or leaves its region: "Memory maps" in README.md
+step minstret_increment always every step sets it before it reads it
+step w_.* always the inputs of the stand-ins for fetch and for other instructions; the property file sets them again before each step
+step written_event_index always event_index says that it is None after an instruction, and then its value means nothing; a wait leaves it as it was
+step written_trigger_index always inv_out says that it is None, and then its value means nothing
+step hart_state always hart and hart_wfi compare all of it that means something: the instruction is WFI, which has no operands
+fetch(_flat)? w_(base|data) always the memory, which a fetch cannot write
+fetch(_flat)? w_(cause|tval) always there is no fault
+fetch(_flat)? w_ram always whether memory answered; only the assertions of a data access read it
+access(_flat)? w_(base|data) always the memory before the access; w_strb and w_write have what it writes
+access(_flat)? w_(cause|tval) always there is no fault
+access(_flat)? w_write always only the bytes in w_strb count, and st_data compares them
+decode w_match_\d+ always which clauses match; the assertions say for each class of clauses what cv_spec does

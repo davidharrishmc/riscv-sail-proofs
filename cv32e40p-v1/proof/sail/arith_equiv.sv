@@ -59,6 +59,9 @@ module arith_equiv (
   cv_spec spec(.Rs1Val(XIn[Instr[19:15]]), .Rs2Val(XIn[Instr[24:20]]), .Word0(AnyW0), .Word1(AnyW1), .MulDivRes(AnyRes), .*);
   assign Class = Instr[6:0] inside {7'b0110011, 7'b0010011, 7'b0001111};       // OP with M, OP-IMM, FENCE and FENCE.I
 
+  logic Silent;            // no claim here: another comparison has this word.  For ../common/determined.py
+  assign Silent = ~Class | Illegal;
+
   // PC[0] is always 0.  misa has its reset value, and step_equiv.sv proves that no instruction changes either.
   always_comb pc_even: assume (~PC[0]);
   always_comb misa:    assume (in_misa.bits == 32'h40001104);
