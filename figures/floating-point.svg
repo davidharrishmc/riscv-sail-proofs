@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 456" width="1160" height="456" role="img" aria-labelledby="t d">
+<!-- Copyright (C) 2026 David_Harris@hmc.edu -->
+<!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
+<title id="t">How floating point enters a proof</title>
+<desc id="d">Solvers show that the RTL of an FPU gives the result and flags of an integer specification, and ACL2 shows that this specification follows the IEEE 754 rules. For a core that uses the FPU, proofs 1 and 2 cover the core with a model in place of its FPU, and another proof shows that an instruction does the same in the pipeline as alone. Together: the RTL does what Sail says, with IEEE arithmetic.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
+.b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
+.p{fill:#fff8c5;stroke:#9a6700;stroke-width:1.2}.f{fill:#e8d48a;stroke:#9a6700;stroke-width:1.2}
+.t{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}.o{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+.l{fill:none;stroke:#444;stroke-width:1.4}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#444"/></marker></defs>
+<rect width="1160" height="456" rx="8" fill="#fff"/>
+<g><path class="p" d="M33 22H147L163 38V114H33Z"/><path class="p" d="M29 26H143L159 42V118H29Z"/><path class="p" d="M25 30H139L155 46V122H25Z"/><path class="f" d="M139 30V46H155Z"/><text x="90" y="62" class="b" text-anchor="middle">Sail model</text><text x="90" y="83" class="m" text-anchor="middle">*.sail</text><text x="90" y="104" class="s" text-anchor="middle">Sail</text></g>
+<g><path class="p" d="M188 22H322L338 38V114H188Z"/><path class="p" d="M184 26H318L334 42V118H184Z"/><path class="p" d="M180 30H314L330 46V122H180Z"/><path class="f" d="M314 30V46H330Z"/><text x="255" y="62" class="b" text-anchor="middle">RTL of the core</text><text x="255" y="83" class="m" text-anchor="middle">*.v, *.sv</text><text x="255" y="104" class="s" text-anchor="middle">(System)Verilog</text></g>
+<g><path class="p" d="M545 22H679L695 38V114H545Z"/><path class="p" d="M541 26H675L691 42V118H541Z"/><path class="p" d="M537 30H671L687 46V122H537Z"/><path class="f" d="M671 30V46H687Z"/><text x="612" y="62" class="b" text-anchor="middle">RTL of the FPU</text><text x="612" y="83" class="m" text-anchor="middle">*.v, *.sv</text><text x="612" y="104" class="s" text-anchor="middle">(System)Verilog</text></g>
+<g><path class="p" d="M788 22H948L964 38V114H788Z"/><path class="p" d="M784 26H944L960 42V118H784Z"/><path class="p" d="M780 30H940L956 46V122H780Z"/><path class="f" d="M940 30V46H956Z"/><text x="868" y="62" class="b" text-anchor="middle">Integer specification</text><text x="868" y="83" class="m" text-anchor="middle">*.sv</text><text x="868" y="104" class="s" text-anchor="middle">SystemVerilog</text></g>
+<g><path class="p" d="M998 22H1122L1138 38V114H998Z"/><path class="p" d="M994 26H1118L1134 42V118H994Z"/><path class="p" d="M990 30H1114L1130 46V122H990Z"/><path class="f" d="M1114 30V46H1130Z"/><text x="1060" y="62" class="b" text-anchor="middle">IEEE 754 rules</text><text x="1060" y="83" class="m" text-anchor="middle">*.lisp</text><text x="1060" y="104" class="s" text-anchor="middle">ACL2, Lisp</text></g>
+<path class="l" d="M90 122V188" marker-end="url(#a)"/>
+<path class="l" d="M255 122V188" marker-end="url(#a)"/>
+<path class="l" d="M580 122C580 160 490 150 480 188" marker-end="url(#a)"/>
+<path class="l" d="M644 122C644 160 700 150 710 188" marker-end="url(#a)"/>
+<path class="l" d="M835 122C835 160 785 150 775 188" marker-end="url(#a)"/>
+<path class="l" d="M901 122C901 160 965 150 975 188" marker-end="url(#a)"/>
+<path class="l" d="M1060 122V188" marker-end="url(#a)"/>
+<rect class="t" x="25" y="190" width="300" height="100" rx="4"/><text x="175" y="214" class="b" text-anchor="middle">Theorems 1 and 2: the core</text><text x="175" y="236" class="s" text-anchor="middle">Yosys and solvers</text><text x="175" y="254" class="s" text-anchor="middle">a model stands in for the FPU:</text><text x="175" y="272" class="s" text-anchor="middle">it says when results arrive, not their value</text>
+<rect class="t" x="355" y="190" width="250" height="100" rx="4"/><text x="480" y="214" class="b" text-anchor="middle">In the pipeline = alone</text><text x="480" y="236" class="s" text-anchor="middle">Yosys and solvers</text><text x="480" y="254" class="s" text-anchor="middle">other instructions, stalls and</text><text x="480" y="272" class="s" text-anchor="middle">flushes do not change a result</text>
+<rect class="t" x="635" y="190" width="220" height="100" rx="4"/><text x="745" y="214" class="b" text-anchor="middle">FPU = specification</text><text x="745" y="236" class="s" text-anchor="middle">Yosys and solvers</text><text x="745" y="254" class="s" text-anchor="middle">the same result and flags, for all</text><text x="745" y="272" class="s" text-anchor="middle">operands and rounding modes</text>
+<rect class="t" x="885" y="190" width="250" height="100" rx="4"/><text x="1010" y="214" class="b" text-anchor="middle">Specification = IEEE</text><text x="1010" y="236" class="s" text-anchor="middle">ACL2, with a SAT solver inside</text><text x="1010" y="254" class="s" text-anchor="middle">the exact result, rounded once,</text><text x="1010" y="272" class="s" text-anchor="middle">with the right flags</text>
+<text x="120" y="312" class="s" text-anchor="middle" font-style="italic">for each core</text>
+<text x="425" y="312" class="s" text-anchor="middle" font-style="italic">for each core</text>
+<text x="800" y="312" class="s" text-anchor="middle" font-style="italic">for each FPU</text>
+<text x="1070" y="312" class="s" text-anchor="middle" font-style="italic">once</text>
+<path class="l" d="M175 290C175 365 370 340 390 386" marker-end="url(#a)"/>
+<path class="l" d="M480 290V386" marker-end="url(#a)"/>
+<path class="l" d="M745 290C745 350 690 345 680 386" marker-end="url(#a)"/>
+<path class="l" d="M1010 290C1010 375 810 340 790 386" marker-end="url(#a)"/>
+<rect class="o" x="330" y="388" width="520" height="46" rx="23"/><text x="590" y="416" class="b" text-anchor="middle">The RTL does what Sail says, with IEEE 754 arithmetic</text>
+</svg>

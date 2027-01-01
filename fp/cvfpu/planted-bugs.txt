@@ -1,0 +1,18 @@
+# Planted bugs, for planted-bugs.py.  Separated by tabs: name, file, text that occurs once, changed text
+# top: only in the file with its own multiplier, and not in the copy in which the product is given
+carry	fpnew_fma.sv	effective_subtraction & ~sticky_before_add	effective_subtraction
+sticky	fpnew_fma.sv	(| {sum_sticky_bits}) | sticky_before_add_q	(| {sum_sticky_bits})
+killz	fpnew_fma.sv	-2 * PRECISION_BITS - 1)	-2 * PRECISION_BITS + 5)
+small_norm	fpnew_fma.sv	normalized_exponent > 1	normalized_exponent > 0
+lzc_range	fpnew_fma.sv	exponent_difference_q <= 2)	exponent_difference_q <= 1)
+underflow	fpnew_fma.sv	(round_sticky_bits != 2'b11) || 	
+zero_sign	fpnew_rounding.sv	(rnd_mode_i == fpnew_pkg::RDN)	(rnd_mode_i == fpnew_pkg::RUP)
+snan	fpnew_fma.sv	info_b.is_signalling, info_c.is_signalling}	info_b.is_signalling, 1'b0}
+subnormal	fpnew_fma.sv	exponent_b + info_b.is_subnormal	exponent_b
+rmm	fpnew_rounding.sv	round_up = round_sticky_bits_i[1]; 	round_up = &round_sticky_bits_i; 
+product	top:fpnew_fma.sv	product = mantissa_a * mantissa_b;	product = mantissa_a * mantissa_b ^ (&mantissa_a);
+spec_underflow	fma_spec.sv	~(ee == EMIN - 1 & r2 == {1'b1, PR'(0)})	1'b1
+spec_tie	fma_spec.sv	md == 0 & g & (st | g1[W+2])	md == 0 & g
+spec_zero	fma_spec.sv	{pg == zg ? pg : md == 2, {(WD-1){1'b0}}}	{pg == zg ? pg : md == 3, {(WD-1){1'b0}}}
+spec_invalid	fma_spec.sv	if (zi & pg != zg)           {res, fl} = {QNAN, 5'd16}	if (zi & pg != zg)           {res, fl} = {QNAN, 5'd0}
+spec_far	fma_spec.sv	s1 == s2 ? (W'(m1) << (K + 1)) + 1'b1 : (W'(m1) << (K + 1)) - 1'b1	(W'(m1) << (K + 1)) + 1'b1

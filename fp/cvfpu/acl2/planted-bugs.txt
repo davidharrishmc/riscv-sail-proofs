@@ -1,0 +1,18 @@
+# Planted bugs for noncomp, for ../../acl2/check-fpu.py.  Separated by tabs: name, file, text that occurs once, changed text
+cmp_zero	cvfpu/src/fpnew_noncomp.sv	 || (info_a.is_zero && info_b.is_zero);	;
+cmp_sign	cvfpu/src/fpnew_noncomp.sv	(operand_a.sign || operand_b.sign)	(operand_a.sign && operand_b.sign)
+cmp_le	cvfpu/src/fpnew_noncomp.sv	(operand_a_smaller | operands_equal)	operand_a_smaller
+cmp_lt	cvfpu/src/fpnew_noncomp.sv	(operand_a_smaller & ~operands_equal)	operand_a_smaller
+cmp_snan	cvfpu/src/fpnew_noncomp.sv	cmp_status.NV = 1'b1; // invalid operation	cmp_status.NV = 1'b0;
+sgnj_box	cvfpu/src/fpnew_noncomp.sv	if (!info_a.is_boxed) sgnj_result	if (1'b0) sgnj_result
+sgnj_sign	cvfpu/src/fpnew_noncomp.sv	sign_b = operand_b.sign & info_b.is_boxed;	sign_b = operand_b.sign;
+minmax_flag	cvfpu/src/fpnew_noncomp.sv	minmax_status.NV = signalling_nan;	minmax_status.NV = any_operand_nan;
+minmax_nan	cvfpu/src/fpnew_noncomp.sv	if (info_a.is_nan && info_b.is_nan)	if (info_a.is_signalling && info_b.is_nan)
+minmax_one	cvfpu/src/fpnew_noncomp.sv	else if (info_b.is_nan) minmax_result = operand_a;	else if (info_b.is_nan) minmax_result = operand_b;
+minmax_ext	cvfpu/src/fpnew_noncomp.sv	minmax_extension_bit = 1'b1;	minmax_extension_bit = 1'b0;
+class_sub	cvfpu/src/fpnew_noncomp.sv	fpnew_pkg::NEGSUBNORM :	fpnew_pkg::NEGNORM :
+class_snan	cvfpu/src/fpnew_classifier.sv	(value.mantissa[MAN_BITS-1] == 1'b0)	(value.mantissa[0] == 1'b0)
+only_double	cvfpu/src/fpnew_classifier.sv	is_zero       = is_boxed && (value.exponent == '0)	is_zero       = is_boxed && (value.exponent[(EXP_BITS == 11 ? 9 : EXP_BITS - 1):0] == '0)
+rule_class	rvfp.lisp	((denormp x f) (if (= s 1) 4 32))	((denormp x f) (if (= s 1) 32 4))
+rule_sgnj	rvfp.lisp	(otherwise (logxor (sgnf x f) (sgnf y f)))	(otherwise (logior (sgnf x f) (sgnf y f)))
+rule_unbox	rvfp.lisp	(= (bits x 63 (width f))	(= (bits x 62 (width f))
