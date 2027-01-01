@@ -21,7 +21,7 @@ get() { # name, repository, branch, tag or -, commit, directories to check out (
 }
 # Wally: the head of pull request 2237.  The head of pull request 2272 and the commit that both start from are for one extra result
 get cvw                https://github.com/openhwfoundation/cvw.git             "of pull request 2237" - a1300ffbe57fa371a5d5d10d5b79b821bc2f4304 src config
-get cvw-2272           https://github.com/openhwfoundation/cvw.git             "of pull request 2272" - 07be527561f20af11f9be3da77db765f9ae69aed src config
+get cvw-2272           https://github.com/openhwfoundation/cvw.git             "of pull request 2272" - a6be9d234cd2e2a1ea31388e7f2d49339e382848 src config
 get cvw-base           https://github.com/openhwfoundation/cvw.git             main   -      4a741a101ad5f04d494d7c2a8c1e17d099ad463e src config
 # SiFive's SPI, GPIO and PWM, the PLIC of Rocket Chip, and what the generator needs
 get rocket-chip-blocks https://github.com/chipsalliance/rocket-chip-blocks.git main   -      f8c7fddbd7639b15fefc968af59fcc4a8f7df73b

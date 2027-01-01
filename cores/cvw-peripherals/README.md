@@ -192,13 +192,22 @@ a wrong CS between two frames after csid changed (cases 1 and 3), and CS that be
 The manual says in 16.1: "Hardware interlocks ensure that the current transfer completes before mode transitions and control register updates take effect."
 SiFive's controller completes the byte. Other settings written during a frame also act at once on Wally.
 This is [cvw issue 2271](https://github.com/openhwfoundation/cvw/issues/2271) (SPI: a write of csid or csdef during a frame moves chip select before the byte is complete),
-and [pull request 2272](https://github.com/openhwfoundation/cvw/pull/2272) (SPI: finish the frame in flight before new settings take effect) is a fix for csid, csdef, csmode, sckmode and sckdiv. Neither was closed or merged on 2026-12-31.
+and [pull request 2272](https://github.com/openhwfoundation/cvw/pull/2272) (SPI: finish the frame in flight before new settings take effect) is a fix for csid, csdef, csmode, sckmode and sckdiv. Neither was closed or merged on 2027-01-01.
+
+**Known error of Wally: the first received bit of a byte can be wrong.** This needs sckdiv = 0, CS that stays active (HOLD or OFF), interxfr = 0, and a byte that waits.
+If csmode, csid, csdef or interxfr then changes in the cycle after a byte has ended, the first bit that is received for the next byte is the last bit of the byte before.
+It has no issue of its own. [Pull request 2272](https://github.com/openhwfoundation/cvw/pull/2272) has a fix for it since commit `a6be9d234`, which was not merged on 2027-01-01.
+The proof does not show it, because it holds for settings written at rest.
 
 A smaller difference: when a write of csmode ends a hold and sckcs is 1, CS is released on Wally half a period of SCK after the last sampling edge, and on SiFive one and a half (`expected/release.txt`).
 So Wally leaves out sckcs here. SiFive follows the manual.
 
-**The RTL of pull request 2272**, merged with 2237, at commit `07be527561f20af11f9be3da77db765f9ae69aed`, was run apart from the above. At rest all rules are proved for every run.
+**The RTL of pull request 2272**, merged with 2237, at commit `a6be9d234cd2e2a1ea31388e7f2d49339e382848`, was run apart from the above. At rest all rules are proved for every run.
 In random simulation with settings written during a frame, writes of csid, csdef and csmode give no failure in 2,000 episodes each, while without the fix most episodes fail. Nor do writes of sckmode in AUTO.
+These writes come between the first edge of a frame and a few edges before its last one. Until 2027-01-01 no check wrote between two frames that follow without a pause, and the simulations followed only one byte in each episode.
+So they passed on an earlier commit of the pull request that still had the error of the first bit. Reading the code found it.
+Now the jobs with `-gap` also write csid, csdef, csmode and delay1 there, and every simulation follows one byte after the other: no failure in 2,000 episodes each. With the line of the fix taken out, each of the four fails, in 25 to 131 episodes.
+**This is random simulation and no proof**, so a case that is rarer than these can still be missed.
 sckdiv gives none if it is written at least two edges of SCK before the end of the frame. A new sckmode acts on bytes that already wait in HOLD and OFF, which is intended.
 The release at rest without sckcs is as before.
 

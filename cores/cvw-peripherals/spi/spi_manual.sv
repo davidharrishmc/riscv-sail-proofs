@@ -134,6 +134,9 @@ module spi_manual #(parameter SLACK = 1, MIN_DIV = 2) (
       GotQ <= Done | ~InFrame & ~Edge ? 0 : Got;
       if (PlaceQ == NONE & Write & Pick) begin PlaceQ <= WAITS; AheadQ <= PendingQ - 4'(Done); Byte <= Data[7:0]; end
       else if (PlaceQ == WAITS & Done) begin if (AheadQ != 0) AheadQ <= AheadQ - 1; else PlaceQ <= SENT; end
+`ifdef SIMULATION                                            // the proof follows any one byte; a simulation follows one after the other
+      else if (PlaceQ == SENT & ~DueQ) PlaceQ <= NONE;
+`endif
       RxQ <= RxQ + 4'(Last & ~FTx) - 4'(Took);
       if (Mine & Last & ~FTx) begin Answer <= Got; {AnswerLen, AnswerLsb} <= {FLen, FLsb}; RxAheadQ <= RxQ - 4'(Took); DueQ <= 1; end
       else if (DueQ & Took) begin if (RxAheadQ == 0) DueQ <= 0; else RxAheadQ <= RxAheadQ - 1; end
@@ -180,13 +183,15 @@ module spi_manual #(parameter SLACK = 1, MIN_DIV = 2) (
     if (Offset inside {8'h10, 8'h14, 8'h18} & HoldOk) Allowed = 1;
 `endif
 `ifdef ENV_FRAME
-`ifdef LAST_FRAME                                            // only in a frame after which no byte waits, and no byte is written until it has ended
+`ifdef GAP                                                   // at any time that is not at rest, so also between two frames
+    Allowed = 1;
+`elsif LAST_FRAME                                             // only in a frame after which no byte waits, and no byte is written until it has ended
     if (InFrame & ~Done & PendingQ == 1) Allowed = 1;
 `else
     if (InFrame & ~Done & 6'(CountQ) + 6'(`BEFORE) < 6'({FLen, 1'b0})) Allowed = 1;       // BEFORE: how many edges before the last one
 `endif
   `ifdef ONLY                                               // one register only
-    if (InFrame & Offset != 8'(`ONLY)) Allowed = 0;
+    if (`ifdef GAP ~RestQ `else InFrame `endif & Offset != 8'(`ONLY)) Allowed = 0;
   `endif
 `endif
     Kept = 1;

@@ -31,12 +31,16 @@ module spi_random #(parameter EPISODES = 2000, LENGTH = 4000) (input logic clk);
     May |= rules.HoldOk;
 `endif
 `ifdef ENV_FRAME
+`ifdef GAP
+    OnlyFrame = ~rules.RestQ;
+`else
 `ifdef LAST_FRAME
     OnlyFrame = rules.InFrame & rules.PendingQ == 1 &
 `else
     OnlyFrame = rules.InFrame & 32'(rules.CountQ) + `BEFORE + 3 < 2 * 32'(rules.FLenQ) &
 `endif
       32'(rules.CountQ) + 3 < 2 * 32'(rules.FLenQ);
+`endif
     May |= OnlyFrame;
 `endif
   end
@@ -48,8 +52,15 @@ module spi_random #(parameter EPISODES = 2000, LENGTH = 4000) (input logic clk);
     Req      <= 0;
     MisoQ    <= miso;
     MisoNext <= 1'($urandom);
+`ifdef GAP                                                     // the fastest clock, where one cycle between two frames matters, and every second byte is followed
+    Pick     <= 1'($urandom);
+`else
     Pick     <= $urandom_range(7) == 0;
+`endif
     if (Cycle == 0) Speed <= $urandom_range(3);
+`ifdef GAP
+    if (Cycle == 4) begin Req <= 1; Write <= 1; Offset <= 8'h00; Data <= MIN_DIV; end
+`endif
     if (~Req & ~reset & Cycle > 4 & $urandom_range(Speed == 0 ? 0 : Speed == 1 ? 3 : Speed == 2 ? 20 : 60) == 0) begin
       Kind = $urandom_range(15);
       if (rules.RestQ & rules.OffQ.Halves <= {2'b0, rules.InterCs, 1'b0} & rules.WriteQ.Halves < 20 & $urandom_range(1) == 0) Kind = rules.Mode == 0 ? $urandom_range(17, 16) : 17;       // a hold has just ended
@@ -69,7 +80,11 @@ module spi_random #(parameter EPISODES = 2000, LENGTH = 4000) (input logic clk);
         2: begin Offset <= 8'h70; Data <= $urandom_range(3); end
       endcase
       else if (Kind < 12 & May) case (rules.RestQ | Early ? $urandom_range(7) : OnlyFrame ? Frame : $urandom_range(4, 2))
+`ifdef GAP
+        0: begin Offset <= 8'h00; Data <= MIN_DIV + $urandom_range(3) / 3; end
+`else
         0: begin Offset <= 8'h00; Data <= $urandom_range(3) == 0 ? $urandom_range(40, MIN_DIV) : $urandom_range(4, MIN_DIV); end
+`endif
         1: begin Offset <= 8'h04; Data <= $urandom_range(3); end
         2: begin Offset <= 8'h10; Data <= $urandom_range(3); end
         3: begin Offset <= 8'h14; Data <= $urandom_range(15); end
@@ -87,6 +102,12 @@ module spi_random #(parameter EPISODES = 2000, LENGTH = 4000) (input logic clk);
       else if (rules.NewQ) Write <= 0;
 `endif
     end
+`ifdef GAP                                                     // often a write near the end of a frame after which a byte waits, with a value that changes something
+    if (~Req & ~reset & Cycle > 4 & rules.PendingQ > 1 & 32'(rules.CountQ) + 4 >= 2 * 32'(rules.FLenQ) & $urandom_range(3) == 0) begin
+      Req <= 1; Write <= 1; Offset <= 8'(`ONLY);
+      Data <= `ONLY == 16 ? 32'(rules.Id + 2'd1) : `ONLY == 20 ? 32'(rules.Def ^ 4'd1 << rules.Id) : `ONLY == 24 ? (rules.Mode == 0 ? 2 : 0) : {15'd0, rules.InterXfr == 0, 16'd1};
+    end
+`endif
     if (~reset & Started & rules.Done) Frames <= Frames + 1;
     if (~reset & Started & ~Kept | Cycle == LENGTH) begin
       if (Cycle != LENGTH) Broken <= Broken + 1;

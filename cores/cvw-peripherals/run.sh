@@ -18,7 +18,7 @@ bash "$here/fetch.sh" "$work/fetched" || fail "fetch.sh"
 if (cd "$work/rtl" 2> /dev/null && sha256sum --check --quiet "$here/generator/rtl.sha256" 2> /dev/null); then echo "PASS generate: the SystemVerilog of the SiFive blocks is there and has the expected checksums"
 else bash "$here/generator/generate.sh" "$work/fetched" "$work/generator" "$work/rtl" > "$work/generate.log" 2>&1 || fail "generate.sh, see $work/generate.log"; echo "PASS generate: SystemVerilog of four blocks, with the expected checksums"; fi
 # the RTL of pull request 2272 merged with 2237: one file differs in both
-rm -rf "$work/pr2272"; mkdir "$work/pr2272"; cp -r "$work/fetched/cvw-2272/src" "$work/fetched/cvw-2272/config" "$work/pr2272/"
+rm -rf "$work/pr2272"; mkdir "$work/pr2272"; cp -R "$work/fetched/cvw-2272/src" "$work/fetched/cvw-2272/config" "$work/pr2272/"
 git merge-file "$work/pr2272/src/uncore/spi_controller.sv" "$work/fetched/cvw-base/src/uncore/spi_controller.sv" "$work/fetched/cvw/src/uncore/spi_controller.sv" || fail "merge of pull request 2272"
 
 pairs="spi:sifive spi:wally gpio:sifive gpio:wally pwm:sifive pwm:wally plic:sifive plic:wally uart-registers:opencores uart-send:opencores uart-send:wally uart-receive:opencores"
@@ -33,6 +33,9 @@ pairs="spi:sifive spi:wally gpio:sifive gpio:wally pwm:sifive pwm:wally plic:sif
   for r in csid:16 csdef:20 csmode:24; do echo "frame wally ${r%:*} some -DENV_FRAME -DONLY=${r#*:}"; echo "frame wally2272 ${r%:*} none -DENV_FRAME -DONLY=${r#*:}"; done
   echo "frame wally sckmode some -DENV_FRAME -DONLY=4 -DAUTO"; echo "frame wally2272 sckmode none -DENV_FRAME -DONLY=4 -DAUTO"
   echo "frame wally2272 sckdiv none -DENV_FRAME -DONLY=0 -DBEFORE=2"
+  # the same at any time that is not at rest, so also between two frames that follow without a pause
+  for r in csid:16 csdef:20 csmode:24 delay1:44; do echo "frame wally2272 ${r%:*}-gap none -DENV_FRAME -DGAP -DTIGHT -DONLY=${r#*:}"; done
+  echo "frame wally delay1-gap some -DENV_FRAME -DGAP -DTIGHT -DONLY=44"
   echo "pr2272"
   # not interlock on Wally: there this rule fails without a planted error, see the frame jobs
   for p in $pairs; do python3 "$here/plant.py" "$here" "${p%:*}" | sed "s/^/planted ${p/:/ } /"; done | grep -v '^planted spi wally interlock'
