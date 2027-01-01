@@ -1,12 +1,12 @@
 # fetched by fetch-rtl.sh
 /cv32e40p-v1/cv32e40p/
-# fetched by wally/fetch-rtl.sh
-/wally/cvw.git/
-/wally/src/
-/wally/config/
+# fetched by cvw-rv32/fetch-rtl.sh
+/cvw-rv32/cvw.git/
+/cvw-rv32/src/
+/cvw-rv32/config/
 # written by the checks of Wally
-/wally/formal/work/
-/wally/formal/*/work/
+/cvw-rv32/formal/work/
+/cvw-rv32/formal/*/work/
 __pycache__/
 # written by the run.sh of each reproducer
 /*/bugs/*/out/

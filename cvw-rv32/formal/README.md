@@ -15,7 +15,7 @@ The README of each directory has the exact statement, what has to be trusted, an
 
 ## Running
 
-In the directory `wally`:
+In the directory `cvw-rv32`:
 
 ```bash
 ../install-tools.sh ~/riscv-sail-tools                    # once; no root needed
