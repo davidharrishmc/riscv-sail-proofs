@@ -3,11 +3,15 @@
 The proofs here are about the RTL of floating-point units (FPUs). Each one says: for all operands and all five rounding modes, an operation of this FPU gives the result and
 the exception flags that IEEE 754 and the RISC-V manual ask for.
 
-| FPU | Operations | Formats | Result |
-|---|---|---|---|
-| [CVFPU](cvfpu/README.md), `fpnew_fma` | fused multiply-add | half, single, double | passes, no RTL error found |
-| [CVFPU](cvfpu/acl2/README.md), `fpnew_noncomp` | compare, minimum, maximum, sign injection, classify | half, single, double | passes, no RTL error found |
-| [HardFloat](hardfloat/README.md) Release 1, `mulAddRecFN` | fused multiply-add | half, single, double | passes, no RTL error found |
+| FPU | Operations | Formats | Result | Used in <sup>1</sup> |
+|---|---|---|---|---|
+| [CVFPU](cvfpu/README.md), `fpnew_fma` | fused multiply-add | half, single, double | passes, no RTL error found | [CVA6](https://github.com/openhwgroup/cva6), with exactly this commit; [CV32E40P](https://github.com/openhwgroup/cv32e40p) with FPU and [Snitch](https://github.com/pulp-platform/snitch_cluster), with other versions |
+| [CVFPU](cvfpu/acl2/README.md), `fpnew_noncomp` | compare, minimum, maximum, sign injection, classify | half, single, double | passes, no RTL error found | as above |
+| [HardFloat](hardfloat/README.md) Release 1, `mulAddRecFN` | fused multiply-add | half, single, double | passes, no RTL error found | [BlackParrot](https://github.com/black-parrot/black-parrot), a modified copy. Not in Rocket or BOOM, which use the [Chisel version](https://github.com/ucb-bar/berkeley-hardfloat), another source |
+| [SoftFloat](https://www.jhauser.us/arithmetic/SoftFloat.html) Release 3e, a C library and not an FPU | | | no proof yet, planned | the [Sail model](https://github.com/riscv/sail-riscv) calls this release for its floating-point arithmetic; [Spike](https://github.com/riscv-software-src/riscv-isa-sim) has its own copy of SoftFloat |
+
+<sup>1</sup> Looked up in the repositories of these projects on 2026-12-31; the list is not complete. A proof here is only about the version that it names and the unit alone. It says nothing about a modified copy or another version,
+and CVA6 uses CVFPU with pipeline registers, which the proof does not cover.
 
 **Author.** An AI (Claude) wrote these proofs under the direction of a human. No outside expert has reviewed them yet.
 
