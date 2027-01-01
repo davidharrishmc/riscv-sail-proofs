@@ -3,3 +3,4 @@
 # written by the run.sh of each reproducer
 /*/bugs/*/out/
 sail_smt_cache
+__pycache__/
