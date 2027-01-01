@@ -43,27 +43,33 @@ Sail's translation gives some slices of a vector the wrong length. In the compar
 So this comparison does not show, for these two formats, that the result depends only on the registers that the instruction names.
 The theorems in ACL2 about the values do not use this translation.
 
-### 4. Nothing checks some of the joints
+### 4. Integer divide and remainder are not fully proved
+
+The divider is part of the FPU. Two facts about it, one about each digit stage and one about the alignment of the operands, were proved for a single stage or block alone.
+The proof of the whole divider then assumes them. No step of this run shows that they hold for the four stages inside the real FPU in every cycle, also while it computes square roots.
+Ten steps that we wrote later prove this, and they pass. They are not in this directory.
+
+### 5. Nothing checks some of the joints
 
 The proof has many parts. In the proof of the pipeline, simpler models stand for the caches, the TLBs, the FPU, the multiplier, the register files and the PMP checkers. Each model is compared with its RTL in a separate proof.
 That the separate proof fits the place where the model is used was mostly checked by scripts and by reading, not by a solver:
 
 - **Sizes.** The memories of the caches were proved for the size that a script names. Nothing compares this with the size in the core. They are equal in this version, but the run would also pass if the RTL had one row less.
 - **The list of assumptions.** `formal/rv64gc/join/ledger.txt` says for each assumption who proves it. About 30 entries rest on a comparison of two texts by reading.
-- **The PMP model** is right only for register values that the CSRs can hold.
+- **The PMP model** is right only for register values that the CSRs can hold, and it is compared with the RTL only in cycles without reset. For the caches, TLBs, multiplier and FPU, a step shows that their outputs during reset do not matter. For the PMP checkers, nothing shows it.
 
-### 5. Sail was not set up exactly like Wally
+### 6. Sail was not set up exactly like Wally
 
 `sail.json` and `config.vh` of this version differ in some points: the size of the CLINT, an interrupt generator that only Sail has, the permissions of the boot ROM, and the upper bits of `mhpmevent`. The proof makes exceptions for them.
 Nothing is shown about Sail's answer for an access to these addresses. Later versions of Wally may change `sail.json`; see [cvw pull request 2270](https://github.com/openhwfoundation/cvw/pull/2270).
 
-### 6. Arguments on paper, and trust
+### 7. Arguments on paper, and trust
 
 - Seven links are arguments in words. The log prints them as `PAPER`. The largest says that the separate theorems about TLBs, walker and memory together give the translation that Sail computes.
 - Six steps, lemmas on division, rest on one solver without a certificate. The log prints them as `ONE SOLVER`.
 - Yosys, yosys-slang and Sail's translation are trusted. So are ACL2 and its reader for SystemVerilog, for floating point.
 
-### 7. Two planted bugs were not caught from reset
+### 8. Two planted bugs were not caught from reset
 
 These tests were separate runs, not a part of the run reported here. Of 90 planted changes in the pipeline proof, 86 were caught by a program from reset and 2 by the separate PMP proof.
 For the other 2, `sret_spp` and `counteren`, the induction fails, but the search for a program from reset was cut off after three hours. An induction can fail for other reasons too, so these two are weak evidence.
@@ -100,7 +106,7 @@ The proof leaves these out. Conditions 1, 2 and 5 above avoid them.
 ## What the run does show
 
 Within these limits, and if the parts fit together as described: the pipeline retires or traps instructions one at a time, in the order of the program. After each one, the registers, the PC, the privilege mode, the CSRs that are compared, and the memory are what the one-step description gives,
-for programs of any length, with any bus timing, with caches, TLBs, PMP, interrupts and floating point. Each comparison of this description with Sail holds as far as its claims go.
+for programs of any length, with any bus timing, with caches, TLBs, PMP, interrupts and floating point, but for the gap of integer divide. Each comparison of this description with Sail holds as far as its claims go.
 
 [formal/rv64gc/README.md](formal/rv64gc/README.md) has the statement that we wanted to prove, in full. **It was written before the weak places above were found, and it says more than this run shows.**
 
