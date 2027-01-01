@@ -1,7 +1,8 @@
 # Proofs against the Sail RISC-V model
 
-This repository holds finished formal proofs against the official [Sail RISC-V model](https://github.com/riscv/sail-riscv), with everything needed to run them again.
+This repository holds formal proofs against the official [Sail RISC-V model](https://github.com/riscv/sail-riscv), with everything needed to run them again.
 Each proof has its own directory. Its README states exactly what is proved, what is left out, and what you have to trust.
+The proofs in the table of cores are finished. An interim result is marked as one.
 
 **Who made this.** The proofs, the scripts and the texts were written by an AI (Claude, from Anthropic) under the direction of a human.
 No outside expert has reviewed them yet. Please read them with that in mind.
@@ -24,6 +25,9 @@ It says nothing about other versions or configurations, synthesis or physical ti
 <sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
 <sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
+
+**Interim result, not a finished proof:** [CORE-V Wally rv64gc, 2026-12-28](wally-rv64gc-interim-2026-12-28/README.md). All steps of one run passed, but we have since found places where that proof claims too little or where nobody checked that its parts fit.
+Its page lists them first. Do not cite it as a verification of the core. A corrected proof will replace it.
 
 **What the proofs cost**, to check and to write:
 
@@ -236,7 +240,7 @@ What counts is that the solvers check the output:
 - The [proof of CHERIoT-Ibex](https://arxiv.org/abs/2502.04738) translated a Sail model to SystemVerilog, and proved the core for runs of any length with a commercial tool (2025).
   It is the closest to the proofs here. [Ibex](https://github.com/lowRISC/ibex/tree/master/dv/formal) has a similar proof.
 - [ACL2](https://www.cs.utexas.edu/~moore/acl2/) is a theorem prover, not an AI. It has long been used for floating-point hardware, where solvers alone often get stuck.
-  The [proposed proof of the Wally rv64gc core](https://github.com/openhwfoundation/cvw/pull/2260) uses it for the FPU. No proof here uses it so far.
+  The [interim result for the Wally rv64gc core](wally-rv64gc-interim-2026-12-28/README.md) uses it for the FPU. No finished proof here uses it so far.
 
 What changes is who does the slow part. The authors of the CHERIoT-Ibex proof write that their invariants "are almost entirely discovered iteratively and manually by observing counterexample traces".
 The AI does the same loop, only faster: CV32E40P took about 14 hours from the first file to the complete run that passed, with about 40 failed inductions on the way for the core alone.
@@ -246,7 +250,7 @@ This is one small core, and not a controlled comparison. Those experts also had 
 
 The files are under the Solderpad Hardware License 2.1, or at your option the Apache License 2.0 (`Apache-2.0 WITH SHL-2.1`, see [LICENSE](LICENSE)), if they do not say otherwise.
 
-- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of [CORE-V Wally](https://github.com/openhwfoundation/cvw/pull/2234). The files say so. The proofs of Wally themselves are not used here.
+- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of [CORE-V Wally](https://github.com/openhwfoundation/cvw/pull/2234). The files say so. `wally-rv64gc-interim-2026-12-28` has an interim version of the Wally proof itself.
 - `cv32e40p-v1/proof/sail/sail.json` is the Sail configuration for this core from the [RISC-V Architectural Certification Tests](https://github.com/riscv/riscv-arch-test), Copyright (c) 2026 Eclipse Foundation, under Apache-2.0.
 - Some scripts hold short pieces of the text of [sail-riscv](https://github.com/riscv/sail-riscv), which is under a BSD two-clause licence. Its notice is in [LICENSES/sail-riscv.txt](LICENSES/sail-riscv.txt).
 - The patches, the lists of mutants and the models of the multiplier and the divider hold short pieces of the RTL of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), which is under the Solderpad Hardware License 0.51 ([LICENSES/cv32e40p.txt](LICENSES/cv32e40p.txt)). The RTL itself is not in this repository.
