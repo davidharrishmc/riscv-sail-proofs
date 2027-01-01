@@ -16,3 +16,7 @@ spec_tie	fma_spec.sv	md == 0 & g & (st | g1[W+2])	md == 0 & g
 spec_zero	fma_spec.sv	{pg == zg ? pg : md == 2, {(WD-1){1'b0}}}	{pg == zg ? pg : md == 3, {(WD-1){1'b0}}}
 spec_invalid	fma_spec.sv	if (zi & pg != zg)           {res, fl} = {QNAN, 5'd16}	if (zi & pg != zg)           {res, fl} = {QNAN, 5'd0}
 spec_far	fma_spec.sv	s1 == s2 ? (W'(m1) << (K + 1)) + 1'b1 : (W'(m1) << (K + 1)) - 1'b1	(W'(m1) << (K + 1)) + 1'b1
+add_one	fpnew_fma.sv	exponent: BIAS, mantissa: '0}	exponent: BIAS + 1, mantissa: '0}
+add_info	fpnew_fma.sv	info_a    = '{is_normal: 1'b1, is_boxed: 1'b1, default: 1'b0};	info_a    = info_q[0];
+mul_zero	fpnew_fma.sv	(inp_pipe_rnd_mode_q[NUM_INP_REGS] == fpnew_pkg::RDN)	(inp_pipe_rnd_mode_q[NUM_INP_REGS] == fpnew_pkg::RUP)
+mul_info	fpnew_fma.sv	info_c    = '{is_zero: 1'b1, is_boxed: 1'b1, default: 1'b0};	info_c    = info_q[2];

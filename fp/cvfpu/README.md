@@ -1,11 +1,11 @@
-# The fused multiply-add of CVFPU gives the IEEE 754 result
+# Add, multiply and fused multiply-add of CVFPU give the IEEE 754 results
 
-**Result.** Proved for all operands and all five rounding modes, in half, single and double precision. No error was found in the RTL. All 16 planted bugs were caught.
+**Result.** Proved for all operands and all five rounding modes, in half, single and double precision. No error was found in the RTL. All 20 planted bugs were caught.
 
 - **RTL.** `fpnew_fma` of [CVFPU](https://github.com/openhwgroup/cvfpu) (also called FPnew), unchanged, with its own multiplier.
 - **Configuration.** `NumPipeRegs = 0`, `FpFormat` = half, single and double.
-- **Other operations.** Compare, minimum, maximum, sign injection and classify have [a proof of their own](acl2/README.md).
-- **Limits.** Only the four fused operations, in the unit alone and without pipeline registers. "What is not covered" has the list.
+- **Other operations.** Compare, minimum, maximum, sign injection and classify have [a proof of their own](acl2/README.md), and so have the [conversions](acl2/conversions.md).
+- **Limits.** Only the operations of `fpnew_fma`, in the unit alone and without pipeline registers. "What is not covered" has the list.
 - **Author.** An AI (Claude) wrote this proof under the direction of a human. No outside expert has reviewed it yet.
 
 ## What was compared
@@ -36,13 +36,26 @@ The tools, from the log of the run:
 
 ## The statement
 
-For all 64-bit values `A`, `B`, `C`, each of the formats half, single and double, each rounding mode RNE, RTZ, RDN, RUP and RMM, and each of `fmadd`, `fmsub`, `fnmsub` and `fnmadd`:
+For all 64-bit values `A`, `B`, `C`, each of the formats half, single and double, each rounding mode RNE, RTZ, RDN, RUP and RMM, and each of these operations:
 
-> `result_o` and `status_o` of `fpnew_fma` are the result and the five flags that `rv-fma` in `../acl2/rvfp.lisp` defines, which is the exact ±A×B±C, rounded once.
+> `result_o` and `status_o` of `fpnew_fma` are the result and the five flags that `../acl2/rvfp.lisp` defines, which is the exact value, rounded once.
+
+| Instruction | `op_i` | Value | Definition |
+|---|---|---|---|
+| `fmadd`, `fmsub`, `fnmsub`, `fnmadd` | `FMADD` or `FNMSUB` | ±A×B±C | `rv-fma` |
+| `fadd`, `fsub` | `ADD` | B±C. CVFPU adds its operands 1 and 2, and A can be anything | `rv-add` |
+| `fmul` | `MUL` | A×B, and C can be anything | `rv-mul` |
 
 - `is_boxed_i` says for each operand whether its upper bits are all ones. An operand that is not boxed counts as the canonical NaN, as RISC-V asks for.
-- The operations are given as `FMADD` or `FNMSUB` in `op_i`, with `op_mod_i` to negate the addend.
+- `op_mod_i` negates the addend. It is 0 for `MUL`, for which CVFPU does not define it.
 - Underflow is detected after rounding. NaN results are the canonical NaN. Infinity times zero raises the invalid flag also if the addend is a quiet NaN.
+
+### Add and multiply
+
+CVFPU calculates B±C as 1×B±C, and A×B as A×B−0, or A×B+0 if the mode rounds down. So there is no second proof for them, but two small additions to the first one:
+
+1. `cvfpu_top.sv` gives the specification the constant 1 or 0 in place of the operand that is not used. The step `q_op` proves that the RTL then works on the same operands.
+2. `../acl2/addmul.lisp` proves that `rv-add` and `rv-mul` are `rv-fma` with these constants, with the right sign of a zero result and the right flags. `add-link-d`, `mul-link-d` and those of the other formats put the two together.
 
 ## Assumptions
 
@@ -51,36 +64,36 @@ There is one: `top_mode`, that the rounding mode is one of the five. The others 
 
 ## What is not covered
 
-- `ADD`, `SUB` and `MUL`, which use the same unit with other operands.
+- `ADDS`, another operation code of CVFPU, which the unit treats like `ADD`.
 - The pipeline registers (`NumPipeRegs` above 0), the handshake, `flush_i`, tags, and `fpnew_top` with its arbitration. A core that contains CVFPU usually has pipeline registers.
 - `fpnew_fma_multi`, which is another module, and vectors.
-- The other operations: conversions, division, square root. Those of `fpnew_noncomp` are in [acl2/README.md](acl2/README.md).
+- Division and square root. The [conversions](acl2/conversions.md) and the operations of [`fpnew_noncomp`](acl2/README.md) have proofs of their own.
 - The formats of `fpnew_pkg` that RISC-V does not have, or that are alternative ones.
 - The "round to odd" mode of CVFPU, which RISC-V does not have.
 - Synthesis and timing.
 
 ## The run
 
-One complete run with 4 jobs at low priority, on a busy server with x86-64 Linux, started on 2026-12-31:
+One complete run with 4 jobs at low priority, on a busy server with x86-64 Linux, started on 2027-01-01:
 
 | Format | Zone | Steps proved | Steps taken from another part | Time | CPU time | Largest process |
 |---|---|---|---|---|---|---|
-| half | 0 | 220 | 0 | 721 s | 2,049 s | 4.2 GB |
-| half | 1 | 94 | 125 | 154 s | 399 s | 2.0 GB |
-| half | 2 | 85 | 125 | 104 s | 264 s | 1.1 GB |
-| single | 0 | 176 | 70 | 576 s | 1,608 s | 4.2 GB |
-| single | 1 | 94 | 151 | 177 s | 463 s | 3.1 GB |
-| single | 2 | 85 | 151 | 137 s | 354 s | 2.7 GB |
-| double | 0 | 234 | 70 | 1,693 s | 4,820 s | 4.2 GB |
-| double | 1 | 94 | 209 | 262 s | 706 s | 4.2 GB |
-| double | 2 | 85 | 209 | 187 s | 496 s | 4.2 GB |
-| all | | 1,167 | | 1 h 07 min | 3.1 h | 4.2 GB |
+| half | 0 | 221 | 0 | 668 s | 2,397 s | 4.2 GB |
+| half | 1 | 95 | 125 | 131 s | 396 s | 2.0 GB |
+| half | 2 | 86 | 125 | 91 s | 259 s | 1.1 GB |
+| single | 0 | 177 | 70 | 514 s | 1,774 s | 4.2 GB |
+| single | 1 | 95 | 151 | 187 s | 605 s | 3.1 GB |
+| single | 2 | 86 | 151 | 126 s | 371 s | 2.7 GB |
+| double | 0 | 235 | 70 | 1,599 s | 5,920 s | 4.2 GB |
+| double | 1 | 95 | 209 | 282 s | 941 s | 4.2 GB |
+| double | 2 | 86 | 209 | 215 s | 645 s | 4.2 GB |
+| all | | 1,176 | | 1 h 04 min | 3.7 h | 4.2 GB |
 
-- **1,152 steps have a certificate**: CaDiCaL solved them, and the verified checker `cake_lpr` accepted its proof.
+- **1,161 steps have a certificate**: CaDiCaL solved them, and the verified checker `cake_lpr` accepted its proof.
 - **15 steps have none.** Two different solvers gave the same answer. The 5 claims are facts about products in [../lemmas/products.sv](../lemmas/products.sv).
 - A lemma that is the same in two parts is proved once.
-- After this run an independent review by another AI agent led to a stricter audit in `prove.py`. All parts were then checked again with it and passed: the results of the shared lemmas were taken from this run, and the other steps were solved again. The times are those of the first run, and the planted bugs were not repeated.
-- The link of the specification to IEEE 754 is a separate run: 1 h 35 min, 56 min of CPU time, largest process 17.5 GB.
+- An independent review by another AI agent of the proof of the fused multiply-add led to a stricter audit in `prove.py`, which this run used. Add, subtract and multiply were added after that review and have not been reviewed.
+- The link of the specification to IEEE 754 is a separate run, with add and multiply: 52 min, 54 min of CPU time, largest process 17.7 GB.
 
 ## Planted bugs
 
@@ -89,4 +102,4 @@ The control is the same search with the unchanged files, which passes. [planted-
 The counterexample can be to a claim in the middle of the proof, and need not be to the theorem. There is no test with past bugs from the history of the FPU, and none for the link in ACL2.
 The search covers zones 0 and 1. Zone 2, a product far below an addend of zero, has no planted bug.
 
-**All 16 were caught**: 11 in the RTL, one of them in the multiplier, and 5 in the specification. They took 1 h 27 min of the run. Bugs from the history of the FPU were not tried.
+**All 20 were caught**: 15 in the RTL, one of them in the multiplier and four in add and multiply, and 5 in the specification. They took 1 h 42 min of the run. Bugs from the history of the FPU were not tried.

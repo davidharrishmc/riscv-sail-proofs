@@ -131,7 +131,7 @@ job_prove() { # block design
   pass "induction k=$k, first $base steps, certificate checked; $(grep -c "^$rules" "$out/asserts") rules ($(grep "^$rules" "$out/asserts" | sort -u | tr '\n' ' ')), $(grep -vc "^$rules" "$out/asserts") helper invariants; conditions: $(grep -a yosys-smt2-assume "$out/design.smt2" | awk '{print $4}' | sed 's/.*[.]//' | sort -u | paste -s -d ' ')"
 }
 planted_copy() { # list name: a copy of the sources with one error
-  src=$out/src; mkdir -p "$src"; cp -r "$here"/{common,spi,gpio,pwm,plic,uart} "$src/"
+  src=$out/src; mkdir -p "$src"; cp -R "$here"/{common,spi,gpio,pwm,plic,uart} "$src/"
   python3 "$here/plant.py" "$src" "$1" "$2"
 }
 job_adapter() { # block-design-name [missed]

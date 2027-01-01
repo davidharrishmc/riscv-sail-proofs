@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # check-fpu.py: prove in ACL2 that the RTL of an FPU gives what IEEE 754 and RISC-V say (rvfp.lisp), for the operations of one book
 # usage: check-fpu.py <fpu> <book> <prefix of install.sh> <new output directory> [jobs]
-# BUGS=1  afterwards prove the book again with each planted bug of <fpu>/acl2/planted-bugs.txt, which has to fail, and without a change, which has to pass
+# BUGS=1  afterwards prove the book again with each planted bug of <fpu>/acl2/<book>-bugs.txt, which has to fail, and without a change, which has to pass
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 import filecmp
@@ -18,7 +18,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 COMMIT = "bc6f4f49e81a0711214a8d91f0d06e0e084d2204"
 SHARED = ["rvfp", "iround-base", "iround", "order", "sat"]  # the books of this directory that the books of an FPU use
-RTL = {"cvfpu": ["cvfpu/src", "common_cells/include"]}
+MORE = {"conv": ["isum", "arith", "karith"]}  # and more of them for some books
+RTL = {"cvfpu": ["cvfpu/src", "common_cells/src", "common_cells/include"]}
+OFF = re.compile(r"^[ \t]*// pragma translate_off\n.*?^[ \t]*// pragma translate_on\n", re.MULTILINE | re.DOTALL)
 failed = False
 
 
@@ -34,7 +36,7 @@ def run(*command, **options):
 
 def write(work, name, text):
     (work / f"{name}.lisp").write_text(text)
-    shutil.copy(HERE / ("cert-hw.acl2" if name not in SHARED[:-1] else "cert.acl2"), work / f"{name}.acl2")
+    shutil.copy(HERE / ("cert-hw.acl2" if name == "sat" or not (HERE / f"{name}.lisp").exists() else "cert.acl2"), work / f"{name}.acl2")
 
 
 def sources(work, fpu, book):
@@ -45,13 +47,22 @@ def sources(work, fpu, book):
     own = HERE.parent / fpu / "acl2"
     for name in (f"{book}-rtl", book):
         write(work, name, (own / f"{name}.lisp").read_text())
-    rtl(work, fpu, book)
+    return rtl(work, fpu, book)
 
 
 def rtl(work, fpu, book):
     for part in RTL[fpu]:
         shutil.copytree(HERE.parent / fpu / "rtl" / part, work / part)
     shutil.copy(HERE.parent / fpu / "acl2" / f"{book}_top.sv", work)
+    # ACL2 does not know $fatal.  It is only in regions that the source marks as not for synthesis, which become empty lines
+    empty = {}
+    read = (HERE.parent / fpu / "acl2" / f"{book}-rtl.lisp").read_text()
+    for path in [work / name for name in re.findall(r'"([^"]+\.sv)"', read)]:
+        text, count = OFF.subn(lambda region: "\n" * region[0].count("\n"), path.read_text())
+        if count:
+            path.write_text(text)
+            empty[path.relative_to(work)] = count
+    return empty
 
 
 def change(path, old, new):
@@ -68,7 +79,7 @@ def certify(acl2, work, jobs, log, *books):
 
 def planted(acl2, work, fpu, book, jobs, log):
     """A bug in the RTL gets its own copy of the RTL and of the two books beside the others.  A bug in the rules gets a directory with all books."""
-    lines = (HERE.parent / fpu / "acl2/planted-bugs.txt").read_text().splitlines()
+    lines = (HERE.parent / fpu / "acl2" / f"{book}-bugs.txt").read_text().splitlines()
     bugs = [["control", "", "", ""]] + [line.split("\t") for line in lines if line and not line.startswith("#")]
     where = {}
     for name, file, old, new in bugs:
@@ -109,6 +120,7 @@ def main():
     if len(sys.argv) not in (5, 6) or sys.argv[1] not in RTL:
         sys.exit(f"usage: check-fpu.py {' | '.join(RTL)} <book> <prefix of install.sh> <new output directory> [jobs]")
     fpu, book = sys.argv[1:3]
+    SHARED.extend(MORE.get(book, []))
     prefix, out = (Path(p).resolve() for p in sys.argv[3:5])
     jobs = sys.argv[5] if len(sys.argv) == 6 else "2"
     acl2, work = prefix / "acl2-8.7", out / "books"
@@ -134,7 +146,8 @@ def main():
     print(f"SOURCE IEEE 754 and RISC-V rules: fp/acl2/rvfp.lisp of this repository, sha256 {rules}", flush=True)
     print(f"SOURCE their floating-point library: books/rtl/rel11 of ACL2, tag 8.7, commit {COMMIT}, 2026-03-23", flush=True)
     run(HERE.parent.parent / "identify.sh", "tools", "cadical")
-    sources(work, fpu, book)
+    for path, count in sources(work, fpu, book).items():
+        print(f"NOTE {path}: {count} region between translate_off and translate_on, which is not for synthesis, is left out", flush=True)
     text = "".join(p.read_text() for p in work.glob("*.lisp"))
     say(not re.search(r"skip-proofs|defaxiom|set-ld-skip-proofsp|:lrat-check nil", text), "no book skips a proof or assumes something")
     certify(acl2, work, jobs, out / "cert.log", book)
@@ -142,8 +155,8 @@ def main():
         purpose = re.search(r"^; Purpose: (.*)", (work / f"{name}.lisp").read_text(), re.MULTILINE)[1]
         say((work / f"{name}.cert").exists(), f"{name}: {purpose}")
     log = work / f"{book}.cert.out"
-    theorems = re.findall(rf"^\s*{fpu.upper()}-\S+$", log.read_text(), re.MULTILINE) if log.exists() else []
-    print(f"THEOREMS {len(theorems)}: {' '.join(t.strip().lower() for t in theorems)}", flush=True)
+    theorems = re.findall(rf"Form:  \( DEFTHM ({fpu.upper()}-\S+)", log.read_text()) if log.exists() else []
+    print(f"THEOREMS {len(theorems)}: {' '.join(t.lower() for t in theorems)}", flush=True)
     if os.environ.get("BUGS") == "1" and not failed:
         planted(acl2, work, fpu, book, jobs, out / "bugs.log")
     own = HERE.parent / fpu / "acl2"

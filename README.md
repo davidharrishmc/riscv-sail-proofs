@@ -253,8 +253,9 @@ A proof in this section is about the RTL of one operation of an FPU, for all ope
 
 | FPU | Lines of RTL <sup>a</sup> | Operation | Formats | Reference | Result <sup>e</sup> | Not covered <sup>f</sup> |
 |---|---|---|---|---|---|---|
-| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, add, subtract and multiply, conversions, divide, square root |
+| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | add, subtract, multiply, fused multiply-add: 7 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, divide, square root |
 | [CVFPU](fp/cvfpu/acl2/README.md) (FPnew) | 672 | compare, minimum, maximum, sign injection, classify: 9 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, moves, Zfa |
+| [CVFPU](fp/cvfpu/acl2/conversions.md) (FPnew) | 1080 | conversions between formats and with integers: 30 instructions | half, single, double, 32-bit and 64-bit integers | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, Zfa |
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 830 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | operands that are not NaN-boxed, add, subtract and multiply, all other operations; the version in Chisel |
 
 The letters refer to the notes at the table of cores.
@@ -263,12 +264,13 @@ The letters refer to the notes at the table of cores.
 
 | FPU | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>j</sup> | To write: tokens the AI read <sup>j</sup> |
 |---|---|---|---|---|---|
-| [CVFPU](fp/cvfpu/README.md) | 3.1 core-hours | 4.2 GB | about 18 h for both FPUs | 0.42 million for both FPUs | 1.8 million new, 51 million read again, for both FPUs |
+| [CVFPU](fp/cvfpu/README.md), add, multiply and fused multiply-add | 3.7 core-hours | 4.2 GB | fused multiply-add: about 18 h for both FPUs; add and multiply: with the conversions | 0.42 million for both FPUs | 1.8 million new, 51 million read again, for both FPUs |
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 3.5 core-hours | 4.2 GB | as above | as above | as above |
 | [CVFPU](fp/cvfpu/acl2/README.md), simple operations | 0.1 core-hours | 3.4 GB | about 25 min | 0.04 million | 0.1 million new, 4 million read again |
-| [Link to IEEE 754](fp/acl2), once for all FPUs | 0.9 core-hours | 17.5 GB | not measured | not measured | not measured |
+| [CVFPU](fp/cvfpu/acl2/conversions.md), conversions | 0.1 core-hours | 3.4 GB | about 9 h, with add and multiply | 0.09 million, with add and multiply | 0.3 million new, 20 million read again, with add and multiply |
+| [Link to IEEE 754](fp/acl2), once for all FPUs | 0.9 core-hours | 17.7 GB | not measured | not measured | not measured |
 
-<sup>j</sup> From the logs, in 243 calls of the AI model. Not counted: the specification, most of the lemmas and the link to IEEE 754, which come from the proof of the FPU of Wally.
+<sup>j</sup> From the logs: 243 calls of the AI model for the fused multiply-add, and 80 for add, multiply and the conversions, among which there is some other small work. Not counted: the specification, most of the lemmas and the link to IEEE 754, which come from the proof of the FPU of Wally.
 
 ![Four proofs: the core against Sail, the FPU in the pipeline against the FPU alone, the FPU against an integer specification, and that specification against IEEE 754](figures/floating-point.svg)
 
@@ -279,7 +281,7 @@ The [interim result for Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README
 
 - *FPU = specification* is done again for each FPU. The solvers of the core proofs do it, in the same two ways: solve, then confirm.
 - *Specification = IEEE* is done once. The integer specification is short, and ACL2 proves that it gives the exact result, rounded once, with the right flags.
-- For operations without a multiplication, such as the comparisons of CVFPU, ACL2 reads the RTL itself and does both steps at once.
+- For operations without a multiplication, such as the comparisons and conversions of CVFPU, ACL2 reads the RTL itself and does both steps at once.
 
 You do not have to trust the integer specification, because it is in the middle of two proofs, like the one-step description of a core. You do have to trust the rules in ACL2.
 The rounding is from a library that has been in use for a long time, but the RISC-V rules for NaNs and flags were written for this proof ([fp/acl2/rvfp.lisp](fp/acl2/rvfp.lisp)).
@@ -396,16 +398,16 @@ Notable:
 The definitions above also hold here, with these differences. <sup>2</sup> The proof files and scripts of an FPU, and the lemmas that both FPUs share. The link to IEEE 754 is separate.
 <sup>7</sup> A step is one line `PASS` or `CHECKED`. `CHECKED` has a certificate, and with `PASS` two solvers gave the same answer.
 
-| | CVFPU | HardFloat Release 1 |
+| | CVFPU, `fpnew_fma` | HardFloat Release 1 |
 |---|---|---|
 | RTL | [openhwgroup/cvfpu](https://github.com/openhwgroup/cvfpu), branch `master`, no tag, commit `355c388ed089`, 2026-07-24; common_cells `v1.21.0`, commit `6aeee85d0a34`, 2021-01-28 | [HardFloat-1.zip](https://www.jhauser.us/arithmetic/HardFloat-1.zip), Release 1, 2019-07-29, no commit |
 | Proved configuration | `NumPipeRegs` = 0; half, single and double | RISC-V variant, tininess after rounding; half, single and double |
 | Size of the RTL <sup>1</sup> | 955 lines | 830 lines |
-| Size of the proof <sup>2</sup> | 424 lines for this FPU, 1,302 lines shared by both; the link to IEEE 754 has 3,286 | 535 lines for this FPU, 1,302 lines shared by both; the link to IEEE 754 has 3,286 |
-| Time to check <sup>5</sup> | 1 h 07 min with 4 jobs, 3.1 h of CPU time, on a busy machine | 1 h 14 min with 4 jobs, 3.5 h of CPU time, on a busy machine |
+| Size of the proof <sup>2</sup> | 443 lines for this FPU, 1,302 lines shared by both; the link to IEEE 754 has 3,454 | 535 lines for this FPU, 1,302 lines shared by both; the link to IEEE 754 has 3,454 |
+| Time to check <sup>5</sup> | 1 h 04 min with 4 jobs, 3.7 h of CPU time, on a busy machine | 1 h 14 min with 4 jobs, 3.5 h of CPU time, on a busy machine |
 | Largest process <sup>6</sup> | 4.2 GB | 4.2 GB |
-| Steps <sup>7</sup> | 1,167 passed, 1,152 of them with a certificate | 1,097 passed, 1,046 of them with a certificate |
-| Planted bugs <sup>8</sup> | 16 of 16 caught, 5 of them in the specification | 19 of 19 caught, 5 of them in the specification |
+| Steps <sup>7</sup> | 1,176 passed, 1,161 of them with a certificate | 1,097 passed, 1,046 of them with a certificate |
+| Planted bugs <sup>8</sup> | 20 of 20 caught, 5 of them in the specification | 19 of 19 caught, 5 of them in the specification |
 | Errors found in the RTL | none | none |
 
 ## The role of AI

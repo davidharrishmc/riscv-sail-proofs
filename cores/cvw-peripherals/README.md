@@ -3,8 +3,11 @@
 **What this is.** The rules in the proofs of Wally's SPI, UART, GPIO, PWM and PLIC are our own reading of a manual.
 If we misread a sentence, Wally and the rules can agree and both be wrong. So the same rules are checked here on designs that other people built for the same manual.
 
-**Result.** The complete run passed on x86-64 Linux on 2027-01-01 (UTC), from an empty directory, with the files of commit `2829c6c` of this repository: 249 of 249 jobs, and nothing failed. Only this README and the main one changed since.
-We found no rule that misreads its manual. We found one known error of Wally (SPI chip select, below) and a number of departures of the other designs.
+**Result.** The complete run passed on x86-64 Linux on 2027-01-01 (UTC), from an empty directory, with the files of commit `fa503a9` of this repository: 256 of 256 jobs, and nothing failed. Only README files changed since.
+We found no rule that misreads its manual. We found two known errors of Wally's SPI, both for settings written while bytes are still being sent: chip select moves too early, and the first received bit of a byte can be wrong. We also found a number of departures of the other designs.
+
+**What these checks missed.** The simulations here had passed on RTL with the second error. They never wrote a setting between two frames that follow without a pause, and the proof covers only settings written at rest. Reading the code found it.
+The simulations now include that case, but for such writes they remain random tests. Other errors in this part of the SPI could still be missed.
 
 **What it is not.** These comparisons are neither Theorem 1 (RTL vs. One-Step) nor Theorem 2 (One-Step vs. Sail) of a core. Sail does not describe these peripherals.
 A rule that all sides read wrongly in the same way would not be found.
@@ -20,7 +23,8 @@ The method is induction, and a second solver repeated it with a certificate that
 | Peripheral and part | Other design | Rules on the other design | The same rules on Wally |
 |---|---|---|---|
 | SPI, settings written at rest | SiFive | **proved for every run**, with 5 switches | **proved for every run** |
-| SPI, settings written during a frame or at the end of a hold | SiFive | simulated, passes | simulated, **fails**: known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
+| SPI, settings written during a frame or at the end of a hold | SiFive | simulated, passes | simulated, **fails**: known error, chip select ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
+| SPI, settings written between two frames that follow without a pause | - | not run | simulated, **fails**: known error, first received bit (no issue, [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
 | GPIO | SiFive | **proved for every run** | **proved for every run** |
 | PWM | SiFive | **proved for every run**, with 2 switches | **proved for every run** |
 | PLIC, 14 sources, 2 contexts, 3 bits of priority | Rocket Chip | **proved for every run** | **proved for every run** |
@@ -72,7 +76,7 @@ Install the tools with `../../install-tools.sh`, and Java 11 to 21 and a C++20 c
 ./run.sh ~/peripheral-work
 ```
 
-It fetches and generates the designs, runs 249 jobs, and ends with `ALL STEPS PASSED` only if each of them passed. The reported run took 14 minutes with 3 jobs at a time, 0.7 core-hours of CPU time, and at most 4.3 GB for one process.
+It fetches and generates the designs, runs 256 jobs, and ends with `ALL STEPS PASSED` only if each of them passed. The reported run took 12 minutes with 3 jobs at a time, 0.7 core-hours of CPU time, and at most 4.3 GB for one process.
 `./run.sh ~/peripheral-work '^prove spi'` runs only the jobs whose line matches.
 
 The files: `<block>/<block>_rules.sv` (for the SPI `spi_manual.sv`, for the lines of the UART `uart_line_rules.sv` and `uart_receiver_rules.sv`) has the rules with the sentences of the manual.
@@ -108,7 +112,7 @@ Where the numbers of rules differ, these are the rules that only one design has:
 | Delays cssck, sckcs, intercs, interxfr | 16.9 | proved | proved, but in AUTO it adds interxfr to sckcs |
 | Answers arrive once and in order | 16.12 | proved | proved for 8 bits; shorter ones are not aligned |
 | Interrupts at the watermarks | 16.13 to 16.15 | proved | proved |
-| A new setting waits until the frame is complete | 16.1 | **no**, known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) | simulated |
+| A new setting waits until the frame is complete | 16.1 | **no**, two known errors, see below ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) | simulated |
 | **GPIO.** All registers of Table 104 without pue and ds, pins, interrupts | 17 | proved | proved |
 | **PWM.** Count, scale, one-shot, compare, center, gang, sticky, deglitch, interrupts | 14 | proved | proved, except two rules |
 | **PLIC.** Gateway, pending bits, priorities, threshold, claim, completion, notification | all | proved | proved |
@@ -192,15 +196,24 @@ a wrong CS between two frames after csid changed (cases 1 and 3), and CS that be
 The manual says in 16.1: "Hardware interlocks ensure that the current transfer completes before mode transitions and control register updates take effect."
 SiFive's controller completes the byte. Other settings written during a frame also act at once on Wally.
 This is [cvw issue 2271](https://github.com/openhwfoundation/cvw/issues/2271) (SPI: a write of csid or csdef during a frame moves chip select before the byte is complete),
-and [pull request 2272](https://github.com/openhwfoundation/cvw/pull/2272) (SPI: finish the frame in flight before new settings take effect) is a fix for csid, csdef, csmode, sckmode and sckdiv. Neither was closed or merged on 2026-12-31.
+and [pull request 2272](https://github.com/openhwfoundation/cvw/pull/2272) (SPI: finish the frame in flight before new settings take effect) is a fix for csid, csdef, csmode, sckmode and sckdiv. Neither was closed or merged on 2027-01-01.
+
+**Known error of Wally: the first received bit of a byte can be wrong.** This needs sckdiv = 0, CS that stays active (HOLD or OFF), interxfr = 0, and a byte that waits.
+If csmode, csid, csdef or interxfr then changes in the cycle after a byte has ended, the first bit that is received for the next byte is the last bit of the byte before.
+It has no issue of its own. [Pull request 2272](https://github.com/openhwfoundation/cvw/pull/2272) has a fix for it since commit `a6be9d234`, which was not merged on 2027-01-01.
+The proof does not show it, because it holds for settings written at rest.
 
 A smaller difference: when a write of csmode ends a hold and sckcs is 1, CS is released on Wally half a period of SCK after the last sampling edge, and on SiFive one and a half (`expected/release.txt`).
 So Wally leaves out sckcs here. SiFive follows the manual.
 
-**The RTL of pull request 2272**, merged with 2237, at commit `4c94c5387ef821d50c2619d4650373480a641017`, was run apart from the above. At rest all rules are proved for every run.
-In random simulation with settings written during a frame, writes of csid, csdef and csmode give no failure in 2,000 episodes each, while without the fix most episodes fail.
+**The RTL of pull request 2272**, merged with 2237, at commit `a6be9d234cd2e2a1ea31388e7f2d49339e382848`, was run apart from the above. At rest all rules are proved for every run.
+In random simulation with settings written during a frame, writes of csid, csdef and csmode give no failure in 2,000 episodes each, while without the fix most episodes fail. Nor do writes of sckmode in AUTO.
+These writes come between the first edge of a frame and a few edges before its last one. Until 2027-01-01 no check wrote between two frames that follow without a pause, and the simulations followed only one byte in each episode.
+So they passed on an earlier commit of the pull request that still had the error of the first bit. Reading the code found it.
+Now the jobs with `-gap` also write csid, csdef, csmode and delay1 there, and every simulation follows one byte after the other: no failure in 2,000 episodes each. With the line of the fix taken out, each of the four fails, in 25 to 131 episodes.
+**This is random simulation and no proof**, so a case that is rarer than these can still be missed.
 sckdiv gives none if it is written at least two edges of SCK before the end of the frame. A new sckmode acts on bytes that already wait in HOLD and OFF, which is intended.
-sckmode is not fixed in every case: in AUTO, if it is written while another byte waits, the next byte can still lose edges of the clock. The release at rest without sckcs is as before.
+The release at rest without sckcs is as before.
 
 Not compared: dual and quad lanes, the flash interface, and lengths 0 and 9 to 15. The manual allows length 0. Wally sends 16 bits for it, and says so in `spi_apb.sv`.
 
