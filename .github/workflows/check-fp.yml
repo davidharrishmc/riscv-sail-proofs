@@ -8,13 +8,13 @@ on:
       part:
         description: What to run
         type: choice
-        options: [first-try, complete, link]
+        options: [first-try, complete, link, acl2]
         default: first-try
 permissions:
   contents: read
 jobs:
   fpu:
-    if: inputs.part != 'link'
+    if: inputs.part == 'first-try' || inputs.part == 'complete'
     name: ${{ matrix.fpu }} ${{ matrix.format }} on ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -71,4 +71,27 @@ jobs:
         if: always()
         with:
           name: log-link
+          path: ~/check.log
+  acl2:
+    if: inputs.part == 'acl2'
+    name: cvfpu noncomp, directly in ACL2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the tools
+        run: ./install-tools.sh ~/tools && echo ~/tools/bin >> "$GITHUB_PATH"
+      - name: Install ACL2
+        run: fp/acl2/install.sh ~/tools 4
+      - name: Fetch the RTL
+        run: fp/fetch-rtl.sh cvfpu
+      - name: Check
+        shell: bash
+        env:
+          BUGS: 1
+        run: fp/acl2/check-fpu.py cvfpu noncomp ~/tools ~/out 2 2>&1 | tee ~/check.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: log-acl2
           path: ~/check.log

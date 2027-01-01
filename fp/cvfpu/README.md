@@ -4,6 +4,7 @@
 
 - **RTL.** `fpnew_fma` of [CVFPU](https://github.com/openhwgroup/cvfpu) (also called FPnew), unchanged, with its own multiplier.
 - **Configuration.** `NumPipeRegs = 0`, `FpFormat` = half, single and double.
+- **Other operations.** Compare, minimum, maximum, sign injection and classify have [a proof of their own](acl2/README.md).
 - **Limits.** Only the four fused operations, in the unit alone and without pipeline registers. "What is not covered" has the list.
 - **Author.** An AI (Claude) wrote this proof under the direction of a human. No outside expert has reviewed it yet.
 
@@ -53,7 +54,7 @@ There is one: `top_mode`, that the rounding mode is one of the five. The others 
 - `ADD`, `SUB` and `MUL`, which use the same unit with other operands.
 - The pipeline registers (`NumPipeRegs` above 0), the handshake, `flush_i`, tags, and `fpnew_top` with its arbitration. A core that contains CVFPU usually has pipeline registers.
 - `fpnew_fma_multi`, which is another module, and vectors.
-- The other operations: comparisons, conversions, sign injection, minimum and maximum, division, square root.
+- The other operations: conversions, division, square root. Those of `fpnew_noncomp` are in [acl2/README.md](acl2/README.md).
 - The formats of `fpnew_pkg` that RISC-V does not have, or that are alternative ones.
 - The "round to odd" mode of CVFPU, which RISC-V does not have.
 - Synthesis and timing.

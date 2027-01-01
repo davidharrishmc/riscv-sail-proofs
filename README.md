@@ -203,7 +203,8 @@ A proof in this section is about the RTL of one operation of an FPU, for all ope
 
 | FPU | Lines of RTL <sup>a</sup> | Operation | Formats | Reference | Result <sup>e</sup> | Not covered <sup>f</sup> |
 |---|---|---|---|---|---|---|
-| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, add, subtract and multiply, all other operations |
+| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, add, subtract and multiply, conversions, divide, square root |
+| [CVFPU](fp/cvfpu/acl2/README.md) (FPnew) | 672 | compare, minimum, maximum, sign injection, classify: 9 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, moves, Zfa |
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 830 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | operands that are not NaN-boxed, add, subtract and multiply, all other operations; the version in Chisel |
 
 The letters refer to the notes at the table of cores.
@@ -214,6 +215,7 @@ The letters refer to the notes at the table of cores.
 |---|---|---|---|---|---|
 | [CVFPU](fp/cvfpu/README.md) | 3.1 core-hours | 4.2 GB | about 18 h for both FPUs | 0.42 million for both FPUs | 1.8 million new, 51 million read again, for both FPUs |
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 3.5 core-hours | 4.2 GB | as above | as above | as above |
+| [CVFPU](fp/cvfpu/acl2/README.md), simple operations | 0.1 core-hours | 3.4 GB | about 25 min | 0.04 million | 0.1 million new, 4 million read again |
 | [Link to IEEE 754](fp/acl2), once for all FPUs | 0.9 core-hours | 17.5 GB | not measured | not measured | not measured |
 
 <sup>j</sup> From the logs, in 243 calls of the AI model. Not counted: the specification, most of the lemmas and the link to IEEE 754, which come from the proof of the FPU of Wally.
@@ -227,6 +229,7 @@ The [interim result for Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md)
 
 - *FPU = specification* is done again for each FPU. The solvers of the core proofs do it, in the same two ways: solve, then confirm.
 - *Specification = IEEE* is done once. The integer specification is short, and ACL2 proves that it gives the exact result, rounded once, with the right flags.
+- For operations without a multiplication, such as the comparisons of CVFPU, ACL2 reads the RTL itself and does both steps at once.
 
 You do not have to trust the integer specification, because it is in the middle of two proofs, like the one-step description of a core. You do have to trust the rules in ACL2.
 The rounding is from a library that has been in use for a long time, but the RISC-V rules for NaNs and flags were written for this proof ([fp/acl2/rvfp.lisp](fp/acl2/rvfp.lisp)).

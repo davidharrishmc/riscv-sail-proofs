@@ -1,12 +1,13 @@
-# Fused multiply-add gives the IEEE 754 result
+# Floating-point units give the IEEE 754 results
 
-The proofs here are about the RTL of floating-point units (FPUs). Each one says: for all operands and all five rounding modes, the fused multiply-add of this FPU gives the result and
+The proofs here are about the RTL of floating-point units (FPUs). Each one says: for all operands and all five rounding modes, an operation of this FPU gives the result and
 the exception flags that IEEE 754 and the RISC-V manual ask for.
 
-| FPU | Formats | Result |
-|---|---|---|
-| [CVFPU](cvfpu/README.md), `fpnew_fma` | half, single, double | passes, no RTL error found |
-| [HardFloat](hardfloat/README.md) Release 1, `mulAddRecFN` | half, single, double | passes, no RTL error found |
+| FPU | Operations | Formats | Result |
+|---|---|---|---|
+| [CVFPU](cvfpu/README.md), `fpnew_fma` | fused multiply-add | half, single, double | passes, no RTL error found |
+| [CVFPU](cvfpu/acl2/README.md), `fpnew_noncomp` | compare, minimum, maximum, sign injection, classify | half, single, double | passes, no RTL error found |
+| [HardFloat](hardfloat/README.md) Release 1, `mulAddRecFN` | fused multiply-add | half, single, double | passes, no RTL error found |
 
 **Author.** An AI (Claude) wrote these proofs under the direction of a human. No outside expert has reviewed them yet.
 
@@ -25,6 +26,8 @@ verify commercial processors.
 **That library does not have the RISC-V rules for NaNs, NaN boxing and flags.** They are written in `rvfp.lisp`, by the same AI as the proof, so read this file. It is short.
 
 ## How a proof works
+
+This section is about the fused multiply-add. [Simpler operations](cvfpu/acl2/README.md) need only the program ACL2, which reads the RTL itself.
 
 ![Four proofs: the core against Sail, the FPU in the pipeline against the FPU alone, the FPU against an integer specification, and that specification against IEEE 754](../figures/floating-point.svg)
 
@@ -64,6 +67,7 @@ None of this finds a mistake in the definition `rv-fma` itself. For that, read i
 | `lemmas/` | facts about shifts, sums, rounding and products, with the list of steps that prove them. They do not depend on an FPU |
 | `cvfpu/`, `hardfloat/` | for each FPU: README, the core and top files, the list of steps, the list of planted bugs |
 | `acl2/` | the IEEE 754 rules and the link of the specification to them |
+| `acl2/check-fpu.py`, `cvfpu/acl2/` | the operations that ACL2 proves directly from the RTL |
 | `planted-bugs.py` | puts errors into the RTL and the specification, and sees whether the proof notices |
 | `test-audit.py` | breaks the proof itself, for example with a step that rests on itself, and sees whether the audit in `prove.py` notices |
 
