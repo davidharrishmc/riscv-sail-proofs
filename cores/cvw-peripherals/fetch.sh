@@ -6,7 +6,7 @@
 set -euo pipefail
 dir=${1:?usage: fetch.sh <directory>}
 mkdir -p "$dir"; dir=$(cd "$dir" && pwd)
-identify=$(cd "$(dirname "$0")/.." && pwd)/identify.sh
+identify=$(cd "$(dirname "$0")/../.." && pwd)/identify.sh
 get() { # name, repository, branch, tag or -, commit, directories to check out (all without them)
   local d="$dir/$1" name=$1 url=$2 branch=$3 tag=$4 commit=$5; shift 5
   if [ "$(git -C "$d" rev-parse -q --verify HEAD 2> /dev/null)" != "$commit" ]; then
@@ -21,7 +21,7 @@ get() { # name, repository, branch, tag or -, commit, directories to check out (
 }
 # Wally: the head of pull request 2237.  The head of pull request 2272 and the commit that both start from are for one extra result
 get cvw                https://github.com/openhwfoundation/cvw.git             "of pull request 2237" - a1300ffbe57fa371a5d5d10d5b79b821bc2f4304 src config
-get cvw-2272           https://github.com/openhwfoundation/cvw.git             "of pull request 2272" - 4c94c5387ef821d50c2619d4650373480a641017 src config
+get cvw-2272           https://github.com/openhwfoundation/cvw.git             "of pull request 2272" - 07be527561f20af11f9be3da77db765f9ae69aed src config
 get cvw-base           https://github.com/openhwfoundation/cvw.git             main   -      4a741a101ad5f04d494d7c2a8c1e17d099ad463e src config
 # SiFive's SPI, GPIO and PWM, the PLIC of Rocket Chip, and what the generator needs
 get rocket-chip-blocks https://github.com/chipsalliance/rocket-chip-blocks.git main   -      f8c7fddbd7639b15fefc968af59fcc4a8f7df73b

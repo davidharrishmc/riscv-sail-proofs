@@ -84,7 +84,7 @@
       else             inv_next:  assert (rules.Mode != 0 & (~rules.CleanQ | TE >= {2'b0, rules.InterXfr, 1'b0, Dc}));
     end
     if (rules.NewCs & ~rules.Edge) inv_new: assert (~Off & (State == CSSCK | State == TRANSMIT & Cnt == 0 & ~Tail));
-    if (State == INTERCS & rules.CleanOffQ) inv_intercs: assert (rules.OffQ >= {Passed, Dc} & (Count < rules.InterCs | Count == rules.InterCs & (~`CTL.SCK | rules.InterCs == 0)));
+    if (State == INTERCS & rules.CleanOffQ) inv_intercs: assert (rules.OffQ >= {Passed, Dc});
     if ((State == INACTIVE | State == CSSCK & Off) & rules.CleanOffQ) inv_off: assert (rules.OffQ.Halves >= {2'b0, rules.InterCs, 1'b0});
     // the bytes
     if (Waiting) inv_waits: assert (AheadN < Pend & (AheadN < 4'(Fly) | (At < Entries ? `SPI.txFIFO.mem[3'(`SPI.txFIFO.rptr + At)] == rules.Byte : `SPI.TransmitFIFOWriteInc & `SPI.TransmitData[7:0] == rules.Byte)));

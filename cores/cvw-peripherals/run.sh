@@ -31,6 +31,7 @@ pairs="spi:sifive spi:wally gpio:sifive gpio:wally pwm:sifive pwm:wally plic:sif
   # settings of the SPI that are written during a frame (csid, csdef, csmode) or at the end of a hold
   echo "frame sifive hold none -DENV_HOLD"; echo "frame sifive all none -DENV_FRAME"
   for r in csid:16 csdef:20 csmode:24; do echo "frame wally ${r%:*} some -DENV_FRAME -DONLY=${r#*:}"; echo "frame wally2272 ${r%:*} none -DENV_FRAME -DONLY=${r#*:}"; done
+  echo "frame wally sckmode some -DENV_FRAME -DONLY=4 -DAUTO"; echo "frame wally2272 sckmode none -DENV_FRAME -DONLY=4 -DAUTO"
   echo "frame wally2272 sckdiv none -DENV_FRAME -DONLY=0 -DBEFORE=2"
   echo "pr2272"
   # not interlock on Wally: there this rule fails without a planted error, see the frame jobs

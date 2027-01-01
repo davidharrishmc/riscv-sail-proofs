@@ -197,10 +197,10 @@ and [pull request 2272](https://github.com/openhwfoundation/cvw/pull/2272) (SPI:
 A smaller difference: when a write of csmode ends a hold and sckcs is 1, CS is released on Wally half a period of SCK after the last sampling edge, and on SiFive one and a half (`expected/release.txt`).
 So Wally leaves out sckcs here. SiFive follows the manual.
 
-**The RTL of pull request 2272**, merged with 2237, at commit `4c94c5387ef821d50c2619d4650373480a641017`, was run apart from the above. At rest all rules are proved for every run.
-In random simulation with settings written during a frame, writes of csid, csdef and csmode give no failure in 2,000 episodes each, while without the fix most episodes fail.
+**The RTL of pull request 2272**, merged with 2237, at commit `07be527561f20af11f9be3da77db765f9ae69aed`, was run apart from the above. At rest all rules are proved for every run.
+In random simulation with settings written during a frame, writes of csid, csdef and csmode give no failure in 2,000 episodes each, while without the fix most episodes fail. Nor do writes of sckmode in AUTO.
 sckdiv gives none if it is written at least two edges of SCK before the end of the frame. A new sckmode acts on bytes that already wait in HOLD and OFF, which is intended.
-sckmode is not fixed in every case: in AUTO, if it is written while another byte waits, the next byte can still lose edges of the clock. The release at rest without sckcs is as before.
+The release at rest without sckcs is as before.
 
 Not compared: dual and quad lanes, the flash interface, and lengths 0 and 9 to 15. The manual allows length 0. Wally sends 16 bits for it, and says so in `spi_apb.sv`.
 
