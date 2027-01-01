@@ -1,0 +1,21 @@
+# Planted bugs for conv, for ../../acl2/check-fpu.py.  Separated by tabs: name, file, text that occurs once, changed text
+src_subnormal	cvfpu/src/fpnew_cast_multi.sv	src_exp + src_subnormal - src_bias	src_exp - src_bias
+one_integer	cvfpu/src/fpnew_cast_multi.sv	encoded_mant << renorm_shamt;	encoded_mant << (renorm_shamt == 63 ? 62 : renorm_shamt);
+int_signed	cvfpu/src/fpnew_cast_multi.sv	int_value[INT_MAN_WIDTH-1] & ~op_mod_q;	int_value[INT_MAN_WIDTH-1];
+int_zero	cvfpu/src/fpnew_cast_multi.sv	src_is_int_q & mant_is_zero_q	1'b0
+fp_overflow	cvfpu/src/fpnew_cast_multi.sv	destination_exp_q >= signed'(2**fpnew_pkg::exp_bits(dst_fmt_q2))-1	destination_exp_q > signed'(2**fpnew_pkg::exp_bits(dst_fmt_q2))-1
+fp_denormal	cvfpu/src/fpnew_cast_multi.sv	denorm_shamt + 1 - destination_exp_q	denorm_shamt - destination_exp_q
+fp_far	cvfpu/src/fpnew_cast_multi.sv	denorm_shamt + 2 + fpnew_pkg::man_bits	denorm_shamt + 1 + fpnew_pkg::man_bits
+fp_sticky	cvfpu/src/fpnew_cast_multi.sv	(| {destination_mant[NUM_FP_STICKY-1:0]})	(| {destination_mant[NUM_FP_STICKY-1:37]})
+fp_tiny	cvfpu/src/fpnew_cast_multi.sv	!destination_mant[NUM_FP_STICKY-1] && 	
+fp_inf	cvfpu/src/fpnew_cast_multi.sv	.OF = (src_is_int_q | ~info_q.is_inf) & (	.OF = (
+fp_snan	cvfpu/src/fpnew_cast_multi.sv	'{NV: info_q.is_signalling, default: 1'b0}	'{NV: info_q.is_nan, default: 1'b0}
+box_top	conv_top.sv	&a[63:32]}	&a[62:32]}
+to_int_half	cvfpu/src/fpnew_cast_multi.sv	input_exp_q < -1)	input_exp_q < 0)
+to_int_sticky	cvfpu/src/fpnew_cast_multi.sv	(| {destination_mant[NUM_INT_STICKY-1:0]})	(| {destination_mant[NUM_INT_STICKY-2:0]})
+to_int_min	cvfpu/src/fpnew_cast_multi.sv	!op_mod_q2 && rounded_sign && input_exp_q == signed'(INT_WIDTH - 1)	1'b0
+to_int_max	cvfpu/src/fpnew_cast_multi.sv	input_exp_q == signed'(INT_WIDTH - 2 + op_mod_q2)	input_exp_q == signed'(INT_WIDTH - 2)
+to_int_nan	cvfpu/src/fpnew_cast_multi.sv	if (input_sign_q && !info_q.is_nan)	if (input_sign_q)
+box_nan	cvfpu/src/fpnew_classifier.sv	is_nan        = !is_boxed || (	is_nan        = (
+to_int_neg	cvfpu/src/fpnew_cast_multi.sv	(input_sign_q & op_mod_q2 & ~rounded_int_res_zero)	(input_sign_q & op_mod_q2)
+to_int_extend	cvfpu/src/fpnew_cast_multi.sv	'{default: special_res[INT_WIDTH-1]}	'{default: 1'b0}
