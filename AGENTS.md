@@ -14,6 +14,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 - **Reference.** This is the official Sail RISC-V model. Where Sail has no definition of its own, as for floating-point arithmetic, the README names what takes its place. Every difference from Sail is listed with its reason.
 - **RTL.** It is unmodified. A unit that is replaced by a model has its own proof that the model is right.
 - **Assumptions.** All are listed with a reason, and the run compares the list with the design that the solver reads. The run also shows that no register of Sail is fixed to its initial value by accident; `cv32e40p-v1/proof/common/free_registers.py` does this.
+- **Nothing left out.** The run shows that the claims about a step fix every register of Sail after it. Each exception is listed with its reason. `cv32e40p-v1/proof/common/determined.py` does this.
 - **Joints.** The README has a table 'Joints between the parts': every place where two parts have to fit together, what links the two sides, and whether a solver, a script or only a reader checks it. Each row with 'reader only' says what a mistake there would hide. A size or parameter is never written by hand in only one of the two parts.
 - **Not empty.** Cover properties show from reset that the interesting cases happen, such as traps, interrupts and stalls.
 - **Solvers.** Each step has a certificate that a verified checker accepted, or the same answer from two independent solvers. A timeout is a failure.

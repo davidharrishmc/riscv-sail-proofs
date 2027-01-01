@@ -162,8 +162,13 @@ module step_equiv (
   // The next step starts from N.  Where N is not Sail's result, for the choices, it must satisfy the invariant too.
   always_comb inv_spec: assert ((N.IE & ~IRQS) == 0 & ~N.EPC[0] & ~N.Inhibit[1] & ~NextPC[0]);
   for (genvar i = 1; i < 32; i++) begin : regs
-    always_comb if (~in_w_other) eq_reg: assert (XOut[i] == ((Csr & ~Trap & Instr[11:7] == i) ? SailVal : XIn[i]));
+    always_comb eq_reg: assert (XOut[i] == ((Csr & ~Trap & Instr[11:7] == i) ? SailVal : XIn[i]));
   end
+
+  t_ztuplez3z5enumz0zzWaitReason_z5structz0zzinstr_info Waited;
+  t_instr_info WaitInfo;
+  assign Waited   = out_hart_state.value.HART_WAITING.HART_WAITING;
+  assign WaitInfo = Waited.ztuplez3z5enumz0zzWaitReason_z5structz0zzinstr_info1;
 
   // Writes to the counters that cv_priv leaves to its caller
   always_comb begin
@@ -176,6 +181,19 @@ module step_equiv (
     eq_mcycle: assert (out_mcycle == McycleNew);
     eq_mtime:  assert (out_mtime == in_mtime);
     eq_hpm:    assert (out_mhpmcounter[3] == Hpm3New);
+    rest:      assert (sail_rest);                           // every register of Sail that is not compared here, such as those of S mode
+    // Sail's own hart_state after the step is the one that top.sail builds for the next step from its first argument
+    hart:      assert (out_hart_state.tag == (Waits ? ZHART_WAITING : ZHART_ACTIVE));
+    if (Waits) hart_wfi: assert (Waited.ztuplez3z5enumz0zzWaitReason_z5structz0zzinstr_info0 == WAIT_WFI & ~WaitInfo.compressed & ~WaitInfo.fetch_trigger_reentrance &
+      WaitInfo.fetch_privilege == Machine & WaitInfo.instbits == 32'h10500073 & WaitInfo.fetched_instruction.tag == ZWFI &
+      WaitInfo.executed_instruction.tag == ZSOMEZIUINSTRUCTIONZK & WaitInfo.executed_instruction.value.zSomezIUinstructionzK.zSomezIUinstructionzK.tag == ZWFI);
+    event_index: assert (out_written_event_index.tag == (Waits ? in_written_event_index.tag : ZNONEZIZ8IZCEEVENT_CSRZ5Z9ZK));
+    // On every write to misa, Sail clears MLPE, SSEED and USEED, whose extensions the core does not have
+    mseccfg:   assert (out_mseccfg.bits == (CsrWrite & Adr == 12'h301 ? in_mseccfg.bits & ~64'h700 : in_mseccfg.bits));
+    hyp:       assert (out_mtval2 == (Trap ? '0 : in_mtval2) & out_mtinst == (Trap ? '0 : in_mtinst));      // of the hypervisor extension, which the core does not have
+    // At the start of each step Sail stores the timer and the software interrupt in mip.  IP has them too
+    eq_mip:    assert (out_mip.bits == {20'b0, in_mip.bits[11], 3'b0, IP[1], 3'b0, IP[0], 3'b0});
+    eq_next:   assert (out_nextPC == ((Enter | (Waiting & ~Wake & ~ExitWait)) ? PC + 32'd4 : NextPC));
     fixed:     assert (sail_fixed);                          // mhartid, any value, and the registers that wrap.py takes from the configuration
     cov_other:   cover (in_w_other & ~TakeInt & S.Instret[31:0] == '1 & SOut.Instret[31:0] == '0 & NextPC[1:0] == 2'b10 & Raw[1:0] == 2'b01);
     cov_int2:    cover (in_w_other & TakeInt);

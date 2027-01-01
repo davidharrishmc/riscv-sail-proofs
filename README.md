@@ -269,7 +269,7 @@ The small numbers refer to these definitions:
 | – tests and audits | 3 min |
 | Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in Theorem 1 |
 | Disk | 3.5 GB of output |
-| Steps <sup>7</sup> | 233 passed, 46 of them also with a certificate |
+| Steps <sup>7</sup> | 263 passed, 46 of them also with a certificate |
 | Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the other one changes only the timing, which the proof allows, so it passes |
 | Past bugs put back into the RTL | 47, and the proof fails for all: 35 with a run that shows the error, 9 by the induction, 3 for another reason ([details](cv32e40p-v1/README.md#past-bugs)) |
 | Errors found in the RTL | none |

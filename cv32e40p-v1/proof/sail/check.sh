@@ -2,6 +2,7 @@
 # check.sh: prove cv_priv and cv_spec equal to the official Sail model
 # usage: check.sh <sail-riscv 0.17.1 model directory> <output directory> [jobs]
 # ONLY="decode enabled jump arith muldiv reset step access fetch chain access_flat fetch_flat map"   run only these parts
+# CERT=0       no certificates
 # REUSE=1      do not run Sail again if the output directory already holds what it wrote
 # MUTANTS=1    also check that changes to the specification are caught; or name some of those in mutants.sh
 # Exits 0 only if every step that ran passes.  README.md lists the tools, and what is assumed and trusted.
@@ -74,7 +75,8 @@ run() { # part
   # shellcheck disable=SC2046
   build $part ${base}_equiv $(sources $part) "$here/${base}_equiv.sv" || { report 1 "sail $part" "$out/$part/build.out"; return; }
   prove $part
-  (flock 9; certificate $part; exit $failed) 9> "$out/certificate.lock" || failed=1      # one at a time: step needs 8.4 GB
+  [ $part = muldiv ] || "$here/../common/complete.sh" "sail $part" "$out/$part" ${base}_equiv $part || failed=1      # muldiv has no export of Sail
+  [ "${CERT:-1}" = 0 ] || (flock 9; certificate $part; exit $failed) 9> "$out/certificate.lock" || failed=1      # one at a time: step needs 8.4 GB
   echo "     $part: Sail export $exported s, everything $((SECONDS - start)) s"
 }
 # same_map <part>: Sail writes the same SystemVerilog for this part with the flat map, so its proof holds for that map too

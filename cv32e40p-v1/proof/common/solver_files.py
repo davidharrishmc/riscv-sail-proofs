@@ -9,6 +9,7 @@ Every *.smt2 file needs the *.il file that it was written from.  The constraints
 assumptions.txt.  A design that proves some assertions and assumes others (lib.sh of units/ makes one for each step) may also assume
 an assertion that another step proves.  That step may be in another directory, for a lemma that is proved by itself.  What the
 lemma assumes then has to hold where it is used: each is listed there too, or is proved there.  No step may need itself.
+determined.il, of determined.py, may assume only what is listed for its comparison and what the design.il beside it proves.
 Mutants and their controls are not proofs; they are skipped and counted.
 """
 
@@ -69,7 +70,7 @@ def leaf(item: str) -> str:
     return f"{file} ||| {name.split('.')[-1]} ||| {re.sub('assert|assume', '', source, count=1)}"
 
 
-designs = []
+designs, complete = [], []
 skipped = 0
 for smt2 in sorted(out.rglob("*.smt2")):
     if any("mut" in part for part in smt2.relative_to(out).parts):
@@ -78,6 +79,8 @@ for smt2 in sorted(out.rglob("*.smt2")):
         problems.append(f"{smt2.relative_to(out)} has no .il file")
     elif smt2.with_suffix(".il").stat().st_mtime > smt2.stat().st_mtime:
         problems.append(f"{smt2.relative_to(out)} is older than its .il file")
+    elif smt2.name == "determined.smt2":
+        complete.append(smt2.with_suffix(".il"))
     else:
         designs.append(smt2.with_suffix(".il"))
 
@@ -134,6 +137,16 @@ for path, lemma_step in lemmas:
         problems.append(f"{path.relative_to(out)} uses {lemma_step.relative_to(out)}, which assumes: {condition}")
 
 
+for path in complete:
+    design = path.with_name("design.il")
+    allowed = {leaf(item) for item in listed[name_of(path)]} | {leaf(item) for item in proves.get(design, set())}
+    for item in constraints(str(path)):
+        # values that are the same in both steps, and the register that tells the first step from the second
+        same_value = item == "- ||| - ||| ?" or re.fullmatch(r"box\.v \|\|\| (- \|\|\| c_in_\w+|\S*started \|\|\| initial value 1'0)", item)
+        if leaf(item) not in allowed and not same_value:
+            problems.append(f"{path.relative_to(out)} assumes what its comparison does not prove: {item}")
+
+
 def visit(path: pathlib.Path, above: tuple[pathlib.Path, ...]) -> None:
     if path in above:
         problems.append("a step needs itself: " + " needs ".join(str(p.relative_to(out)) for p in (*above[above.index(path) :], path)))
@@ -150,5 +163,5 @@ for problem in dict.fromkeys(problems):
     print(f"solver_files.py: {problem}")
 if not designs:
     sys.exit("solver_files.py: no designs")
-print(f"solver_files.py: {len(designs)} designs, {used} assumptions that another step proves, {skipped} files of mutants skipped")
+print(f"solver_files.py: {len(designs)} designs, {len(complete)} completeness checks, {used} assumptions that another step proves, {skipped} files of mutants skipped")
 sys.exit(1 if problems else 0)

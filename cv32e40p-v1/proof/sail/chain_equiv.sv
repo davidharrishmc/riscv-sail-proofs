@@ -26,6 +26,7 @@ module chain_equiv (
   always_comb begin
     inv: assume ((in_mstatus.bits & ~64'h1888) == 0);     // step_equiv.sv proves that this holds in every state
     exists:    assert (Exists == ((~Trap | SailOnly) & ~CoreOnly));
+    same:      assert (sail_same);                               // asking changes nothing
     cov_yes:   cover (Exists & ~SailOnly);
     cov_no:    cover (~Exists & Adr[11:8] == 4'hC);
     cov_core:  cover (CoreOnly & ~Trap);
