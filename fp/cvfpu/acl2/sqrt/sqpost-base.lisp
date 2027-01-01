@@ -17,8 +17,8 @@
 (defund sq-start (x f) (ash (nman x f) (if (logbitp 0 (+ 63 (nex x f))) -10 -11)))
 
 ; z has the digits of rounds 0 to m, and only the last round may leave something.  The root is at least 1 and less than 2 - 2^-p.
-; The unit relies on that: it would raise the exponent of a root above it, also if the root is to be rounded down.  The largest
-; root belongs to 4 - 4 * 2^-p, and that is less than the square of 2 - 2^-p.
+; This is stricter than the unit needs.  It relies on the root register not being exactly 2 with a negative remainder: the exponent
+; would be wrong then.  The largest root belongs to 4 - 4 * 2^-p, and that is less than the square of 2 - 2^-p.
 ; An exact root has at most p significant bits, so there is no tie.
 (defund root-ok (m r q qm fmt)
   (let ((z (zval r q qm)) (p (case fmt (0 24) (1 53) (otherwise 11))))
