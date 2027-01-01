@@ -52,18 +52,22 @@ The next figure shows the files and the tools. Large pages are source files, box
 
 ![The source files, the tools that read them, and the files that each tool writes, down to the results PASS and CHECKED](figures/tool-flow.svg)
 
-You do have to trust the translation of Sail to SystemVerilog with its repairs, and Yosys. Random programs that run on Sail's own simulator test the description and that translation.
+You do have to trust three things: `extract.py`, which cuts one part after the other out of the Sail model and replaces some pieces, such as the memory; the translation of Sail to SystemVerilog, with its repairs; and Yosys. Random programs that run on Sail's own simulator test the description, the cuts and that translation.
 
 The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
 
-Each question is solved and then confirmed:
+Every step of both proofs is solved and then confirmed:
 
 1. *Solve.* An SMT solver such as Bitwuzla searches for a counterexample. If there is one, it shows it. If there is none, it only says so: we get no evidence from it that somebody could check.
 2. *Confirm.* So a second tool has to confirm every "there is no counterexample", in one of two ways:
-   - *With a certificate*, wherever possible. CaDiCaL solves the question again and writes each step of its reasoning down. This is the certificate, and the verified program `cake_lpr` checks it. Then neither solver has to be trusted.
-   - *With a second SMT solver* that has to give the same answer. This is for questions that CaDiCaL cannot solve in reasonable time, such as some about wide products. There is no certificate then, so one has to trust that two independent solvers do not make the same mistake. The README of each core lists these steps.
+   - *2a. With a certificate*, wherever possible. CaDiCaL solves the question again and writes each step of its reasoning down. This is the certificate, and the verified program `cake_lpr` checks it. Then neither solver has to be trusted.
+   - *2b. With a second SMT solver* that has to give the same answer. This is for questions that CaDiCaL cannot solve in reasonable time, such as some about wide products. There is no certificate then, so one has to trust that two independent solvers do not make the same mistake. The README of each core lists these steps.
 
-The figure leaves out the separate proofs of large units, such as a multiplier or a divider.
+The figure leaves out:
+
+- the separate proofs of large units, such as a multiplier or a divider. Proof 1 uses only the rule that they prove. Their steps are solved and confirmed in the same way
+- the covers, which show that the assumptions leave something to prove. One solver finds an example for each
+- the state after reset, which Sail's interpreter computes
 
 ### How the proof itself is tested
 
