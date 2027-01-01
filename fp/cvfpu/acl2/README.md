@@ -45,7 +45,7 @@ cd fp
 ./fetch-rtl.sh cvfpu
 acl2/install.sh ~/riscv-sail-tools 4                                      # once, if the link to IEEE 754 was not checked before
 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-try 4        # 4 min
-BUGS=1 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-out 4 # with the planted bugs: 29 min, 48 min of CPU time, largest process 3.4 GB
+BUGS=1 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-out 4 # with the planted bugs: 28 min, 47 min of CPU time, largest process 3.4 GB
 ```
 
 ## Planted bugs

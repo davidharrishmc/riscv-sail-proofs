@@ -51,8 +51,8 @@ The operation and the formats are constants when ACL2 makes a function out of th
 The tools are installed as for the [simple operations](README.md#running-it).
 
 ```bash
-acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-try 4        # 9 min
-BUGS=1 acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-out 4 # with the planted bugs: 33 min, 54 min of CPU time, largest process 3.4 GB
+acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-try 4        # 10 min
+BUGS=1 acl2/check-fpu.py cvfpu conv ~/riscv-sail-tools ~/conv-out 4 # with the planted bugs: 35 min, 50 min of CPU time, largest process 3.4 GB
 ```
 
 ## Planted bugs
