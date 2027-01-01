@@ -246,7 +246,7 @@ Sail has no peripherals, so the rules for them are our own reading of a manual. 
 | Peripheral | Manual | Other design | The rules on the other design | The rules on CORE-V Wally |
 |---|---|---|---|---|
 | SPI, settings written at rest | SiFive FU540-C000 | SiFive | proved, except five rules from which it departs | proved |
-| SPI, settings written during a frame | SiFive FU540-C000 | SiFive | simulated, passes | simulated, **fails**: [known error](https://github.com/openhwfoundation/cvw/issues/2271) of the RTL |
+| SPI, settings written during a frame | SiFive FU540-C000 | SiFive | simulated, passes | simulated, **fails**: known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
 | GPIO | SiFive FU540-C000 | SiFive | proved | proved |
 | PWM | SiFive FU540-C000 | SiFive | proved, except two rules from which it departs | proved |
 | PLIC, 14 sources | RISC-V PLIC 1.0.0 | Rocket Chip | proved | proved |
@@ -343,7 +343,7 @@ Notable:
 | Time to write <sup>4</sup> | about 69 hours by seven AI agents, up to six at a time, starting from scripts of the rv32e and rv32imc proofs; 6.0 million tokens of AI output in 5,553 calls of the model |
 | Steps <sup>7</sup> | 1,072 passed, 546 of them also with a certificate |
 | Planted bugs in the pipeline <sup>8</sup> | 88 of 90 caught with a run that shows the error or by the PMP proof; for 2 only the induction fails. These tests were separate runs |
-| Errors in this RTL that the statement leaves out | 5, with issues |
+| Errors in this RTL that the statement leaves out | 5, [with their issues and fixes](cores/cvw-rv64gc-interim-2026-12-28/README.md#known-errors-of-this-rtl); no fix is merged yet |
 
 ## FPUs in numbers
 

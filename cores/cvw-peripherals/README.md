@@ -20,7 +20,7 @@ The method is induction, and a second solver repeated it with a certificate that
 | Peripheral and part | Other design | Rules on the other design | The same rules on Wally |
 |---|---|---|---|
 | SPI, settings written at rest | SiFive | **proved for every run**, with 5 switches | **proved for every run** |
-| SPI, settings written during a frame or at the end of a hold | SiFive | simulated, passes | simulated, **fails**: known error |
+| SPI, settings written during a frame or at the end of a hold | SiFive | simulated, passes | simulated, **fails**: known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
 | GPIO | SiFive | **proved for every run** | **proved for every run** |
 | PWM | SiFive | **proved for every run**, with 2 switches | **proved for every run** |
 | PLIC, 14 sources, 2 contexts, 3 bits of priority | Rocket Chip | **proved for every run** | **proved for every run** |
@@ -108,7 +108,7 @@ Where the numbers of rules differ, these are the rules that only one design has:
 | Delays cssck, sckcs, intercs, interxfr | 16.9 | proved | proved, but in AUTO it adds interxfr to sckcs |
 | Answers arrive once and in order | 16.12 | proved | proved for 8 bits; shorter ones are not aligned |
 | Interrupts at the watermarks | 16.13 to 16.15 | proved | proved |
-| A new setting waits until the frame is complete | 16.1 | **no**, known error | simulated |
+| A new setting waits until the frame is complete | 16.1 | **no**, known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) | simulated |
 | **GPIO.** All registers of Table 104 without pue and ds, pins, interrupts | 17 | proved | proved |
 | **PWM.** Count, scale, one-shot, compare, center, gang, sticky, deglitch, interrupts | 14 | proved | proved, except two rules |
 | **PLIC.** Gateway, pending bits, priorities, threshold, claim, completion, notification | all | proved | proved |
