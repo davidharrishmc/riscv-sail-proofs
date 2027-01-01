@@ -20,8 +20,17 @@ COMMIT = "bc6f4f49e81a0711214a8d91f0d06e0e084d2204"
 SHARED = ["rvfp", "iround-base", "iround", "order", "sat"]  # the books of this directory that the books of an FPU use
 MORE = {"conv": ["isum", "arith", "karith"]}  # and more of them for some books
 AFTER = {"conv": ["conv-more"]}  # books with more theorems, which the planted bugs do not need
-THEOREMS = {"noncomp": 27, "conv": 102}  # so many theorems there have to be
-RTL = {"cvfpu": ["cvfpu/src", "common_cells/src", "common_cells/include"]}
+# A long proof has many books: those about numbers only, and those over the RTL, which every planted bug needs again.  The last one has the theorems.
+NUMBERS = {"div": ["rvdiv", "r16", "table16", "digit16", "quot16"]}
+STEPS = {
+    "div": [
+        *("div-rtl", "div-run", "round-rtl", "run-base", "rounds-base", "rounds-a", "rounds-b", "start", "special", "expo"),
+        *("post-base", "post-h", "post-s", "post-d-a", "post-d-b", "join16", "finish16", "close16", "chain", "div-example", "div"),
+    ],
+}
+MORE["div"] = MORE["conv"]
+THEOREMS = {"noncomp": 27, "conv": 102, "div": 3}  # so many theorems there have to be
+RTL = {"cvfpu": ["cvfpu/src", "cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl", "common_cells/src", "common_cells/include"]}
 OFF = re.compile(r"^[ \t]*// pragma translate_off\n.*?^[ \t]*// pragma translate_on\n", re.MULTILINE | re.DOTALL)
 failed = False
 
@@ -41,25 +50,35 @@ def write(work, name, text):
     shutil.copy(HERE / ("cert-hw.acl2" if name == "sat" or not (HERE / f"{name}.lisp").exists() else "cert.acl2"), work / f"{name}.acl2")
 
 
+def own_books(book):
+    """The books of the directory of the FPU, without repetition"""
+    return [*NUMBERS.get(book, []), *STEPS.get(book, [f"{book}-rtl", book]), *AFTER.get(book, [])]
+
+
+def own_file(fpu, book, name):
+    """A long proof has a directory of its own"""
+    own = HERE.parent / fpu / "acl2"
+    return own / book / name if (own / book).is_dir() else own / name
+
+
 def sources(work, fpu, book):
     """The books and the RTL of a proof, in a directory of their own"""
     work.mkdir(parents=True)
     for name in SHARED:
         write(work, name, (HERE / f"{name}.lisp").read_text())
-    own = HERE.parent / fpu / "acl2"
-    for name in (f"{book}-rtl", book, *AFTER.get(book, [])):
-        write(work, name, (own / f"{name}.lisp").read_text())
+    for name in own_books(book):
+        write(work, name, own_file(fpu, book, f"{name}.lisp").read_text())
     return rtl(work, fpu, book)
 
 
 def rtl(work, fpu, book):
     for part in RTL[fpu]:
         shutil.copytree(HERE.parent / fpu / "rtl" / part, work / part)
-    shutil.copy(HERE.parent / fpu / "acl2" / f"{book}_top.sv", work)
+    shutil.copy(own_file(fpu, book, f"{book}_top.sv"), work)
     # ACL2 does not know $fatal.  It is only in regions that the source marks as not for synthesis, which become empty lines
     empty = {}
-    read = (HERE.parent / fpu / "acl2" / f"{book}-rtl.lisp").read_text()
-    for path in [work / name for name in re.findall(r'"([^"]+\.sv)"', read)]:
+    read = own_file(fpu, book, f"{book}-rtl.lisp").read_text()
+    for path in [work / name for name in re.findall(r'"([^"]+\.s?v)"', read)]:
         text, count = OFF.subn(lambda region: "\n" * region[0].count("\n"), path.read_text())
         if count:
             path.write_text(text)
@@ -74,14 +93,14 @@ def change(path, old, new):
     path.write_text(text.replace(old, new))
 
 
-def certify(acl2, work, jobs, log, *books):
+def certify(acl2, work, jobs, log, *books, go_on=True):
     with log.open("w") as out:
-        run(acl2 / "books/build/cert.pl", "--acl2", acl2 / "saved_acl2", "-k", "-j", jobs, *books, cwd=work, stdout=out, stderr=out)
+        run(acl2 / "books/build/cert.pl", "--acl2", acl2 / "saved_acl2", *(["-k"] if go_on else []), "-j", jobs, *books, cwd=work, stdout=out, stderr=out)
 
 
 def planted(acl2, work, fpu, book, jobs, log):
     """A bug in the RTL gets its own copy of the RTL and of the two books beside the others.  A bug in the rules gets a directory with all books."""
-    lines = (HERE.parent / fpu / "acl2" / f"{book}-bugs.txt").read_text().splitlines()
+    lines = own_file(fpu, book, f"{book}-bugs.txt").read_text().splitlines()
     bugs = [["control", "", "", ""]] + [line.split("\t") for line in lines if line and not line.startswith("#")]
     where = {}
     for name, file, old, new in bugs:
@@ -107,15 +126,45 @@ def planted(acl2, work, fpu, book, jobs, log):
         before = [f"{last}-rtl", *SHARED]
         passed = (directory / f"{last}.cert").exists()
         out = directory / f"{last}.cert.out"
-        # a theorem has to fail with values for which ACL2 has run the RTL and found that the theorem is false
-        found = re.search(r"Counterexample verified!.*?\[Failure\] in \( *DEFTHM\s+(\S+)", out.read_text(), re.DOTALL) if out.exists() else None
+        found = found_by(out)
         if name == "control":
             say(passed, "the control, a copy without a change, passes")
         elif all((directory / f"{b}.cert").exists() for b in before) and not passed and found:
-            print(f"CAUGHT {name}: {found[1].lower()} is false for the values that ACL2 found", flush=True)
+            print(f"CAUGHT {name}: {found} is false for the values that ACL2 found", flush=True)
         else:
             missed.append(name)
     say(not missed, f"all {len(bugs) - 1} planted bugs are caught" if not missed else f"planted bugs that are not caught by a theorem: {' '.join(missed)}")
+
+
+def found_by(out):
+    """The theorem that fails with values for which ACL2 has run the RTL and found that the theorem is false"""
+    found = re.search(r"Counterexample verified!.*?\[Failure\] in \( *DEFTHM\s+(\S+)", out.read_text(), re.DOTALL) if out.exists() else None
+    return found and found[1].lower()
+
+
+def planted_long(acl2, work, fpu, book, jobs, log):
+    """As planted, for a proof with many books.  Each bug has a directory with the RTL and the books over it, which use the other books of the first run."""
+    lines = own_file(fpu, book, f"{book}-bugs.txt").read_text().splitlines()
+    bugs = [line.split("\t") for line in lines if line and not line.startswith("#")]
+    missed = []
+    for name, file, old, new in [["control", "", "", ""], *bugs]:
+        copy = work / "bugs" / name
+        rtl(copy, fpu, book)
+        if file:
+            change(copy / file, old, new)
+        for step in STEPS[book]:
+            text = (work / f"{step}.lisp").read_text()
+            write(copy, step, re.sub(r'\(include-book "([^"/]+)"\)', lambda m: m[0] if m[1] in STEPS[book] else f'(include-book "../../{m[1]}")', text))
+        certify(acl2, copy, jobs, log.with_name(f"bug-{name}.log"), book, go_on=file == "")
+        passed = (copy / f"{book}.cert").exists()
+        found = [t for t in (found_by(copy / f"{step}.cert.out") for step in STEPS[book]) if t]
+        if name == "control":
+            say(passed, "the control, a copy without a change, passes")
+        elif (copy / f"{STEPS[book][0]}.cert").exists() and not passed and found:
+            print(f"CAUGHT {name}: {found[0]} is false for the values that ACL2 found", flush=True)
+        else:
+            missed.append(name)
+    say(not missed, f"all {len(bugs)} planted bugs are caught" if not missed else f"planted bugs that are not caught by a theorem: {' '.join(missed)}")
 
 
 def main():
@@ -154,7 +203,7 @@ def main():
     say(not re.search(r"skip-proofs|defaxiom|set-ld-skip-proofsp|:lrat-check nil", text), "no book skips a proof or assumes something")
     after = AFTER.get(book, [])
     certify(acl2, work, jobs, out / "cert.log", book, *after)
-    for name in [*SHARED, f"{book}-rtl", book, *after]:
+    for name in [*SHARED, *own_books(book)]:
         purpose = re.search(r"^; Purpose: (.*)", (work / f"{name}.lisp").read_text(), re.MULTILINE)[1]
         say((work / f"{name}.cert").exists(), f"{name}: {purpose}")
     logs = [work / f"{name}.cert.out" for name in (book, *after)]
@@ -162,10 +211,9 @@ def main():
     print(f"THEOREMS {len(theorems)}: {' '.join(t.lower() for t in theorems)}", flush=True)
     say(len(theorems) == len(set(theorems)) == THEOREMS[book], f"there are {THEOREMS[book]} different theorems")
     if os.environ.get("BUGS") == "1" and not failed:
-        planted(acl2, work, fpu, book, jobs, out / "bugs.log")
-    own = HERE.parent / fpu / "acl2"
+        (planted_long if book in STEPS else planted)(acl2, work, fpu, book, jobs, out / "bugs.log")
     same = all(filecmp.cmp(HERE / f"{n}.lisp", work / f"{n}.lisp", False) for n in SHARED)
-    same &= all(filecmp.cmp(own / n, work / n, False) for n in (f"{book}.lisp", f"{book}-rtl.lisp", f"{book}_top.sv", *(f"{n}.lisp" for n in after)))
+    same &= all(filecmp.cmp(own_file(fpu, book, n), work / n, False) for n in (f"{book}_top.sv", *(f"{n}.lisp" for n in own_books(book))))
     say(same, "inputs did not change during the run")
     used = resource.getrusage(resource.RUSAGE_CHILDREN)
     print(f"TIME {time.time() - start:.0f} s, {used.ru_utime + used.ru_stime:.0f} s of CPU time, largest process {used.ru_maxrss / (1e9 if sys.platform == 'darwin' else 1e6):.1f} GB")

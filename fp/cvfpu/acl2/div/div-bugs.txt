@@ -1,0 +1,16 @@
+# Planted bugs for div, for ../../acl2/check-fpu.py.  Separated by tabs: name, file, text that occurs once, changed text
+rounds_single	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_ctrl.v	(ex1_single) ? 5'b00110 :	(ex1_single) ? 5'b00101 :
+rounds_double	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_ctrl.v	(ex1_double) ? 5'b01101 :	(ex1_double) ? 5'b01100 :
+digit_9	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_with_sqrt.v	part_rem[11:0] < digit_bound_9[11:0]	part_rem[11:0] < digit_bound_8[11:0]
+last_negative	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_with_sqrt.v	assign vdiv_qt_rt[QT_WIDTH-1:0] = srt_remainder[REM_WIDTH-1] 	assign vdiv_qt_rt[QT_WIDTH-1:0] = 1'b0 
+sign	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	ex1_op0_sign ^ ex1_op1_sign	ex1_op0_sign | ex1_op1_sign
+half_subnormal	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	assign ex1_half_expnt1_zero        = ~|ex1_oper1[14:10];	assign ex1_half_expnt1_zero        = ~|ex1_oper1[14:11];
+signaling	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	assign ex1_div_nv  = ex1_op0_snan || 	assign ex1_div_nv  = 
+single_underflow	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt.v	assign ex2_sing_expnt_uf = vfdsu_ex2_expnt_rst[12] && (vfdsu_ex2_expnt_rst[11:0] <= 12'hf81);	assign ex2_sing_expnt_uf = vfdsu_ex2_expnt_rst[12] && (vfdsu_ex2_expnt_rst[11:0] <= 12'hf80);
+double_subnormal_up	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt.v	13'h1bd5:ex2_result_double_denorm_round_add_num[52:0] = 53'h200000000000;	13'h1bd5:ex2_result_double_denorm_round_add_num[52:0] = 53'h100000000000;
+double_smallest_normal	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_round.v	!total_qt_rt_58[56] && (vfdsu_ex3_expnt_rst[12:0] == 13'h1c02)	!total_qt_rt_58[56] && (vfdsu_ex3_expnt_rst[12:0] == 13'h1c03)
+single_exact	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_round.v	~|total_qt_rt_58[32:28]	~|total_qt_rt_58[31:28]
+half_exact	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_round.v	~|total_qt_rt_58[45:42]	~|total_qt_rt_58[44:42]
+half_largest	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_pack.v	{48'hffffffffffff,vfdsu_ex4_result_sign,5'h1e,{10{1'b1}}}	{48'hffffffffffff,vfdsu_ex4_result_sign,5'h1f,{10{1'b1}}}
+single_infinity	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_pack.v	{32'hffffffff,vfdsu_ex4_result_sign,8'hff,23'b0}	{32'h0,vfdsu_ex4_result_sign,8'hff,23'b0}
+box_top	div_top.sv	&b[63:32], &a[63:32]	&b[63:32], &a[62:32]
