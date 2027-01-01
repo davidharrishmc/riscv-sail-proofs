@@ -31,7 +31,7 @@ An export gives each register of Sail a value before the step (`in_*`) and one a
 - `free registers of Sail` (`../../common/free_registers.py`) reads the netlists just after Sail is in them. Every bit of every register before the step has to be a free value of its own. Otherwise the claims would be about one value only.
 - `sail <part> complete` (`determined.py`) proves that the claims fix every result of Sail: if two runs from the same state both satisfy the claims, they give the same registers, the same return value and the same exception flag. Sail itself is not in this proof. A register that no claim compares gives a counterexample. `uncompared.txt` lists the exceptions, each with its reason and the cases in which it holds. Covers show that the cases are not all cases.
 
-`MUTANTS=1` takes away a claim or an exception in five places, and `complete` has to name the register. These proofs have no certificate.
+`MUTANTS=1` takes away a claim or an exception in five places, and `complete` has to name the register. Each of these steps has a certificate.
 
 ## Running it
 

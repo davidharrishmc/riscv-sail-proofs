@@ -364,18 +364,22 @@ sail decode
 sail decode covers
 certificate sail decode
 sail decode complete
+certificate sail decode complete
 sail enabled
 sail enabled covers
 certificate sail enabled
 sail enabled complete
+certificate sail enabled complete
 sail jump
 sail jump covers
 certificate sail jump
 sail jump complete
+certificate sail jump complete
 sail arith
 sail arith covers
 certificate sail arith
 sail arith complete
+certificate sail arith complete
 sail muldiv
 sail muldiv covers
 certificate sail muldiv
@@ -384,18 +388,22 @@ sail step
 sail step covers
 certificate sail step
 sail step complete
+certificate sail step complete
 sail access
 sail access covers
 certificate sail access
 sail access complete
+certificate sail access complete
 sail fetch
 sail fetch covers
 certificate sail fetch
 sail fetch complete
+certificate sail fetch complete
 sail chain
 sail chain covers
 certificate sail chain
 sail chain complete
+certificate sail chain complete
 inputs did not change during the run
 sail configuration
 assumptions

@@ -23,7 +23,7 @@ if [ "${1:-}" = --steps ]; then
   printf "joint regfile %s $stall\n" base induction
   printf "$unused %s\n" base induction
   printf 'sail %s\n' configuration programs "${classes[@]}" "${classes[@]/#/samples }"
-  printf '%s\n' "sail "{enabled,decode}{,\ covers,\ complete} "certificate sail "{enabled,decode} assumptions
+  printf '%s\n' {,certificate\ }"sail "{enabled,decode}\ complete "sail "{enabled,decode}{,\ covers} "certificate sail "{enabled,decode} assumptions
   for design in refine core_extstall joint_regfile joint_extstall_regfile unused_regfile "${classes[@]/#/sail_}"; do
     printf "certificate $design.%s\n" base step
   done
