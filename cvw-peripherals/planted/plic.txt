@@ -1,0 +1,68 @@
+# Misreadings planted in the rules.  Options: all (every place), env=<define> (the condition of the simulation), noproof (the proof does not cover this case)
+# Read by ../plant.py: ### name | file | options | what the change means
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+### tie_high | plic/plic_rules.sv | all | a tie goes to the highest ID
+--- old
+if (Priority[s] > BestPriority[c])
++++ new
+if (Priority[s] >= BestPriority[c] & Priority[s] != 0)
+### zero | plic/plic_rules.sv | all | priority 0 is the lowest priority, not never
+--- old
+if (Priority[s] > BestPriority[c])
++++ new
+if (Priority[s] > BestPriority[c] | Best[c] == 0)
+### claim_threshold | plic/plic_rules.sv | all | a claim obeys the threshold
+--- old
+if (Priority[s] > BestPriority[c])
++++ new
+if (Priority[s] > BestPriority[c] & Priority[s] > Threshold[c])
+### retract | plic/plic_rules.sv | all | a request goes away with its source
+--- old
+Pending[s] <= 1'b1;
++++ new
+Pending[s] <= 1'b1; else if (~Waiting[s]) Pending[s] <= 1'b0;
+### no_wait | plic/plic_rules.sv | all | the gateway does not wait for the completion
+--- old
+if (Request[s] & ~Waiting[s])
++++ new
+if (Request[s])
+### complete_any | plic/plic_rules.sv | all | a completion counts also when the source is not enabled
+--- old
+StoreData == s & Enable[Context][s]
++++ new
+StoreData == s
+### bit | plic/plic_rules.sv | all | the pending bit of source N is bit N-1
+--- old
+32'({Pending, 1'b0})
++++ new
+32'(Pending)
+### pending_enabled | plic/plic_rules.sv | all | the pending bits show enabled sources only
+--- old
+32'({Pending, 1'b0})
++++ new
+32'({Pending & (Enable[0] | Enable[1]), 1'b0})
+### clear_late | plic/plic_rules.sv | all | the claim leaves the pending bit
+--- old
+begin Pending[s] <= 1'b0; Waiting
++++ new
+begin Waiting
+### stride | plic/plic_rules.sv | all | the enables of context 1 are at 0x2100
+--- old
+32'h2000 + 32'h80*c
++++ new
+32'h2000 + 32'h100*c
+### low_wins | plic/plic_rules.sv | all | the lowest priority number wins
+--- old
+if (Priority[s] > BestPriority[c])
++++ new
+if (Priority[s] != 0 & (Priority[s] < BestPriority[c] | BestPriority[c] == 0))
+### threshold | plic/plic_rules.sv | - | an interrupt with a priority equal to the threshold is not masked
+--- old
+if (Priority[s] > Threshold[c]) Notify
++++ new
+if (Priority[s] >= Threshold[c]) Notify
+--- old
+BestPriorityQ[c] > Threshold[c]
++++ new
+BestPriorityQ[c] >= Threshold[c]

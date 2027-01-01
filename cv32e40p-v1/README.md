@@ -1,6 +1,6 @@
 # CV32E40P v1.0.0 does what the Sail RISC-V model says
 
-**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `6ef21e5` (2026-12-31): 263 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
+**Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `b4e199f` (2026-12-31): 273 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
 It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
 No error of the RTL was found.
 
@@ -158,9 +158,9 @@ Every other input of the core is free in every cycle.
    instead of 0 (the trigger extension Sdtrig is off).
 5. **The solvers, where there is no certificate.** A certificate is a proof from CaDiCaL that the verified checker `cake_lpr` accepted. With one, no solver has to be trusted, only the encoding of the
    problem (`induct.py`, AIGER). There are certificates for:
-   - every formula of `core`, every one of `sail`, and the clock gate
+   - every formula of `core`, every comparison of `sail`, and the clock gate
    - the 18 classes of `units/sail.sh` without `*` and `/`
-   - these steps of the multiplier and the divider: `width_`, `split1_`, `split3_`, `step1_`, `step2_` of `mul`, `long0_` and `step1_` to `step4_` of `div`
+   - these steps of the multiplier and the divider: `width_`, `split1_`, `split3_`, `step1_`, `step2_` of `mul`, `long0_` and `step1_` to `step4_` of `div`, and `joint1_` of both
 
    The other steps have no certificate, and two different solvers have to agree on each:
 
@@ -175,6 +175,7 @@ Every other input of the core is free in every cycle.
    | `long3_` to `long5_` | cvc5, z3 |
    | `long6_` to `long8_`, `div` `step5_` with `*`, `/` and `%` as unknown functions | Bitwuzla, Yices |
    | products against Sail; quotients against Sail | Bitwuzla, Yices; Bitwuzla, z3 |
+   | that the ten comparisons of `sail` leave out no register (`determined.py`) | Bitwuzla, z3 |
 
    Sail's interpreter is trusted for `reset()`. Bitwuzla alone is trusted for the covers, which only show that the assumptions leave something to prove.
 6. **Arguments on paper**, which no solver has checked:
@@ -210,32 +211,32 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 
 ## Weaknesses
 
-- **The complete check has not yet run with the present files.** It passed with those of commit `6ef21e5`. Since then Theorem 2 got more claims: until then it said nothing about some registers of Sail, mostly those that this core does not have. All ten changed comparisons and their new check (`determined.py`) pass by themselves, without the certificates.
 - **No outside review.** An AI wrote the statement, the proof and this text. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. The sample test checks this with random programs only.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
-- **Some steps on multiply and divide have no certificate.** They rest on two solvers that agree.
+- **Some steps have no certificate:** some on multiply and divide, and the check that no register of Sail is left out. They rest on two solvers that agree.
 - **Some arguments are on paper.** Item 6 above lists them.
 - **Some joints are checked only by reading.** The table above lists them. The aim is to replace the reading by a proof.
 - **Parts of the core are left out:** debug, bus errors, the FPU, the PULP extensions, and platform interrupts 16-31 against Sail.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version. After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
 - **Two claims are stricter than the statement.** `thm_exres` and `thm_trap` also fix some inner timing of this version, so they can fail on a changed core that is right. "Past bugs" has an example of each.
+- **The tests with planted and past bugs were not all repeated with the present files.** The past bugs ran with those of commit `4a1bcb8`. Since then the rule for the multiplier and divider was rewritten, and Theorem 2 got more claims.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
 
 ## Times
 
-The complete run with 2 jobs (the first one, with 218 steps) took 2 h 21 min of wall time and 3 h 7 min of CPU time. The largest process used 10.0 GB.
-The machine was shared and these jobs had the lowest priority, so the wall times say little.
+The complete run took 1 h 44 min of wall time and 1 h 48 min of CPU time, with 1 job on a free GitHub runner with ARM Linux. The largest process used 10.0 GB. On a runner with x86-64 Linux it took 2 h 27 min.
 
 | Part | Result | Wall time |
 |---|---|---|
-| `core` | first cycle, induction, covers, certificates | 474 s |
-| `units` | multiplier and divider: every step with a certificate or two solvers | 158 s |
+| `core` | first cycle, induction, covers, certificates | 215 s |
+| `units` | multiplier and divider: every step with a certificate or two solvers | 93 s |
+| `joint` | the rule for the multiplier and divider means the same in both proofs | 5 s |
 | `gate` | first steps, induction, covers, certificates | below 1 s |
-| `unit-sail` | expansion of compressed instructions, products and quotients against Sail | 1,717 s |
-| `samples` | test on the simulator of sail-riscv | 53 s |
-| `sail` | ten parts with the ACT map, `access_flat` and `fetch_flat`, and the comparison of the exports for the two maps | 5,960 s |
-| `solver-files` | the 120 designs that a solver reads have only listed or proved constraints; 704 of these are assumptions that another step proves | 123 s |
+| `unit-sail` | expansion of compressed instructions, products and quotients against Sail | 1,451 s |
+| `samples` | test on the simulator of sail-riscv | 22 s |
+| `sail` | ten parts with the ACT map, `access_flat` and `fetch_flat`, and the comparison of the exports for the two maps | 4,366 s |
+| `solver-files` | the 129 designs that a solver reads have only listed or proved constraints; 865 of these are assumptions that another step proves | 70 s |
 
 ## Planted bugs
 
