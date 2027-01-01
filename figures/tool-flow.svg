@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1256" width="1160" height="1256" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1600" width="1160" height="1600" role="img" aria-labelledby="t d">
 <!-- Copyright (C) 2026 David_Harris@hmc.edu -->
 <!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
 <title id="t">The files and the tools</title>
@@ -11,7 +11,7 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 .l{fill:none;stroke:#444;stroke-width:1.4}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#444"/></marker></defs>
-<rect width="1160" height="1256" rx="8" fill="#fff"/>
+<rect width="1160" height="1600" rx="8" fill="#fff"/>
 <g><path class="p" d="M768 22H922L938 38V110H768Z"/><path class="p" d="M764 26H918L934 42V114H764Z"/><path class="p" d="M760 30H914L930 46V118H760Z"/><path class="f" d="M914 30V46H930Z"/><text x="845" y="62" class="b" text-anchor="middle">Official RISC-V model</text><text x="845" y="83" class="m" text-anchor="middle">*.sail</text><text x="845" y="104" class="s" text-anchor="middle">Sail</text></g>
 <g><path class="p" d="M970 30H1114L1130 46V118H970Z"/><path class="f" d="M1114 30V46H1130Z"/><text x="1050" y="62" class="b" text-anchor="middle">Options of the core</text><text x="1050" y="83" class="m" text-anchor="middle">sail.json</text><text x="1050" y="104" class="s" text-anchor="middle">JSON</text></g>
 <path class="l" d="M845 118V158" marker-end="url(#a)"/>
@@ -47,26 +47,30 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">Proof 2: one step, for each part of the ISA</text>
 <path class="l" d="M290 504V542" marker-end="url(#a)"/>
 <path class="l" d="M780 504V542" marker-end="url(#a)"/>
-<rect x="40" y="544" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="567" class="b" text-anchor="middle">Every step of proof 1 and of proof 2 asks the same question: is there a case in which a claim fails?</text><text x="592.5" y="586" class="s" text-anchor="middle">Each question is solved (1), and then confirmed in one of two ways (2a or 2b)</text>
-<rect x="40" y="618" width="300" height="284" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="190" y="642" class="b" text-anchor="middle">1. Solve</text>
-<rect x="360" y="618" width="440" height="500" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="580" y="642" class="b" text-anchor="middle">2a. Confirm with a certificate</text>
-<rect x="820" y="618" width="325" height="284" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="982.5" y="642" class="b" text-anchor="middle">or 2b. Confirm with a second solver</text>
-<path class="l" d="M190 598V616" marker-end="url(#a)"/>
-<path class="l" d="M580 598V616" marker-end="url(#a)"/>
-<path class="l" d="M982 598V616" marker-end="url(#a)"/>
-<path class="p" d="M177 656H194L203 665V690H177Z"/><path class="f" d="M194 656V665H203Z"/><text x="212" y="671" class="m">*.smt2</text><text x="212" y="688" class="s">SMT-LIB</text>
-<path class="p" d="M567 656H584L593 665V690H567Z"/><path class="f" d="M584 656V665H593Z"/><text x="602" y="671" class="m">*.il</text><text x="602" y="688" class="s">RTLIL</text>
-<path class="p" d="M969 656H986L995 665V690H969Z"/><path class="f" d="M986 656V665H995Z"/><text x="1004" y="671" class="m">*.smt2</text><text x="1004" y="688" class="s">SMT-LIB</text>
-<path class="l" d="M190 690V712" marker-end="url(#a)"/>
-<path class="l" d="M580 690V712" marker-end="url(#a)"/>
-<path class="l" d="M982 690V712" marker-end="url(#a)"/>
-<rect class="t" x="55" y="714" width="270" height="54" rx="4"/><text x="190" y="737" class="b" text-anchor="middle">yosys-smtbmc, SMT solver</text><text x="190" y="756" class="s" text-anchor="middle">for example Bitwuzla</text>
-<rect class="t" x="834.5" y="714" width="295" height="54" rx="4"/><text x="982" y="737" class="b" text-anchor="middle">yosys-smtbmc, another SMT solver</text><text x="982" y="756" class="s" text-anchor="middle">for example Yices, z3 or cvc5</text>
-<path class="l" d="M190 768V830" marker-end="url(#a)"/>
-<path class="l" d="M982 768V830" marker-end="url(#a)"/>
-<rect class="o" x="75" y="832" width="230" height="54" rx="27"/><text x="190" y="855" class="b" text-anchor="middle">PASS</text><text x="190" y="874" class="s" text-anchor="middle">an answer only, no certificate</text>
-<rect class="o" x="867" y="832" width="230" height="54" rx="27"/><text x="982" y="855" class="b" text-anchor="middle">PASS</text><text x="982" y="874" class="s" text-anchor="middle">same answer, no certificate</text>
-<g transform="translate(324 104)">
+<rect x="40" y="544" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="567" class="b" text-anchor="middle">Every step of proof 1 and of proof 2 asks the same question: is there a case in which a claim fails?</text><text x="592.5" y="586" class="s" text-anchor="middle">Both proofs go through everything below</text>
+<path class="l" d="M592 598V616" marker-end="url(#a)"/>
+<rect x="130" y="618" width="925" height="246" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="592.5" y="642" class="b" text-anchor="middle">Solve</text>
+<path class="p" d="M579 656H596L605 665V690H579Z"/><path class="f" d="M596 656V665H605Z"/><text x="614" y="671" class="m">*.smt2</text><text x="614" y="688" class="s">SMT-LIB</text>
+<path class="l" d="M592 690V712" marker-end="url(#a)"/>
+<rect class="t" x="457" y="714" width="270" height="54" rx="4"/><text x="592" y="737" class="b" text-anchor="middle">yosys-smtbmc, SMT solver</text><text x="592" y="756" class="s" text-anchor="middle">for example Bitwuzla</text>
+<path class="l" d="M727 741H768" marker-end="url(#a)"/>
+<rect fill="#fee2e2" stroke="#dc2626" stroke-width="1.2" x="770" y="714" width="270" height="54" rx="27"/><text x="905" y="737" class="b" text-anchor="middle">FAIL</text><text x="905" y="756" class="s" text-anchor="middle">a case exists: the RTL or the proof is wrong</text>
+<path class="l" d="M592 768V790" marker-end="url(#a)"/>
+<rect class="o" x="467" y="792" width="250" height="54" rx="27"/><text x="592" y="815" class="b" text-anchor="middle">PASS</text><text x="592" y="834" class="s" text-anchor="middle">the solver says that there is none</text>
+<path class="l" d="M592 846V884" marker-end="url(#a)"/>
+<rect x="40" y="886" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="909" class="b" text-anchor="middle">Confirm every PASS: another solver answers the same question, in one of two ways</text><text x="592.5" y="928" class="s" text-anchor="middle">because an SMT solver gives no evidence that somebody could check</text>
+<path class="l" d="M410 940V958" marker-end="url(#a)"/>
+<path class="l" d="M832 940V958" marker-end="url(#a)"/>
+<rect x="190" y="960" width="440" height="500" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="410" y="984" class="b" text-anchor="middle">With a certificate</text>
+<rect x="670" y="960" width="325" height="284" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="832.5" y="984" class="b" text-anchor="middle">Or with a second SMT solver</text>
+<path class="p" d="M397 998H414L423 1007V1032H397Z"/><path class="f" d="M414 998V1007H423Z"/><text x="432" y="1013" class="m">*.il</text><text x="432" y="1030" class="s">RTLIL</text>
+<path class="l" d="M410 1032V1054" marker-end="url(#a)"/>
+<path class="p" d="M819 998H836L845 1007V1032H819Z"/><path class="f" d="M836 998V1007H845Z"/><text x="854" y="1013" class="m">*.smt2</text><text x="854" y="1030" class="s">SMT-LIB</text>
+<path class="l" d="M832 1032V1054" marker-end="url(#a)"/>
+<rect class="t" x="684.5" y="1056" width="295" height="54" rx="4"/><text x="832" y="1079" class="b" text-anchor="middle">yosys-smtbmc, another SMT solver</text><text x="832" y="1098" class="s" text-anchor="middle">for example Yices, z3 or cvc5</text>
+<path class="l" d="M832 1110V1172" marker-end="url(#a)"/>
+<rect class="o" x="717" y="1174" width="230" height="54" rx="27"/><text x="832" y="1197" class="b" text-anchor="middle">PASS</text><text x="832" y="1216" class="s" text-anchor="middle">same answer, no certificate</text>
+<g transform="translate(154 446)">
 <path class="l" d="M256 794V811" marker-end="url(#a)"/>
 <rect class="t" x="91" y="610" width="330" height="54" rx="4"/><text x="256" y="633" class="b" text-anchor="middle">Yosys and <tspan font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">induct.py</tspan></text><text x="256" y="652" class="s" text-anchor="middle">write the same question as a SAT problem</text>
 <path class="l" d="M256 664V681" marker-end="url(#a)"/>
