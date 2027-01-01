@@ -1,4 +1,4 @@
-# Run the proof of CV32E40P v1.0.0 from a clean copy on x86-64 and ARM Linux, and the first try on a Mac too.  Started by hand only.
+# Run the first try of the proof of CV32E40P v1.0.0 from a clean copy on x86-64 Linux, ARM Linux and a Mac, or the complete check on ARM Linux.  Started by hand only.
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 name: check-cv32e40p-v1
@@ -18,8 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # the Mac has too little memory for the complete check
-        runner: ${{ fromJSON(inputs.part == 'first-try' && '["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15"]' || '["ubuntu-24.04", "ubuntu-24.04-arm"]') }}
+        # one machine is enough for the complete check, and the Mac has too little memory for it
+        runner: ${{ fromJSON(inputs.part == 'first-try' && '["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15"]' || '["ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     defaults:

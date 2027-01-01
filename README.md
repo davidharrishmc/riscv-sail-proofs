@@ -38,7 +38,7 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 
 | Core | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>i</sup> | To write: tokens the AI read <sup>i</sup> |
 |---|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | 3.1 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
+| [CV32E40P](cv32e40p-v1/README.md) | 1.8 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
 | [CORE-V Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
 
 <sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
@@ -107,7 +107,7 @@ The README of each core sums up these tests, with the bugs that were missed.
 **Writing it is the hard part. Checking it is not.** An AI or a person has to find the description and the invariants, by trying, reading counterexamples and trying again.
 After that a check runs unattended, and gives the same answer each time. The next section has the numbers for each core.
 
-**The proof of Theorem 1 is much faster to check than that of Theorem 2.** For CV32E40P it took 11 minutes, and that of Theorem 2 took 2 hours 8 minutes. There are three reasons:
+**The proof of Theorem 1 is much faster to check than that of Theorem 2.** For CV32E40P it took 5 minutes, and that of Theorem 2 took 1 hour 37 minutes. There are three reasons:
 
 - *The two sides of Theorem 1 are alike.* The description is written for this proof, and the invariants tell the solver how each pipeline stage relates to it. The solver only has to check one clock cycle. The multiplier and the divider are proved on their own.
 - *The two sides of Theorem 2 are not.* Sail describes all of RISC-V in a general way, for example with loops over the bytes of an access. Its translation is large: the largest problem for Theorem 2 is a file of 71 MB, and that for Theorem 1 has 1.7 MB.
@@ -149,9 +149,9 @@ cd cv32e40p-v1
 The last line runs the complete check with 2 jobs. It takes hours and needs a process of 10 GB.
 [cv32e40p-v1/README.md](cv32e40p-v1/README.md) has a short first try that takes minutes.
 
-The reported times come from a server with x86-64 Linux. The complete check has also passed on free GitHub runners with 16 GB, from a clean copy and with 1 job: in 2 h 9 min on x86-64 Linux, and in 2 h 12 min on ARM Linux.
+The complete check has passed on a free GitHub runner with ARM Linux and 16 GB, from a clean copy and with 1 job, in 1 h 44 min. The times of CV32E40P are from this run. With earlier proof files it also passed on x86-64 Linux, in 2 h 9 min.
 On macOS only the first try has run, and it passes. The runners with a Mac have too little memory for the complete check.
-The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on x86-64 and ARM Linux, when someone starts it by hand.
+The workflow [check-cv32e40p-v1](.github/workflows/check-cv32e40p-v1.yml) runs the first try on all three kinds of machine, or the complete check on ARM Linux, when someone starts it by hand.
 
 `install-tools.sh` installs the tools for the proofs of cores, in fixed versions. Except for Verilator, they are the ones that the proof used:
 
@@ -263,7 +263,7 @@ The small numbers refer to these definitions:
 2. All lines of the proof files and scripts in `proof/`, with comments. Planted bugs and the text of the README do not count.
 3. Bits in registers of the design that the solver reads: the core, the description beside it, and what the claims have to remember.
 4. From the first file to the end of the complete run that passed. Failed attempts are included, later tests with bugs are not. Tokens are those that the AI wrote, not those that it read.
-5. Wall time of one complete run, with certificates and without planted bugs. The times for CV32E40P are from the first complete run, which had 218 steps. *CPU time* is the sum over all processors.
+5. Wall time of one complete run, with certificates and without planted bugs. The times for CV32E40P are from a free GitHub runner with ARM Linux. *CPU time* is the sum over all processors.
 6. The most memory that a single process used. Several can run at the same time.
 7. A step is one line `PASS` of the run. A step with a certificate also has a line `CHECKED`.
 8. Caught means that a run from reset fails, or that the proof no longer goes through, while the unchanged RTL passes the same check.
@@ -280,13 +280,13 @@ The small numbers refer to these definitions:
 | Size of the proof <sup>2</sup> | 6,000 lines, of which the one-step description has 340 and the claims and invariants of Theorem 1 have 680 |
 | State in Theorem 1 <sup>3</sup> | 4,600 bits, core and description together |
 | Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
-| Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
-| – Theorem 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
-| – Theorem 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
-| – tests and audits | 3 min |
+| Time to check <sup>5</sup> | 1 h 44 min with 1 job, 1 h 48 min of CPU time |
+| – Theorem 1 | 5 min: core 215 s, multiplier and divider 98 s, clock gate below 1 s |
+| – Theorem 2 | 1 h 37 min: integer and system instructions, traps, memory 4,366 s; compressed instructions, multiply and divide 1,451 s |
+| – tests and audits | 2 min |
 | Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in Theorem 1 |
 | Disk | 3.5 GB of output |
-| Steps <sup>7</sup> | 263 passed, 46 of them also with a certificate |
+| Steps <sup>7</sup> | 273 passed, 46 of them also with a certificate |
 | Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the other one changes only the timing, which the proof allows, so it passes |
 | Past bugs put back into the RTL | 47, and the proof fails for all: 35 with a run that shows the error, 9 by the induction, 3 for another reason ([details](cv32e40p-v1/README.md#past-bugs)) |
 | Errors found in the RTL | none |
