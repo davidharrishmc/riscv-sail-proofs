@@ -47,7 +47,9 @@ module cvfpu_top #(parameter PR = 53, EW = 11, FMT = 1, ZONE = 0) (input logic [
     if (Zone) thm_result: assert ((64'(Res) | ~64'({WD{1'b1}})) == core.wd);
     if (Zone) thm_flags:  assert (Flg == core.fl);
     if (Zone & core.spec.fin) cov_res: cover (Flg[0]);
-    if (Zone & core.spec.fin & add) cov_add: cover (Flg[0]);
-    if (Zone & core.spec.fin & mul & ~add) cov_mul: cover (Flg[0]);
+    if (Zone & core.spec.fin & add) cov_add: cover (Flg[0] | ZONE == 2); // in zone 2, the addend is 0 and the sum exact
+  end
+  if (ZONE != 1) begin : m                                           // in zone 1, the addend is not 0
+    always_comb if (Zone & core.spec.fin & mul & ~add) cov_mul: cover (Flg[0]);
   end
 endmodule
