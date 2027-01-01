@@ -88,7 +88,7 @@ def source_state() -> tuple[list[str], bool]:
         f"- RTL commit of cvw: {commit or 'UNKNOWN'}",
         *difference("src and config", changes),
         f"- Commit of the proofs: {git(ROOT, 'rev-parse', 'HEAD') or 'UNKNOWN'}",
-        *difference("formal and bin", git(ROOT, "status", "--porcelain", "--", "formal", "bin", "cvw-commit")),
+        *difference("formal, bin and the scripts next to them", git(ROOT, "status", "--porcelain", "--", "formal", "bin", "cvw-commit", "cvw-base", "fetch-rtl.sh", "identify.sh")),
     ]
     return lines, pinned
 

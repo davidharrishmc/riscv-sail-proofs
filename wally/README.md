@@ -2,10 +2,10 @@
 
 **Result.** The complete checks passed: all 67 steps of `rv32e` and all 338 of `rv32imc`. A verified checker accepted 30 and 47 certificates in them.
 Together with the arguments that only a reader can check, which [What is not proved](#what-is-not-proved) lists, they show that the RTL of `wallypipelinedcore` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing, between one reset and the next.
-No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there.
+No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there. Two open pull requests are about it, and their changes are not in the commit that was proved.
 
-- **RTL.** [CORE-V Wally](https://github.com/openhwfoundation/cvw), main branch, unchanged.
-- **Versions.** "What was compared" has the exact commits, dates and tools.
+- **RTL.** [CORE-V Wally](https://github.com/openhwfoundation/cvw): the RTL of the main branch of 2026-12-31, unchanged.
+- **One pull request that is not merged.** The proofs use a commit that adds settings for the reference models to main. [The commit of Wally](#the-commit-of-wally) has the details, and "What was compared" the versions of the tools.
 - **Configurations.** `config/rv32e`: RV32E, no traps and no privileged modes. `config/rv32imc`: RV32IMC with Zicsr, Zicntr and Zihpm, machine and user mode, interrupts, no caches, virtual memory or PMP. Both are unchanged.
 - **Limits.** The uncore, bus errors, debug, and instructions that the program itself has stored are not covered. For `rv32e`, nothing is said after an illegal instruction, ECALL, EBREAK or a misaligned access or jump.
 - **Author.** An AI (Claude) wrote these proofs under the direction of a human. No outside expert has reviewed them yet.
@@ -19,6 +19,21 @@ Each proof has a README with the exact statement, the assumptions, what is not c
 
 [formal/README.md](formal/README.md) describes the report, the patches to the Sail side, and how to add a configuration.
 The directories have the same places as in cvw, so the scripts find `src` and `config` where they are there.
+
+## The commit of Wally
+
+| | |
+|---|---|
+| Base | branch `main` of openhwfoundation/cvw, commit `9d7f7c91e73d0d3fed7232852b20b363e8b51c90`, 2026-12-31 |
+| Added | the four commits of [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). On 2026-12-31 it was open and **not merged** |
+| Pinned, and proved | the last of these four, `9d081ced22f9bf5c86476574795bdbc66abb353f`, 2026-12-31 |
+
+**The pull request changes no RTL.** `src` and every `config.vh` are those of main. In `src` and `config` it changes only settings of reference models: the `sail.json` of six configurations, and three files for ImperasDV.
+The proofs read one of these files, `config/rv32imc/act/sail.json`. There, Sail gets one memory region for each device that `config.vh` has. On main it has one region for all devices, and a boot ROM that this configuration does not have.
+`rv32e` reads none of them. It has its own settings for Sail.
+
+`fetch-rtl.sh` gets both commits. `identify.sh` compares them, and `formal-wally` does not run if anything but such settings differs. Both commits and the changed files are in its report.
+The proofs will move to main when the pull request is merged.
 
 ## What is not proved
 
@@ -89,9 +104,9 @@ Planted and past bugs test all this, but they cannot show that no gap is left.
 | | RTL | Specification |
 |---|---|---|
 | Repository | [openhwfoundation/cvw](https://github.com/openhwfoundation/cvw) | [riscv/sail-riscv](https://github.com/riscv/sail-riscv) |
-| Branch | `main` | `master` |
+| Branch | `dh/sail-platform`, which is [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270), not merged; see [above](#the-commit-of-wally) | `master` |
 | Tag | none | `0.17.1` |
-| Commit | `9d7f7c91e73d0d3fed7232852b20b363e8b51c90` | `23337e32c831e3cb569f5c3ffd7e3bfea1c62524` |
+| Commit | `9d081ced22f9bf5c86476574795bdbc66abb353f` | `23337e32c831e3cb569f5c3ffd7e3bfea1c62524` |
 | Date of the commit (UTC) | 2026-12-31 | 2026-12-08 |
 | Used | `src/` and `config/`, unchanged | `model/`, unchanged; its export is repaired, see "Weaknesses" |
 
@@ -158,6 +173,7 @@ MUTANTS=1 bin/formal-wally rv32e rv32imc --tools ~/riscv-sail-tools -j 4     # a
 
 `formal-wally` then says at the start, at the end and in the title of the report that this is not the pinned commit. It does the same if you change a file of the RTL.
 If a step fails there, the RTL can still be right: the invariants name internal signals, and a change can break them. A counterexample from reset shows a program.
+Until the pull request above is merged, main also has another memory map for the Sail side of `rv32imc` than the one that is proved here.
 Without an argument, `fetch-rtl.sh` goes back to the pinned commit. It replaces `src` and `config` only if they are unchanged.
 
 The workflow [check-wally](../.github/workflows/check-wally.yml) runs the first try or a complete check, for the pinned commit or for the newest main branch, when someone starts it by hand. It has not run yet.
@@ -217,4 +233,8 @@ Most of the 107 bugs in the study are in parts that these two configurations do 
 - **Not caught, and harmless.** A fetch buffer had no reset, and bits of `mstatus` for absent modes were writable. Neither can change what a program does in these configurations.
 - **Not caught, because the proof had a gap.** The local memories of `rv32imc` were one word too short, and a program that uses the last word can see this. The proof replaces the memories by models, and proves the RTL of the memories separately, at one size. Nothing compared that size with the one that the core asks for. The gap is closed now: the models fail with any other size. The data memory with one word less is one of the planted bugs above (`dtim_short`). The proof before this change passes with it, and the proof here fails from reset.
 
-These numbers are too small for a detection rate. For `rv32e`, a small blind test with other past bugs was made as well. Its summary is not here yet.
+These numbers are too small for a detection rate.
+
+### Blind test of `rv32e`
+
+A small blind test with other past bugs was made as well. Its summary is not here yet.

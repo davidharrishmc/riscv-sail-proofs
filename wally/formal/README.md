@@ -42,7 +42,7 @@ Check these in it:
 - The commit of cvw that `src` and `config` are, whether they differ from it, and whether it is the pinned one. The first line of the report says if it is not.
 - The commit of the proofs, and whether `formal` or `bin` differ from it.
 - The assumptions. Every one in the elaborated designs is listed, with the designs that have it. One that `assumptions.txt` does not expect is a failure, also if it is inside `src/`. A change in what an expected one says fails too, but not a change in the signals that it uses.
-- *What was compared*: the branch, commit and date of the RTL, of the Sail model and of the proofs, and the versions of the tools. `../identify.sh` prints these lines, and they are also at the start of `check.log`. The run stops if the Sail model is another commit or was changed.
+- *What was compared*: the branch, commit and date of the RTL, of the Sail model and of the proofs, and the versions of the tools. The `BASE` lines say which commit of main the pinned one adds to, by which pull request, and which files that changes. `../identify.sh` prints these lines, and they are also at the start of `check.log`. The run stops if the Sail model is another commit or was changed.
 
 The logs of each step are in `formal/<config>/work`.
 
