@@ -4,7 +4,10 @@
 If we misread a sentence, Wally and the rules can agree and both be wrong. So the same rules are checked here on designs that other people built for the same manual.
 
 **Result.** The complete run passed on x86-64 Linux on 2027-01-01 (UTC), from an empty directory, with the files of commit `fa503a9` of this repository: 256 of 256 jobs, and nothing failed. Only README files changed since.
-We found no rule that misreads its manual. We found one known error of Wally (SPI chip select, below) and a number of departures of the other designs.
+We found no rule that misreads its manual. We found two known errors of Wally's SPI, both for settings written while bytes are still being sent: chip select moves too early, and the first received bit of a byte can be wrong. We also found a number of departures of the other designs.
+
+**What these checks missed.** The simulations here had passed on RTL with the second error. They never wrote a setting between two frames that follow without a pause, and the proof covers only settings written at rest. Reading the code found it.
+The simulations now include that case, but for such writes they remain random tests. Other errors in this part of the SPI could still be missed.
 
 **What it is not.** These comparisons are neither Theorem 1 (RTL vs. One-Step) nor Theorem 2 (One-Step vs. Sail) of a core. Sail does not describe these peripherals.
 A rule that all sides read wrongly in the same way would not be found.
@@ -20,7 +23,8 @@ The method is induction, and a second solver repeated it with a certificate that
 | Peripheral and part | Other design | Rules on the other design | The same rules on Wally |
 |---|---|---|---|
 | SPI, settings written at rest | SiFive | **proved for every run**, with 5 switches | **proved for every run** |
-| SPI, settings written during a frame or at the end of a hold | SiFive | simulated, passes | simulated, **fails**: known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
+| SPI, settings written during a frame or at the end of a hold | SiFive | simulated, passes | simulated, **fails**: known error, chip select ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
+| SPI, settings written between two frames that follow without a pause | - | not run | simulated, **fails**: known error, first received bit (no issue, [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
 | GPIO | SiFive | **proved for every run** | **proved for every run** |
 | PWM | SiFive | **proved for every run**, with 2 switches | **proved for every run** |
 | PLIC, 14 sources, 2 contexts, 3 bits of priority | Rocket Chip | **proved for every run** | **proved for every run** |
@@ -108,7 +112,7 @@ Where the numbers of rules differ, these are the rules that only one design has:
 | Delays cssck, sckcs, intercs, interxfr | 16.9 | proved | proved, but in AUTO it adds interxfr to sckcs |
 | Answers arrive once and in order | 16.12 | proved | proved for 8 bits; shorter ones are not aligned |
 | Interrupts at the watermarks | 16.13 to 16.15 | proved | proved |
-| A new setting waits until the frame is complete | 16.1 | **no**, known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) | simulated |
+| A new setting waits until the frame is complete | 16.1 | **no**, two known errors, see below ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) | simulated |
 | **GPIO.** All registers of Table 104 without pue and ds, pins, interrupts | 17 | proved | proved |
 | **PWM.** Count, scale, one-shot, compare, center, gang, sticky, deglitch, interrupts | 14 | proved | proved, except two rules |
 | **PLIC.** Gateway, pending bits, priorities, threshold, claim, completion, notification | all | proved | proved |
