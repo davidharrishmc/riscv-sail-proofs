@@ -2,7 +2,7 @@
 # fetch-rtl.sh: get the unmodified RTL and configurations of CORE-V Wally from GitHub, into the directories src and config next to this script
 # usage: fetch-rtl.sh [commit or branch of cvw]
 # Without an argument it takes the pinned commit, which is in the file cvw-commit and is the one that the proofs are for.
-# That commit is the one of the main branch in the file cvw-base, and a pull request that is not merged.  The script gets both, so that identify.sh can compare them.
+# That commit is the one of the main branch in the file cvw-base, and the first four commits of a pull request that is not merged.  The script gets both, so that identify.sh can compare them.
 # The git directory of the copy is cvw.git, so that this script and bin/formal-wally can tell which commit it is and whether it was changed.
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
