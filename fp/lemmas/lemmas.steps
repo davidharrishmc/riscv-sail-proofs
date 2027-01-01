@@ -1,0 +1,106 @@
+# <design>, or <design>@<zones or formats>  <solvers, which all have to agree>  <claim>  <claims that it may use>
+# A name stands for all claims that start with it.  far_g has one run for each distance
+link certificate a_lead
+link certificate b_ a_
+link certificate c_bits a_ b_
+link certificate c_tiny a_ b_ c_bits
+link certificate link_same a_ b_ c_
+shift certificate h0
+shift certificate k0
+shift certificate c0
+shift certificate h1 h0 k0
+shift certificate k1 h0 k0
+shift certificate c1 c0
+shift certificate h2 h1 k1
+shift certificate k2 h1 k1
+shift certificate c2 c1
+shift certificate h3 h2 k2
+shift certificate k3 h2 k2
+shift certificate c3 c2
+shift certificate h4 h3 k3
+shift certificate k4 h3 k3
+shift certificate c4 c3
+shift certificate h5 h4 k4
+shift certificate k5 h4 k4
+shift certificate c5 c4
+shift certificate h6 h5 k5
+shift certificate k6 h5 k5
+shift certificate c6 c5
+shift certificate h7 h6 k6
+shift certificate k7 h6 k6
+shift certificate c7 c6
+shift certificate is_a
+shift certificate is_b
+shift certificate is_s
+shift certificate is_d
+shift certificate is_n
+shift certificate e_s h7 k7
+shift certificate e_d h7 k7
+shift certificate e_n h7 k7
+shift certificate e_l c7
+shift certificate m_add e_s
+shift certificate m_neg e_n e_l
+shift certificate m_sub e_d e_l
+shift certificate r1
+shift certificate r2 r1
+shift certificate r3 r2
+shift certificate r4 r3
+shift certificate r5 r4
+shift certificate r6 r5
+shift certificate r7 r6
+shift certificate r8 r7
+shift certificate is_m
+shift certificate m_pick m_add m_neg m_sub r8
+shift certificate m_all m_pick is_m
+swap certificate w_ord
+swap certificate w_swap w_ord
+norm certificate a_mtop
+norm certificate a_mis
+norm certificate a_xtop
+norm certificate a_xis
+norm certificate a_xl
+norm certificate b_x
+norm certificate b_top a_mtop b_x
+norm certificate b_pos b_top a_xtop b_x
+norm certificate b_sum b_pos
+norm certificate b_1 b_x
+norm certificate b_2 b_1 a_xis v_all b_sum b_x
+norm certificate b_3 a_mis b_sum b_x
+norm certificate b_same b_2 b_3
+norm certificate b_l
+norm certificate b_l2 a_xl b_x
+norm certificate n_q b_same b_l2 a_xis b_x
+norm certificate n_j b_sum a_xl b_x
+two certificate c_all
+two certificate t0 c_all
+two certificate t1 c_all
+two certificate t2 c_all
+two certificate t3 c_all
+two certificate t4 c_all
+two certificate t5 c_all
+two certificate t6 c_all
+two certificate t7 c_all
+two certificate t8 c_all
+two certificate v0 t0
+two certificate v1 t1 v0
+two certificate v2 t2 v1
+two certificate v3 t3 v2
+two certificate v4 t4 v3
+two certificate v5 t5 v4
+two certificate v6 t6 v5
+two certificate v7 t7 v6
+two certificate v8 t8 v7
+two certificate v_is
+two certificate v_all v8 v_is c_all
+kr certificate kr_bits
+kr certificate kr_res kr_bits
+kr certificate kr_fl kr_bits
+far certificate far_e
+far certificate far_res far_g far_e
+far certificate far_fl far_g far_e
+far certificate far_g far_e
+prod bitwuzla,yices m_same
+prod bitwuzla,z3int m_shift
+prod bitwuzla,yices m_zero
+prod z3int,cvc5int m_x
+prod z3int,cvc5int m_y
