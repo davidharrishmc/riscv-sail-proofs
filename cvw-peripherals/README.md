@@ -3,7 +3,7 @@
 **What this is.** The rules in the proofs of Wally's SPI, UART, GPIO, PWM and PLIC are our own reading of a manual.
 If we misread a sentence, Wally and the rules can agree and both be wrong. So the same rules are checked here on designs that other people built for the same manual.
 
-**Result.** The complete run passed on x86-64 Linux on 2027-01-01 (UTC), from an empty directory, with the files of commit `1e19e0b` of this repository: 249 of 249 jobs, and nothing failed. Only this README changed since.
+**Result.** The complete run passed on x86-64 Linux on 2027-01-01 (UTC), from an empty directory, with the files of commit `2829c6c` of this repository: 249 of 249 jobs, and nothing failed. Only this README and the main one changed since.
 We found no rule that misreads its manual. We found one known error of Wally (SPI chip select, below) and a number of departures of the other designs.
 
 **What it is not.** These comparisons are neither Theorem 1 (RTL vs. One-Step) nor Theorem 2 (One-Step vs. Sail) of a core. Sail does not describe these peripherals.
@@ -72,7 +72,7 @@ Install the tools with `../install-tools.sh`, and Java 11 to 21 and a C++20 comp
 ./run.sh ~/peripheral-work
 ```
 
-It fetches and generates the designs, runs 249 jobs, and ends with `ALL STEPS PASSED` only if each of them passed. The reported run took 24 minutes with 3 jobs at a time.
+It fetches and generates the designs, runs 249 jobs, and ends with `ALL STEPS PASSED` only if each of them passed. The reported run took 14 minutes with 3 jobs at a time, 0.7 core-hours of CPU time, and at most 4.3 GB for one process.
 `./run.sh ~/peripheral-work '^prove spi'` runs only the jobs whose line matches.
 
 The files: `<block>/<block>_rules.sv` (for the SPI `spi_manual.sv`, for the lines of the UART `uart_line_rules.sv` and `uart_receiver_rules.sv`) has the rules with the sentences of the manual.
