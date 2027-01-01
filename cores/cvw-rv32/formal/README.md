@@ -11,7 +11,7 @@ Neither covers the uncore, instructions that the program itself has stored, synt
 The README of each directory has the exact statement, what has to be trusted, and what is not covered.
 
 - **[rv32e](rv32e/README.md):** the same instructions in the same order, the same registers and memory after each one, and one correct bus transfer for each load or store, on memory that is accessible at every address and has no side effects. The configuration has no traps, so the proof says nothing after a program executes an illegal instruction, ECALL or EBREAK, or makes a misaligned access or jump.
-- **[rv32imc](rv32imc/README.md):** the same for the I, M and C instructions, and also traps, interrupts at any time, machine and user mode, and the CSRs. The multiplier, divider and decompressor are included. A second, weaker statement is about the same core with `EXTERNAL_STALL_SUPPORTED` = 1, which has one known problem.
+- **[rv32imc](rv32imc/README.md):** the same for the I, M and C instructions, and also traps, interrupts at any time, machine and user mode, and the CSRs. The multiplier, divider and decompressor are included. A second, weaker statement is about the same core with `EXTERNAL_STALL_SUPPORTED` = 1, which has [one known problem](rv32imc/README.md#known-problem-of-the-rtl) with no merged fix on 2027-01-01.
 
 ## Running
 

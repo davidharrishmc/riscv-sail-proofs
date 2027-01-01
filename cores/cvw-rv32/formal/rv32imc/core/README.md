@@ -107,7 +107,7 @@ Bits 12:11 of `mstatus` keep their old value when an unsupported mode is written
 
 It needs `EXTERNAL_STALL_SUPPORTED` = 1, so the core of `config.vh` does not have it.
 
-**Interrupt withdrawn during `ExternalStall` (`STRICT_INT`).** If an enabled interrupt appears while `ExternalStall` holds the pipeline and goes away before the stall ends, an instruction can turn into a NOP. `core_extstall` stops if it happens. `STRICT_INT` is the same build without that exception, and `check.sh` requires it to fail from reset. When the RTL is fixed, that step reports FAIL. Then remove the exception.
+**Interrupt withdrawn during `ExternalStall` (`STRICT_INT`).** If an enabled interrupt appears while `ExternalStall` holds the pipeline and goes away before the stall ends, an instruction can turn into a NOP. `core_extstall` stops if it happens. `STRICT_INT` is the same build without that exception, and `check.sh` requires it to fail from reset. It is [cvw issue 2213](https://github.com/openhwfoundation/cvw/issues/2213). The proposed fix is [pull request 2214](https://github.com/openhwfoundation/cvw/pull/2214) (Hold off interrupts during ExternalStall), which was not merged on 2027-01-01. When the RTL is fixed, that step reports FAIL. Then remove the exception.
 
 ## Assumptions
 

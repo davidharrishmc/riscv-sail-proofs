@@ -6,7 +6,7 @@ The configuration has RV32I, M, Zca, Zicsr, Zicntr and Zihpm, machine and user m
 The proof covers programs of any length, any bus and stall timing, and interrupts at any time.
 It does not change the RTL.
 
-**Version of Wally.** Commit `9d081ced22f9bf5c86476574795bdbc66abb353f` of 2026-12-31. It is main at `9d7f7c91e73d0d3fed7232852b20b363e8b51c90` of 2026-12-31 and [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration), which was open and not merged on 2026-12-31.
+**Version of Wally.** Commit `9d081ced22f9bf5c86476574795bdbc66abb353f` of 2026-12-31. It is main at `9d7f7c91e73d0d3fed7232852b20b363e8b51c90` of 2026-12-31 and [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration), which was open and not merged on 2027-01-01.
 The pull request changes no RTL and no `config.vh`. This proof reads one file that it changes, `config/rv32imc/act/sail.json`, the settings of Sail. The proof will move to main when the pull request is merged. [The commit of Wally](../../README.md#the-commit-of-wally) has more.
 
 ## The statement
@@ -148,13 +148,19 @@ In `units`, a later step of a proof also assumes what an earlier step has proved
 
 ## Known problem of the RTL
 
+No fix was merged on 2027-01-01, and the commit that is proved here has none.
+
+| Error | Issue | Fix in cvw |
+|---|---|---|
+| During `ExternalStall`, an interrupt that goes away can make the core lose an instruction | [cvw 2213](https://github.com/openhwfoundation/cvw/issues/2213) | proposed: [pull request 2214](https://github.com/openhwfoundation/cvw/pull/2214) (Hold off interrupts during ExternalStall), an open draft |
+
 **Interrupt withdrawn during `ExternalStall`.** An instruction can be lost: it turns into a NOP. This needs `EXTERNAL_STALL_SUPPORTED` = 1, so `rv32imc` itself does not have the problem. `core/README.md` describes it, and `core/check.sh` shows from reset that the core with the parameter at 1 still has it.
-Two open pull requests are about exceptions and interrupts during `ExternalStall`: [cvw#2214](https://github.com/openhwfoundation/cvw/pull/2214) (Hold off interrupts during ExternalStall) and [cvw#2251](https://github.com/openhwfoundation/cvw/pull/2251) (Hold off exceptions during ExternalStall). Neither was merged on 2026-12-31, and their changes are not in the commit that is proved here.
+The runs reported here do not include the proposed fix. [Pull request 2251](https://github.com/openhwfoundation/cvw/pull/2251) (Hold off exceptions during ExternalStall) builds on 2214 and is about exceptions. It was an open draft on 2027-01-01 too.
 
 Two earlier problems are fixed, and the proof now requires the fixed behavior:
 
-- An instruction that wrote one half of `minstret` could still increment the other half ([cvw#2227](https://github.com/openhwfoundation/cvw/pull/2227), minstret writes).
-- A read of `mip` could return 1 in bit 9 without supervisor mode ([cvw#2224](https://github.com/openhwfoundation/cvw/pull/2224), mip.SEIP).
+- An instruction that wrote one half of `minstret` could still increment the other half ([issue 2220](https://github.com/openhwfoundation/cvw/issues/2220), fixed by [pull request 2227](https://github.com/openhwfoundation/cvw/pull/2227), Fix RV32 counter writes to suppress the increment in both halves, merged on 2026-12-30).
+- A read of `mip` could return 1 in bit 9 without supervisor mode (no issue of its own; fixed by the second commit of [pull request 2224](https://github.com/openhwfoundation/cvw/pull/2224), csri: read mip.SEIP as zero when S mode is not supported, merged on 2026-12-25).
 
 The proofs in `units` and `sail` found no further problem.
 

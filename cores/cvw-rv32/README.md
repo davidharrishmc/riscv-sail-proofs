@@ -2,10 +2,10 @@
 
 **Result.** The complete checks passed: all 67 steps of `rv32e` and all 338 of `rv32imc`. A verified checker accepted 30 and 47 certificates in them.
 Together with the arguments that only a reader can check, which [What is not proved](#what-is-not-proved) lists, they show that the RTL of `wallypipelinedcore` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing, between one reset and the next.
-No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there. Two open pull requests are about it, and their changes are not in the commit that was proved.
+No error was found in the RTL of these two configurations. Their README files also describe a weaker proof for a parameter that neither sets, `EXTERNAL_STALL_SUPPORTED` = 1. `rv32imc` has [one known problem](formal/rv32imc/README.md#known-problem-of-the-rtl) there ([cvw issue 2213](https://github.com/openhwfoundation/cvw/issues/2213)). The proposed fix is [pull request 2214](https://github.com/openhwfoundation/cvw/pull/2214) (Hold off interrupts during ExternalStall). It was not merged on 2027-01-01, and its changes are not in the commit that was proved.
 
 - **RTL.** [CORE-V Wally](https://github.com/openhwfoundation/cvw): the RTL of the main branch of 2026-12-31, unchanged.
-- **One pull request that is not merged.** The proofs use a commit that adds settings for the reference models to main. [The commit of Wally](#the-commit-of-wally) has the details, and "What was compared" the versions of the tools.
+- **One pull request that is not merged.** The proofs use a commit that adds settings for the reference models to main, from [pull request 2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). It is not a fix of the RTL. [The commit of Wally](#the-commit-of-wally) has the details, and "What was compared" the versions of the tools.
 - **Configurations.** `config/rv32e`: RV32E, no traps and no privileged modes. `config/rv32imc`: RV32IMC with Zicsr, Zicntr and Zihpm, machine and user mode, interrupts, no caches, virtual memory or PMP. Both are unchanged.
 - **Limits.** The uncore, bus errors, debug, and instructions that the program itself has stored are not covered. For `rv32e`, nothing is said after an illegal instruction, ECALL, EBREAK or a misaligned access or jump.
 - **Author.** An AI (Claude) wrote these proofs under the direction of a human. No outside expert has reviewed them yet.
@@ -30,7 +30,7 @@ The directories have the same places as in cvw, so the scripts find `src` and `c
 | | |
 |---|---|
 | Base | branch `main` of openhwfoundation/cvw, commit `9d7f7c91e73d0d3fed7232852b20b363e8b51c90`, 2026-12-31 |
-| Added | the four commits of [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). On 2026-12-31 it was open and **not merged** |
+| Added | the four commits of [cvw#2270](https://github.com/openhwfoundation/cvw/pull/2270) (Give Sail and ImperasDV the platform of each Wally configuration). On 2027-01-01 it was open and **not merged** |
 | Pinned, and proved | the last of these four, `9d081ced22f9bf5c86476574795bdbc66abb353f`, 2026-12-31 |
 
 **The pull request changes no RTL.** `src` and every `config.vh` are those of main. In `src` and `config` it changes only settings of reference models: the `sail.json` of six configurations, and three files for ImperasDV.
