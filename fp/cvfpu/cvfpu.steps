@@ -99,18 +99,19 @@ core@2 certificate w_low u_ s_kill s_zero s_up s_shift x_
 core@2 certificate w_spec w_low
 core@2 certificate w_rtl w_low
 core@2 certificate z_num u_ x_ w_ round_
-top certificate q_sig
+top certificate q_op
+top certificate q_sig q_op
 top certificate q_prod q_sig m_same m_shift
 top certificate pr_mode
 top certificate pr_zero m_zero
 top certificate pr_x m_x
 top certificate pr_y m_y
-top free_certificate q_sum q_prod
+top free_certificate q_sum q_op q_prod
 top free_certificate q_lzc q_sum
-top free_certificate q_amt q_sum q_lzc
+top free_certificate q_amt q_sum q_lzc q_op
 top free_certificate q_shf q_sum q_amt
-top free_certificate q_nrm q_shf q_amt
-top free_certificate q_rnd q_sum q_nrm
-top free_certificate q_same q_sum q_nrm q_rnd
+top free_certificate q_nrm q_shf q_amt q_op
+top free_certificate q_rnd q_sum q_nrm q_op
+top free_certificate q_same q_sum q_nrm q_rnd q_op
 top free_certificate thm_result q_same z_
 top free_certificate thm_flags q_same z_
