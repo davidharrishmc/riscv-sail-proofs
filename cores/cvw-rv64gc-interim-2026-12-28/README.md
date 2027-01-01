@@ -138,4 +138,4 @@ There is no script here that installs ACL2 8.7 with its books. `ALL STEPS PASSED
 
 ## Licence
 
-As in the main README: `Apache-2.0 WITH SHL-2.1`. Some scripts and models hold short pieces of the text of sail-riscv ([licence](../LICENSES/sail-riscv.txt)) and of the RTL of CORE-V Wally, which has the same licence as these files.
+As in the main README: `Apache-2.0 WITH SHL-2.1`. Some scripts and models hold short pieces of the text of sail-riscv ([licence](../../LICENSES/sail-riscv.txt)) and of the RTL of CORE-V Wally, which has the same licence as these files.

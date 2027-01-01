@@ -3,7 +3,7 @@
 # usage: run.sh <work directory> [pattern]
 #   <work directory> is empty or that of an earlier run.  With a pattern, only the jobs whose line matches it run, and the last line says so
 #   JOBS=<n> jobs at a time, 3 without it; each needs up to 3 GB
-# Needs the tools of ../install-tools.sh on PATH, Java 11 to 21, a C++20 compiler, and the network for the first run
+# Needs the tools of ../../install-tools.sh on PATH, Java 11 to 21, a C++20 compiler, and the network for the first run
 # Copyright (C) 2026 David_Harris@hmc.edu
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail
@@ -11,8 +11,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 1 ] || { sed -n '3,6s/^# //p' "$0" >&2; exit 1; }
 mkdir -p "$1/jobs"; work=$(cd "$1" && pwd); pattern=${2:-}
 fail() { echo "FAIL $*"; echo "A STEP FAILED"; exit 1; }
-"$here/../identify.sh" proof
-"$here/../identify.sh" tools verilator yosys yosys-smtbmc bitwuzla cadical cake_lpr || fail "tools"
+"$here/../../identify.sh" proof
+"$here/../../identify.sh" tools verilator yosys yosys-smtbmc bitwuzla cadical cake_lpr || fail "tools"
 echo "TOOL java: $(java -version 2>&1 | head -1)"
 bash "$here/fetch.sh" "$work/fetched" || fail "fetch.sh"
 if (cd "$work/rtl" 2> /dev/null && sha256sum --check --quiet "$here/generator/rtl.sha256" 2> /dev/null); then echo "PASS generate: the SystemVerilog of the SiFive blocks is there and has the expected checksums"

@@ -36,7 +36,7 @@ This section is about the fused multiply-add. [Simpler operations](cvfpu/acl2/RE
 ![Four proofs: the core against Sail, the FPU in the pipeline against the FPU alone, the FPU against an integer specification, and that specification against IEEE 754](../figures/floating-point.svg)
 
 This directory has the two boxes at the right. The other two belong to a proof of a core that contains the FPU, and no finished proof of this kind is here yet.
-The [interim result for Wally rv64gc](../cvw-rv64gc-interim-2026-12-28/README.md) has all four for Wally's own FPU. Its `formal/fp` is where the specification, the lemmas and the ACL2 books here started.
+The [interim result for Wally rv64gc](../cores/cvw-rv64gc-interim-2026-12-28/README.md) has all four for Wally's own FPU. Its `formal/fp` is where the specification, the lemmas and the ACL2 books here started.
 
 1. **FPU = specification** (`check.sh`). [spec/fma_spec.sv](spec/fma_spec.sv) describes the operation with whole numbers only, in about 150 lines of SystemVerilog. Solvers prove that the FPU gives the same bits.
 2. **Specification = IEEE** (`acl2/check.sh`). ACL2 proves that this file gives what `rv-fma` gives: the theorems `fma-link-h`, `fma-link-s` and `fma-link-d`. This is needed once, and not again for another FPU.

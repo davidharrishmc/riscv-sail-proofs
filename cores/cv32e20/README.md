@@ -51,7 +51,7 @@ These are the claims of Theorem 1:
 
 ## Running it
 
-Install the tools as [the main README](../README.md) says, and put them on `PATH`. Then, in this directory:
+Install the tools as [the main README](../../README.md) says, and put them on `PATH`. Then, in this directory:
 
 ```bash
 ./fetch-rtl.sh                                                # the unmodified RTL, into the directory cve2
@@ -281,4 +281,4 @@ Whoever wrote the proof did not look at the issues and the history of the core.
 ## Files
 
 In `proof/`: `check.sh`; the lists `assumptions.txt`, `ties.txt`, `unique.txt`, `outputs.txt`; `core/` (`core.sby`), `units/` (`check.sh` with the order of the lemmas, `step.sby`, `gate.sby`), `sail/`, `units_sail/`, `common/`. Steps with uninterpreted multiplication and division run `yosys-smtbmc` directly, because sby cannot pass it the template that declares them.
-Files taken from the proofs of CORE-V Wally and CV32E40P have a line `Origin`. A few invariants in `core/cve2_inv.svh` are borrowed from lowRISC's Ibex proof, marked there and credited in [LICENSES/ibex-NOTICE.txt](../LICENSES/ibex-NOTICE.txt).
+Files taken from the proofs of CORE-V Wally and CV32E40P have a line `Origin`. A few invariants in `core/cve2_inv.svh` are borrowed from lowRISC's Ibex proof, marked there and credited in [LICENSES/ibex-NOTICE.txt](../../LICENSES/ibex-NOTICE.txt).

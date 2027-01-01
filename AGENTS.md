@@ -5,7 +5,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 ## Versions
 
 - Every proof names the repository, branch, tag, commit and date of both sides of the comparison, and the version of every tool. This is in its README and in the first lines of each run.
-- A run fails if one side is another commit or was changed. `identify.sh` does this, and `cv32e40p-v1/identify.sh` is an example.
+- A run fails if one side is another commit or was changed. `identify.sh` does this, and `cores/cv32e40p-v1/identify.sh` is an example.
 - A source without a repository is named by its address, its checksum and its date.
 
 ## What a proof has to meet
@@ -13,8 +13,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 - **Statement.** It says which state is compared and when, for which parameters, from reset, and for programs of any length. A bounded check is a test, and is named so.
 - **Reference.** This is the official Sail RISC-V model. Where Sail has no definition of its own, as for floating-point arithmetic, the README names what takes its place. Every difference from Sail is listed with its reason.
 - **RTL.** It is unmodified. A unit that is replaced by a model has its own proof that the model is right.
-- **Assumptions.** All are listed with a reason, and the run compares the list with the design that the solver reads. The run also shows that no register of Sail is fixed to its initial value by accident; `cv32e40p-v1/proof/common/free_registers.py` does this.
-- **Nothing left out.** The run shows that the claims about a step fix every register of Sail after it. Each exception is listed with its reason. `cv32e40p-v1/proof/common/determined.py` does this.
+- **Assumptions.** All are listed with a reason, and the run compares the list with the design that the solver reads. The run also shows that no register of Sail is fixed to its initial value by accident; `cores/cv32e40p-v1/proof/common/free_registers.py` does this.
+- **Nothing left out.** The run shows that the claims about a step fix every register of Sail after it. Each exception is listed with its reason. `cores/cv32e40p-v1/proof/common/determined.py` does this.
 - **Not empty.** Cover properties show from reset that the interesting cases happen, such as traps, interrupts and stalls.
 - **Solvers.** Each step has a certificate that a verified checker accepted, or the same answer from two independent solvers. A timeout is a failure.
 - **Planted bugs.** Errors put into the RTL and the specification are caught, and the same search passes on the unchanged RTL. Each one that is missed is explained.
@@ -41,7 +41,7 @@ If a proof does not meet a point, its README says so.
 
 ## Files
 
-- One directory for each core, named after the core and its version. Shared parts are at the top: `install-tools.sh`, `identify.sh`, `figures/`.
+- One directory in `cores/` for each core or set of peripherals, named after the core and its version. Paths in lines `Origin` start there. Shared parts are at the top: `install-tools.sh`, `identify.sh`, `figures/`.
 - Do not copy RTL or other foreign code. Fetch it at a fixed commit. If a short piece is needed, keep its notice and put its licence in `LICENSES/`.
 - New files start with the copyright of their author and `SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1`. Never remove a notice.
 - Tools have fixed versions and checksums, and work on x86-64 Linux, ARM Linux and Macs with Apple silicon. Make a large tool that only one proof needs optional.

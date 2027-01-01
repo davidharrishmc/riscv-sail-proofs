@@ -66,7 +66,7 @@ The SiFive blocks and the PLIC are written in Chisel. `generator/` makes SystemV
 
 ## Running it
 
-Install the tools with `../install-tools.sh`, and Java 11 to 21 and a C++20 compiler. Then, with an empty directory:
+Install the tools with `../../install-tools.sh`, and Java 11 to 21 and a C++20 compiler. Then, with an empty directory:
 
 ```sh
 ./run.sh ~/peripheral-work

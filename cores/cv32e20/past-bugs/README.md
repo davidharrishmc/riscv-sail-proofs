@@ -88,4 +88,4 @@ TRACE=1 ./run.sh id_csrs_illegal ~/past     # one bug, with a waveform of the fa
 
 Most patches take 1 to 2 minutes, B01 about 11 and B09 about 21. For A09 each of two searches ran into a limit of 900 seconds (`LIMIT=900`; the default is 4 hours); the proof that passes covers their steps too. Every solver ran within 3 GB.
 
-The patches contain lines of CV32E20 and Ibex, which are under the [Apache License 2.0](../../LICENSES/Apache-2.0.txt).
+The patches contain lines of CV32E20 and Ibex, which are under the [Apache License 2.0](../../../LICENSES/Apache-2.0.txt).

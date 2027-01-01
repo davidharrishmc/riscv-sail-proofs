@@ -77,7 +77,7 @@ Only a load or store that goes on from the last address to address 0 is compared
 
 ## Running it
 
-Install the tools as [the main README](../README.md) says, and put them on `PATH`. Then, in this directory:
+Install the tools as [the main README](../../README.md) says, and put them on `PATH`. Then, in this directory:
 
 ```bash
 ./fetch-rtl.sh                                            # the unmodified RTL, into the directory cv32e40p
