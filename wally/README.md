@@ -235,6 +235,4 @@ Most of the 107 bugs in the study are in parts that these two configurations do 
 
 These numbers are too small for a detection rate.
 
-### Blind test of `rv32e`
-
-A small blind test with other past bugs was made as well. Its summary is not here yet.
+For an early version of the proof of `rv32e` there was a [blind test with past bugs](formal/rv32e/README.md#blind-test-with-past-bugs) as well.

@@ -118,3 +118,14 @@ It also makes no claim about:
 - memory with side effects, addresses without memory, and bus errors: the core ignores `HRESP`, and the memory model completes every transfer once `HREADY` is high
 - full compliance with the AHB protocol, beyond what is listed under *What is proved*
 - synthesis, timing, or any other configuration
+
+## Blind test with past bugs
+
+Twelve real bugs from the history of CORE-V Wally were put back into the RTL, one at a time, and the proof of `rv32e` was run on each. By the notes of the test, the builder of the proof was not told which bugs were used; no log proves it. Seven of the twelve can change what an `rv32e` program does, and the proof failed for all seven. This is a small test, not a detection rate.
+
+- **Choice.** An AI agent that had not built the proof picked the bugs from the git history. It picked by judgement, not at random, and it knew how the proof works. By its own notes, it predicted before the first run that seven bugs would affect `rv32e` and five would not.
+- **The seven: none missed.** The induction failed for each of them. A solver also found a failing run from reset for each, so the errors are real. For four, an open search found it. For the other three, the open search reached its limit of 25 minutes without an answer. A search with restricted inputs then found the run. Those restrictions were chosen by an agent that knew the bugs.
+- **The other five.** For two, the induction still passes, as predicted. For three, only the induction fails, and it may start from a state that no program reaches. The open searches for these three reached the time limit, and restricted searches found no failing run. This does not prove that the three are harmless.
+- **Version.** The RTL was cvw commit `4a741a101` (2026-12-10). The proof was the first version, of 2026-12-25, with the same claims, specification and register file model as commit `0d269e1b0` in cvw pull request 2234. Only the proof of the core was run, not the complete check. The unchanged RTL passed the same induction, and the restricted searches that found the three bugs. Its open search was not run.
+- **How blind it was.** Only the choice of bugs was held back. The bugs and their fixes are public and older than the proof, and the AI that built the proof may have known some of them. We do not claim that every bug was of a kind that the builder had not thought of.
+- **Limits.** The number is small, and some of these bugs are easier for this method than a typical bug. The proof and the RTL have changed since then, and the test was not repeated. Do not add these numbers to those of other tests, which used other versions and methods.
