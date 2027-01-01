@@ -1,0 +1,24 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every output of cve2_top, the claims of core/cve2_refine.sv about it, and what is not claimed.  common/outputs.py compares this list with the ports of
+# the core and with the design that was proved.
+# output ||| claims ||| what is not claimed ("-": nothing is left out)
+instr_req_o ||| thm_obi_i thm_open thm_progress ||| which words are fetched, and when. Extra fetches are allowed. That the right instruction is executed is claimed (thm_pc, thm_fetch), and that a request is held until its grant.
+instr_addr_o ||| thm_obi_i thm_ialign ||| the same: only its alignment, and that it is held until the grant.
+data_req_o ||| thm_xfer thm_count thm_nospare thm_obi_d thm_open ||| the cycle in which the request is made.
+data_we_o ||| thm_xfer thm_obi_d ||| its value without a request.
+data_be_o ||| thm_adr thm_obi_d ||| its value without a request.
+data_addr_o ||| thm_adr thm_obi_d ||| its value without a request.
+data_wdata_o ||| thm_wdata thm_obi_d ||| bytes without byte enable, and its value in a load or without a request.
+x_issue_valid_o ||| thm_xif ||| -
+x_issue_req_o ||| thm_xif ||| -
+x_register_o ||| thm_xif ||| -
+x_commit_valid_o ||| thm_xif ||| -
+x_commit_o ||| thm_xif ||| -
+x_result_ready_o ||| thm_xif ||| -
+debug_halted_o ||| thm_dbg ||| -
+crash_dump_o.current_pc ||| thm_crash_pc ||| its value while ID has no instruction, and in the cycle after DECODE in which a trap or MRET is carried out.
+crash_dump_o.next_pc ||| thm_crash_next ||| its value while an instruction is in ID.
+crash_dump_o.last_data_addr ||| thm_crash_adr ||| its value from the first grant of a load or store until that instruction is done.
+crash_dump_o.exception_addr ||| thm_crash_epc ||| -
+core_sleep_o ||| thm_sleep thm_wake ||| that the core does go to sleep: a core that never sets it would meet the claims. When it is set, the core is in WFI or has not started yet, and has no bus transfer open.

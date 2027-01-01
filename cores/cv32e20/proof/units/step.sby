@@ -1,0 +1,28 @@
+# step.sby: one solver run on a design that lib.sh has built.  Variables: IL, the design; MODE, prove, cover or bmc; SOLVER, with its options;
+# DEPTH; SKIP, for bmc: look only at the steps from this one on; LIMIT, seconds
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+[options]
+# solve exactly the model that the script makes, and not one that sby has changed again
+skip_prep on
+vcd off
+--pycode-begin--
+import os
+output("mode " + os.environ["MODE"])
+output("depth " + os.environ.get("DEPTH", "1"))
+if os.environ.get("SKIP"):
+    output("skip " + os.environ["SKIP"])
+output("timeout " + os.environ.get("LIMIT", "1800"))
+--pycode-end--
+
+[engines]
+--pycode-begin--
+import os
+output("smtbmc --presat " + os.environ.get("SOLVER", "bitwuzla"))
+--pycode-end--
+
+[script]
+--pycode-begin--
+import os
+output("read_rtlil " + os.environ["IL"])
+--pycode-end--

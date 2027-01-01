@@ -1,0 +1,20 @@
+id	patch	predicted	by which result	claims expected	why
+A01	mstatus_reset	caught	RESET	thm_status	MPP must always be M and MPIE must be that of the specification; both differ from reset on
+A02	mcountinhibit_reset	caught	RESET	thm_inhibit, thm_cycle	the register is compared in every cycle and differs from reset on; then the core counts cycles that the specification does not count
+A03	dret_counted	caught	RESET	thm_instret	DRET outside debug mode traps in the specification, and a trap is not counted. Needs minstret to be enabled first, by one CSR write
+A04	vendor_arch_id	caught	RESET	thm_reg	the specification fixes both values; one CSRRS brings them into a register
+A05	mcounteren_menvcfg_legal	caught	RESET	thm_trapcsrs, thm_pc	the specification traps and the core goes on, so mepc, mcause and the next PC differ
+A06	umode_reachable	caught	RESET	thm_status, thm_reg	thm_status asks for MPP=M in every cycle, and a write of mstatus or MRET sets U; misa reads with another bit 20
+A07	pmp_csrs_legal	caught	RESET	thm_trapcsrs, thm_pc	as mcounteren_menvcfg_legal
+A08	mstatush_mconfigptr_illegal	caught	RESET	thm_trap	the core traps on an instruction that does not trap in the specification
+A09	sleep_before_enable	not caught	MISSED	none	core_sleep_o differs only while the FSM is in RESET, and thm_sleep allows core_sleep_o=1 there. The clock that runs or stops before fetch_enable_i changes no architectural state. So the statement leaves this error out; it is no gap of the solver steps
+A10	boot_addr_low_bits	caught	RESET	thm_pc, thm_fetch, thm_crash_next	the searches use boot address 0x80, and the patched core starts at 0
+B01	mip_masked_by_mie	caught	RESET	thm_reg	mip reads the interrupt lines in the specification, whatever mie is; one CSRRS of mip with a disabled interrupt shows it
+B02	fetch_error_mtval	caught	RESET	thm_trapcsrs	mtval is PC+2 in the specification. Needs a compressed instruction, then an unaligned one whose second word fails; step 11 or 14 should be enough, otherwise INDUCTION
+B03	load_error_writes	caught	RESET	thm_reg	the register changes although the load traps. The planted bug error_write is almost the same
+B04	shift_bits_26_25	caught	RESET	thm_trapcsrs, thm_pc	the specification traps on RV32 shifts with bit 25 set, the core goes on
+B05	gorci_legal	caught	RESET	thm_trapcsrs, thm_pc	the specification has no B extension and traps, the core goes on
+B06	traps_counted	caught	RESET	thm_instret	a trap is not counted in the specification. Needs minstret to be enabled first, by one CSR write
+B07	split_mtval_plus4	caught	RESET	thm_trapcsrs, thm_crash_adr	mtval is the start of the second word in the specification; crash_dump_o.last_data_addr may show it even without a bus error
+B08	id_csrs_illegal	caught	RESET	thm_trap	the core traps on an instruction that does not trap in the specification
+B09	fast_irq_highest_first	caught	RESET	thm_trapcsrs	two fast interrupts at once give another cause. The planted bug irq_lowest is the same change

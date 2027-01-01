@@ -1,0 +1,444 @@
+group	commit	date	title	why it is not in bugs.tsv
+A	baa1f866	2026-12-06	Use a named reset value for mcountinhibit	diff read: same PR as f4c50cfa: names the reset value
+A	3cee2843	2026-10-08	Simplification of rf_waddr_id_o assignment	diff read: same PR as 4c81b432: simplification
+A	656627aa	2026-10-08	Redundancy removed	diff read: same PR as 4c81b432: simplification
+A	171639ab	2026-09-02	remove prev_illegal in illegal instruction catcher (not used)	diff read: same PR as 0e973f78
+A	facf23c0	2026-07-18	An interrupt can be committed and then withdrawn before the next cycle	diff read: assertions only
+A	ed46a40f	2026-07-15	Incorporate interrupt/debug widthdrawal assertion fix onto umode PR	diff read: assertions only
+A	43edf3cb	2026-06-05	Refactor illegal instruction warning handling	diff read: simulation message rewritten, same PR as 0e973f78
+A	b72358c7	2026-03-10	add 3rd port for cv-x-if (#315)	diff read: new feature
+A	75b9ab41	2025-10-01	Added comment relative to multidriven lint waiver on the cve2_tracer code	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	7e973300	2025-10-01	Fixed the, for now unused, error message when using the CVE2 clock gate on used on FPGA and ASIC synthesis	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	f7070955	2025-10-01	Mention and warning that the PMP support is chosen to be disabled on the CVE2	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	5f0dc811	2025-09-24	Removing unused commented lines from cve2_pkg.sv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	293452db	2025-09-17	- Update of RISC-V compliance test, verilate script, synthesis and RISC-V formal tests from Ibex to CVE2 - Commented out deprecated make targets from the main Makefile - Removed unnecessary/unused requirements from the  /vendor folder	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	8c8efbb5	2025-09-01	[rtl] - Update of the FuseSoC and associated files and named RTL assertions from Ibex to CVE2 - Removed multiple clock gate files, now using only rtl/cve2_clock_gate.sv - Added waivers on cve2_tracer to pass linting - Added missing copyright notice, to comprise our modifications post Ibex code	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	468b3595	2025-04-10	add X-IF 1.0 (#284)	diff read: new feature
+A	7472bc1c	2025-03-14	Modification debug interface output halted status (#288)	diff read: new feature
+A	9df7ab1b	2025-03-03	Modification of some Debug Modules parameters into (static) signals, as part of (#269) (#286)	diff read: parameters became inputs
+A	370793f5	2024-06-19	RVFI CSRs improvements (#266)	diff read: RVFI feature
+A	7f3bb9fc	2024-05-27	fix design compiler (#270)	diff read: syntax for a synthesis tool
+A	1786fbfa	2024-02-26	 add RVFI CSRs tracing (#184)	diff read: RVFI feature
+A	f5b21e71	2023-12-12	removed unused irq_enable signal in controller (#178)	diff read: unused signal removed
+A	72c2f3ec	2023-09-26	merge [rtl] Ignore MIE bit in U mode	diff read: merge with Ibex that lost the correction of PR 97 (row A with ec096aaf)
+A	9a79be86	2023-08-30	move nmi to irq 32 (#139)	diff read: change of the interface asked for in #136: NMI cause 32 instead of 31 and a 16th fast interrupt (borderline; the NMI part is OUT anyway)
+A	ffa5acd1	2023-07-31	fix 32 to 16b assignment (#134)	diff read: width of an assignment, lint
+A	e6cc750f	2023-07-26	Identify source of display() in cve2_controller.sv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	7b2a9218	2023-07-26	changes to parameters and I/O to match cve2_top.sv for use in core-v-verif	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	066ff472	2023-07-20	remove branch predictor (#49)	diff read: feature removed
+A	7836daeb	2023-07-20	Remove dead and redundant code (#124)	diff read: dead code removed
+A	b8c94a3e	2023-06-03	fix waiver and .sv file for verilator (#123)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	06c4a0c0	2023-06-01	add fetch_enable_i (#118)	diff read: new feature
+A	3a9f2d05	2023-05-31	Feature/remove writeback stage (#56)	diff read: feature removed; its BUGFIX en_wb repairs an error of the same PR
+A	1253782b	2023-05-25	fix verilator .core (#116)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	0a9e862f	2023-05-25	fix top and sec (#115)	diff read: tool flow
+A	9abe653e	2023-05-24	fix verilator and add clk gating cell (#114)	diff read: tool flow and a clock gate cell
+A	f20fc8bc	2023-05-10	IF: Rename instr_is_compressed_out to fix compilation (#112)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	823f5960	2023-03-03	Relocate RegFile from TOP level to CORE level (#95)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	f6268d4e	2023-03-03	[rtl] Remove unused transition in ibex_controller FSM (#98)	diff read: removes an FSM transition that could not happen
+A	d6f0e2cc	2023-02-28	Feature/remove security (#52)	diff read: feature removed
+A	2aa3bf8b	2023-02-14	Keep bit-manipulation extension control option as localparam (#55)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	e7559f32	2023-02-13	Feature/remove branch target alu (#51)	diff read: feature removed
+A	7a678a54	2023-02-13	Remove parameter RegFileDataWidth (#50)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	483e91da	2023-02-13	Feature/use wfi cycles for mhpmcounter11 (#23)	diff read: new feature
+A	1bed05ca	2023-02-07	Keep DbgTriggerEn and DbHwBreakNum as local params (#47)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	c40138f0	2023-02-06	Keep Physical Memory Protection as local parameter (#48)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	932db146	2023-01-05	Rename all modules to cve2 (#25)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+A	be70b262	2022-06-30	removed legacy 0x80 offset from bootaddr	diff read: change of the interface: the documented offset 0x80 of the boot address was removed; no wrong behavior against the documentation of that time (borderline)
+B	3438b779	2022-03-09	[rtl] Add minor alert for icache ECC error	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	3e4669f0	2022-03-09	[rtl] Add SEC_CM markers for security features	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c15f3b88	2022-03-03	[icache] Define some fake DPI functions to simplify linking	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	0f69d497	2022-02-24	[dv] Add X assertions for top-level IO	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	d3bd0636	2022-02-22	[rtl] Add prim_buf for security critical signals	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	b18eceba	2022-02-21	[rtl] Switch to multi-bit fetch enable	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	9943f9a4	2022-02-17	[rtl, doc] Seperate major alert into internal and bus	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	a46ff074	2022-02-17	[rtl] Fix AscentLint errors	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c0f67946	2022-01-25	[rtl,doc] Add double fault detection.	diff read: feature
+B	97fa5cf2	2022-01-24	[rtl,doc] Add customisable PMP reset values	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	7c7e0e6d	2022-01-20	[ibex_tracer] Void cast function calls	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	448191dd	2022-01-11	[rtl] Use prim_flop/clock_mux2 primitives for lockstep reset generation	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	8c014886	2022-01-07	[rtl] Document lockstep reset generation mechanism	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	36c9f4e5	2021-12-16	[rtl] Remove redundant comments in decoder	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	92a95cac	2021-12-16	[bitmanip] Add new configuration option for OpenTitan Earl Grey	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	a33a91b2	2021-12-13	[lint] Fix some AscentLint errors	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	fccdd639	2021-12-09	[rtl] Replace always_ff with always @(posedge .. in FPGA regfile	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	5350c13a	2021-12-08	[ibex_top] Use correct ECC codeword for '0 reset in regfile	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c78acac8	2021-12-06	[rtl, bitmanip] Add xperm.[nbh] instruction (Zbp, draft v.0.93)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	40dab874	2021-12-03	[rtl, bitmanip] Clarify situation around zext.[bh] pseudo-instructions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	da85ce5e	2021-12-03	[rtl] Fix typo in comment	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	16d6f5ea	2021-12-03	[rtl, bitmanip] Align Zbb implementation with draft v.0.93 and v.1.0.0	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	e765b4df	2021-12-03	[rtl, bitmanip] Align Zbs implementation with draft v.0.93 and v.1.0.0	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	71b43a83	2021-12-03	[rtl, bitmanip] Rename bext/bdep to bcompress/bdecompress	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	169785d0	2021-12-02	[secded] Switch to inverted ECC codes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ab4041c4	2021-11-18	Move NT branch addr calculation to ID stage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c35472ab	2021-11-01	[bitmanip][zba] Add support for Zba (address calculation) extension	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c03cc91a	2021-10-15	[rtl] RVFI changes and extensions for co-simulation	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	305f0a80	2021-09-27	Add missing parameters to ibex_top_tracing	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	b99da424	2021-08-31	[style] Indent package bodies	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	a25790ab	2021-08-31	[style] Indent module header with two spaces	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	87bcd13a	2021-08-31	[style] Use logical operators for reset	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	be27bc8b	2021-08-31	[style] Fix whitespace issues around operators	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	b5011ece	2021-08-31	[style] Format module instantiations in tabular format	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	48f11c67	2021-08-26	[rtl] Add bus integrity checking	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	65bf9c94	2021-08-10	[rtl] Add LFSR permutation option	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	dbc2b6f5	2021-08-05	[rtl/doc] Update ePMP CSR addresses and documentation	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	7c0b1ff1	2021-08-03	[rtl] Add register slice on output of shadow core	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	4d729e20	2021-08-03	[rtl] Buffer cleanup in top-level	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	d4496637	2021-07-26	Added cast to enum	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	a1902004	2021-07-22	[rtl] Add ResetAll parameter	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	6daae350	2021-06-23	[rtl] Modify fetch_en_i behavior	diff read: new feature: fetch_enable (#1105)
+B	c7cb958f	2021-05-11	Update lowrisc_ip to lowRISC/opentitan@ca950b43a	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	8ef06de7	2021-04-30	[rtl] Fix lint issues	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	53926b5f	2021-04-22	[rtl] Break long lines in Ibex tracer	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	5c60b094	2021-04-21	[rtl] Break long lines in icache	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	7ac218f3	2021-04-21	[rtl] Wire scan_rst_ni through ibex_top_tracing	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	33cca5e1	2021-04-21	[ibex] Add reset bypass controls	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	6c047083	2021-04-20	[ibex] Fix buffer instantiations	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	0e7117fb	2021-04-16	[lockstep] Introduce optimization barrier around lockstep Ibex	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	07c04bc3	2021-04-14	Fix a couple of synthesis bugs	diff read: missing include file, tools
+B	69e715b2	2021-04-14	[dv] Improvements to functional coverage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	3b578a6f	2021-04-12	[rtl] illegal_csr_write shouldn't factor in csr_op_en_i	diff read: same behavior
+B	a88f5eb9	2021-04-07	[rtl] Add dual core lockstep option	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	6a320092	2021-04-07	[rtl] Add a new top level plus wiring	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	b106001d	2021-04-07	[rtl/icache] Move various parameters into the pkg	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	a799a92e	2021-04-06	[rtl] Add SVA to ensure valid_i in compressed decoder is known	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	357b4082	2021-03-19	[rtl] Add MSECCFGH CSR	diff read: feature
+B	42827fc9	2021-03-12	[rtl/icache] Switch ECC granularity to 32bits	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	2c75c2b2	2021-03-12	Update lowrisc_ip to lowRISC/opentitan@1ae03937f	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	50f09b71	2021-03-11	[rtl] Fix lint issues	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	6d9e1aca	2021-03-04	[rtl] Minor lint fix in ibex_core.sv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	5ef18f0b	2021-03-04	Update lowrisc_ip to lowRISC/opentitan@6cc5c164b	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ee8d1051	2021-03-01	[rtl] Add crash dump outputs	diff read: feature
+B	3e7720e4	2021-03-01	[rtl] Lint fixes for Ascent lint issues	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c3bd4fa7	2021-02-26	[rtl] Remove paths between dmem and imem signals	diff read: same behavior
+B	374e05ec	2021-02-01	[rtl] Add ePMP support to Ibex	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	76244819	2021-01-22	[rtl] Fix lint warning when DbgTriggerEn parameter is set	diff read: lint change that caused the error corrected by 07b65abb on the same day
+B	794d865f	2021-01-22	[dv] Ibex uarch functional coverage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ca31ca43	2021-01-19	[rtl] Add B extension to misa	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	90c78203	2021-01-11	[rtl] Use tracer parameters for decoding	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	3371732f	2021-01-11	[rtl] Disable definition of unused instructions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	90258b6d	2021-01-11	[rtl] Remove unused tracer branch instruction	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	0199bbae	2020-12-17	Use overlapping implications for Xcelium 19.03	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	8db89a9d	2020-12-02	[rtl] Add branch prediction signals to icache	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	64ee9a93	2020-12-02	[rtl] icache performance updates	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	86084b9d	2020-11-18	Fix Xcelium warnings	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	5826af8a	2020-11-05	[rtl] Instantiate shadow CSRs	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c1cfb210	2020-11-02	[rtl] Lint fix for unused signal in multdiv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	09f6d4f5	2020-10-30	[ibex/dv/rtl] Updates to run Cadence Xcelium	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	58e3cb5b	2020-10-27	Tie off branch predictor signals when icache is used	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	d977e146	2020-10-27	[rtl] Various small lint fixes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	44310235	2020-10-19	Add support for additional HW breakpoints	diff read: feature
+B	1a9545ba	2020-10-14	[rtl] Add CSR module and instantiate	diff read: same behavior
+B	bcbf1a7a	2020-10-13	[rtl] Add plusarg to disable trace log	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	f9f0cb11	2020-09-22	[simple_system] Update CSR Access for LLVM and GCC	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	1553636a	2020-09-16	[formal] Add check for multdiv cycle consumption	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	f30e84ba	2020-08-27	[rtl] Remove outdated assertion	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	2f1b95d2	2020-08-27	[doc] Document branch prediction configuration	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	6123ac77	2020-08-27	[rtl] Introduce static branch prediction	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	b1531f2e	2020-08-21	[ibex/rtl] Remove duplicate check for irq_fast[5]	diff read: same behavior
+B	9559bbb6	2020-08-21	Add `RegFile` parameter for selecting register file implementation	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	23e21c94	2020-08-21	[rtl] Fix FENCE comment in decoder	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	2ef5e5e3	2020-08-20	Add a single `RV32M` enum parameter to select multiplier implementation	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	4127a546	2020-08-20	B extension: Correct doc and parameter usage	diff read: parameter default, same behavior
+B	03a8ae70	2020-07-16	[rtl] Add security hardened PC	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	c542edbb	2020-07-15	[rtl] Add register-file ECC checking	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	aae437d7	2020-07-15	[rtl] Add alert outputs	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	4223803d	2020-07-09	Lint: Fix some line length warnings	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	d0923fa5	2020-07-09	ibex_counter: Use always_ff	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	414ff7ee	2020-07-06	[doc] Fix spelling of CoreMark	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	bf5dd7ec	2020-07-03	Icache: It's not a draft any more	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	67e74177	2020-07-03	Fix Verible lint issues	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	49c9113d	2020-07-02	Formal protocol checking for icache <-> core interface	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ee1ca61f	2020-07-02	A simple formal flow for the ICache based on SymbiYosys	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	1aa4d5a3	2020-06-26	[bitmanip] Optimizations and Parametrization	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ae547c8d	2020-06-22	[top_pkg] Fix style lint warnings	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	a247cd45	2020-06-22	Add some basic protocol checking to the icache's RAM interface	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	4eece988	2020-06-18	[rtl] Remove use of `define in decoder	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	d79eb58a	2020-06-12	[rtl] Simplify I$ ECC error handling	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	066b91a0	2020-06-12	[rtl] Use outer generate loop for latch RF	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	207cac3c	2020-06-12	[rtl] Use generate loop in FF register file	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	78e8fb63	2020-06-10	[rtl] Remove incorrect LSU assertion	diff read: same behavior
+B	bfa531c0	2020-06-08	[rtl] Move some assertions around	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	8332f7de	2020-06-08	[rtl] Rewrite perf counters to be Yosys compatible	diff read: style or structure, same behavior
+B	3c35e443	2020-06-04	Fix Writeback stage lint errors	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ff5375db	2020-06-02	[rtl] Make speculative branch optional	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	dd39ec0c	2020-05-27	Optimize use of RAM primitive in icache	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	8b42024c	2020-05-27	Use vendored-in primitives from OpenTitan	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	12b39476	2020-05-26	[rtl] Add speculative branch signal	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	b4d952e2	2020-05-26	[assertions] Tweak xprop assertion qualifiers	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	46fab41f	2020-05-25	[rtl] Remove redundant assignment	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	4e7b9819	2020-05-25	[rtl] Add RVFI IXL interface	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	66687e92	2020-05-22	[bitmanip] Add ZBR instruction group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	d5ee96ff	2020-05-21	[rtl] Add dummy instruction insertion	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	f173e2ba	2020-05-19	[bitmanip] Add ZBC instruction group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	a5ae9f49	2020-05-15	[rtl] Add data-independent timing to multdiv_fast	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	d19189ba	2020-05-15	[rtl] data-independent execution for multdiv_slow	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	0ba0ad5a	2020-05-15	[rtl] multdiv_slow general tidy-up	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	9bd3350b	2020-05-14	[bitmanip] Add sext.b/h instructions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	fac404a6	2020-05-14	[bitmanip] Add ZBF instruction group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	0afd000a	2020-05-14	[bitmanip] Add ZBE Instruction Group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	3922b258	2020-05-01	[rtl] Rework generation and use of mult/div_sel/en	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	511c59db	2020-05-01	[rtl] Switch multdiv_en to multdiv_sel where possible	diff read: writeback stage only; part of the work for 21ad6624
+B	a68923a4	2020-04-29	[bitmanip] Add ZBP Instruction Group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	133fef2c	2020-04-24	[bitmanip] Add ZBS Instruction Group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	dcf18d86	2020-04-23	Add missing include	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	bd45e9a3	2020-04-23	Reorder statements to prevent latch inference	diff read: style or structure, same behavior
+B	99973556	2020-04-23	Use Shared Imd Val Reg with Multdiv Slow	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	4cb77b81	2020-04-16	[bitmanip] Add ZBT Instruction Group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	97a50d7f	2020-04-13	[rtl] Add fixed time execution of branches	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	08521204	2020-04-07	[rtl] Fix xprop issues in cs_registers	diff read: style or structure, same behavior
+B	cb8afccb	2020-04-07	[rtl] Modify ASSERT_KNOWN uses to work with xprop	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	04ceda52	2020-03-31	[rtl] Add RV32B to various core files & top-levels	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	08f2271c	2020-03-27	[rtl] Unify top-level parameter declaration	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	8a26111f	2020-03-27	[bitmanip] Add ZBB Instruction Group	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	e1aac073	2020-03-27	[rtl] Lint fixes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	cef7b4d1	2020-03-26	Remove unused ibex_pkg from tracer (#737)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	b897300c	2020-03-25	[rtl] Branch signal timing fix	diff read: same behavior
+B	624ef414	2020-03-25	[rtl] Extend BT ALU to be used for all jumps	diff read: same behavior
+B	f8f85605	2020-03-24	[rtl] Remove stall cycle with BT ALU	diff read: same behavior
+B	c054a63c	2020-03-23	[rtl] Instantiate instruction cache	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ef17d4fc	2020-03-18	[rtl] Add Icache ECC	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	fe00eb46	2020-03-18	[rtl] Icache RAM primitive changes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	854faeda	2020-03-16	[rtl/icache] Make age matrix more consistent	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	3927fd8d	2020-03-13	[rtl/sw] Add multiply and divide wait counters	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	0a0a18c2	2020-03-13	Notes on the ICache specification	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	73c0b810	2020-03-13	Use a syntax compatible with Verible	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	6be55207	2020-03-11	[rtl] Refactor some IF/ID stage registers	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	2a90ef94	2020-03-11	[rtl] IF stage timing fix	diff read: same behavior
+B	82ebf6fd	2020-03-06	[I-Cache] Initial commit of prototype RTL	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	89e5fc11	2020-03-06	[RTL] Add configurable third pipeline stage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	11a5fc24	2020-03-06	Merge pull request #624 from ganoam/fpga-opt-perf-mon-pr	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	f870acca	2020-03-05	Remove stray semicolon	diff read: #650: same behavior
+B	b932a8bb	2020-03-05	[rtl] Break path from data_err_o -> instr_req_o	diff read: timing path, same behavior (#649)
+B	e9872889	2020-03-02	Split have_instr definition out of always block in if_stage	diff read: same behavior
+B	f90faa6c	2020-02-17	[rtl] Alter multdiv to better match style guide	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	48c4b6a5	2020-02-11	[rtl] Add Single Cycle Multiplier targeting FPGA	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	ba2240f1	2020-02-10	Reduce latency of slow multiplier	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	24cbc322	2020-02-10	[rtl] Fix assertion issues	diff read: #548: same behavior
+B	5d16a5b1	2020-02-10	[rtl] Introduce default clk/reset to prim_assert	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	3fcede8a	2020-01-31	[rtl] Comment and naming tweaks	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	86c1775a	2020-01-31	[rtl] Timing fix for pc_mux_o in ibex_controller	diff read: same behavior
+B	b52aacf9	2020-01-31	[rtl] Add multdiv_sel signal to decode	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	486bf457	2020-01-31	[rtl] Replicate instruction flops to reduce fanout	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	63996451	2020-01-31	[RTL] Added seperate ALU for branch target	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	9d232d1c	2020-01-28	Include assert macros when they are used	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	7969cb72	2020-01-14	[rtl] Add FPGA Register File	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+B	9c6ddae6	2020-01-07	[rtl] Don't elaborate unused mhpmcounter flops	diff read: #473: same behavior
+B	7e228305	2020-01-03	[rtl] Trigger C decoder assertions only if instr valid	diff read: same behavior
+C	64892bf2	2026-12-23	[rtl] Raise the CHERIoT fatal error for an invalid MNTCC	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	528d7bd7	2026-12-23	[rtl] Use MNTCC and MNEPCC for NMIs in CHERIoT mode	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e6129b7d	2026-12-23	[rtl] Add the CHERIoT SCRs for resumable NMIs	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	6410fa95	2026-12-23	[rtl] Add dcsr.nmip to the RVFI extension	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	9df54cd3	2026-12-23	[rtl] Hook mnstatus into the ShadowCSR mechanism	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	9838431b	2026-12-23	[rtl] Report the NMI state in the crash dump after an NMI	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	a83fb76d	2026-12-23	[rtl] Report a pending NMI in dcsr.nmip	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5c89779d	2026-12-23	[rtl] Add the mnval CSR for the internal NMI fault address	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	fc3bd51d	2026-12-23	[rtl] Take NMIs as Smrnmi resumable NMIs and add MNRET	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	07946046	2026-12-23	[rtl] Mask interrupts and MPRV while mnstatus.NMIE is clear	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e0e099ad	2026-12-23	[rtl] Add the Smrnmi CSRs	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	85b41d55	2026-12-21	[rtl,dv] Include the headers whose macros each file uses	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	937e25ed	2026-12-18	[rtl] Clear a split access's integrity error once it completes	diff read: integrity of the bus data: not in cve2
+C	5be7eb99	2026-12-18	[rtl] Redirect fetch speculatively on CHERIoT jumps	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	bc8f430a	2026-12-14	[rtl] Fix misaligned fcov tracker on a PMP block	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	9e035cd6	2026-12-14	[rtl] Delay mcountinhibit.IR by 1 cycle in WB	diff read: writeback stage only
+C	8dc46f39	2026-12-11	[rtl] Clear branch predictor skid buffer on PC redirect	diff read: branch predictor: not in cve2
+C	75db7946	2026-12-11	[rtl] Fix multiple drivers of ICache alerts	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	3be5223a	2026-12-09	[rtl] Reject cm.mvsa01/cm.mva01s with s2-s7 in RV32E	diff read: RV32E, same subject as 1f4e3f9c
+C	9c272a60	2026-12-09	[rtl] Assert that illegal instructions have no side effects	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	fc139e93	2026-11-25	[rtl] Reject LockstepOffset = 0	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	19876ea3	2026-11-25	[rtl] Give the lockstep shadow core its own CHERIoT enable	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	49f472e3	2026-11-25	[rtl] Include the TRVK in the lockstep	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	f5b14392	2026-11-19	[rtl] Protect Ibex clock gate against faults	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	3d524f19	2026-11-12	[rtl] Extend the register file comparison documentation	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	9c273423	2026-11-05	[rtl] Compare the RF read addresses in lockstep	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	64a2b658	2026-11-05	[rtl] Include RF write data into lockstep comparison	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	070fb741	2026-11-05	[rtl] Clear the Zcmp expansion tag on a trap	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	04589a1c	2026-11-05	[rtl] Only read CHERIoT LSU state if BaseIsaRV32IorCHERIoT	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	6bbea747	2026-11-05	[rtl] Only read cap_lsw_err_q if BaseIsaRV32IorCHERIoT	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	23a23dc9	2026-11-05	[rtl] Trap on illegal CHERIoT SCR accesses in debug mode	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	fab0d864	2026-11-04	[rtl] Do not count CHERIoT WB faults as retired	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c0c3fff5	2026-11-04	[lint] Fix Verilator linting and update waivers	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1213b734	2026-11-03	[rtl] Check the trigger cause at debug entry	diff read: assertions only
+C	0a31187e	2026-10-27	[rtl] Suppress a CLC rf wb on a first-word integrity error	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e8b8b86c	2026-10-27	[rtl] Suppress rf wb of a misaligned load with a integrity error	diff read: integrity of the bus data: not in cve2
+C	a896ef22	2026-10-23	[doc] Clarify ICache `ic_scr_key_valid` signal	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	cb361b2b	2026-10-19	[rtl] Read only one way on a multi-way icache hit	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ba58639f	2026-10-16	[rtl] Keep dummy instructions to x0-x15 in RV32E and CHERIoT mode	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	7a4697f5	2026-10-16	[rtl,cheriot] Qualify CheriotWaddrMSBClear assertion with we_a_i	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	26ce45b1	2026-10-16	[rtl] Keep dummy instructions out of Zcmp sequences	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5a4f1366	2026-10-16	[rtl] Exclude dummy instructions from minstret	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	87278fa5	2026-10-16	[rtl] Do not count a dummy instruction as a step	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	a3ab21a8	2026-10-06	[rtl] Keep a reserved Zcmp rlist trap unexpanded	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	91dd419b	2026-10-06	[rtl] Reject the reserved cm.mvsa01 encoding	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e1a6be2c	2026-09-22	[rtl] Switch to ratified bitmanip extensions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e9f55342	2026-09-17	[doc] Add CHERIoT parameter conflicts and assert those	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ca9967a7	2026-09-17	[rtl] Remove ztop related dead code	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c7d82b1d	2026-09-16	[rtl] Add CHERIoT LSU requests to the corresponding assertions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0f40baf8	2026-09-16	[rtl] Fix NoMemResponseWithoutPendingAccess assertion for CHERIoT	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	90331a69	2026-09-14	[rtl] Add `ASSERT_KNOWN` to all ibex_top ports	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	45dfcaa7	2026-09-14	[rtl] Add CheriotEnableOneWaySwitch assertion	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ad8a5ce3	2026-09-14	[doc] Describe register file shared between CHERIoT and RV32I/E	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	34b07057	2026-08-31	[rtl] Add missing countermeasure tags	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	8b8ee086	2026-08-20	[rtl] Raise an alert if `cheriot_enable` is an invalid MuBi	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c238a226	2026-08-20	[rtl] Imply RV32E when CHERIoT is enabled	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	7015eb67	2026-08-20	[rtl] Share registers between RV32I and CHERIoT in register file	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c1af7f6f	2026-08-20	[rtl] Unify capability register file ECC ports to match data path	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	f1cea015	2026-08-20	[rtl] Implement CHERIoT ISA	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	506eb31f	2026-08-20	[rtl] Rebase CHERIoT Ibex	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	2910e539	2026-08-11	[cheriot,rtl] Integrate TRVK filter into Ibex top	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c61e11c1	2026-08-11	[cheriot,rtl] Add TRVK filter to Ibex sources	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	8ed87e07	2026-07-14	[rtl] Only count Zcmp expanded instructions as one instruction	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	956ded3e	2026-07-14	[rtl] Disable interrupts when committing a Zcmp instruction sequence	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	38663711	2026-07-14	[rtl] Flush Zcmp state machine on exception or interrupt	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c6edaa40	2026-07-02	[rtl] Generalize SRAM configuration interfaces	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	a1868b6c	2026-06-11	[rtl] Add input to lock mcounteren	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	8a087380	2026-06-11	[rtl] Add unpriviledged counter/timers	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	d031d98f	2026-06-11	[rtl] Add register for `mcounteren`	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	b7d62a24	2026-06-11	[rtl] Fix speculative increment of `minstret`	diff read: writeback stage only
+C	f69714bd	2026-06-09	[dv] Fixup explicit static lifetime on initializer by seperating decl from assign.	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	fc345568	2026-04-10	[rtl] Move ICache Removing Tweak Infection	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	3155b4ba	2026-04-10	[rtl] Fix Linting Issue in iCache Tweak Infection	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	556dff11	2026-04-09	[icache/rtl] Tweak infection	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	f79da72a	2026-02-10	[rtl] Exclude `data_wdata_intg` from lockstep comparison	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	7d3fc3fe	2026-02-10	[rtl] Expose lockstep and shadow bus interface core signals to ibex_top	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e23c26c9	2026-02-10	[rtl] Split data and ECC of the register file	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	8fda2d60	2026-02-10	[rtl] Remove `WrenCheck` and `RdataMuxCheck` from RF	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	871d644e	2026-02-07	[rtl] Use `LockstepOffset = 1`	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	fc9ffad5	2026-02-07	[rtl] Expose `LockstepOffset` parameter to `ibex_top`	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	66b0db1d	2026-02-07	[rtl] Move lockstep comparison MuBi comment	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1380b75c	2026-02-03	[rtl] Scramble lint fix	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	75ef275c	2026-01-21	[rtl] Lint fixes for recent Zc code	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	90ecd9d5	2025-12-23	[rtl] Make Zcmp state registers resettable	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	47b75418	2025-12-23	[rtl] Compute `gets_expanded_o` only if the instruction is valid	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	cf7499af	2025-12-23	[rtl] Add assertion to ensure the push/pop FSM only advances if valid	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	2ce623da	2025-12-23	[rtl] Only start the push/pop FSM if the instruction is valid	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	29fffa11	2025-12-23	[rtl] Optimize the Zcmp FSM	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5187b120	2025-12-23	[rtl] Add explanations to the Zcmp state machine	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	aad1b847	2025-12-23	[rtl] Fix handshake on compressed decoder	diff read: handshake of the stateful compressed decoder (Zcmp): not in cve2
+C	527ee4dd	2025-12-23	[rtl] Annotate traces with expanded instruction information	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e5d53f4d	2025-12-23	[rvfi] Track expanded instruction in rvfi	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	46ee3e4f	2025-12-23	[rtl] Track last expanded instruction	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	87fd843d	2025-12-23	[rtl] Parametrize Zcb and Zcmp extensions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	36ee6207	2025-12-23	[rvfi] Output expanded instructions (except for the last one)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c42aab7a	2025-12-23	[rtl] Implement Zcmp extension	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	f817e96c	2025-12-23	[rtl] Implement the Zcb extension	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	246849ed	2025-12-19	[rtl] Fix linter warnings	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	72f387d2	2025-12-19	[rtl,dv] Align rtl with new prims from OpenTitan	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	80a2e64d	2025-12-03	[rtl] Drop empty ifdef pair	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0a13971f	2025-11-21	[CSR] Clarify PMP config assignment	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	79248e7a	2025-11-21	[pmp] MSB and LSB of PMP address now params	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	11ce0407	2025-07-21	Fix dsim RTL incompatibilities	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0e5611ed	2025-07-01	Remove DmHaltAddrInRange_A and DmExceptionAddrInRange_A assertions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	bd259938	2025-06-27	[rtl, syn] Fix typos	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0613e785	2025-06-24	[rtl] Split pmp_req_err_o logic to allow easier binding for fcov	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0d1b1723	2025-05-30	[ibex] Pass mvendorid and mimpid also to lockstep core	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	03694381	2025-04-25	[ibex] Pass mvendorid and mimpid as top-level params	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0199c03e	2025-04-25	[rtl] Minor tweak to decoder to avoid dead code	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	00a6f2fc	2025-04-25	[ibex] Remove workarounds for Verilator's IMPERFECTSCH warning	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	d53035bf	2025-02-18	[rtl] Remove low utility assertions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e66df4d4	2025-02-17	[rtl] Read csr_addr direct from instruction	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	78739562	2025-01-24	[ibex_core] Fix assertion when SecureIbex is false	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	cecf4fd2	2025-01-23	[ibex_register_file_fpga] Drop two confusing comments	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	591c3812	2025-01-16	Fix typo in comment in ibex_id_stage.sv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5da1679f	2025-01-10	[ibex_tracer] Use static variables in always/final blocks	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	4d722d33	2025-01-07	[rtl] Drive oh_raddr_*_err if RdataMuxCheck=0	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	8b82e897	2024-12-19	[controller] Add assertion on pipeline flush when entering debug mode	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0945aa84	2024-12-04	Revert "[rtl] Fix counter reset value on FPGA"	diff read: FPGA counter, same subject as 667fd20d
+C	54985d21	2024-11-29	[rtl] Fix counter reset value on FPGA	diff read: FPGA counter, same subject as 667fd20d
+C	84232a5b	2024-11-18	[rtl] Fix zero value in FPGA RF	diff read: FPGA register file: not in cve2
+C	f92d599e	2024-09-23	[pmp] Use top-level straps for PMP reset values	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	2617c43c	2024-09-17	[rtl] Fix wrong address in latch RF	diff read: latch register file: not in cve2
+C	53888bcd	2024-08-28	[rtl] fix a typo.	diff read: error in a comment
+C	38c07093	2024-08-23	[rtl] Remove ECC related data_rdata_i -> instr_X_o feedthroughs	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	9e4a950a	2024-07-15	[rtl] Fix logic for generating ECC related alerts	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e784d274	2024-07-03	[dv] Update testbench to use new 'pre_val' MIP	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5cea5d65	2024-06-06	[rtl] Add error port to iCache	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0b0b0100	2024-06-06	[rtl] Update RAM ports inside ibex_top	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	eea2bf0c	2024-05-02	[rtl] Expose ICacheScrNumPrinceRoundsHalf parameter	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c1139477	2024-03-28	Add missing copyright headers	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	27dd6b2e	2024-03-01	[rtl] Update use of prim_count following port changes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5a8a1a99	2024-02-17	[tracer] Fix reporting of load/store data	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	8ec0c6f1	2024-01-23	[rtl] Harden lockstep enable against FI	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	56413ecf	2024-01-19	[icache] Disable S&P diffusion layer in memory scrambling	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	35bbdb7b	2024-01-04	[rtl] Fix FI vulnerability in RF	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	d097c918	2023-12-05	[rtl] Avoid name collision in ibex_pmp.sv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	fe84d64d	2023-11-22	[verilator] Slight refactor in ibex_tracer to avoid BLKSEQ warning	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	bac72d96	2023-10-19	[ibex_pmp/lint] Declare functions before using them	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1084ac11	2023-05-15	[dv] Add asserts to check alerts for memory integrity failures	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1120e8dd	2023-04-27	[dv] Improve interrupt signalling to cosim	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5e3474c9	2023-04-25	Remove TODOs	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	6e4352af	2023-04-13	Fixed capture info for spike cosim in case of multiple interrupts	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e58a9ff7	2023-04-11	[rtl] Add missing `include to ibex_if_stage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	43aeda17	2023-03-10	Avoid explicit module names references to signals	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	381fc845	2023-03-02	[rtl] Fix MISA X bit for balanced bitmanip config	diff read: misa.X for the balanced B configuration: cve2 has RV32BNone; same subject as 19d12ee3
+C	911a6735	2023-01-31	[rtl/dv] Add assertions for icache scramble keys	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	590d196e	2023-01-16	[rtl] Improve FI hardening around data_rvalid_i	diff read: belongs to 5977d4e3 (row in C)
+C	ec32fb1a	2022-12-22	[rtl] Change code to be more xprop-friendly	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	726eb97a	2022-11-17	[rtl] Flush pipe on MSECCFG CSR write	diff read: cve2 has it: PR 99
+C	c48ca23c	2022-11-16	[dv] Various fcov fixes and tweaks	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	581f5d45	2022-11-15	[lint] Minor lint fixes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	d8b00f0b	2022-11-15	[fpv] Only include double fault prediction logic where RVFI exists	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	b736680d	2022-11-14	[dv] Add assertions checking double_fault_seen_o	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ddf56b36	2022-11-14	[dv] Add debug_mode to rvfi_ext	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	abe1ab03	2022-11-14	[dv] Don't set rvfi_trap when executing ebreak into debug	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	b399c7c8	2022-11-14	[fpv] Fix linting issues in oustanding access tracking logic	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c9dc2251	2022-11-14	[fpv] Add asserts to check crash dump connectivity	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c07414e8	2022-11-14	[rtl] Fix zbs bitmanip instruction tracer output	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	550c9b29	2022-11-07	[dv] Add coverpoints for dummy instructions in each stage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1ba7a3af	2022-11-07	[dv] V2S Coverage Implementation	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	346eacb4	2022-11-07	[cosim] Add write suppress support	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	715292ce	2022-11-07	[cosim] Cosim integration of internal NMI	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ad584baa	2022-10-31	[rtl] Fix dummy instructions	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	eca86aef	2022-10-31	[rtl] Fix id_exception_o signal	diff read: the commit says that it was no functional bug
+C	57e69150	2022-10-28	[cov] Fix debug_wfi_cross	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	bb92ea6d	2022-10-28	[cov] Remove pointless cross	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	2f9fd69e	2022-10-28	[rtl] Remove unused transition in ibex_controller FSM	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1851e861	2022-10-26	[rtl] Fix ebreak debug cause	diff read: debug cause, same subject as f2c1d6dc
+C	28935490	2022-10-25	[rtl] Protect core_busy_o with a multi-bit encoding	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	a0fe5ea3	2022-10-22	[dv] Fix RVFI stage valid logic	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ce536ae4	2022-10-19	[rtl] Assert that dummy instructions only write R0	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	27907d1d	2022-10-16	[rtl] Immediately stop execution when fetch disabled	diff read: not in cve2
+C	75a93dbe	2022-10-14	Fixup signal used when checking for ebreak cause	diff read: debug cause, same subject as f2c1d6dc
+C	298c8789	2022-10-14	[rtl/dv] Bring back data integrity check on write responses	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	7b1be335	2022-09-27	[rtl] Don't cache instructions in debug mode	diff read: not applicable: debug
+C	163ed7ec	2022-09-27	[rtl] Switch FF RF to use unpacked arrays	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	70186c57	2022-09-22	[rtl] Add ic_scr_key_valid field to CPUCTRL (renamed CPUCTRLSTS)	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1c5e6b10	2022-09-07	[rtl] Remove/reword comments referring to specific specifications	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	423264ce	2022-09-07	[rtl] Clear mprv on mret to non M-mode	diff read: cve2 has it: PR 96
+C	1d0344eb	2022-09-07	[rtl, dv] Add new CSRs for latest priviledged spec	diff read: cve2 has it: PR 96
+C	cfef9ef7	2022-08-30	[rtl] Integrity errors only relevant to loads	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	37745c5c	2022-08-24	[lint] Make case statements unique case	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	db1eced0	2022-08-12	[rtl] Make PMP CSRs illegal in non PMP configurations	diff read: cve2 has it: PR 155
+C	8282a0d2	2022-08-11	[rtl] Fix MaxOutstandingDSideAccessesCorrect assertion	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	4acc27b7	2022-08-11	[rtl, icache] Rework invalidation logic	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	4975c7fa	2022-08-05	[lint] Minor fixes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	46404cf8	2022-08-05	[rtl] Flush controller in PMP CSR write ops	diff read: cve2 has it: PR 99
+C	23806e2a	2022-08-05	Fix incorrect debug_cause priority against riscv-debug 1.0.0-STABLE	diff read: cve2 already has the corrected form
+C	6dc06837	2022-07-26	[dv] Fix IbexDataRPayloadX assertion	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	1e613cc7	2022-07-25	[cosim,dv] Add support to set mcount registers	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	dfca76f3	2022-07-21	[dv,fcov] Implement Misaligned Mem Error coverage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	5c49fad9	2022-06-29	[fcov] Adding debug related functional coverage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	31531f73	2022-06-16	Update crash dump to contain mtval	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	c253bd76	2022-06-01	[dv] PMP related functional coverage points	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	51bcae43	2022-05-25	[rtl] PMP Logic Refactoring	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	46f1f692	2022-05-25	[rtl] Remove unused clk/rst_n in PMP module	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	04ce927a	2022-05-25	[fcov] Add various coverage points	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	f21b6545	2022-05-25	[fcov] CSR related coverage points	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	361f2dde	2022-05-04	Update ibex_top.sv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	e1128aa2	2022-04-21	Add SYNTHESIS ifdef around functional coverage code	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	7fc013c9	2022-04-21	Break long lines due to lint warnings	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	3264fe85	2022-04-19	Update fetch enable encoding	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ccc9bef3	2022-04-13	[regfile] Add countermeasure label	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	cfd9b45c	2022-04-13	[regfile] Add spurious write enable check for secure ibex	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	6caf82c2	2022-04-12	[lint] Minor fixes	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	2ae62c14	2022-04-12	assign irq_nm_int_cause to all zeros	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	eeedeb00	2022-04-12	Update ibex_controller.sv	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	0a9f5ed1	2022-04-04	[rtl] Remove "mispredict" ports from icache	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	618f1f08	2022-04-04	[rtl] Remove "mispredict" ports from prefetch buffer	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	59a4d11c	2022-04-04	[rtl] Combine the two branch signals in the IF stage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	ead2174c	2022-04-01	Introduce internal interrupt concept	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	aee235cf	2022-03-28	[fcov] Add and improve functional coverage	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	d88e5f8c	2022-03-28	[rtl] Refactor pmp logic	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	90918dff	2022-03-28	[rtl] Refactor illegal instruction logic	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have
+C	9fd512bd	2022-03-28	[rtl] Refactor illegal debug CSR logic	diff read: same behavior
+C	f7724adc	2022-03-16	[rtl] Move memory ECC checks and generation into core	message read: names a feature, a change of structure, lint, tools, comments or verification code, or a part that cve2 does not have

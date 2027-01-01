@@ -1,0 +1,17 @@
+--- a/rtl/cve2_cs_registers.sv
++++ b/rtl/cve2_cs_registers.sv
+@@ -259,10 +259,10 @@
+   assign illegal_csr_insn_o = csr_access_i & (illegal_csr | illegal_csr_write | illegal_csr_priv);
+ 
+   // mip CSR is purely combinational - must be able to re-enable the clock upon WFI
+-  assign mip.irq_software = irq_software_i;
+-  assign mip.irq_timer    = irq_timer_i;
+-  assign mip.irq_external = irq_external_i;
+-  assign mip.irq_fast     = irq_fast_i;
++  assign mip.irq_software = irq_software_i & mie_q.irq_software;
++  assign mip.irq_timer    = irq_timer_i    & mie_q.irq_timer;
++  assign mip.irq_external = irq_external_i & mie_q.irq_external;
++  assign mip.irq_fast     = irq_fast_i     & mie_q.irq_fast;
+ 
+   // read logic
+   always_comb begin

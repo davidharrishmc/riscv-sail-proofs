@@ -1,0 +1,11 @@
+--- a/rtl/cve2_load_store_unit.sv
++++ b/rtl/cve2_load_store_unit.sv
+@@ -207,7 +207,7 @@
+   // errors, mtval needs the (first) failing address.  Where an aligned access or the first half of
+   // a misaligned access sees an error provide the calculated access address. For the second half of
+   // a misaligned access provide the word aligned address of the second half.
+-  assign addr_last_d = addr_incr_req_o ? data_addr_w_aligned : data_addr;
++  assign addr_last_d = data_addr;
+ 
+   always_ff @(posedge clk_i or negedge rst_ni) begin
+     if (!rst_ni) begin

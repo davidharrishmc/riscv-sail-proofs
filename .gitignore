@@ -1,5 +1,6 @@
 # fetched by fetch-rtl.sh
-/cv32e40p-v1/cv32e40p/
+/cores/cv32e40p-v1/cv32e40p/
+/cores/cv32e20/cve2/
 # fetched by cvw-rv32/fetch-rtl.sh
 /cvw-rv32/cvw.git/
 /cvw-rv32/src/
@@ -7,12 +8,11 @@
 # written by the checks of Wally
 /cvw-rv32/formal/work/
 /cvw-rv32/formal/*/work/
-__pycache__/
 # written by the run.sh of each reproducer
-/*/bugs/*/out/
+/cores/*/bugs/*/out/
 sail_smt_cache
 __pycache__/
-/cvw-rv64gc-interim-2026-12-28/src/
-/cvw-rv64gc-interim-2026-12-28/config/
+/cores/cvw-rv64gc-interim-2026-12-28/src/
+/cores/cvw-rv64gc-interim-2026-12-28/config/
 # fetched by fp/fetch-rtl.sh
 /fp/*/rtl/

@@ -1,0 +1,15 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every "unique case (1'b1)" in the RTL files of the build, where only a proof can show that at most one branch matches.
+# file:line ||| the claim of core/cve2_refine.sv that shows it, or why it is not in the design
+cve2_alu.sv:86 ||| thm_unique_alu
+cve2_alu.sv:98 ||| thm_unique_alu
+cve2_alu.sv:336 ||| RV32B only: the generate block does not exist with RV32BNone
+cve2_alu.sv:393 ||| thm_unique_alu
+cve2_alu.sv:565 ||| RV32B only: the generate block does not exist with RV32BNone
+cve2_alu.sv:934 ||| RV32B only: the generate block does not exist with RV32BNone
+cve2_alu.sv:1247 ||| RV32B only: the generate block does not exist with RV32BNone
+cve2_controller.sv:624 ||| thm_unique_ctl
+cve2_cs_registers.sv:645 ||| thm_unique_csr
+cve2_cs_registers.sv:648 ||| thm_unique_csr
+cve2_id_stage.sv:803 ||| thm_unique_id
