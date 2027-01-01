@@ -81,11 +81,20 @@ The figure leaves out:
 
 A proof that passes could still be too weak, for example because of an assumption that is too strong. So we also run it on RTL that is known to be wrong:
 
-![The same check runs on the unchanged RTL, on RTL with a planted bug and on RTL with a past bug put back. The unchanged RTL has to pass. A bug is caught from reset, caught by the induction, or missed.](figures/testing-the-proof.svg)
+![The same check runs on the unchanged RTL, on RTL with a planted bug and on RTL with a past bug put back. If the check passes, this is right (PASS), or a bug was missed (MISSED). If it fails, there is a failing program from reset (RESET), or only a step of the proof fails (INDUCTION).](figures/testing-the-proof.svg)
 
 - **Planted bugs** are errors that we make on purpose.
 - **Past bugs** are real errors from the history of the core. We take their fix out again.
 - **Blind** means that whoever writes the proof does not see the past bugs, nor the issues and the history of the core. The test with past bugs is meant to be blind.
+
+The check has four possible results:
+
+- **PASS**: the check passes, and it should. This has to be the result for the unchanged RTL. It is also right for a planted change that makes no program go wrong, such as one that only changes the timing.
+- **RESET**: the solver shows a program that starts from reset and for which the RTL does not do what the model does. This is a reproducer. It normally shows a real error, but somebody has to read it, because a few claims also depend on the timing inside the core.
+- **INDUCTION**: a step of the proof fails, but the search from reset found no failing program. The proof starts this step from any state that its invariants allow, and the solver shows one from which it goes wrong. Nobody knows yet whether a program can reach that state. There may be a real bug that needs a longer program than the search can cover, or the change may be harmless and only break an invariant. Simulation or a closer look can decide.
+- **MISSED**: the check passes, but a program can go wrong. The proof is too weak and has to be repaired.
+
+The check itself cannot tell PASS from MISSED. So for each planted change that passes, somebody has to show why it is harmless.
 
 The README of each core sums up these tests, with the bugs that were missed.
 
@@ -217,14 +226,14 @@ The small numbers refer to these definitions:
 | Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in Theorem 1 |
 | Disk | 3.5 GB of output |
 | Steps <sup>7</sup> | 233 passed, 46 of them also with a certificate |
-| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
+| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the other one changes only the timing, which the proof allows, so it passes |
 | Past bugs put back into the RTL | 47, and the proof fails for all: 35 with a run that shows the error, 9 by the induction, 3 for another reason ([details](cv32e40p-v1/README.md#past-bugs)) |
 | Errors found in the RTL | none |
 
 Notable:
 
 - The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
-- The planted bug that was missed is in effect a harmless change of timing. The proof of Theorem 1 passed with it without an edit.
+- The planted bug that was not caught is in effect a harmless change of timing. The proof of Theorem 1 passed with it without an edit.
 - The translation from Sail had errors that hid some exceptions. The first results for Theorem 2 were void because of that, and were run again after a repair.
 
 ### CORE-V Wally rv64gc, interim

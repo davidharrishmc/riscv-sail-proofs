@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 556" width="960" height="556" role="img" aria-labelledby="t d">
 <!-- Copyright (C) 2026 David_Harris@hmc.edu -->
 <!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
 <title id="t">How the proof itself is tested</title>
-<desc id="d">The same check runs on the unchanged RTL, on RTL with an error planted on purpose, and on RTL with a real past bug put back. The test with past bugs is blind: whoever wrote the proof has not seen these bugs. The unchanged RTL has to pass. A bug is caught from reset, caught by the induction only, or missed. Each miss is explained.</desc>
+<desc id="d">The same check runs on the unchanged RTL, on RTL with an error planted on purpose, and on RTL with a real past bug put back. The test with past bugs is blind: whoever wrote the proof has not seen these bugs. If the check passes, this is right (PASS) for the unchanged RTL and for a harmless change, such as one of timing only, and wrong (MISSED) if a program can go wrong. If the check fails, either the solver shows a program that starts from reset and for which the RTL does something else than the model (RESET), or only a step of the proof fails and no failing program was found (INDUCTION).</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 .b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
 .p{fill:#fff8c5;stroke:#9a6700;stroke-width:1.2}.f{fill:#e8d48a;stroke:#9a6700;stroke-width:1.2}
 .t{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}.o{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+.q{fill:#f6f8fa;stroke:#57606a;stroke-width:1.2}
 .l{fill:none;stroke:#444;stroke-width:1.4}
 .miss .o{fill:#fee2e2;stroke:#dc2626}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#444"/></marker></defs>
-<rect width="960" height="470" rx="8" fill="#fff"/>
+<rect width="960" height="556" rx="8" fill="#fff"/>
 <g><path class="p" d="M38 22H262L278 38V114H38Z"/><path class="p" d="M34 26H258L274 42V118H34Z"/><path class="p" d="M30 30H254L270 46V122H30Z"/><path class="f" d="M254 30V46H270Z"/><text x="150" y="56" class="b" text-anchor="middle">Unchanged RTL</text><text x="150" y="75" class="m" text-anchor="middle">*.v, *.sv</text><text x="150" y="94" class="s" text-anchor="middle">the control</text></g>
 <g><path class="p" d="M363 22H587L603 38V114H363Z"/><path class="p" d="M359 26H583L599 42V118H359Z"/><path class="p" d="M355 30H579L595 46V122H355Z"/><path class="f" d="M579 30V46H595Z"/><text x="475" y="56" class="b" text-anchor="middle">RTL with a planted bug</text><text x="475" y="75" class="m" text-anchor="middle">*.v, *.sv</text><text x="475" y="94" class="s" text-anchor="middle">one error made on purpose</text></g>
 <g><path class="p" d="M688 22H912L928 38V114H688Z"/><path class="p" d="M684 26H908L924 42V118H684Z"/><path class="p" d="M680 30H904L920 46V122H680Z"/><path class="f" d="M904 30V46H920Z"/><text x="800" y="56" class="b" text-anchor="middle">RTL with a past bug</text><text x="800" y="75" class="m" text-anchor="middle">*.v, *.sv</text><text x="800" y="94" class="s" text-anchor="middle">a real fix taken out again</text><text x="800" y="112" class="s" text-anchor="middle">blind: hidden from the proof’s author</text></g>
@@ -20,13 +21,17 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="l" d="M475 122V188" marker-end="url(#a)"/>
 <path class="l" d="M800 122C800 165 590 145 590 188" marker-end="url(#a)"/>
 <rect class="t" x="255" y="190" width="440" height="80" rx="4"/><text x="475" y="214" class="b" text-anchor="middle">The same check, with the same proof files</text><text x="475" y="236" class="s" text-anchor="middle">first a search for a failing run from reset,</text><text x="475" y="254" class="s" text-anchor="middle">then the induction</text>
-<path class="l" d="M300 270C300 310 130 300 130 338" marker-end="url(#a)"/>
-<path class="l" d="M420 270C420 310 365 305 365 338" marker-end="url(#a)"/>
-<path class="l" d="M530 270C530 310 595 305 595 338" marker-end="url(#a)"/>
-<path class="l" d="M650 270C650 310 830 300 830 338" marker-end="url(#a)"/>
-<rect class="o" x="25" y="340" width="210" height="54" rx="27"/><text x="130" y="363" class="b" text-anchor="middle">PASS</text><text x="130" y="382" class="s" text-anchor="middle">the control has to pass</text>
-<rect class="o" x="257.5" y="340" width="215" height="54" rx="27"/><text x="365" y="363" class="b" text-anchor="middle">RESET</text><text x="365" y="382" class="s" text-anchor="middle">caught: a program goes wrong</text>
-<rect class="o" x="487.5" y="340" width="215" height="54" rx="27"/><text x="595" y="363" class="b" text-anchor="middle">INDUCTION</text><text x="595" y="382" class="s" text-anchor="middle">caught: the proof fails</text>
-<g class="miss"><rect class="o" x="722.5" y="340" width="215" height="54" rx="27"/><text x="830" y="363" class="b" text-anchor="middle">MISSED</text><text x="830" y="382" class="s" text-anchor="middle">explain it, or repair the proof</text></g>
-<text x="480" y="430" class="s" text-anchor="middle">A bug counts as caught only if the control passes the same check.</text>
+<path class="l" d="M400 270C400 298 248 284 248 310" marker-end="url(#a)"/>
+<path class="l" d="M550 270C550 298 712 284 712 310" marker-end="url(#a)"/>
+<rect class="q" x="148" y="312" width="200" height="34" rx="4"/><text x="248" y="334" class="b" text-anchor="middle">The check passes</text>
+<rect class="q" x="612" y="312" width="200" height="34" rx="4"/><text x="712" y="334" class="b" text-anchor="middle">The check fails</text>
+<path class="l" d="M205 346C205 372 129 364 129 390" marker-end="url(#a)"/>
+<path class="l" d="M291 346C291 372 363 364 363 390" marker-end="url(#a)"/>
+<path class="l" d="M669 346C669 372 597 364 597 390" marker-end="url(#a)"/>
+<path class="l" d="M755 346C755 372 831 364 831 390" marker-end="url(#a)"/>
+<g><rect class="o" x="20" y="392" width="218" height="112" rx="16"/><text x="129" y="416" class="b" text-anchor="middle">PASS</text><text x="129" y="438" class="s" text-anchor="middle">No program goes wrong.</text><text x="129" y="456" class="s" text-anchor="middle">Expected for unchanged RTL</text><text x="129" y="474" class="s" text-anchor="middle">and for a harmless change,</text><text x="129" y="492" class="s" text-anchor="middle">such as one of timing only</text></g>
+<g class="miss"><rect class="o" x="254" y="392" width="218" height="112" rx="16"/><text x="363" y="416" class="b" text-anchor="middle">MISSED</text><text x="363" y="438" class="s" text-anchor="middle">A program can go wrong, but</text><text x="363" y="456" class="s" text-anchor="middle">the check does not notice it.</text><text x="363" y="474" class="s" text-anchor="middle">The proof is too weak</text><text x="363" y="492" class="s" text-anchor="middle">and has to be repaired</text></g>
+<g><rect class="o" x="488" y="392" width="218" height="112" rx="16"/><text x="597" y="416" class="b" text-anchor="middle">RESET</text><text x="597" y="438" class="s" text-anchor="middle">The solver shows a program</text><text x="597" y="456" class="s" text-anchor="middle">starting from reset for which</text><text x="597" y="474" class="s" text-anchor="middle">the RTL does not do</text><text x="597" y="492" class="s" text-anchor="middle">what the model does</text></g>
+<g><rect class="o" x="722" y="392" width="218" height="112" rx="16"/><text x="831" y="416" class="b" text-anchor="middle">INDUCTION</text><text x="831" y="438" class="s" text-anchor="middle">A step of the proof fails, but</text><text x="831" y="456" class="s" text-anchor="middle">no failing program was found:</text><text x="831" y="474" class="s" text-anchor="middle">the bug may show later,</text><text x="831" y="492" class="s" text-anchor="middle">or the change is harmless</text></g>
+<text x="480" y="536" class="s" text-anchor="middle">A bug counts as caught only if the unchanged RTL passes the same check.</text>
 </svg>
