@@ -1,0 +1,11 @@
+--- a/rtl/cve2_cs_registers.sv
++++ b/rtl/cve2_cs_registers.sv
+@@ -1330,7 +1330,7 @@
+   always_ff @(posedge clk_i or negedge rst_ni) begin
+     if (!rst_ni) begin
+       // All counters are inhibited at reset. Bit 1 is unused and reads 0.
+-      mcountinhibit_q <= MCOUNTINHIBIT_RST;
++      mcountinhibit_q <= '0;
+     end else begin
+       mcountinhibit_q <= mcountinhibit_d;
+     end

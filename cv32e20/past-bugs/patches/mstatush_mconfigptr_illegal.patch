@@ -1,0 +1,21 @@
+--- a/rtl/cve2_cs_registers.sv
++++ b/rtl/cve2_cs_registers.sv
+@@ -278,8 +278,6 @@
+       CSR_MIMPID: csr_rdata_int = CSR_MIMPID_VALUE;
+       // mhartid: unique hardware thread id
+       CSR_MHARTID: csr_rdata_int = hart_id_i;
+-      // mconfigptr: pointer to configuration data structre
+-      CSR_MCONFIGPTR: csr_rdata_int = CSR_MCONFIGPTR_VALUE;
+ 
+       // mstatus: always M-mode, contains IE bit
+       CSR_MSTATUS: begin
+@@ -291,9 +289,6 @@
+         csr_rdata_int[CSR_MSTATUS_TW_BIT]                               = mstatus_q.tw;
+       end
+ 
+-      // mstatush: All zeros for CVE2 (fixed little endian and all other bits reserved)
+-      CSR_MSTATUSH: csr_rdata_int = '0;
+-
+       // menvcfg: machine environment configuration, all zeros for CVE2 (none of the relevant
+       // features are implemented). Per the RISC-V Privileged spec ([RVpriv] SS3.1.18), these
+       // registers do not exist when U-mode is not supported, so access must be illegal in

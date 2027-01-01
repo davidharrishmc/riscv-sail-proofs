@@ -25,7 +25,7 @@ The reported run ended on 2026-12-30, on x86-64 Linux, with these tools:
 
 | Tool | Version |
 |---|---|
-| Yosys and yosys-smtbmc | 0.71+34, commit e419c4eef, from the OSS CAD Suite of 2026-11-16 |
+| Yosys and yosys-smtbmc | from the OSS CAD Suite of 2026-11-16: 0.71+34, commit e419c4eef, in its files for x86-64 Linux; 0.71+39, commit 40ab7d308, in those for ARM Linux and macOS |
 | yosys-slang | commit fc131711d4e8, with slang 12.1.0 |
 | Bitwuzla | 0.9.1 |
 | Yices | 2.7.0 |

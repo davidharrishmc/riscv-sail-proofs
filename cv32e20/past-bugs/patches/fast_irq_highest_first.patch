@@ -1,0 +1,11 @@
+--- a/rtl/cve2_controller.sv
++++ b/rtl/cve2_controller.sv
+@@ -325,7 +325,7 @@
+   always_comb begin : gen_mfip_id
+     mfip_id = 4'd0;
+ 
+-    for (int i = 15; i >= 0; i--) begin
++    for (int i = 0; i <= 15; i++) begin
+       if (irqs_i.irq_fast[i]) begin
+         mfip_id = i[3:0];
+       end

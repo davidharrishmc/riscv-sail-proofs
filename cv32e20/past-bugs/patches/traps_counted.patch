@@ -1,0 +1,25 @@
+--- a/rtl/cve2_id_stage.sv
++++ b/rtl/cve2_id_stage.sv
+@@ -952,9 +952,7 @@
+ 
+   // Signal which instructions to count as retired in minstret, all traps along with ebrk and
+   // ecall instructions are not counted.
+-  assign instr_perf_count_id_o = ~ebrk_insn & ~ecall_insn_dec & ~illegal_insn_dec &
+-      ~(dret_insn_dec & ~debug_mode_o) &
+-      ~illegal_csr_insn_i & ~instr_fetch_err_i;
++  assign instr_perf_count_id_o = 1'b1;
+ 
+   // An instruction is ready to move to the writeback
+   assign en_wb_o = instr_done;
+--- a/rtl/cve2_wb.sv
++++ b/rtl/cve2_wb.sv
+@@ -53,8 +53,7 @@
+     assign rf_wdata_wb_mux_we[0] = rf_we_id_i;
+ 
+     // Increment instruction retire counters for valid instructions which are not lsu errors.
+-    assign perf_instr_ret_wb_o                 = instr_perf_count_id_i & en_wb_i &
+-                                                 ~(lsu_resp_valid_i & lsu_resp_err_i);
++    assign perf_instr_ret_wb_o                 = instr_perf_count_id_i & en_wb_i;
+     assign perf_instr_ret_compressed_wb_o      = perf_instr_ret_wb_o & instr_is_compressed_id_i;
+ 
+   assign rf_wdata_wb_mux[1]    = rf_wdata_lsu_i;

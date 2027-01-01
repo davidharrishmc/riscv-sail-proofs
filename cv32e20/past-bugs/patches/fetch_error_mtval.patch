@@ -1,0 +1,11 @@
+--- a/rtl/cve2_controller.sv
++++ b/rtl/cve2_controller.sv
+@@ -624,7 +624,7 @@
+           unique case (1'b1)
+             instr_fetch_err_prio: begin
+               exc_cause_o = EXC_CAUSE_INSTR_ACCESS_FAULT;
+-              csr_mtval_o = instr_fetch_err_plus2_i ? (pc_id_i + 32'd2) : pc_id_i;
++              csr_mtval_o = pc_id_i;
+             end
+             illegal_insn_prio: begin
+               exc_cause_o = EXC_CAUSE_ILLEGAL_INSN;
