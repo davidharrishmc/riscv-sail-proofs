@@ -35,7 +35,8 @@ module samples_equiv (
   logic [31:0] XIn[16], XOut[16];
   logic [15:1][31:0] XInAll, XOutAll;
 
-  sail_state sail(.*);
+  // Same is unconnected: a sample records no other register.  That none of them changes is the claim eq_same in sail_equiv.sv.
+  sail_state sail(.Same(), .*);
   for (genvar i = 1; i < 16; i++) begin : regs
     assign XInAll[i]  = XIn[i];
     assign XOutAll[i] = XOut[i];
