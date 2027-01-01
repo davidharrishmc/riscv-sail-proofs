@@ -78,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        book: [noncomp, conv, div]
+        book: [noncomp, conv, div, sqrt]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:

@@ -19,17 +19,24 @@ HERE = Path(__file__).resolve().parent
 COMMIT = "bc6f4f49e81a0711214a8d91f0d06e0e084d2204"
 SHARED = ["rvfp", "iround-base", "iround", "order", "sat"]  # the books of this directory that the books of an FPU use
 MORE = {"conv": ["isum", "arith", "karith"]}  # and more of them for some books
-AFTER = {"conv": ["conv-more"], "div": ["div-example"]}  # more books, which the planted bugs do not need
+AFTER = {"conv": ["conv-more"], "div": ["div-example"], "sqrt": ["sqrt-example"]}  # more books, which the planted bugs do not need
 # A long proof has many books: those about numbers only, and those over the RTL, which every planted bug needs again.  The last one has the theorems.
 NUMBERS = {"div": ["rvdiv", "r16", "table16", "digit16", "quot16"]}
+NUMBERS["sqrt"] = [*NUMBERS["div"], "sq16", "sqdigit16", "sqlater16", "sqquot16"]
 STEPS = {
     "div": [
         *("div-rtl", "div-run", "round-rtl", "run-base", "rounds-base", "rounds-a", "rounds-b", "start", "special", "expo"),
         *("post-base", "post-h", "post-s", "post-d-a", "post-d-b", "join16", "finish16", "close16", "chain", "div"),
     ],
+    "sqrt": [
+        *("div-rtl", "div-run", "round-rtl", "run-base", "post-base", "join16", "finish16", "close16", "sqmodel16", "sqjoin16", "sqend16"),
+        *("sqrounds-base", "sqrounds-a", "sqrounds-b", "sqpost-base", "sqstart", "sqspecial", "sqpost-h", "sqpost-s", "sqpost-d-a", "sqpost-d-b"),
+        *("sqclose16", "sqchain", "sqrt"),
+    ],
 }
-MORE["div"] = MORE["conv"]
-THEOREMS = {"noncomp": 27, "conv": 102, "div": 3}  # so many theorems there have to be
+MORE["div"] = MORE["sqrt"] = MORE["conv"]
+UNIT = {"sqrt": "div"}  # this proof is about the unit of another one, and uses its RTL and some of its books
+THEOREMS = {"noncomp": 27, "conv": 102, "div": 3, "sqrt": 3}  # so many theorems there have to be
 RTL = {"cvfpu": ["cvfpu/src", "cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl", "common_cells/src", "common_cells/include"]}
 OFF = re.compile(r"^[ \t]*// pragma translate_off\n.*?^[ \t]*// pragma translate_on\n", re.MULTILINE | re.DOTALL)
 failed = False
@@ -56,9 +63,9 @@ def own_books(book):
 
 
 def own_file(fpu, book, name):
-    """A long proof has a directory of its own"""
+    """A long proof has a directory of its own, and may use files from the directory of another one"""
     own = HERE.parent / fpu / "acl2"
-    return own / book / name if (own / book).is_dir() else own / name
+    return next((path for path in (own / book / name, own / UNIT.get(book, book) / name) if path.exists()), own / name)
 
 
 def sources(work, fpu, book):
@@ -74,10 +81,11 @@ def sources(work, fpu, book):
 def rtl(work, fpu, book):
     for part in RTL[fpu]:
         shutil.copytree(HERE.parent / fpu / "rtl" / part, work / part)
-    shutil.copy(own_file(fpu, book, f"{book}_top.sv"), work)
+    unit = UNIT.get(book, book)
+    shutil.copy(own_file(fpu, book, f"{unit}_top.sv"), work)
     # ACL2 does not know $fatal.  It is only in regions that the source marks as not for synthesis, which become empty lines
     empty = {}
-    read = own_file(fpu, book, f"{book}-rtl.lisp").read_text()
+    read = own_file(fpu, book, f"{unit}-rtl.lisp").read_text()
     for path in [work / name for name in re.findall(r'"([^"]+\.s?v)"', read)]:
         text, count = OFF.subn(lambda region: "\n" * region[0].count("\n"), path.read_text())
         if count:
@@ -215,7 +223,7 @@ def main():
     if os.environ.get("BUGS") == "1" and not failed:
         (planted_long if book in STEPS else planted)(acl2, work, fpu, book, jobs, out / "bugs.log")
     same = all(filecmp.cmp(HERE / f"{n}.lisp", work / f"{n}.lisp", False) for n in SHARED)
-    same &= all(filecmp.cmp(own_file(fpu, book, n), work / n, False) for n in (f"{book}_top.sv", *(f"{n}.lisp" for n in own_books(book))))
+    same &= all(filecmp.cmp(own_file(fpu, book, n), work / n, False) for n in (f"{UNIT.get(book, book)}_top.sv", *(f"{n}.lisp" for n in own_books(book))))
     say(same, "inputs did not change during the run")
     used = resource.getrusage(resource.RUSAGE_CHILDREN)
     print(f"TIME {time.time() - start:.0f} s, {used.ru_utime + used.ru_stime:.0f} s of CPU time, largest process {used.ru_maxrss / (1e9 if sys.platform == 'darwin' else 1e6):.1f} GB")
