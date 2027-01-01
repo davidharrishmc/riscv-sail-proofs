@@ -7,6 +7,9 @@ The table of cores marks a proof that is not finished as interim.
 **Who made this.** The proofs, the scripts and the texts were written by an AI (Claude, from Anthropic) under the direction of a human.
 No outside expert has reviewed them yet. Please read them with that in mind.
 The solvers check the logic, but only a reader can check that the right thing was proved. Every README lists where to look.
+**Floating-point arithmetic is the exception.** Sail has no definition of it: its model calls an external C library for each operation.
+So the proofs of [floating-point units](#floating-point-units-fpus) compare with the rules of IEEE 754, written in the theorem prover ACL2, and not with Sail.
+
 Repeating a proof needs no AI. [The role of AI](#the-role-of-ai) says more, and [CONTRIBUTING.md](CONTRIBUTING.md) says which contributions are welcome.
 
 ## Cores (RTL)
@@ -20,7 +23,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP |
 | [Wally rv32e](wally/README.md) | 2,200 | 5 stages, in order | RV32E | M | no caches, MMU or PMP; one AHB bus | passes, no RTL error found | exceptions, misaligned accesses, bus errors |
 | [Wally rv32imc](wally/README.md) | 4,200 | 5 stages, in order | RV32IMC, Zicsr, Zicntr, Zihpm | MU | no caches, MMU or PMP; local instruction and data memories, one AHB bus | passes, no RTL error found | bus errors, debug, fetching stored code |
-| [CORE-V Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
+| [CORE-V Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
@@ -39,7 +42,7 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 | [CV32E40P](cv32e40p-v1/README.md) | 3.1 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
 | [Wally rv32e](wally/README.md) | TODO-FINAL | TODO-FINAL | about 2 hours | 0.31 million | 1.8 million new, 46 million read again |
 | [Wally rv32imc](wally/README.md) | TODO-FINAL | TODO-FINAL | about 13 hours | 1.1 million | 6.8 million new, 239 million read again |
-| [CORE-V Wally rv64gc](wally-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
+| [CORE-V Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
 
 <sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
@@ -238,6 +241,43 @@ This section holds finished proofs, each made for one exact version of one core.
 
 So riscv-formal is much easier to use on a new or changed core. A proof of a core here takes more work, and says more about one version of the RTL.
 
+## Floating-point units (FPUs)
+
+A proof in this section is about the RTL of one operation of an FPU, for all operands and all rounding modes. The FPU stands alone, outside of a core.
+
+| FPU | Lines of RTL <sup>a</sup> | Operation | Formats | Reference | Result <sup>e</sup> | Not covered <sup>f</sup> |
+|---|---|---|---|---|---|---|
+| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, add, subtract and multiply, conversions, divide, square root |
+| [CVFPU](fp/cvfpu/acl2/README.md) (FPnew) | 672 | compare, minimum, maximum, sign injection, classify: 9 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, moves, Zfa |
+| [HardFloat](fp/hardfloat/README.md) Release 1 | 830 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | operands that are not NaN-boxed, add, subtract and multiply, all other operations; the version in Chisel |
+
+The letters refer to the notes at the table of cores.
+
+**What the proofs cost**, to check and to write:
+
+| FPU | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>j</sup> | To write: tokens the AI read <sup>j</sup> |
+|---|---|---|---|---|---|
+| [CVFPU](fp/cvfpu/README.md) | 3.1 core-hours | 4.2 GB | about 18 h for both FPUs | 0.42 million for both FPUs | 1.8 million new, 51 million read again, for both FPUs |
+| [HardFloat](fp/hardfloat/README.md) Release 1 | 3.5 core-hours | 4.2 GB | as above | as above | as above |
+| [CVFPU](fp/cvfpu/acl2/README.md), simple operations | 0.1 core-hours | 3.4 GB | about 25 min | 0.04 million | 0.1 million new, 4 million read again |
+| [Link to IEEE 754](fp/acl2), once for all FPUs | 0.9 core-hours | 17.5 GB | not measured | not measured | not measured |
+
+<sup>j</sup> From the logs, in 243 calls of the AI model. Not counted: the specification, most of the lemmas and the link to IEEE 754, which come from the proof of the FPU of Wally.
+
+![Four proofs: the core against Sail, the FPU in the pipeline against the FPU alone, the FPU against an integer specification, and that specification against IEEE 754](figures/floating-point.svg)
+
+**This section is about the two boxes at the right.** The box at the left is what the section on cores is about, but no finished proof of a core here includes an FPU yet. The second box is missing for these two FPUs: that the
+pipeline of a core gives the FPU the right operands and puts its result in the right place. So these proofs do not say yet that a core executes a floating-point instruction correctly.
+The [interim result for Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md) has all four boxes for Wally's own FPU, with the weak places that its page lists.
+[fp/README.md](fp/README.md) lists what the proof of a core has to add.
+
+- *FPU = specification* is done again for each FPU. The solvers of the core proofs do it, in the same two ways: solve, then confirm.
+- *Specification = IEEE* is done once. The integer specification is short, and ACL2 proves that it gives the exact result, rounded once, with the right flags.
+- For operations without a multiplication, such as the comparisons of CVFPU, ACL2 reads the RTL itself and does both steps at once.
+
+You do not have to trust the integer specification, because it is in the middle of two proofs, like the one-step description of a core. You do have to trust the rules in ACL2.
+The rounding is from a library that has been in use for a long time, but the RISC-V rules for NaNs and flags were written for this proof ([fp/acl2/rvfp.lisp](fp/acl2/rvfp.lisp)).
+
 ## Cores in numbers
 
 The small numbers refer to these definitions:
@@ -282,7 +322,7 @@ Notable:
 
 ### CORE-V Wally rv64gc, interim
 
-**This is not a finished proof.** [Its page](wally-rv64gc-interim-2026-12-28/README.md) lists the known weak places first.
+**This is not a finished proof.** [Its page](cvw-rv64gc-interim-2026-12-28/README.md) lists the known weak places first.
 
 | | |
 |---|---|
@@ -301,6 +341,23 @@ Notable:
 | Steps <sup>7</sup> | 1,072 passed, 546 of them also with a certificate |
 | Planted bugs in the pipeline <sup>8</sup> | 88 of 90 caught with a run that shows the error or by the PMP proof; for 2 only the induction fails. These tests were separate runs |
 | Errors in this RTL that the statement leaves out | 5, with issues |
+
+## FPUs in numbers
+
+The definitions above also hold here, with these differences. <sup>2</sup> The proof files and scripts of an FPU, and the lemmas that both FPUs share. The link to IEEE 754 is separate.
+<sup>7</sup> A step is one line `PASS` or `CHECKED`. `CHECKED` has a certificate, and with `PASS` two solvers gave the same answer.
+
+| | CVFPU | HardFloat Release 1 |
+|---|---|---|
+| RTL | [openhwgroup/cvfpu](https://github.com/openhwgroup/cvfpu), branch `master`, no tag, commit `355c388ed089`, 2026-07-24; common_cells `v1.21.0`, commit `6aeee85d0a34`, 2021-01-28 | [HardFloat-1.zip](https://www.jhauser.us/arithmetic/HardFloat-1.zip), Release 1, 2019-07-29, no commit |
+| Proved configuration | `NumPipeRegs` = 0; half, single and double | RISC-V variant, tininess after rounding; half, single and double |
+| Size of the RTL <sup>1</sup> | 955 lines | 830 lines |
+| Size of the proof <sup>2</sup> | 424 lines for this FPU, 1,302 lines shared by both; the link to IEEE 754 has 3,286 | 535 lines for this FPU, 1,302 lines shared by both; the link to IEEE 754 has 3,286 |
+| Time to check <sup>5</sup> | 1 h 07 min with 4 jobs, 3.1 h of CPU time, on a busy machine | 1 h 14 min with 4 jobs, 3.5 h of CPU time, on a busy machine |
+| Largest process <sup>6</sup> | 4.2 GB | 4.2 GB |
+| Steps <sup>7</sup> | 1,167 passed, 1,152 of them with a certificate | 1,097 passed, 1,046 of them with a certificate |
+| Planted bugs <sup>8</sup> | 16 of 16 caught, 5 of them in the specification | 19 of 19 caught, 5 of them in the specification |
+| Errors found in the RTL | none | none |
 
 ## The role of AI
 
@@ -328,7 +385,7 @@ What counts is that the solvers check the output:
 - The [proof of CHERIoT-Ibex](https://arxiv.org/abs/2502.04738) translated a Sail model to SystemVerilog, and proved the core for runs of any length with a commercial tool (2025).
   It is the closest to the proofs here. [Ibex](https://github.com/lowRISC/ibex/tree/master/dv/formal) has a similar proof.
 - [ACL2](https://www.cs.utexas.edu/~moore/acl2/) is a theorem prover, not an AI. It has long been used for floating-point hardware, where solvers alone often get stuck.
-  The [interim result for the Wally rv64gc core](wally-rv64gc-interim-2026-12-28/README.md) uses it for the FPU. No finished proof here uses it so far.
+  The [interim result for the Wally rv64gc core](cvw-rv64gc-interim-2026-12-28/README.md) uses it for the FPU. Of the finished proofs here, only the [proofs of FPUs](#floating-point-units-fpus) use it.
 
 What changes is who does the slow part. The authors of the CHERIoT-Ibex proof write that their invariants "are almost entirely discovered iteratively and manually by observing counterexample traces".
 The AI does the same loop, only faster: CV32E40P took about 14 hours from the first file to the complete run that passed, with about 40 failed inductions on the way for the core alone.
@@ -338,8 +395,10 @@ This is one small core, and not a controlled comparison. Those experts also had 
 
 The files are under the Solderpad Hardware License 2.1, or at your option the Apache License 2.0 (`Apache-2.0 WITH SHL-2.1`, see [LICENSE](LICENSE)), if they do not say otherwise.
 
-- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of CORE-V Wally, which are in [wally](wally/README.md). The files say so. The proof of CV32E40P does not rest on the proofs of Wally. `wally-rv64gc-interim-2026-12-28` has an interim version of the proof for rv64gc.
+- `install-tools.sh` and many scripts, and some of the specification and helper files, contain code adapted from the formal proofs of CORE-V Wally, which are in [wally](wally/README.md). The files say so. The proof of CV32E40P does not rest on the proofs of Wally. `cvw-rv64gc-interim-2026-12-28` has an interim version of the proof for rv64gc. The specification, the lemmas and the ACL2 books in `fp/` started as part of the proof of the FPU of Wally ([cvw#2260](https://github.com/openhwfoundation/cvw/pull/2260)).
 - The files in `wally` belong to the [CORE-V Wally](https://github.com/openhwfoundation/cvw) project and keep its notices. The RTL itself is not in this repository.
 - `cv32e40p-v1/proof/sail/sail.json` is the Sail configuration for this core from the [RISC-V Architectural Certification Tests](https://github.com/riscv/riscv-arch-test), Copyright (c) 2026 Eclipse Foundation, under Apache-2.0.
 - Some scripts hold short pieces of the text of [sail-riscv](https://github.com/riscv/sail-riscv), which is under a BSD two-clause licence. Its notice is in [LICENSES/sail-riscv.txt](LICENSES/sail-riscv.txt).
 - The patches, the lists of mutants and the models of the multiplier and the divider hold short pieces of the RTL of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), which is under the Solderpad Hardware License 0.51 ([LICENSES/cv32e40p.txt](LICENSES/cv32e40p.txt)). The RTL itself is not in this repository.
+- The lists of planted bugs and the build files in `fp/` hold single lines of the RTL of [CVFPU](https://github.com/openhwgroup/cvfpu), under the Solderpad Hardware License 0.51 ([LICENSES/cvfpu.txt](LICENSES/cvfpu.txt)),
+  and of [Berkeley HardFloat](https://www.jhauser.us/arithmetic/HardFloat.html), under a BSD three-clause licence ([LICENSES/hardfloat.txt](LICENSES/hardfloat.txt)).

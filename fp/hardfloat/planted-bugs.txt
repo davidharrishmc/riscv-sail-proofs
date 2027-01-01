@@ -1,0 +1,21 @@
+# Planted bugs, for planted-bugs.py.  Separated by tabs: name, file, text that occurs once, changed text
+# top: only in the file with its own multiplier, and not in the copy in which the product is given
+align_sticky	mulAddRecFN.v	wire reduced4CExtra = |(reduced4SigC & CExtraMask);	wire reduced4CExtra = 0;
+cdom_sticky	mulAddRecFN.v	|(CDom_reduced4LowSig & CDom_sigExtraMask)	0
+near_sticky	mulAddRecFN.v	|(notCDom_reduced4AbsSigSum & notCDom_sigExtraMask)	0
+zero_sign	mulAddRecFN.v	notCDom_completeCancellation ? roundingMode_min	notCDom_completeCancellation ? 1'b0
+inf_zero	mulAddRecFN.v	(isInfA && isZeroB) || (isZeroA && isInfB)	(isInfA && isZeroB)
+cdom_exp	mulAddRecFN.v	intermed_sExp - doSubMags	intermed_sExp
+high_inc	mulAddRecFN.v	mulAddResult[prodWidth] ? incHighAlignedSigC	mulAddResult[prodWidth] ? intermed_highAlignedSigC
+negate	mulAddRecFN.v	: sigSum[(prodWidth + 2):0] + doSubMags	: sigSum[(prodWidth + 2):0]
+cdom_range	mulAddRecFN.v	(posNatCAlignDist <= sigWidth)	(posNatCAlignDist <= sigWidth + 3)
+underflow	HardFloat_rawFN.v	&& roundCarry && roundPosBit	&& roundPosBit
+overflow	HardFloat_rawFN.v	(sRoundedExp>>>(outExpWidth - 1) >= 3)	(sRoundedExp>>>(outExpWidth - 1) > 3)
+min_peg	HardFloat_rawFN.v	(roundMagUp || roundingMode_odd)	(roundingMode_odd)
+denorm	recFNToFN.v	denormShiftDist = minNormExp - 1 - sExp	denormShiftDist = minNormExp - sExp
+product	top:mulAddRecFN.v	= mulAddA * mulAddB + mulAddC;	= mulAddA * mulAddB + mulAddC - (&mulAddA);
+spec_underflow	fma_spec.sv	~(ee == EMIN - 1 & r2 == {1'b1, PR'(0)})	1'b1
+spec_tie	fma_spec.sv	md == 0 & g & (st | g1[W+2])	md == 0 & g
+spec_zero	fma_spec.sv	{pg == zg ? pg : md == 2, {(WD-1){1'b0}}}	{pg == zg ? pg : md == 3, {(WD-1){1'b0}}}
+spec_invalid	fma_spec.sv	if (zi & pg != zg)           {res, fl} = {QNAN, 5'd16}	if (zi & pg != zg)           {res, fl} = {QNAN, 5'd0}
+spec_far	fma_spec.sv	s1 == s2 ? (W'(m1) << (K + 1)) + 1'b1 : (W'(m1) << (K + 1)) - 1'b1	(W'(m1) << (K + 1)) + 1'b1

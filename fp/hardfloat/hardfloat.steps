@@ -1,0 +1,141 @@
+# <design>, or <design>@<zones or formats>  <solvers, which all have to agree>  <claim>  <claims that it may use>
+# A name stands for all claims that start with it.  Zones are parts of the operands, see the comment at the top of the core file
+core certificate u_
+core certificate s_top u_
+core certificate s_up u_
+core certificate a_num u_ s_top s_up
+core certificate a_zfit u_ s_top a_num
+core certificate a_pfit u_
+core certificate a_zz a_zfit v_all a_num
+core certificate a_pp a_pfit v_all a_num
+core certificate a_xx a_num
+core certificate a_xfit a_xx v_all a_num
+core certificate a_xlen u_ s_top s_up a_num
+core certificate t_big a_num a_zz a_pp a_xfit a_xlen is_a u_
+core certificate t_small a_num a_zz a_pp is_b u_
+core certificate t_ord0 t_big t_small
+core certificate t_ord1 t_big t_small
+core certificate t_pick u_ s_top s_up
+core certificate t_shft u_ s_top s_up t_pick
+core certificate t_spec t_ord0 t_ord1 t_shft m_all w_swap
+core certificate t_one u_ s_top s_up
+core certificate t_zero u_ s_top s_up t_one
+core certificate t_len u_ s_top s_up t_pick
+core certificate s_sign u_ s_top s_up t_big t_small e_l t_one
+core certificate h_dom u_
+core certificate h_dist u_
+core certificate h_exp u_ h_dom
+core certificate h_al u_ h_dist h_dom
+core certificate h_sum u_
+core certificate h_s3 u_ s_top
+core certificate n_abs h_ u_ s_top
+core certificate n_sign h_ u_ s_top n_abs
+core certificate n_nd n_abs
+core certificate n_out n_abs n_nd u_ h_dom
+core certificate n_low n_nd u_ h_dom s_top
+core certificate n_exp u_ h_dom h_exp n_low n_nd
+core certificate c_sign h_ u_ s_top
+core certificate c_dst h_ u_ s_top
+core certificate c_w h_ u_ s_top c_sign c_dst
+core certificate c_out h_ u_ s_top c_sign c_dst
+core certificate c_exp u_ h_dom h_exp
+core certificate k_sign h_ u_ s_top n_abs n_sign n_nd n_out c_sign
+core certificate k_zero h_ u_ s_top n_abs n_nd n_out c_sign
+core certificate k_flag u_
+core certificate k_big h_ u_ s_top
+core certificate k_s3 u_
+core certificate q_exp h_ u_ s_top n_ c_ k_s3
+core certificate q_l n_nd n_abs c_w c_sign c_dst k_big k_s3 h_dom
+core certificate q_w q_l k_big k_s3 h_dom c_dst n_nd n_abs c_w
+core certificate q_sm q_l k_s3 h_dom n_abs c_dst k_big c_w n_nd
+core certificate q_top q_l q_w q_sm n_ c_ h_dom
+core certificate q_res q_exp q_top
+core certificate q_rtl k_ u_
+core certificate ob_rm
+core certificate ob_lead n_ c_ h_dom k_s3 x_zero
+core certificate ob_rng h_ u_ s_top n_ c_
+core certificate x_exact u_ s_top s_up t_spec t_zero t_len
+core certificate x_low u_ s_top s_up
+core certificate x_sign s_sign
+core certificate y_ok x_exact u_ s_top s_up
+core certificate y_ee x_low n_j y_ok
+core certificate y_q n_q y_ok
+core certificate y_fp x_
+core certificate y_short x_
+core certificate z_special u_
+core certificate z_zero h_ u_ s_top x_ k_ n_ c_
+core certificate ob_mode
+core certificate ob_md
+core certificate ob_exp u_ s_top
+core certificate ob_zero u_ s_top s_up x_zero x_exact
+core certificate ob_long u_ s_top s_up x_exact
+core@0 certificate x_zero u_ s_top s_up x_exact x_fsm t_spec t_zero
+core@0 certificate x_fsm u_ s_top s_up
+core@0 certificate x_fsign u_ s_top s_up
+core@0 certificate x_fd u_ s_top s_up
+core@0 certificate x_fe u_ s_top s_up x_fsign x_fd ob_m
+core@0 certificate o_num x_fd u_ s_top s_up
+core@0 certificate o_sh u_
+core@0 certificate o_r o_sh v_is
+core@0 certificate o_c c_all o_num
+core@0 certificate o_t v8 o_num
+core@0 certificate o_p o_c
+core@0 certificate o_q o_p o_r o_t
+core@0 certificate o_m u_ s_top s_up x_fsign x_fd o_num
+core@0 certificate ob_m o_num o_q o_m x_fsign
+core@0 certificate ob_m1 u_ s_top s_up x_fsign
+core@0 certificate ob_m2 u_ s_top s_up x_fsign x_fd
+core@0 certificate ob_d u_ s_top s_up x_fsign x_fd
+core@0 certificate ob_big u_ s_top s_up
+core@0 certificate y_res y_q y_ee x_sign
+core@0 certificate y_fq
+core@0 certificate y_fres x_fe x_fsign y_fq
+core@0 certificate y_frtl x_fsm x_fsign x_fd
+core@0 certificate z_num x_ y_ k_s3 q_res q_rtl hr_res hr_fl kr_res kr_fl link_same far_res far_fl
+core@1 certificate x_zero u_ s_top s_up x_exact t_spec
+core@1 certificate w_far u_ s_top s_up x_sign
+core@1 certificate w_e1 u_ s_top s_up y_ok y_ee n_j w_far
+core@1 certificate w_e2 u_ s_top s_up w_far
+core@1 certificate w_q y_q
+core@1 certificate w_rtl y_q y_ee w_e1 x_sign w_far w_q
+core@1 certificate w_can w_far
+core@1 certificate w_spec w_e2 w_far w_q
+core@1 certificate ob_m u_ s_top s_up w_far
+core@1 certificate ob_m1 u_ s_top s_up w_far
+core@1 certificate ob_m2 u_ s_top s_up w_far
+core@1 certificate ob_d u_ s_top s_up w_far
+core@1 certificate ob_big u_ s_top s_up w_far
+core@1 certificate z_num x_ y_ w_ k_s3 q_res q_rtl hr_res hr_fl kr_res kr_fl link_same far_res far_fl
+hfr certificate hr_res
+hfr certificate hr_fl
+same bitwuzla,yices c_same
+np bitwuzla,z3int c_const
+np free_certificate c_keep c_same
+np free_certificate c_shift c_same c_const
+np bitwuzla,z3int c_wide
+np bitwuzla,yices j_
+np free_certificate d_u c_shift c_keep
+np free_certificate d_v c_shift c_keep
+np free_certificate g_u d_u j_u j_p c_wide
+np free_certificate g_v d_v j_v j_m
+np certificate e_sh
+np certificate e_top
+np certificate e_n
+np free_certificate n_prod g_ j_ e_sh c_same c_wide
+np free_certificate n_same n_prod
+np free_certificate n_norm e_ m_ylow
+top bitwuzla,z3int c_wide
+top certificate q_sig
+top bitwuzla,yices q_n
+top bitwuzla,yices q_own
+top bitwuzla,yices q_wide
+top free_certificate q_prod q_sig q_n q_own m_same m_shift n_same
+top free_certificate q_sum q_wide q_prod c_wide
+top free_certificate q_raw q_sum
+top free_certificate q_same q_raw
+top certificate pr_mode
+top free_certificate pr_zero q_n m_zero
+top@hs certificate pr_box
+top free_certificate pr_norm n_same n_norm q_n m_zero
+top free_certificate thm_result q_same z_
+top free_certificate thm_flags q_same z_

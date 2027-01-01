@@ -1,0 +1,116 @@
+# <design>, or <design>@<zones or formats>  <solvers, which all have to agree>  <claim>  <claims that it may use>
+# A name stands for all claims that start with it.  Zones are parts of the operands, see the comment at the top of the core file
+core certificate u_
+core certificate s_kill u_
+core certificate s_zero u_
+core certificate s_shift u_ s_kill s_zero
+core certificate s_up u_ s_kill s_zero
+core certificate t_big u_ s_kill s_zero s_up
+core certificate t_ord0 u_ s_kill s_zero s_up t_big t_small
+core certificate t_ord1 u_ s_kill s_zero s_up t_big t_small
+core certificate t_small u_ s_kill s_zero s_up t_big
+core certificate t_pick u_ s_kill s_zero
+core certificate t_shft u_ s_kill s_zero s_up t_pick
+core certificate t_one u_ s_kill s_zero s_up
+core certificate t_zero u_ s_kill s_zero s_up t_one
+core certificate t_rtl u_ s_kill s_zero s_up s_shift
+core certificate t_len u_ s_kill s_zero t_pick
+core certificate s_sum0 t_rtl t_zero
+core certificate s_sum1 t_rtl t_spec
+core certificate s_sign u_ s_kill s_zero s_up s_shift
+core certificate r_mode u_
+core certificate r_exp u_ s_kill
+core certificate r_low u_ s_kill
+core certificate r_prod u_ s_kill s_shift
+core certificate r_top u_ s_kill s_shift
+core certificate r_none u_ s_kill s_shift
+core certificate r_tiny u_ s_kill s_shift
+core certificate round_res r_ mid_
+core certificate round_flg r_ mid_
+core certificate round_zero r_
+core certificate t_spec t_ord0 t_ord1 t_shft m_all w_swap
+core certificate r_anch u_ s_kill s_shift
+core certificate v_lzc r_
+core certificate v_low r_
+core certificate v_one r_
+core certificate v_max v_one
+core certificate v_le r_ v_lzc v_low v_one
+core certificate v_top v_one v_le v_max
+core certificate v_amt r_ v_lzc v_low v_le v_top
+core certificate v_j r_ v_low
+core certificate v_add v_j
+core certificate v_ns v_max v_add
+core certificate v_nn v_ns v_all
+core certificate v_fit v_max v_nn v_j
+core certificate v_und v_nn v_fit
+core certificate v_spec v_und v_j
+core certificate v_rtl v_amt v_le v_one v_top v_low v_max r_low
+core certificate mid_exp r_ v_lzc v_le v_top v_low v_amt
+core certificate mid_sig v_rtl v_spec v_low v_amt v_j mid_exp r_
+core certificate mid_big r_ v_lzc v_le v_top v_low v_amt
+core certificate x_exact u_ s_kill s_zero s_up s_shift s_sum0 s_sum1 t_len
+core certificate x_low u_ s_kill s_zero s_up s_shift
+core@0 certificate x_zero u_ s_kill s_zero s_up s_shift x_exact x_fsm ob_m1 x_fsign
+core certificate x_sign u_ s_kill s_zero s_up s_shift s_sign
+core@0 certificate x_fsm u_ s_kill s_zero s_up s_shift
+core@0 certificate x_fsign u_ s_kill s_zero s_up s_shift
+core@0 certificate x_fd u_ s_kill s_zero s_up s_shift
+core@0 certificate x_fe u_ s_kill s_zero s_up s_shift x_fsign x_fd ob_m
+core@0 certificate ob_m u_ s_kill s_zero s_up s_shift x_fsign x_fd
+core certificate x_pipe u_ s_kill
+core certificate y_ok x_exact u_ s_kill s_zero s_up s_shift
+core certificate y_ee x_low n_j y_ok
+core certificate y_q n_q y_ok
+core@0 certificate y_res y_q y_ee x_sign
+core certificate y_fp x_
+core certificate y_short x_
+core@0 certificate y_fq
+core@0 certificate y_fres x_fe x_sign x_fsign y_fq
+core@0 certificate y_frtl x_fsm x_fsign x_pipe x_fd
+core certificate z_zone
+core certificate z_special u_
+core certificate z_zero u_ x_ round_zero
+core@0 certificate z_num u_ x_ y_ kr_res kr_fl link_same far_res far_fl round_
+core certificate ob_mode
+core certificate ob_md
+core@0 certificate ob_m1 u_ s_kill s_zero s_up s_shift x_fsign
+core@0 certificate ob_m2 u_ s_kill s_zero s_up s_shift x_fsign x_fd
+core@0 certificate ob_d u_ s_kill s_zero s_up s_shift x_fsign x_fd
+core@0 certificate ob_big u_ s_kill s_zero s_up s_shift
+core certificate ob_exp u_ s_kill s_zero s_up s_shift
+core certificate ob_zero u_ s_kill s_zero s_up s_shift x_zero x_exact
+core certificate ob_long u_ s_kill s_zero s_up s_shift x_exact
+core@1 certificate x_zero u_ s_kill s_zero s_up s_shift x_exact
+core@1 certificate w_far u_ s_kill s_zero s_up s_shift x_sign
+core@1 certificate w_e1 u_ s_kill s_zero s_up s_shift y_ok y_ee n_j w_far
+core@1 certificate w_e2 u_ s_kill s_zero s_up s_shift w_far
+core@1 certificate w_q y_q
+core@1 certificate w_rtl y_q y_ee w_e1 x_sign w_far w_q
+core@1 certificate w_can w_far
+core@1 certificate w_spec w_e2 w_far w_q
+core@1 certificate z_num u_ x_ y_ w_ kr_res kr_fl link_same far_res far_fl round_
+core@1 certificate ob_m u_ s_kill s_zero s_up s_shift w_far
+core@1 certificate ob_m1 u_ s_kill s_zero s_up s_shift w_far
+core@1 certificate ob_m2 u_ s_kill s_zero s_up s_shift w_far
+core@1 certificate ob_d u_ s_kill s_zero s_up s_shift w_far
+core@1 certificate ob_big u_ s_kill s_zero s_up s_shift w_far
+core@2 certificate x_zero u_ s_kill s_zero s_up s_shift x_exact
+core@2 certificate w_low u_ s_kill s_zero s_up s_shift x_
+core@2 certificate w_spec w_low
+core@2 certificate w_rtl w_low
+core@2 certificate z_num u_ x_ w_ round_
+top certificate q_sig
+top certificate q_prod q_sig m_same m_shift
+top certificate pr_mode
+top certificate pr_zero m_zero
+top certificate pr_x m_x
+top certificate pr_y m_y
+top free_certificate q_sum q_prod
+top free_certificate q_lzc q_sum
+top free_certificate q_amt q_sum q_lzc
+top free_certificate q_shf q_sum q_amt
+top free_certificate q_nrm q_shf q_amt
+top free_certificate q_rnd q_sum q_nrm
+top free_certificate q_same q_sum q_nrm q_rnd
+top free_certificate thm_result q_same z_
+top free_certificate thm_flags q_same z_
