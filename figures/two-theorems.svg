@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 410" width="860" height="410" role="img" aria-labelledby="t d">
 <!-- Copyright (C) 2026 David_Harris@hmc.edu -->
 <!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
-<title id="t">Why there are two proofs</title>
-<desc id="d">Proof 1 shows that the RTL of the core agrees with a one-step description for any program. Proof 2 shows that each step of the description agrees with the official Sail model. Together: the RTL does what the Sail model says.</desc>
+<title id="t">Why there are two theorems</title>
+<desc id="d">Theorem 1 says that the RTL of the core agrees with a one-step description for any program. Theorem 2 says that each step of the description agrees with the official Sail model. Together: the RTL does what the Sail model says.</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 .b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
@@ -19,8 +19,8 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="l" d="M390 122C390 160 290 150 260 188" marker-end="url(#a)"/>
 <path class="l" d="M470 122C470 160 570 150 600 188" marker-end="url(#a)"/>
 <path class="l" d="M720 122V188" marker-end="url(#a)"/>
-<rect class="t" x="50" y="190" width="300" height="80" rx="4"/><text x="200" y="215" class="b" text-anchor="middle">Proof 1: over time</text><text x="200" y="236" class="s" text-anchor="middle">The pipeline gives the same results,</text><text x="200" y="254" class="s" text-anchor="middle">for any program of any length</text>
-<rect class="t" x="510" y="190" width="300" height="80" rx="4"/><text x="660" y="215" class="b" text-anchor="middle">Proof 2: one step</text><text x="660" y="236" class="s" text-anchor="middle">Each instruction, trap and interrupt</text><text x="660" y="254" class="s" text-anchor="middle">changes the state in the same way</text>
+<rect class="t" x="50" y="190" width="300" height="80" rx="4"/><text x="200" y="215" class="b" text-anchor="middle">Theorem 1: RTL vs. One-Step</text><text x="200" y="236" class="s" text-anchor="middle">The pipeline gives the same results,</text><text x="200" y="254" class="s" text-anchor="middle">for any program of any length</text>
+<rect class="t" x="510" y="190" width="300" height="80" rx="4"/><text x="660" y="215" class="b" text-anchor="middle">Theorem 2: One-Step vs. Sail</text><text x="660" y="236" class="s" text-anchor="middle">Each instruction, trap and interrupt</text><text x="660" y="254" class="s" text-anchor="middle">changes the state in the same way</text>
 <path class="l" d="M200 270C200 310 330 300 350 334" marker-end="url(#a)"/>
 <path class="l" d="M660 270C660 310 530 300 510 334" marker-end="url(#a)"/>
 <rect class="o" x="250" y="336" width="360" height="44" rx="22"/><text x="430" y="363" class="b" text-anchor="middle">The RTL does what the Sail model says</text>

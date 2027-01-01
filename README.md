@@ -45,10 +45,16 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 
 ### How a proof works
 
-![The RTL and the official Sail model are each compared with a one-step description. Proof 1 covers any program of any length, proof 2 covers each single step.](figures/two-proofs.svg)
+![The RTL and the official Sail model are each compared with a one-step description. Theorem 1 covers any program of any length, Theorem 2 covers each single step.](figures/two-theorems.svg)
 
-The one-step description divides a hard problem into two easier ones. Proof 1 is about the pipeline, and proof 2 is about the meaning of each instruction.
-**You do not have to trust this description.** If it said something else than Sail, proof 2 would fail, and if the RTL did something else than it says, proof 1 would fail.
+The one-step description divides a hard problem into two easier ones, each with a theorem of its own:
+
+- **Theorem 1, RTL vs. One-Step:** the core does the same as the one-step description, for any program of any length. It is about the pipeline.
+- **Theorem 2, One-Step vs. Sail:** the description does the same as Sail, for every single step. It is about the meaning of each instruction.
+
+The proof is the evidence that a theorem holds.
+
+**You do not have to trust this description.** If it said something else than Sail, the proof of Theorem 2 would fail, and if the RTL did something else than it says, the proof of Theorem 1 would fail.
 
 The next figure shows the files and the tools. Large pages are source files, boxes are tools, and small pages are the files that a tool writes. File names can differ between cores.
 
@@ -58,7 +64,7 @@ You do have to trust three things: `extract.py`, which cuts one part after the o
 
 The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
 
-The two proofs are what we prove, and solving is how. Each proof consists of many questions: is there a case in which this claim fails? Every question of both proofs is solved and then confirmed:
+Each theorem is divided into many claims. For each claim there is a question: is there a case in which it fails? Every question of both theorems is solved and then confirmed:
 
 - **Solve.** An SMT solver such as Bitwuzla searches for a counterexample. If there is one, it shows it. If there is none, it only says so: we get no evidence from it that somebody could check.
 - **Confirm.** So a second tool has to confirm every "there is no counterexample", in one of two ways:
@@ -67,7 +73,7 @@ The two proofs are what we prove, and solving is how. Each proof consists of man
 
 The figure leaves out:
 
-- the separate proofs of large units, such as a multiplier or a divider. Proof 1 uses only the rule that they prove. Their steps are solved and confirmed in the same way
+- the separate proofs of large units, such as a multiplier or a divider. The proof of Theorem 1 uses only the rule that they prove. Their steps are solved and confirmed in the same way
 - the covers, which show that the assumptions leave something to prove. One solver finds an example for each
 - the state after reset, which Sail's interpreter computes
 
@@ -88,27 +94,27 @@ The README of each core sums up these tests, with the bugs that were missed.
 **Writing it is the hard part. Checking it is not.** An AI or a person has to find the description and the invariants, by trying, reading counterexamples and trying again.
 After that a check runs unattended, and gives the same answer each time. The next section has the numbers for each core.
 
-**Proof 1 is much faster to check than proof 2.** For CV32E40P it took 11 minutes, and proof 2 took 2 hours 8 minutes. There are three reasons:
+**The proof of Theorem 1 is much faster to check than that of Theorem 2.** For CV32E40P it took 11 minutes, and that of Theorem 2 took 2 hours 8 minutes. There are three reasons:
 
-- *The two sides of proof 1 are alike.* The description is written for this proof, and the invariants tell the solver how each pipeline stage relates to it. The solver only has to check one clock cycle. The multiplier and the divider are proved on their own.
-- *The two sides of proof 2 are not.* Sail describes all of RISC-V in a general way, for example with loops over the bytes of an access. Its translation is large: the largest problem of proof 2 is a file of 71 MB, and that of proof 1 has 1.7 MB.
-- *Proof 2 has about 30 parts.* Each starts with its own translation of the Sail model, which is more than a third of the work, and most end with a certificate.
+- *The two sides of Theorem 1 are alike.* The description is written for this proof, and the invariants tell the solver how each pipeline stage relates to it. The solver only has to check one clock cycle. The multiplier and the divider are proved on their own.
+- *The two sides of Theorem 2 are not.* Sail describes all of RISC-V in a general way, for example with loops over the bytes of an access. Its translation is large: the largest problem for Theorem 2 is a file of 71 MB, and that for Theorem 1 has 1.7 MB.
+- *Theorem 2 has about 30 parts.* Each starts with its own translation of the Sail model, which is more than a third of the work, and most end with a certificate.
 
-The effort to write them was the other way round. Proof 1 needed most of the invariants and the failed attempts, because it has to explain the pipeline.
+The effort to write the proofs was the other way round. Theorem 1 needed most of the invariants and the failed attempts, because it has to explain the pipeline.
 
-**After a change of the RTL**, proof 1 always has to run again. Proof 2 never reads the RTL, so it has to run again only if the one-step description changes.
+**After a change of the RTL**, Theorem 1 always has to be proved again. The proof of Theorem 2 never reads the RTL, so it has to run again only if the one-step description changes.
 The description says what each instruction does, and nothing about the pipeline. So it changes only if a program can see the difference, or if the core makes other bus transfers:
 
 | Change | What to do |
 |---|---|
-| Nothing that an invariant mentions, such as a cleanup or some changes of timing | run proof 1 again |
-| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then run proof 1. The description stays the same |
-| What a program can see, such as a new instruction or CSR | also change the description, and prove it against Sail again: the parts of proof 2 that it affects while working, and all of proof 2 for the final result |
+| Nothing that an invariant mentions, such as a cleanup or some changes of timing | prove Theorem 1 again |
+| The pipeline, such as a new stage, buffer or forwarding path | repair the invariants, then prove Theorem 1. The description stays the same |
+| What a program can see, such as a new instruction or CSR | also change the description, and prove it against Sail again: the parts of Theorem 2 that it affects while working, and all of Theorem 2 for the final result |
 
 We have not yet measured the effort of such repairs on real changes of a core.
 
-**In continuous integration (CI)**, proof 1 of a small core is fast enough to run on each pull request that changes the RTL. Its largest part took 4 minutes for CV32E40P on a free GitHub runner.
-Proof 2 is needed only when the description, the options of the core, Sail or a tool changes, so it can run at night or before a release.
+**In continuous integration (CI)**, the proof of Theorem 1 for a small core is fast enough to run on each pull request that changes the RTL. Its largest part took 4 minutes for CV32E40P on a free GitHub runner.
+Theorem 2 has to be proved again only when the description, the options of the core, Sail or a tool changes, so this can run at night or before a release.
 But a red result does not always mean a bug: an invariant may only be out of date. Somebody has to be able to repair the proof, or the check should give a warning and not block the change.
 
 ### Running a check of a core
@@ -201,14 +207,14 @@ The small numbers refer to these definitions:
 | Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
 | Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses in hardware; no FPU, no PULP extensions |
 | Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
-| Size of the proof <sup>2</sup> | 6,000 lines, of which the one-step description has 340 and the claims and invariants of proof 1 have 680 |
-| State in proof 1 <sup>3</sup> | 4,600 bits, core and description together |
+| Size of the proof <sup>2</sup> | 6,000 lines, of which the one-step description has 340 and the claims and invariants of Theorem 1 have 680 |
+| State in Theorem 1 <sup>3</sup> | 4,600 bits, core and description together |
 | Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
 | Time to check <sup>5</sup> | 2 h 21 min with 2 jobs, 3 h 7 min of CPU time, on a busy machine |
-| – proof 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
-| – proof 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
+| – Theorem 1 | 11 min: core 474 s, multiplier and divider 158 s, clock gate 1 s |
+| – Theorem 2 | 2 h 8 min: integer and system instructions, traps, memory 5,960 s; compressed instructions, multiply and divide 1,717 s |
 | – tests and audits | 3 min |
-| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in proof 1 |
+| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in Theorem 1 |
 | Disk | 3.5 GB of output |
 | Steps <sup>7</sup> | 233 passed, 46 of them also with a certificate |
 | Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the missed one changes only the timing, which the proof allows |
@@ -218,8 +224,8 @@ The small numbers refer to these definitions:
 Notable:
 
 - The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
-- The planted bug that was missed is in effect a harmless change of timing. Proof 1 passed with it without an edit.
-- The translation from Sail had errors that hid some exceptions. The first results of proof 2 were void because of that, and were run again after a repair.
+- The planted bug that was missed is in effect a harmless change of timing. The proof of Theorem 1 passed with it without an edit.
+- The translation from Sail had errors that hid some exceptions. The first results for Theorem 2 were void because of that, and were run again after a repair.
 
 ### CORE-V Wally rv64gc, interim
 

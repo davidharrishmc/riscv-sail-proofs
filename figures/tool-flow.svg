@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 David_Harris@hmc.edu -->
 <!-- SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1 -->
 <title id="t">The files and the tools</title>
-<desc id="d">Source files, the tools that read them, and the files that each tool writes, from the RTL and the Sail model to the results PASS and CHECKED. Every step of both proofs is solved, and then confirmed by a certificate or by a second solver.</desc>
+<desc id="d">Source files, the tools that read them, and the files that each tool writes, from the RTL and the Sail model to the results PASS and CHECKED. Every claim of both theorems is solved, and then confirmed by a certificate or by a second solver.</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 .b{font-size:15px;font-weight:bold}.s{font-size:13px}.m{font-size:13px;font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:bold}
@@ -35,19 +35,19 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="p" d="M932 358H949L958 367V392H932Z"/><path class="f" d="M949 358V367H958Z"/><text x="967" y="373" class="m">spec.sv</text><text x="967" y="390" class="s">SystemVerilog</text>
 <path class="l" d="M945 392C945 425 880 425 870 448" marker-end="url(#a)"/>
 <g><path class="p" d="M33 282H182L198 298V370H33Z"/><path class="p" d="M29 286H178L194 302V374H29Z"/><path class="p" d="M25 290H174L190 306V378H25Z"/><path class="f" d="M174 290V306H190Z"/><text x="107.5" y="322" class="b" text-anchor="middle">RTL of the core</text><text x="107.5" y="343" class="m" text-anchor="middle">*.v, *.sv</text><text x="107.5" y="364" class="s" text-anchor="middle">(System)Verilog</text></g>
-<g><path class="p" d="M218 282H367L383 298V370H218Z"/><path class="p" d="M214 286H363L379 302V374H214Z"/><path class="p" d="M210 290H359L375 306V378H210Z"/><path class="f" d="M359 290V306H375Z"/><text x="292.5" y="322" class="b" text-anchor="middle">Claims of proof 1</text><text x="292.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="292.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
+<g><path class="p" d="M218 282H367L383 298V370H218Z"/><path class="p" d="M214 286H363L379 302V374H214Z"/><path class="p" d="M210 290H359L375 306V378H210Z"/><path class="f" d="M359 290V306H375Z"/><text x="292.5" y="322" class="b" text-anchor="middle">Claims, Theorem 1</text><text x="292.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="292.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
 <g><path class="p" d="M403 282H557L573 298V370H403Z"/><path class="p" d="M399 286H553L569 302V374H399Z"/><path class="p" d="M395 290H549L565 306V378H395Z"/><path class="f" d="M549 290V306H565Z"/><text x="480" y="322" class="b" text-anchor="middle">One-step description</text><text x="480" y="343" class="m" text-anchor="middle">*.sv</text><text x="480" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
-<g><path class="p" d="M593 282H742L758 298V370H593Z"/><path class="p" d="M589 286H738L754 302V374H589Z"/><path class="p" d="M585 290H734L750 306V378H585Z"/><path class="f" d="M734 290V306H750Z"/><text x="667.5" y="322" class="b" text-anchor="middle">Claims of proof 2</text><text x="667.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="667.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
+<g><path class="p" d="M593 282H742L758 298V370H593Z"/><path class="p" d="M589 286H738L754 302V374H589Z"/><path class="p" d="M585 290H734L750 306V378H585Z"/><path class="f" d="M734 290V306H750Z"/><text x="667.5" y="322" class="b" text-anchor="middle">Claims, Theorem 2</text><text x="667.5" y="343" class="m" text-anchor="middle">*.sv</text><text x="667.5" y="364" class="s" text-anchor="middle">SystemVerilog</text></g>
 <path class="l" d="M107 378C107 425 190 420 205 448" marker-end="url(#a)"/>
 <path class="l" d="M292 378V448" marker-end="url(#a)"/>
 <path class="l" d="M450 378C450 425 385 420 372 448" marker-end="url(#a)"/>
 <path class="l" d="M510 378C510 425 640 420 655 448" marker-end="url(#a)"/>
 <path class="l" d="M667 378C667 415 735 420 745 448" marker-end="url(#a)"/>
-<rect class="t" x="130" y="450" width="320" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">writes the questions of proof 1: over time</text>
-<rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">writes the questions of proof 2: one step</text>
+<rect class="t" x="115" y="450" width="350" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">writes the questions of Theorem 1: RTL vs. One-Step</text>
+<rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">writes the questions of Theorem 2: One-Step vs. Sail</text>
 <path class="l" d="M290 504V542" marker-end="url(#a)"/>
 <path class="l" d="M780 504V542" marker-end="url(#a)"/>
-<rect x="40" y="544" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="567" class="b" text-anchor="middle">The questions of both proofs: is there a case in which this claim fails?</text><text x="592.5" y="586" class="s" text-anchor="middle">Each claim of proof 1 and of proof 2 goes through everything below. A proof is done when all its claims are confirmed.</text>
+<rect x="40" y="544" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="567" class="b" text-anchor="middle">The questions of both theorems: is there a case in which this claim fails?</text><text x="592.5" y="586" class="s" text-anchor="middle">Each claim goes through everything below. A theorem is proved when all its claims are confirmed.</text>
 <path class="l" d="M592 598V616" marker-end="url(#a)"/>
 <rect x="130" y="618" width="925" height="246" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="592.5" y="642" class="b" text-anchor="middle">Solve</text>
 <path class="p" d="M579 656H596L605 665V690H579Z"/><path class="f" d="M596 656V665H605Z"/><text x="614" y="671" class="m">*.smt2</text><text x="614" y="688" class="s">SMT-LIB</text>
