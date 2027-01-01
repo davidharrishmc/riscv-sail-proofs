@@ -33,7 +33,8 @@ while IFS='|' read -r name file kind change; do
   if [ ! -f "$sby/model/design_prep.il" ]; then report 1 "$name: does not build, see $d/net_core.log and $d/sby.log"; continue; fi
   if [ "$kind" = ASSUME ]; then
     if "$here/../common/assumptions.py" "$here/assumptions.txt" "$d" "$sby/model/design_prep.il" > "$d/assumptions.log"; then report 1 "$name: assumptions.py does not see it"
-    else report 0 "$name: $(grep -m1 -o "assume at .*/$file:[0-9]*" "$d/assumptions.log" | sed 's/at .*src/at src/')"; fi
+    elif planted=$(grep -m1 -o "assume at .*/$file:[0-9]*" "$d/assumptions.log"); then report 0 "$name: $(sed 's/at .*src/at src/' <<< "$planted")"
+    else report 1 "$name: refused for another reason, see $d/assumptions.log"; fi
     continue
   fi
   if [ "$kind" = JOINT ]; then

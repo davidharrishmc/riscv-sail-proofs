@@ -53,8 +53,10 @@ while IFS='|' read -r name file guide expr; do
   if ! build "$d/src" "$d/core/search" ${number:+"-DGUIDE=$number"} || ! DEPTH=$steps run core_theorem "$d/core/search" "${BMCTIME:-1200}"; then echo "ERROR $name: does not build"; fail=1; continue; fi
   if [ "$guide" = ASSUME ]; then
     rm -rf "$d/src"
-    if "$here/../../common/assumptions.py" "$here/../assumptions.txt" "$d" "$search/model/design_prep.il" > "$d/assumptions.log"; then echo "MISSED $name"; missed=$((missed + 1)); fail=1
-    else echo "ASSUMED $name: $(grep -m1 -o "assume at .*/$file:[0-9]*" "$d/assumptions.log" | sed 's/at .*src/at src/')"; fi
+    mkdir "$d/listed" && mv "$d/core/search" "$d/listed/core"          # assumptions.txt has this netlist as core/sby_core*
+    if "$here/../../common/assumptions.py" "$here/../assumptions.txt" "$d/listed" "$d/listed/core/sby_core_theorem/model/design_prep.il" > "$d/assumptions.log"; then echo "MISSED $name"; missed=$((missed + 1)); fail=1
+    elif planted=$(grep -m1 -o "assume at .*/$file:[0-9]*" "$d/assumptions.log"); then echo "ASSUMED $name: $(sed 's/at .*src/at src/' <<< "$planted")"
+    else echo "ERROR $name: refused for another reason, see $d/assumptions.log"; fail=1; fi
     continue
   fi
   claim=$(broken "$search" | head -1)
