@@ -43,11 +43,11 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#1f2328}
 <path class="l" d="M450 378C450 425 385 420 372 448" marker-end="url(#a)"/>
 <path class="l" d="M510 378C510 425 640 420 655 448" marker-end="url(#a)"/>
 <path class="l" d="M667 378C667 415 735 420 745 448" marker-end="url(#a)"/>
-<rect class="t" x="130" y="450" width="320" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">Proof 1: over time</text>
-<rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">Proof 2: one step, for each part of the ISA</text>
+<rect class="t" x="130" y="450" width="320" height="54" rx="4"/><text x="290" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="290" y="492" class="s" text-anchor="middle">writes the questions of proof 1: over time</text>
+<rect class="t" x="610" y="450" width="340" height="54" rx="4"/><text x="780" y="473" class="b" text-anchor="middle">Yosys with yosys-slang</text><text x="780" y="492" class="s" text-anchor="middle">writes the questions of proof 2: one step</text>
 <path class="l" d="M290 504V542" marker-end="url(#a)"/>
 <path class="l" d="M780 504V542" marker-end="url(#a)"/>
-<rect x="40" y="544" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="567" class="b" text-anchor="middle">Every step of proof 1 and of proof 2 asks the same question: is there a case in which a claim fails?</text><text x="592.5" y="586" class="s" text-anchor="middle">Both proofs go through everything below</text>
+<rect x="40" y="544" width="1105" height="54" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/><text x="592.5" y="567" class="b" text-anchor="middle">The questions of both proofs: is there a case in which this claim fails?</text><text x="592.5" y="586" class="s" text-anchor="middle">Each claim of proof 1 and of proof 2 goes through everything below. A proof is done when all its claims are confirmed.</text>
 <path class="l" d="M592 598V616" marker-end="url(#a)"/>
 <rect x="130" y="618" width="925" height="246" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="592.5" y="642" class="b" text-anchor="middle">Solve</text>
 <path class="p" d="M579 656H596L605 665V690H579Z"/><path class="f" d="M596 656V665H605Z"/><text x="614" y="671" class="m">*.smt2</text><text x="614" y="688" class="s">SMT-LIB</text>

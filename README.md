@@ -57,7 +57,7 @@ You do have to trust three things: `extract.py`, which cuts one part after the o
 
 The dashed path is for a core that is not written in Verilog or SystemVerilog, but for example in Chisel, VHDL or Bluespec. The compiler of that language writes Verilog, and the proof is about this Verilog, not about the source. No core here needs this path yet.
 
-Every step of both proofs is solved and then confirmed:
+The two proofs are what we prove, and solving is how. Each proof consists of many questions: is there a case in which this claim fails? Every question of both proofs is solved and then confirmed:
 
 - **Solve.** An SMT solver such as Bitwuzla searches for a counterexample. If there is one, it shows it. If there is none, it only says so: we get no evidence from it that somebody could check.
 - **Confirm.** So a second tool has to confirm every "there is no counterexample", in one of two ways:
