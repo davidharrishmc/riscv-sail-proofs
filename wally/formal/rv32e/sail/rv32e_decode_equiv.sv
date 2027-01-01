@@ -47,6 +47,7 @@ module rv32e_decode_equiv (
 
   always_comb begin
     no_exception: assert (~sail_have_exception);
+    rest:      assert (sail_rest);                                // decoding changes no register
     inventory: assert ((Match & ~PROVED & ~SYSTEM) == '0);                    // nothing else decodes
     if (PC[1:0] == 2'b00) begin
       proved:  assert (|(First & PROVED) == (Defined | (|(First & PROVED) & Misaligned)));

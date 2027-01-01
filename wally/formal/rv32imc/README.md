@@ -56,6 +56,8 @@ The `extstall_` derivatives set this parameter, so that an external tracer can s
                                         mul.sv, div.sv = Sail's MUL, DIV, REM
 ```
 
+`core` and the RTL blocks of `units` prove **Theorem 1 (RTL vs. One-Step)**. `sail` and the comparisons with Sail in `units/sail` prove **Theorem 2 (One-Step vs. Sail)**.
+
 1. **`core`** proves that the pipeline runs each instruction as a one-step specification says, by induction over clock cycles. Five blocks are replaced by small models. The multiplier and divider models return arbitrary results.
 2. **`units`** proves that the real multiplier and divider return the results that Sail gives, and that the decompressor turns each 16-bit instruction into one with the same effect in Sail.
 3. **`sail`** proves that one step of the specification is one step of Sail.
@@ -77,7 +79,7 @@ Each piece assumes something about the others. This table lists these assumption
 
 ### Gaps
 
-A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found fourteen gaps, between the pieces or in what a piece claims, for both proofs. All are closed:
+A search for something that one piece assumes and no other proves, and later a study with past bugs and a comparison with the proof of another core, found sixteen gaps, between the pieces or in what a piece claims, in the proofs of both cores. All are closed:
 
 - Arithmetic instructions that name x16–x31 had no link to Sail, because the link went through rv32e, which has only x1–x15. The `arith` part now compares them directly.
 - `step` ran no arithmetic, jump, M or FENCE instruction, so `minstret`, interrupts and the CSRs were argued on paper for them. It now runs all instructions, and `jump` and `arith` prove that these change no other state.
@@ -92,6 +94,8 @@ A search for something that one piece assumes and no other proves, and later a s
 - The model of the instruction memory gave the contents of its row even before the first read after power-up, which the RTL need not do. Nothing but reading the two texts could show that. The model now gives any value until the first read. The proof passes with it, so this hid no error.
 - For `rv32e`, FENCE was compared with Sail only for the initial values of `menvcfg`, `senvcfg` and `henvcfg`, although the text said that every register starts arbitrary. `wrap.py` now removes these initial values, as it did for `rv32imc`, and a step of each comparison with Sail (`free registers`) fails if a register has a value before the step. With the old files it finds these three.
 - The comparison of a compressed instruction with its expansion in Sail left out the registers that are arrays, `mhpmcounter` and `mhpmevent`. Sail passes them on unchanged for all of these instructions, so this hid no error. The claim `Same` now includes them.
+- Some comparisons with Sail did not say that Sail leaves its other registers alone. `access` and `fetch` had no claim about `mstatus`, the privilege mode, the PC and the other CSRs, and `step` none about registers that this configuration does not have, such as `stvec`. `rv32e` compared only x1–x15, the next PC and memory. Each comparison now has such a claim, and a step of its own (`complete`) proves that the claims leave out no result of Sail but the listed ones.
+- Nothing showed that a step of Sail ends in the hart state (active, or waiting after WFI) from which the next step starts in the proof. The claim `linked` of `step` does.
 - The SystemVerilog that Sail exports can lose an exception, so a claim that Sail raises none could hold although it did. `common/sail_sv.py` now puts these exceptions back, and stops if one is still lost. It also repairs two wrong lengths of slices. And `decode` and the comparison of the compressed instructions did not say everywhere that Sail throws no exception. Now each comparison does.
 
 Two conditions have no machine-checked proof:

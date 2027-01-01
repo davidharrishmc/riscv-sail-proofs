@@ -28,6 +28,9 @@ module fetch_equiv;
   rv32imc_spec #(P) spec(.Raw, .PC, .Rs1Val('0), .Rs2Val('0), .LoadWord('0), .Product('0), .Quotient('0), .Remainder('0),
     .FetchFault, .FetchFaultAdr, .Compressed);
 
+  logic Failed;                                  // for uncompared.txt
+  assign Failed = ~Ok;
+
   always_comb begin
     pc_even: assume (~PC[0]);
     window:  assume (in_w_base == PC);
@@ -40,6 +43,10 @@ module fetch_equiv;
       size: assert (out_w_rvc == Compressed & Compressed == (Raw[1:0] != 2'b11));
       word: assert (out_w_instr == (Compressed ? {16'b0, Raw[15:0]} : Raw));
     end
+    // A fetch changes no register of Sail.  The others are those of the stand-ins: memory, and the outcome
+    rest:    assert (sail_rest);
+    devices: assert (out_msip == in_msip & out_mtime == in_mtime & out_mtimecmp == in_mtimecmp);
+    memory:  assert (out_w_base == in_w_base & out_w_data == in_w_data);
     cov_split: cover (Ok & PC[1] & ~Compressed);
     cov_half:  cover (FetchFault & FetchFaultAdr == PC + 32'd2);
     cov_last:  cover (Ok & PC == 32'h807FFFFE & Compressed);

@@ -149,6 +149,9 @@ module access_equiv (
                              : SigExp & ~{StoreWord[11], StoreWord[9], StoreWord[3], StoreWord[1]};
   end
 
+  logic NoStore;                                 // for uncompared.txt
+  assign NoStore = ~(Ok & out_w_ram & Store);
+
   always_comb if ((Load | Store) & ~Illegal) begin
     no_exception: assert (~sail_have_exception);
     if (Misaligned) begin
@@ -169,6 +172,9 @@ module access_equiv (
     if (~Ok) no_write: assert (~out_w_ram);
     // A store to Sail's own devices changes what a word with the data of the specification changes, and nothing else does
     if (Ok & Store & (ClintReg | SigReg)) dev_strb: assert (StoreStrb == 4'b1111);
+    // A load or store changes no register of Sail but rd and those of its own devices, which follow
+    rest:     assert (sail_rest);
+    memory:   assert (out_w_base == in_w_base & out_w_data == in_w_data);
     dev_msip: assert (out_msip[0] == ((Ok & Store & ClintReg & Adr[15:0] == 16'h0000) ? StoreWord[0] : in_msip[0]) & out_msip[31:1] == in_msip[31:1]);
     dev_time: assert (out_mtime == TimeExp & out_mtimecmp == TimeCmpExp);
     dev_sig:  assert ({out_sig_meip, out_sig_seip, out_sig_msip, out_sig_ssip} == SigExp);

@@ -24,13 +24,13 @@ module sail_equiv #(parameter string CLASS = "jump") (
                             CLASS == "shift" ? SHIFT : CLASS == "load"  ? LOAD  : CLASS == "store"    ? STORE :
                             CLASS == "fence" ? FENCE : NONE;
 
-  logic        Ok, SailLoad, SailStore;
+  logic        Ok, Same, SailLoad, SailStore;
   logic [31:0] PC, SailNextPC, LoadWord, SailAdr, SailWData;
   logic [2:0]  SailBytes;
   logic [31:0] XIn[16], XOut[16], XExp[16];
   class_t      Class;
 
-  sail_state sail(.Instr, .Ok, .PC, .NextPC(SailNextPC), .XIn, .XOut, .LoadWord,
+  sail_state sail(.Instr, .Ok, .Same, .PC, .NextPC(SailNextPC), .XIn, .XOut, .LoadWord,
                   .Load(SailLoad), .Store(SailStore), .Adr(SailAdr), .Bytes(SailBytes), .WData(SailWData));
 
   logic        Defined, Taken, RdWrite, UsesRs1, UsesRs2, Load, Store;
@@ -79,6 +79,7 @@ module sail_equiv #(parameter string CLASS = "jump") (
     if (Class == THIS & Defined) begin
       eq_pc:    assert (SailNextPC == NextPC);
       eq_mem:   assert (SailLoad == Load & SailStore == Store);
+      eq_same:  assert (Same);                              // no CSR, no register of x16-x31 and no other state changes
       if (Load | Store) begin
         eq_adr:   assert (SailAdr == MemAdr);
         eq_bytes: assert (SailBytes == (3'd1 << MemSize));

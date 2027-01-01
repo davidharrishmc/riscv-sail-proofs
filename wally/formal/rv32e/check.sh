@@ -23,7 +23,7 @@ if [ "${1:-}" = --steps ]; then
   printf "joint regfile %s $stall\n" base induction
   printf "$unused %s\n" base induction
   printf 'sail %s\n' configuration programs "${classes[@]}" "${classes[@]/#/samples }"
-  printf '%s\n' "sail "{enabled,decode}{,\ covers} "certificate sail "{enabled,decode} assumptions
+  printf '%s\n' "sail "{enabled,decode}{,\ covers,\ complete} "certificate sail "{enabled,decode} assumptions
   for design in refine core_extstall joint_regfile joint_extstall_regfile unused_regfile "${classes[@]/#/sail_}"; do
     printf "certificate $design.%s\n" base step
   done
@@ -90,6 +90,9 @@ for part in enabled decode; do
   sby_pass "sail $part" "$out/sby_$part"
   sby_pass "sail $part covers" "$out/sby_${part}_cover"
 done
+# sail_equiv.sv compares every result: sail/wrap.py puts those without a port into Same
+../rv32imc/sail/complete.sh "sail enabled complete" "$out/sby_enabled/src/modules.il" "$out/decode/enabled/complete" enabled_equiv enabled || failed=1
+../rv32imc/sail/complete.sh "sail decode complete" "$out/sby_decode/src/modules.il" "$out/decode/decode/complete" rv32e_decode_equiv decode || failed=1
 
 echo "== Second solver, with proofs checked by cake_lpr, of the models that sby solved"
 { printf '%s\n' "core refine 1" "core_extstall core_extstall 1" "joint_core_regfile joint_regfile 3" "joint_extstall_regfile joint_extstall_regfile 3" "unused_regfile unused_regfile 2"; for class in "${classes[@]}"; do echo "sail_$class sail_$class 1"; done; } |

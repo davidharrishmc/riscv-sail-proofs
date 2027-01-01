@@ -16,7 +16,8 @@ Makes the repairs that ../../common/sail_sv.py explains, and then more changes:
     once.  Yosys computes the values here from the setup modules, which it also does if they stay in sail_toplevel.
   - every module is read once, and build in lib.sh then connects the instances
   - the registers before and after the step are ports of sail_toplevel; sail_state.svh declares signals for them, and
-    sail_same, which is 1 if no register but x1-x31 and nextPC changes
+    sail_same, which is 1 if no register but x1-x31 and nextPC changes, and sail_rest, which also leaves out the registers
+    of Sail's own devices and those of the stand-ins here (w_*)
 """
 
 import json
@@ -106,7 +107,13 @@ boxes = "".join("\n(* blackbox *)" + modules[name].replace(f"module {name}(", f"
 (out / "spec.sv").write_text(text + boxes)
 (out / "tops").write_text("--best-effort-hierarchy " + " ".join(f"--top {name}" for name in used) + "\n")
 names = {name for _, name, _ in state}
-kept = [n[4:] for n in sorted(names) if re.fullmatch(r"out_(?!x\d+$|nextPC$)\w+", n) and "in_" + n[4:] in names and not next(s for _, m, s in state if m == n)]
-same = "logic sail_same;\nassign sail_same = " + " & ".join(f"(in_{n} == out_{n})" for n in kept) + ";\n"
+# determined.py proves that the claims of a property file leave out no register but those of uncompared.txt
+same = ""
+for signal, others in (("sail_same", r"x\d+|nextPC"), ("sail_rest", r"x\d+|nextPC|w_\w+|msip|mtime|mtimecmp|sig_[ms][es]ip|stdout")):
+    kept = []
+    for _, name, size in state:
+        if name.startswith("out_") and not re.fullmatch(others, name[4:]) and "in_" + name[4:] in names:
+            kept += [f"{name[4:]}[{i}]" for i in range(int(size.strip(" []")))] if size else [name[4:]]
+    same += f"logic {signal};\nassign {signal} = " + (" & ".join(f"(in_{n} == out_{n})" for n in kept) or "1'b1") + ";\n"
 declared = "".join(f"{kind} {name}{size};\n" for kind, name, size in state)
 (out / "sail_state.svh").write_text("// The registers before the step (in_*) and after it (out_*)\n" + declared + same)

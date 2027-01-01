@@ -39,6 +39,30 @@ runpy.run_path(sys.argv[0], run_name="__main__")' "$here/../../common" "$here/wr
   elif [ -n "$broken" ]; then echo "CAUGHT mutant $name in $part: $broken"
   else echo "FAIL mutant $name is not caught: see $out/m_$name/logfile.txt"; failed=1; fi
 fi
+# The check that the claims leave out no result of Sail: a claim or an exception is taken away, and complete.sh has to name the result
+while IFS='|' read -r name part claim result; do
+  [ "$MUTANTS" = 1 ] || [[ " $MUTANTS " == *" $name "* ]] || continue
+  [ -f "$out/sby_$part/src/modules.il" ] || { echo "SKIP mutant $name: there is no netlist for $part"; continue; }
+  dir=$out/mutants/$name list=$here/uncompared.txt
+  rm -rf "$dir"; mkdir -p "$dir"
+  if [ "$claim" = exceptions ]; then
+    grep -v "^$part " "$here/uncompared.txt" > "$dir/uncompared.txt"; list=$dir/uncompared.txt
+    cp "$out/sby_$part/src/modules.il" "$dir/claims.il"
+  else
+    yosys -q -p "read_rtlil $out/sby_$part/src/modules.il; cd ${part}_equiv; select -assert-count 1 c:$claim; delete c:$claim; cd; write_rtlil $dir/claims.il" > "$dir/build.log" 2>&1
+  fi
+  log=$dir/complete/complete.log
+  if UNCOMPARED=$list "$here/complete.sh" "$name" "$dir/claims.il" "$dir/complete" ${part}_equiv $part > "$dir/result.txt"; then echo "FAIL mutant $name is not caught: see $log"; failed=1
+  elif grep -qs "Assert failed in .*determined_$result " "$log"; then echo "CAUGHT mutant $name in $part: no claim about $result"
+  else echo "FAIL mutant $name: stopped for another reason, see $log"; failed=1; fi
+  rm -f "$dir/claims.il" "$dir"/complete/{modules,box,determined}.il "$dir"/complete/{box.json,determined.smt2}
+done << 'LIST'
+claim_access|access|rest|out_mstatus
+claim_fetch|fetch|rest|out_cur_privilege
+claim_linked|step|linked|out_w_linked
+claim_supervisor|step|keep_sup|out_stvec
+claim_exceptions|jump|exceptions|out_nextPC
+LIST
 while IFS='|' read -r name part file expr; do
   [ "$MUTANTS" = 1 ] || [[ " $MUTANTS " == *" $name "* ]] || continue
   [ -f "$out/$part/spec.sv" ] || { echo "SKIP mutant $name: there is no export for $part"; continue; }

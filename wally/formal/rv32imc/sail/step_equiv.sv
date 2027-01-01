@@ -157,6 +157,7 @@ module step_equiv (
   always_comb begin
     no_exception: assert (~sail_have_exception);
     inv_out:      assert (OkOut & ~out_PC[0] & out_written_trigger_index.tag == ZNONEZIZ8IZCETDATAZ5Z9ZK & out_minstretcfg.bits == 0);
+    linked:       assert (out_w_linked);         // the next step starts in the hart state that top.sail gives it
     if (Enter | (Waiting & ~Wake & ~ExitWait)) begin
       // WFI starts to wait or goes on waiting: nothing changes
       wait_ret:  assert (Waits);
@@ -166,13 +167,38 @@ module step_equiv (
       step_ret:  assert (~Waits);
       step_pc:   assert (out_PC == NextPC);
       step_csrs: assert (SOut == E);
+      step_next: assert (out_nextPC == out_PC);
     end
   end
   // The next step starts from N.  Where N is not Sail's result, for the two choices, it must satisfy the invariant too.
   always_comb inv_spec: assert (N.Priv[0] == N.Priv[1] & N.MPP[0] == N.MPP[1] & ~N.Tvec[1] & (~N.Tvec[0] | N.Tvec[5:2] == 0) &
                                 (N.Cause & 32'h7fffffe0) == 0 & ~N.EPC[0] & ~N.Inhibit[1] & ~NextPC[0]);
   for (genvar i = 1; i < 32; i++) begin : regs
-    always_comb if (~Load & ~in_w_other) eq_reg: assert (XOut[i] == ((Csr & ~Trap & Instr[11:7] == i) ? CsrVal : XIn[i]));
+    always_comb eq_reg: assert (XOut[i] == ((Csr & ~Trap & Instr[11:7] == i) ? CsrVal : XIn[i]));
+  end
+
+  // The registers of Sail that rv32imc_priv does not have.  determined.py proves that no other is left out, except for uncompared.txt.
+  always_comb begin
+    // read-only, with the values of the configuration
+    keep_ids:  assert (out_mvendorid == in_mvendorid & out_marchid == in_marchid & out_mimpid == in_mimpid & out_mhartid == in_mhartid &
+                       out_mconfigptr == in_mconfigptr);
+    // supervisor mode, the hypervisor extension and the trigger module, which this configuration does not have
+    keep_sup:  assert (out_scounteren == in_scounteren & out_stvec == in_stvec & out_sepc == in_sepc & out_scause == in_scause & out_stval == in_stval &
+                       out_mseccfg == in_mseccfg);
+    keep_hyp:  assert (out_hstatus == in_hstatus & out_hedeleg == in_hedeleg & out_hideleg == in_hideleg & out_hcounteren == in_hcounteren &
+                       out_hgeie == in_hgeie & out_hgatp == in_hgatp & out_htimedelta == in_htimedelta & out_htval == in_htval &
+                       out_htinst == in_htinst & out_vsstatus == in_vsstatus &
+                       out_vstvec == in_vstvec & out_vsepc == in_vsepc & out_vscause == in_vscause & out_vstval == in_vstval &
+                       out_vsiselect == in_vsiselect);
+    keep_mtval2: assert (out_mtval2 == (Trap ? '0 : in_mtval2) & out_mtinst == (Trap ? '0 : in_mtinst));   // no CSR of this configuration reads them
+    keep_trig: assert (out_tcontrol == in_tcontrol & out_written_trigger_index == in_written_trigger_index);
+    // the devices of Sail, and the pending bits as sampled at the start of the step
+    keep_dev:  assert (out_msip == in_msip & out_mtimecmp == in_mtimecmp & out_sig_meip == in_sig_meip & out_sig_msip == in_sig_msip);
+    eq_mip:    assert (out_mip.bits[11] == in_mip.bits[11] & {out_mip.bits[7], out_mip.bits[3]} == IP[1:0]);
+    // the inputs of the stand-ins
+    keep_in:   assert (out_w_word == in_w_word & out_w_rvc == in_w_rvc & out_w_fault == in_w_fault & out_w_adr == in_w_adr & out_w_other == in_w_other &
+                       out_w_next == in_w_next & out_w_misaligned == in_w_misaligned & out_w_access == in_w_access & out_w_data_adr == in_w_data_adr &
+                       out_w_reserved == in_w_reserved);
   end
 
   // Writes to the counters that rv32imc_priv leaves to its caller
@@ -189,6 +215,9 @@ module step_equiv (
     eq_mtime:  assert (out_mtime == in_mtime);
     eq_hpm:    assert (out_mhpmcounter[3] == HpmNew[3] & out_mhpmcounter[4] == HpmNew[4] &
                        out_mhpmcounter[5] == HpmNew[5] & out_mhpmcounter[6] == HpmNew[6]);
+    // rows 0 to 2 of the two arrays belong to no counter
+    keep_hpm:    assert ({out_mhpmcounter[0], out_mhpmcounter[1], out_mhpmcounter[2]} == {in_mhpmcounter[0], in_mhpmcounter[1], in_mhpmcounter[2]} &
+                         {out_mhpmevent[0], out_mhpmevent[1], out_mhpmevent[2]} == {in_mhpmevent[0], in_mhpmevent[1], in_mhpmevent[2]});
     cov_other:   cover (in_w_other & ~TakeInt & S.Instret[31:0] == '1 & SOut.Instret[31:0] == '0 & NextPC[1:0] == 2'b10 & Raw[1:0] == 2'b01);
     cov_int2:    cover (in_w_other & TakeInt);
     cov_csr:     cover (CsrWrite & Instr[31:20] == 12'h300 & N.MPP != S.MPP);

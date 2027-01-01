@@ -40,6 +40,8 @@ The other steps do not depend on the parameter, because only `wallypipelinedcore
 
 ## How it fits together
 
+The core refines `rv32e_spec`, a description of one step: this is **Theorem 1 (RTL vs. One-Step)**. The description agrees with Sail: this is **Theorem 2 (One-Step vs. Sail)**.
+
 | Step | Files | Method |
 |---|---|---|
 | The core refines `rv32e_spec` | `rv32e_refine.sv`, `rv32e_spec.sv` | One-step induction |
@@ -55,6 +57,7 @@ SymbiYosys runs it: `rv32e.sby` has a task for each design, and `check.sh` repor
 The covers and the searches from reset run on the core with the model of the register file, which can do more than the RTL. So a cover shows that this core reaches the state, and not that the RTL does.
 The `netlist checks` refuse every start value in the netlists that is not in `../common/joints/starts.txt`. In the comparison with Sail none is allowed.
 That would not show a register of Sail that keeps its initial value, because without a clock this is a constant. So the steps `free registers of Sail` take the list of registers from the export, and check in the netlist that each bit of each one is arbitrary before the step (`../common/free_registers.py`).
+The comparison of each class also claims that Sail changes no other register: no CSR and none of x16–x31 (`eq_same`). `sail/wrap.py` makes the list from the export. For the decoder, the steps `complete` prove that the claims leave out no result of Sail. [How they do it](../rv32imc/sail/README.md#every-register-of-sail).
 `../common/certify.sh` then turns each one into CNF, solves it again with CaDiCaL, and checks CaDiCaL's proof with `cake_lpr`, a proof checker that is itself formally verified.
 
 ### Inventory of the encodings

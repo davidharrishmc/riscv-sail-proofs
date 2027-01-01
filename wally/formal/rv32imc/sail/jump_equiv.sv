@@ -70,6 +70,9 @@ module jump_equiv (
   rv32imc_spec #(P) spec(.Rs1Val(XIn[Instr[19:15]]), .Rs2Val(XIn[Instr[24:20]]), .LoadWord('0), .Product('0), .Quotient('0), .Remainder('0), .*);
   assign Class = Instr[6:0] inside {7'b0110111, 7'b0010111, 7'b1101111, 7'b1100111, 7'b1100011};
 
+  logic Silent;                                  // for uncompared.txt
+  assign Silent = FetchFault | ~Class | Illegal;
+
   // PC[0] is always 0.  misa has its reset value, and step_equiv.sv proves that no instruction changes either.
   always_comb pc_even: assume (~PC[0]);
   always_comb misa:    assume (in_misa.bits == 32'h40101104);

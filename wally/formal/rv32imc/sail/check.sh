@@ -62,6 +62,8 @@ run() { # part
   sby_pass "sail $part" "$out/sby_$part"
   sby_pass "sail $part covers" "$out/sby_${part}_cover"
   certificate $part "$out/sby_$part/model/design_prep.il"
+  # muldiv has nothing of Sail in it
+  [ $part = muldiv ] || "$here/complete.sh" "sail $part complete" "$out/sby_$part/src/modules.il" "$out/$part/complete" ${part}_equiv $part || failed=1
   echo "     $part: Sail export $exported s, everything $((SECONDS - start)) s"
 }
 # step takes longest, so it starts first

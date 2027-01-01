@@ -17,12 +17,21 @@ Every check is combinational, so one solver query covers every instruction word,
 | `jump` | LUI, AUIPC, JAL, JALR and the branches, from any even PC and to targets at 2 mod 4 |
 | `arith` | The integer instructions and FENCE, with all of x1–x31. For these and for multiply, divide and remainder, that the next PC is right and that no CSR or other state changes |
 | `muldiv` | The specification picks the right half of the product, the quotient or the remainder. This compares it with `../units/mdu_result.sv`, not with Sail; `../units` links that file to Sail. |
-| `step` | One call of Sail's `try_step`: which CSRs exist, access rights, the value read and the value written for every CSR, `minstret` and `mcountinhibit`; cause, `mtval`, `mepc`, target and privilege of every trap; ECALL, EBREAK, MRET; which interrupt is taken; WFI waiting, waking and timing out. This holds for every instruction. |
+| `step` | One call of Sail's `try_step`: which CSRs exist, access rights, the value read and the value written for every CSR, `minstret` and `mcountinhibit`; cause, `mtval`, `mepc`, target and privilege of every trap; ECALL, EBREAK, MRET; which interrupt is taken; WFI waiting, waking and timing out. Also that the registers of Sail that this configuration does not have keep their values, except that Sail clears `mtval2` and `mtinst` in a trap, and that the next step starts in the hart state in which this one ends. This holds for every instruction. |
 | `reset` | After Sail's `reset()`, the state is the one that `../core` starts from: machine mode, and 0 in x1–x31 and the CSRs. It satisfies the invariant that `step` needs. `step` proves that every step keeps it, also where Wally and Sail make different legal choices. |
-| `access` | Loads and stores: register result, store address, byte strobes and data, misaligned addresses, access faults, and the memory maps of `config.vh` and `sail.json`, address by address |
-| `fetch` | Instruction fetch from any even address, compressed or not, and the address that a fetch fault reports |
+| `access` | Loads and stores: register result, store address, byte strobes and data, misaligned addresses, access faults, and the memory maps of `config.vh` and `sail.json`, address by address. No other register of Sail changes |
+| `fetch` | Instruction fetch from any even address, compressed or not, and the address that a fetch fault reports. No other register of Sail changes |
 | `chain` | Which of the 4096 CSR addresses exist, with Sail's `is_CSR_accessible` in one piece |
 | `enabled` | `table.sail` equals Sail's `currentlyEnabled` for every extension in every state |
+
+### Every register of Sail
+
+An export gives each register of Sail a value before the step (`in_*`) and one after it (`out_*`). Two kinds of steps make sure that no register is left out:
+
+- `free registers of Sail` (`../../common/free_registers.py`) reads the netlists just after Sail is in them. Every bit of every register before the step has to be a free value of its own. Otherwise the claims would be about one value only.
+- `sail <part> complete` (`determined.py`) proves that the claims fix every result of Sail: if two runs from the same state both satisfy the claims, they give the same registers, the same return value and the same exception flag. Sail itself is not in this proof. A register that no claim compares gives a counterexample. `uncompared.txt` lists the exceptions, each with its reason and the cases in which it holds. Covers show that the cases are not all cases.
+
+`MUTANTS=1` takes away a claim or an exception in five places, and `complete` has to name the register. These proofs have no certificate.
 
 ## Running it
 

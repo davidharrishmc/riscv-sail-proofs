@@ -29,11 +29,15 @@ module chain_equiv (
     .Csr(1'b1), .Load(1'b0), .Store(1'b0), .Misaligned(1'b0), .AccessFault(1'b0), .ExecNextPC('0), .Counters('0), .IP('0), .TakeInt(1'b0),
     .Timeout(1'b0), .Trap);
 
+  logic Silent;                                  // for uncompared.txt
+  assign Silent = S.Priv != 2'b11 & Adr[9:8] != 2'b00;
+
   always_comb begin
     // step_equiv.sv proves that these hold in every state
     inv: assume ((S.Priv == 2'b11 | S.Priv == 2'b00) & in_misa.bits == 32'h40101104 &
                  in_mcounteren.bits == {25'b0, S.CounterEn} & (in_mstatus.bits & ~64'h221888) == 0);
     exists:    assert ((Exists & (S.Priv == 2'b11 | Adr[9:8] == 2'b00)) == ~Trap);
+    same:      assert (sail_same);               // asking changes nothing
     cov_yes:   cover (Exists & S.Priv == 2'b00);
     cov_no:    cover (~Exists & Adr[11:8] == 4'hC);
   end

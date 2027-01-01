@@ -1,0 +1,17 @@
+# The exceptions of determined.py: results of Sail that the claims of a comparison do not fix.  Columns: part, register, when, reason.
+# The property file defines the signals of the column "when".  A register here is arbitrary before every step, unless an assumption names it.
+jump .* Silent another part has this word, or no instruction was fetched
+arith .* Silent another part has this word, or no instruction was fetched
+arith x\d+ MulDiv ../units compares all of x1-x31 after an M instruction
+chain sail_return Silent whether the CSR exists counts only if the privilege is high enough
+decode w_match_\d+ always which clauses match; the assertions say for each class of clauses what the specification does
+fetch w_(instr|rvc) Failed a fetch that fails gives no instruction
+fetch w_(cause|tval) Ok there is no fault
+fetch w_ram always whether memory answered, which changes nothing
+access w_(cause|tval) Ok there is no fault
+access w_(adr|size) NoStore only a store to memory sets them
+access w_write always only the bytes that the store writes count, and st_data compares them
+access stdout always text for the user of the simulator
+step hart_state always w_linked says that it is the state from which the next step starts, and linked claims that
+step minstret_increment always every step sets it before it reads it
+step written_event_index always the proof holds for any value before the step
