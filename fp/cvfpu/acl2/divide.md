@@ -1,6 +1,6 @@
 # The division of CVFPU
 
-**Result.** Proved for all operands and all five rounding modes, in half, single and double precision: the quotient, the five flags, and that the result appears within 6 to 19 cycles. No error was found in the RTL in this configuration. CVFPU without double precision has [a known error](#a-known-error-in-a-configuration-that-is-not-covered) in this version.
+**Result.** Proved for all operands and all five rounding modes, in half, single and double precision: the quotient, the five flags, and that the result appears within 6 to 19 cycles. No error was found in the RTL in this configuration. CVFPU without double precision has [a known error](#a-known-error-in-a-configuration-that-is-not-covered) in this version. All 15 planted bugs were caught.
 
 - **RTL.** `fpnew_divsqrt_th_64_multi` of [CVFPU](https://github.com/openhwgroup/cvfpu) and the 12 modules below it. They are the divide and square root unit `ct_vfdsu` of T-Head's OpenC910, which CVFPU brings along. All are from the same commit as [the fused multiply-add](../README.md#what-was-compared), which also lists ACL2. Nothing that is synthesized was changed: as for the [conversions](conversions.md#assumptions), `check-fpu.py` empties one region of `fpnew_pkg.sv` that is marked as not for synthesis.
 - **Configuration.** `NumPipeRegs = 0`, and `FpFmtConfig` = half, single and double. This is the unit for `DivSqrtSel = THMULTI`.
@@ -49,6 +49,18 @@ Somebody who uses this rounding logic for something else, or changes the number 
 
 `ct_vfdsu_round.v` has a line that looks like a slip: `ex3_half_eq`, which finds the halfway case of half precision, uses the lowest bits of single precision (`ex3_qt_sing_lo4_not0` and `ex3_qt_sing_lo3_not0`). The results are right all the same: the theorem for half precision is about the source with this line.
 
+## Joints between the parts
+
+| Joint | What links the two sides | Checked by |
+|---|---|---|
+| The rounds, cut apart, and the whole run | the same registers at the end of one round and the start of the next; the final theorems are about the run without cuts | ACL2 |
+| The RTL of a round and the calculation with integers | `div-round-0` to `div-round-13` | SAT solver, with a checked proof |
+| The last registers and the quotient | `regs-end` and `close-normal` | ACL2 |
+| How many rounds a format has, in the proof (`last-of`) and in the RTL | `div-round-*`: round `last-of` is the last one | SAT solver, with a checked proof |
+| The numbers for the operation, the format and the rounding mode, in the proof and in `fpnew_pkg` | `div_top.sv` passes the numbers to the RTL; with a wrong number for the operation or the format, the theorems would be false | ACL2; that `rv-mode` gives each number the meaning that RISC-V gives it: reader only. A mistake there could hide an error of the RTL in the same two modes |
+| The unit and its surroundings in `fpnew_top` | `div_top.sv` connects the ports by hand | reader only. A mistake there would hide that `fpnew_top` uses the unit in another way |
+| The list of source files and the unit | `div-rtl.lisp`; a missing module stops the run | ACL2 |
+
 ## Assumptions
 
 - This is the first operation after a reset. The reset is low for half a clock cycle, and the operands come after exactly one idle cycle.
@@ -77,15 +89,15 @@ and [the correction](https://github.com/openhwfoundation/cvfpu/pull/185) is two 
 The tools are installed as for the [simple operations](README.md#running-it).
 
 ```bash
-acl2/check-fpu.py cvfpu div ~/riscv-sail-tools ~/div-try 4        # time not measured yet
-BUGS=1 acl2/check-fpu.py cvfpu div ~/riscv-sail-tools ~/div-out 4 # with the planted bugs: time not measured yet
+acl2/check-fpu.py cvfpu div ~/riscv-sail-tools ~/div-try 4        # 17 min
+BUGS=1 acl2/check-fpu.py cvfpu div ~/riscv-sail-tools ~/div-out 4 # with the planted bugs: 3 h, 5.3 h of CPU time, largest process 5.7 GB
 ```
 
 ## Planted bugs
 
 15 errors were put into the RTL, one at a time; [div-bugs.txt](div/div-bugs.txt) lists them. A bug counts as caught only if ACL2 finds values for which a theorem is false, and confirms them by running the changed RTL. They can be contents of the registers in the middle of a division, which a division may never reach. So each of the 15 changes was also simulated, and each gave wrong results at the outputs. The control is a copy without a change, which has to pass.
 
-The complete run with the planted bugs is not finished yet.
+**All 15 were caught.** The theorem that fails first is always about one step of the division, because the last theorems are put together from these steps.
 
 ## What you have to trust
 
