@@ -342,14 +342,14 @@ Sail has no peripherals, so the rules for them are our own reading of a manual. 
 
 | Peripheral | Manual | Other design | The rules on the other design | The rules on CORE-V Wally |
 |---|---|---|---|---|
-| SPI, settings written at rest | SiFive FU540-C000 | SiFive | proved, except five rules from which it departs | proved |
-| SPI, settings written during a frame | SiFive FU540-C000 | SiFive | simulated, passes | simulated, **fails**: known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
-| GPIO | SiFive FU540-C000 | SiFive | proved | proved |
-| PWM | SiFive FU540-C000 | SiFive | proved, except two rules from which it departs | proved |
-| PLIC, 14 sources | RISC-V PLIC 1.0.0 | Rocket Chip | proved | proved |
-| UART, registers | PC16550D data sheet | OpenCores uart16550 | proved, under many conditions | not in this repository yet |
-| UART, transmitter | PC16550D data sheet | OpenCores uart16550 | proved | proved |
-| UART, receiver | PC16550D data sheet | OpenCores uart16550 | proved, for a line within limits | not in this repository yet |
+| SPI, settings written at rest | [SiFive FU540-C000](https://sifive.cdn.prismic.io/sifive/d3ed5cd0-6e74-46b2-a12d-72b06706513e_fu540-c000-manual-v1p4.pdf) | [SiFive](https://github.com/chipsalliance/rocket-chip-blocks/tree/f8c7fddbd7639b15fefc968af59fcc4a8f7df73b/src/main/scala/devices/spi) | proved, except five rules from which it departs | proved |
+| SPI, settings written during a frame | [SiFive FU540-C000](https://sifive.cdn.prismic.io/sifive/d3ed5cd0-6e74-46b2-a12d-72b06706513e_fu540-c000-manual-v1p4.pdf) | [SiFive](https://github.com/chipsalliance/rocket-chip-blocks/tree/f8c7fddbd7639b15fefc968af59fcc4a8f7df73b/src/main/scala/devices/spi) | simulated, passes | simulated, **fails**: known error ([issue](https://github.com/openhwfoundation/cvw/issues/2271), [proposed fix](https://github.com/openhwfoundation/cvw/pull/2272)) |
+| GPIO | [SiFive FU540-C000](https://sifive.cdn.prismic.io/sifive/d3ed5cd0-6e74-46b2-a12d-72b06706513e_fu540-c000-manual-v1p4.pdf) | [SiFive](https://github.com/chipsalliance/rocket-chip-blocks/tree/f8c7fddbd7639b15fefc968af59fcc4a8f7df73b/src/main/scala/devices/gpio) | proved | proved |
+| PWM | [SiFive FU540-C000](https://sifive.cdn.prismic.io/sifive/d3ed5cd0-6e74-46b2-a12d-72b06706513e_fu540-c000-manual-v1p4.pdf) | [SiFive](https://github.com/chipsalliance/rocket-chip-blocks/tree/f8c7fddbd7639b15fefc968af59fcc4a8f7df73b/src/main/scala/devices/pwm) | proved, except two rules from which it departs | proved |
+| PLIC, 14 sources | [RISC-V PLIC 1.0.0](https://github.com/riscv/riscv-plic-spec/releases/tag/1.0.0) | [Rocket Chip](https://github.com/chipsalliance/rocket-chip/blob/55bcad0f59436de98ea510334121de8546b9e9d7/src/main/scala/devices/tilelink/Plic.scala) | proved | proved |
+| UART, registers | [PC16550D data sheet](https://www.scs.stanford.edu/10wi-cs140/pintos/specs/pc16550d.pdf) | [OpenCores uart16550](https://github.com/olofk/uart16550/tree/dbc4d72fd5d12423cce84a3520900b3d79bfcd9b) | proved, under many conditions | not in this repository yet |
+| UART, transmitter | [PC16550D data sheet](https://www.scs.stanford.edu/10wi-cs140/pintos/specs/pc16550d.pdf) | [OpenCores uart16550](https://github.com/olofk/uart16550/tree/dbc4d72fd5d12423cce84a3520900b3d79bfcd9b) | proved | proved |
+| UART, receiver | [PC16550D data sheet](https://www.scs.stanford.edu/10wi-cs140/pintos/specs/pc16550d.pdf) | [OpenCores uart16550](https://github.com/olofk/uart16550/tree/dbc4d72fd5d12423cce84a3520900b3d79bfcd9b) | proved, for a line within limits | not in this repository yet |
 
 *Proved* means for runs of any length from reset, under the conditions that the page lists, with checked certificates. We found no rule that misreads its manual.
 A complete run takes 0.7 core-hours and at most 4.3 GB for one process.
