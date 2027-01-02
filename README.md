@@ -362,21 +362,15 @@ The other steps and the symbols mean the same as in the [scoreboard](#scoreboard
 
 | Proof | Compared with | Bugs | Claims | Cert. | Joints | Plant | Past | Check | Run | Done |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| [CVFPU add, multiply, fused multiply-add](fp/cvfpu/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | 🟡 | no |
-| [CVFPU simple operations](fp/cvfpu/acl2/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | ✅ | no |
-| [CVFPU conversions](fp/cvfpu/acl2/conversions.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | ✅ | no |
-| [CVFPU divide](fp/cvfpu/acl2/divide.md) | IEEE 754 rules in ACL2 | 0 <sup>u1</sup> | ✅ | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 | no |
+| [CVFPU](fp/cvfpu/README.md): add, multiply, fused multiply-add, [divide](fp/cvfpu/acl2/divide.md), [conversions](fp/cvfpu/acl2/conversions.md), [simple operations](fp/cvfpu/acl2/README.md) | IEEE 754 rules in ACL2 | 0 <sup>u1</sup> | ✅ | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 | no |
 | [HardFloat fused multiply-add](fp/hardfloat/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | 🟡 | no |
 | [Wally peripherals](cores/cvw-peripherals/README.md): SPI, UART, GPIO, PWM, PLIC | our reading of the manuals, also checked on designs of others | **2** <sup>u2</sup> | 🟡 | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | ✅ | no |
 | [Spike](https://github.com/riscv-software-src/riscv-isa-sim), a simulator: RV32IMAFDC in machine mode | Sail RISC-V model | 0 so far | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
 
 What is behind the symbols:
 
-- **All five FPU rows**: *Claims*: for the unit alone, without pipeline registers; *Plant*: all bugs of the author are caught, but no places were chosen by a program; *Check*: another AI agent reviewed each one, but no bugs of its own are recorded; open: *Past*.
-- **CVFPU add, multiply, fused multiply-add**: *Joints*: no table, no lists; *Plant*: 20 of 20 caught, in half precision only; *Run*: all formats passed, but the link of the specification to IEEE 754 is from a separate, earlier run.
-- **CVFPU simple operations**: *Joints*: no table, no lists; *Plant*: 17 of 17 caught.
-- **CVFPU conversions**: *Joints*: no table, no lists; *Plant*: 21 of 21 caught.
-- **CVFPU divide**: *Claims*: for the first operation after a reset; *Joints*: no lists; *Plant*: 15 of 15 caught; *Run*: passed before a small change of `install-tools.sh`, and is being repeated.
+- **Both FPUs**: *Claims*: for the unit alone, without pipeline registers; *Plant*: all bugs of the author are caught, but no places were chosen by a program; *Check*: another AI agent reviewed each proof, but no bugs of its own are recorded; open: *Past*.
+- **CVFPU**: one proof for each group of operations, and the row shows the weakest state of them; *Claims*: divide for the first operation after a reset; *Joints*: divide has a table, the others have none, and there are no lists; *Plant*: 73 of 73 caught: 20 for add, multiply and fused multiply-add, in half precision only, 15 for divide, 21 for the conversions, 17 for the simple operations; *Run*: conversions and simple operations passed; add, multiply and fused multiply-add passed, but the link of their specification to IEEE 754 is from a separate, earlier run; divide passed before a small change of `install-tools.sh`, and is being repeated.
 - **HardFloat**: *Claims*: for operands that are NaN-boxed; *Joints*: no table, no lists; *Plant*: 19 of 19 caught, in half precision only; *Run*: as for the fused multiply-add of CVFPU.
 - **Wally peripherals**: *Claims*: SPI settings written during or between frames, the UART with its divisor, and the comparison with the UART of PULP are only simulated, and the proof of the registers and the receiver of Wally's own UART is not published yet; *Joints*: no table, no lists; *Plant*: no places chosen by a program, and in the comparison with the UART of PULP only 4 of 13 are seen; *Check*: before the last jobs for the SPI were added; open: *Past*.
 - **Spike** (in work, not in this repository yet; commit `7d673bdd` of Spike against commit `80e9be9c` of the Sail model): one step of each gives the same state, for each case of an instruction, by symbolic execution of the compiled C++. Floating-point arithmetic is assumed to be the same function in both, and the addresses of devices are left out. *Claims*: a first run of 1,811 cases and 28 programs is going, in which 825 jobs had ended without a failure when last counted; three cases for `LR.W` claim too much and are being replaced; the theorem for programs of any length is not written; *Cert.*: two solvers agree on each case that ended; *Joints*: the model of the system around the hart is being corrected; *Plant*: 275 errors that had no effect are not explained; *Check*: one review, and the repairs after it are not reviewed; open: *Past*, *Run*.
