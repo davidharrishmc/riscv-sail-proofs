@@ -402,7 +402,7 @@ It was made at `5799fe0`, by the same agent, and looked at the [changes after ru
 - **Review.** By AI agents only. [Review](#what-the-reviews-did-not-check) says what they left out.
 - **One run, one machine.** The complete run of the present files has passed once, from a clean copy on one Mac. Nobody has made it on Linux.
 - **Late bus answers after a reset** are left out by assumption. They can give wrong results or stop the core, and the system has to prevent them ([What is assumed](#what-is-assumed)).
-- **The list of values from the RTL.** `from_rtl.py` misses a value that reaches the specification through a function with `return`, or through a nested concatenation on the left side of an assignment. The present files use neither.
+- **The list of values from the RTL.** `from_rtl.py` does not see some values, for example one that reaches the specification through a function with `return`, or through a nested concatenation on the left side of an assignment. Of 35 new wrong inputs it let 13 pass. Nothing is hidden in the present files: a new script, which reads or refuses every form, finds the same 16 signals. It is being tested and is not here yet.
 - **The list of ports.** `ports.py` takes some cells as a whole, for example comparisons with a constant and shifts, as [Inputs and outputs](#inputs-and-outputs) says. Behind them it can miss that a claim no longer reads a bit.
 - **Random programs.** They have every instruction of RV32IMC, but not each in every situation. 32-bit loads and stores have every byte offset. Some 16-bit instructions have few immediates: C.LW and C.SW only offset 0, C.ADDI4SPN, C.ADDI, C.SLLI and C.J only one, and C.LI two.
 - **Joints.** Where the table above says "reader only", the reader was the author, an AI.
