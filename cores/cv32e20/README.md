@@ -85,7 +85,7 @@ For a first try, `PARTS=core proof/check.sh` with the same arguments runs only t
 | Input of `cve2_top` | In the proof |
 |---|---|
 | `clk_i` | the clock, or its enable behind the clock gate |
-| `rst_ni` | low in the first cycle, then free: reset may come again at any time |
+| `rst_ni` | low in the first cycle, then free: reset may come again at any time, if the memory then forgets its open transfers |
 | `boot_addr_i`, `hart_id_i` | any constant |
 | `debug_req_i`, `irq_nm_i` | 0 |
 | `instr_rvalid_i`, `data_rvalid_i` | one answer for each grant, in order, at least a cycle later |
@@ -230,6 +230,8 @@ Why the two proofs do not lean on each other in a circle: take a run of the real
 - **Some joints and arguments are checked only by reading.** The table above lists them.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
+- **Reset and the bus.** If the core is reset while a bus transfer is open, the memory has to forget that transfer too. The proof assumes this: an answer that still came after the reset is excluded. In simulation, a core that was reset alone took such late answers for its own and ran wrong. Whoever builds the system has to take care of it; it is not counted as an error of the RTL.
+- **Sleep after WFI.** Nothing claims directly that the core waits at a WFI and does not go on with the next instruction. An AI that did not write the proof found this and the point before on 2027-01-02. In a trial, a claim for it passed with the unchanged core.
 - **Newer rules of `AGENTS.md` are not met yet.** The run compares a list of the outputs, with the claims about each, with the ports of the core. For the inputs there is only the table above, which no script compares. There is no list of the values that the description takes from the RTL, and no planted bugs at places that a program chose.
 
 ## Times

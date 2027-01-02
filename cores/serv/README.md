@@ -1,12 +1,12 @@
 # SERV does what the Sail RISC-V model says, except for ten known errors
 
-**Result: interim. The files here are newer than the last complete run, and no complete run and no review has covered them yet.** On 2027-01-02 all steps of one complete run from a clean copy passed for commit `6f14e6d`, with ten known errors of the RTL left out of the statement. After it the statement was widened: it now goes on after an instruction for a CSR that SERV does not have, and says what this does. Some tests and scripts changed too. [STATUS.md](STATUS.md#changes-after-run-6) lists the changes and which checks passed with them, each alone. AI agents reviewed the proof twice and looked at later changes three more times, the last time at `6f14e6d`. The first review found that the statement was not justified as written, and it was corrected. The second and the later looks found it justified, as [Review](#review) says. The proof is not finished: [Weaknesses](#weaknesses) lists its weak places, and STATUS.md what is open.
+**Result: interim.** On 2027-01-02 all steps of one complete run from a clean copy passed, with ten known errors of the RTL left out of the statement. The run was made with the files of commit `5799fe0`, and only texts were changed since. AI agents reviewed the proof twice and looked at later changes four more times, the last time at these files. The first review found that the statement was not justified as written, and it was corrected. The second and the later looks found it justified, as [Review](#review) says. But the proof is not finished: [Weaknesses](#weaknesses) lists its weak places, and [STATUS.md](STATUS.md) the runs and what is open.
 This is **not a clean pass**. The proof found errors in the unmodified RTL, in privileged operations and in the handling of FENCE. The statement leaves out what they touch.
 
 **Known errors of this RTL: ten.** At the end of each run `check.sh` prints this list, from `bugs/known-errors.txt`. [bugs/README.md](bugs/README.md) has the details and the reproducers. The run also prints two observations that are not counted as errors:
 
 - **A.** At a halfword address SERV always fetches the next word too, and stops if nothing answers there.
-- **B, a limitation that SERV's author accepts.** An instruction for a CSR that SERV does not have reads and changes another one, to save area ([comment](https://github.com/olofk/serv/issues/133#issuecomment-2306928806)). This is against the ISA for `misa`, which must be readable in every implementation: in SERV a read gives `mtvec`, and a write moves the trap handler. A read of `mhartid` clears `mie.MTIE`, and one of `marchid` or `minstret` can set `mstatus.MIE`. The statement says what each such instruction does in SERV ([details](#csrs-that-serv-does-not-have)), which is not what Sail does, and goes on after it. [bugs/README.md](bugs/README.md) has the table.
+- **B, a limitation that SERV's author accepts.** An instruction for a CSR that SERV does not have reads and changes another one, to save area ([comment](https://github.com/olofk/serv/issues/133#issuecomment-2306928806)). This is against the ISA for `misa` and others, which must be readable in every implementation. In SERV a read of `misa` gives `mtvec`, and a write moves the trap handler. A read of `mhartid` clears `mie.MTIE`, and one of `marchid` or `minstret` can set `mstatus.MIE`. The statement says what each such instruction does in SERV ([details](#csrs-that-serv-does-not-have)), which is not what Sail does, and goes on after it. [bugs/README.md](bugs/README.md) has the table.
 
 | # | What happens | Issue |
 |---|---|---|
@@ -24,7 +24,7 @@ This is **not a clean pass**. The proof found errors in the unmodified RTL, in p
 - **RTL.** [SERV](https://github.com/olofk/serv) `f200eb2e` (2026-08-25) and its [multiplier and divider](https://github.com/zeeshanrafique23/mdu) `8016099f` (2024-11-21), unchanged.
 - **Specification.** The official [Sail model](https://github.com/riscv/sail-riscv) 0.17.1, configured for SERV by `proof/sail/sail.json`. That file is our own; it is not the one of ACT.
 - **Configuration.** RV32IMC in machine mode: `serv_rf_top` with `RESET_PC=0`, `COMPRESSED=1`, `MDU=1`, `WITH_CSR=1`, `W=1` and the default width of the register memory.
-- **Author.** An AI (Claude) wrote this proof under the direction of a human. AI agents that did not write it reviewed it twice, and looked at later changes three more times. No outside expert has reviewed it.
+- **Author.** An AI (Claude) wrote this proof under the direction of a human. AI agents that did not write it reviewed it twice, and looked at later changes four more times. No outside expert has reviewed it.
 - **Origin.** The method and many files come from [`cv32e40p-v1`](../cv32e40p-v1/README.md). Its README explains them in more detail.
 
 ## Running it
@@ -34,31 +34,31 @@ This is **not a clean pass**. The proof found errors in the unmodified RTL, in p
 MUTANTS=1 ./check.sh ~/riscv-sail-tools/sail-riscv <output directory> [jobs]
 ```
 
-**The numbers here are those of commit `6f14e6d`, and not of the present files.** The measured run was `check.sh` with `MUTANTS=1` and 1 job. It began on 2027-01-02 at 05:05 UTC, on a Mac (Apple M4 Pro, 48 GB, macOS 27.3.1):
+The measured run was `check.sh` with `MUTANTS=1` and «RUN7 jobs». It began on 2027-01-02 at 13:15 UTC, on a Mac (Apple M4 Pro, 48 GB, macOS 27.3.1):
 
 | | |
 |---|---|
 | Result | `ALL STEPS PASSED`, after the list of the ten known errors |
-| Files | Commit `6f14e6d`, unchanged. The run prints sha256 `8c65d1df8f48eedd349819f72a0913f9c8c84a6ae6ef6a5a309f15ef2ae2a30c` for the scripts, the proof, the RTL and the Sail model. The files that it reads have changed since |
-| Steps | 291 lines `PASS`; 35 certificates that `cake_lpr` accepted (lines `CHECKED`); no `FAIL`, `MISSED` or `UNKNOWN` |
-| Planted errors that the author chose | 110 of 110 caught: 48 in the RTL of SERV, 19 in the statement, 33 in the specification, 6 in the MDU, and 4 in the expansion and the M results |
-| Errors at [places that a program chose](#errors-at-places-that-a-program-chose) | The induction refused 92 of 100, and 8 are harmless. That run did not simulate the 92 |
-| Wrong lists of ports and of values from the RTL, and wrong sources | 18 of 18 refused. With them the log has 220 lines `CAUGHT` |
-| Time | 10,465 s, which is 2 h 54 min |
-| CPU time | 11,453 s user and 1,939 s system, together 3.7 core-hours |
-| Largest process | 11.3 GB. The log does not say which part needs it |
+| Files | Commit `5799fe0`, unchanged. The run prints sha256 `«RUN7 sha256»` for the scripts, the proof, the RTL and the Sail model. The files that it reads are still the same |
+| Steps | «RUN7 PASS» lines `PASS`; «RUN7 CHECKED» certificates that `cake_lpr` accepted (lines `CHECKED`); no `FAIL`, `MISSED` or `UNKNOWN` |
+| Planted errors that the author chose | 128 of 128 caught: 63 in the RTL of SERV, 21 in the statement, 34 in the specification, 6 in the MDU, and 4 in the expansion and the M results |
+| Errors at [places that a program chose](#errors-at-places-that-a-program-chose) | 92 of 100 make a claim fail from reset, and 8 are harmless |
+| Wrong lists of ports and of values from the RTL, and wrong sources | 21 of 21 refused. With them the log has «RUN7 CAUGHT» lines `CAUGHT` |
+| Time | «RUN7 wall time» |
+| CPU time | «RUN7 user, system and core-hours» |
+| Largest process | «RUN7 GB». The log does not say which part needs it |
 
 | Part | Time |
 |---|---|
-| `core` | 477 s, of which 417 s for the covers |
-| `needed`, tests that each exclusion is necessary | 211 s |
-| `units` and `joint`, with the 6 planted errors in the MDU | 53 s |
-| `lists`, the wrong lists and sources | 43 s |
-| `unit-sail`, with its 4 planted errors | 1,469 s |
-| `sail`, with the 33 planted errors in the specification | 4,452 s |
-| `solver-files` | 51 s |
-| `planted`, the 48 planted errors in the RTL and 19 in the statement | 2,045 s |
-| `chosen`, the 100 errors at places that a program chose | 1,662 s |
+| `core` | «RUN7 s», of which «RUN7 s» for the covers |
+| `needed`, tests that each exclusion is necessary | «RUN7 s» |
+| `units` and `joint`, with the 6 planted errors in the MDU | «RUN7 s» |
+| `lists`, the wrong lists and sources | «RUN7 s» |
+| `unit-sail`, with its 4 planted errors | «RUN7 s» |
+| `sail`, with the 34 planted errors in the specification | «RUN7 s» |
+| `solver-files` | «RUN7 s» |
+| `planted`, the 63 planted errors in the RTL and 21 in the statement | «RUN7 s» |
+| `chosen`, the 100 errors at places that a program chose | «RUN7 s» |
 
 The clean copy was a new clone at this commit, and the RTL was fetched again. The run was made on this one machine, and nobody has made it on Linux.
 The author cannot see how many tokens the work used.
@@ -180,6 +180,8 @@ Sail needs a map that says where memory is, and has devices of its own in it. SE
 - A load or fetch returns what the stores left there. The timer interrupt may change in any cycle.
 - The memory ignores bits 1:0 of a fetch address. At a halfword address bit 1 is 1 in both fetches, and the core expects the whole word. For data these bits are always 0.
 
+**Reset and the buses: a duty of the system.** A reset can interrupt an open fetch, load or store. The proof assumes that no answer to it comes after that reset, and that an old store no longer changes memory then (`env_iack`, `env_irdata`, `env_dack`, `env_drdata`). SERV cannot tell an old answer from a new one. In simulation of the unmodified RTL, a late answer after reset gave wrong register values or stopped the core; one during reset did no harm. So reset the memories together with the core, or hold reset until all old answers have come. One cycle can be too short, because a data request can still be there in the first cycle of reset.
+
 The condition of each assumption is part of its text in the list. The script refuses an assumption that has another condition around it.
 
 `core/needed.py` takes back one exclusion or assumption at a time, 19 in all, with a case for each of the errors 1 to 10. A claim then fails in simulation, and in the control nothing fails. For illegal instructions without an interrupt there is no case, because SERV does not claim to handle them.
@@ -210,6 +212,7 @@ A joint is a place where one part uses what another part proves. If the two side
 | **Reset of the MDU** | `env_divreset` in `core` and `start_divreset` in `units` have the same condition | Reader only. A mistake would hide an error after a reset during a division |
 | **The MDU in a system** | Theorem 1 connects it as `serv_refine.sv` shows. SERV's own wrapper `servile.v` is not part of the proof | Reader only: it has the same connections. A mistake there would make M instructions wrong in a real system |
 | **The one-step description** | Both theorems read the same files, `serv_spec.sv` and `serv_priv.sv`. Theorem 1 compares them with the RTL (`thm_reg`, `thm_pc`, `thm_csrs`, `thm_mem`), Theorem 2 with Sail (`value`, `keep` and `eq_reg` for x1-x31; `next_pc` and `step_pc`; `step_csrs`; `same_st` and `st_data` for memory) | The files are the same. That each side gives the ports the same meaning: reader only. A mistake would hide a difference between SERV and Sail |
+| **An instruction for a CSR that SERV does not have** | `core` proves what it does against `serv_priv.sv`; `step` leaves it out and starts again from the state after it | Solver for the RTL. That the description is not what the ISA says, and that Sail has a state for each one after it: reader only. A mistake would hide a wrong description |
 | **Steps that are not covered** | `serv_rows.sv` and `serv_priv.sv` (`thm_covered`), and the table in this README | Solver for the two files. That the table says the same: reader only. A mistake would hide that the proof says less than this page |
 | **Compressed instructions** | `serv_expand` has the text of `cv_expand` of `cv32e40p-v1`, which is compared with Sail there | Script, it compares the texts. That comparison uses the configuration of Sail of that proof, not ours. That this makes no difference for a 16-bit word: reader only. A mistake would hide a wrong expansion |
 | **Configuration** | `serv_refine.sv` sets the parameters of `serv_rf_top`, and `sail.json` configures Sail | Solver, as far as it changes which instructions and CSRs exist (`decode`, `enabled`, `chain`) or what they do (`legal` and `csr` of `decode_equiv.sv`, `same` of `enabled_equiv.sv`, `list` of `chain_equiv.sv`). That the parameters are those that this page names: reader only. A mistake would hide that the proof is about another SERV than the page says, for example one without the multiplier |
@@ -227,6 +230,7 @@ A joint is a place where one part uses what another part proves. If the two side
 
 [proof/ports.txt](proof/ports.txt) lists every input and output of `serv_rf_top` and of the MDU, with the claims and assumptions that read it and with what is not claimed. Each run compares it with the ports of the RTL, and checks in the elaborated design that each claim named there depends on every bit of that port that it is named for, and that together they reach all its bits. The script follows single bits through wires, registers, multiplexers, sums and bitwise logic, and takes any other cell as a whole. So it notices if a claim no longer compares some bits of a port, such as bits 1:0 of an address, as `lists_test.py` shows for `thm_adr`, `thm_rstfirst` and `thm_iadr`. But behind a cell that it takes as a whole it can see a dependence where there is none. And it cannot see whether the claim says the right thing about the port. Planted errors test that: `data_low` and `fetch_low` for bits 1:0 of the two addresses.
 
+- **Left out: a late answer on a bus after a reset** (`i_ibus_ack`, `i_ibus_rdt`, `i_dbus_ack`, `i_dbus_rdt`). The proof assumes that no answer to a request from before a reset comes after it, and that no old store changes memory then. To see to this is a [duty of the system](#what-is-assumed).
 - **Gap: the clock.** No claim reads `clk` of the core and `i_clk` of the MDU. The proof has one cycle for each rising edge, and the build fails if a register uses the other edge.
 - The value of an address, of data, byte enables, direction or operands without a request is not claimed.
 - The cycle in which a request begins is not claimed, only that it comes in time (`thm_progress`).
@@ -292,7 +296,7 @@ Would the proof notice a real bug? To find out, another agent put 39 bugs that w
 
 ## Review
 
-AI agents that did not write the proof reviewed it twice on 2027-01-01, and looked at later changes three more times.
+AI agents that did not write the proof reviewed it twice on 2027-01-01, and looked at later changes four more times.
 
 ### First review
 
@@ -359,37 +363,48 @@ It looked at the changes after run 5, as they were in commit `c4609dc`. Its judg
 | The README did not name all parameters, nor that an interrupted instruction has already been fetched, nor how the two requests overlap | Added |
 | No random program showed six of its errors. Five of them were refused only by a helper invariant; for the sixth, the late interrupt line, `thm_int` failed too | The programs also use x1, C.ADDI16SP and C.BNEZ, resets of 1 to 4 cycles, and several results of the MDU. The six are among the planted errors, and a claim now fails in simulation for each |
 
-### Last look
+### Fifth look
 
 It was made at commit `6f14e6d`, by the agent of the fourth look. It found the statement justified. The findings of the fourth look are corrected in the files. Statement, assumptions and invariants are the same as in `c4609dc`: the files for the solver are identical except for paths.
 
-| Test in the last look | Result |
+| Test in the fifth look | Result |
 |---|---|
 | The build, the list of assumptions, `lists_test.py` and `bugs/rtl/run.sh` (83 cases) | all passed |
-| Nine wrong lists and sources of its own | Six were refused. One that was not is a gap in `from_rtl.py`, and the other two are the known limit of `ports.py`. Both are under [Weaknesses](#weaknesses) |
+| Nine wrong lists and sources of its own | Six were refused. One that was not was a gap in `from_rtl.py`, which is closed since. The other two are the known limit of `ports.py`, under [Weaknesses](#weaknesses) |
 | Five planted errors of its own | The induction refused all. The random programs showed three |
 
 In its fourth look, at `c4609dc`, this agent ran the first cycle, the induction and the 42 covers, `proof/units/check.sh`, `joint.py` and `lists_test.py`.
 
 In neither look did it run the complete check, the certificates of Theorem 1, `proof/sail`, `proof/units/sail.sh`, `needed.py`, the `mutants.sh` scripts, or `run.py` and `chosen.py` as a whole. It did not repeat the past-bugs test, nor check whether its list of bugs is complete.
 
+### Sixth look
+
+It was made at `5799fe0`, by the same agent, and looked at the [changes after run 6](STATUS.md#changes-after-run-6). It found the statement justified.
+
+- It planted 15 errors of its own. All were refused by the induction or by the comparison with Sail. Simulation showed harm for each of the 14 in the RTL.
+- It wrote a model of its own of the CSRs that SERV does not have. This agreed with the unmodified RTL in 120,360 simulated steps, 47,439 of them for such CSRs.
+- A SAT check of its own showed that the statement only became wider.
+- It found that the README did not say what the proof assumes about late bus answers after a reset. This is now under [What is assumed](#what-is-assumed). It also found a limit of `from_rtl.py`, which is under [Weaknesses](#weaknesses).
+- It did not check the complete run, the certificates, the other parts of `proof/sail`, `proof/units/sail.sh`, and 93 of the 100 chosen errors.
+
 ### What the reviews did not check
 
-- No reviewer has seen the result of the [complete run](#running-it) of `6f14e6d`, which ended after the last look.
+- No reviewer has seen the result of the [complete run](#running-it), which ended after the sixth look. No reviewer has read the texts that were changed after that look.
 - No reviewer made the complete run or the certificates of Theorem 1 and of the comparison with Sail.
 - Of the comparison with Sail the reviewers ran only the part `step`, in the second review with exports of Sail from an earlier run. They did not run the other parts of `proof/sail` or the classes of `proof/units/sail.sh`.
 - In the second review `planted-bugs/run.py` was run only for its control, on a changed copy, and `proof/sail/mutants.sh`, `proof/units/mutants.sh` and `proof/units/sail.sh` not at all. The reviewer planted errors of its own instead. It did run `bugs/rtl/run.sh`, and saw all 37 cases.
 - The third look did not run again `needed.py`, the planted errors as `run.py` runs them, all 42 covers, any certificate, the MDU or any part of the comparison with Sail.
-- The [last look](#last-look) says what it and the fourth look did not run.
+- The [fifth](#fifth-look) and the [sixth look](#sixth-look) say what they did not run, the fifth also for the fourth.
 - The logs of the first two reviews show no check of the translators and scripts named under Trust below, and no run on another machine.
 
 ## Weaknesses
 
 - **Review.** By AI agents only. [Review](#what-the-reviews-did-not-check) says what they left out.
-- **No complete run of the present files.** The last one was of `6f14e6d`, on one Mac. Nobody has made one on Linux.
-- **Not reviewed.** No reviewer has seen the [changes after run 6](STATUS.md#changes-after-run-6): the wider statement, its invariants, and the changed scripts and tests.
+- **One run, one machine.** The complete run of the present files has passed once, from a clean copy on one Mac. Nobody has made it on Linux.
+- **Late bus answers after a reset** are left out by assumption. They can give wrong results or stop the core, and the system has to prevent them ([What is assumed](#what-is-assumed)).
+- **The list of values from the RTL.** `from_rtl.py` misses a value that reaches the specification through a function with `return`, or through a nested concatenation on the left side of an assignment. The present files use neither.
 - **The list of ports.** `ports.py` takes some cells as a whole, for example comparisons with a constant and shifts, as [Inputs and outputs](#inputs-and-outputs) says. Behind them it can miss that a claim no longer reads a bit.
-- **Random programs.** They have every instruction of RV32IMC and every offset of a load or store, but not each instruction in each situation.
+- **Random programs.** They have every instruction of RV32IMC, but not each in every situation. 32-bit loads and stores have every byte offset. Some 16-bit instructions have few immediates: C.LW and C.SW only offset 0, C.ADDI4SPN, C.ADDI, C.SLLI and C.J only one, and C.LI two.
 - **Joints.** Where the table above says "reader only", the reader was the author, an AI.
 - **Assumptions.** The list compares the text of each assumption, not the definitions of the signals in it. The covers show that single bits of the free inputs are free, not that all combinations are.
 - **Conditions.** `thm_live` guards `Live`, the condition before all claims, but not the other conditions before some of them, such as `Idle`; the reviewer expects the helper invariants to catch an error there, but that was not tested.

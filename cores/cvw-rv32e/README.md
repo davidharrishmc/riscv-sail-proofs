@@ -237,7 +237,7 @@ All runs in this table were made before this directory had its present place, at
 | `rv32e` | with | `1a13795` | 81 | 0.92 core-hours | 4.2 GB | 25 min with 4 jobs |
 
 The full names are `1a13795d0574050e31ef9f2e83a1d89890be58a7` and `6e6c76c2115e4e343a0c971e7963cad0f81e34ee`.
-The runs with planted bugs are older than both changes of the path. From `cores/cvw-rv32`, five planted bugs of `rv32e` and `rv32imc` were run alone and caught: `quot_rem`, `mul_stall`, `c_lui_zero`, `load_byte` and `assume_nostall`. The first three are only in `rv32imc`.
+On 2027-01-02 the complete check with all planted bugs passed from the present place too, at commit `93694f0` (`93694f0e71339e12bb6760e396002e731a966de4`): 81 steps, 24 min with 3 jobs, largest process 4.2 GB. Each planted bug had the result of the table below.
 No file that a proof or a check reads differs between these commits and the one that you read, except for paths, comments and printed text, for the lists of directories in `formal-wally` and in the last test of `rv32imc`, which follow the new paths, and for one repair that changes no claim and no proof.
 **The repair.** Python wrote a cache file (`__pycache__`) next to our scripts during the check of `rv32imc`. Its last test, that no input changed, then failed, although all steps of the proof passed. In the runs above the directory was read-only, and this hid the error. Two runs on GitHub on 2027-01-01 showed it. Now `../cvw-common/clean_env.sh` keeps Python from writing such files, and `check.sh` of `rv32imc` names each input that did change.
 
@@ -248,7 +248,7 @@ With the repair, the complete check without planted bugs ran on free GitHub runn
 | `rv32e` | x86-64 | 81 | 0.50 core-hours | 4.2 GB | 23 min | [run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53227844495) |
 | `rv32e` | ARM | 81 | 0.61 core-hours | 4.2 GB | 28 min | the same |
 
-From the present place, the complete check without planted bugs passed all 81 steps three times at commit `824692b` (`824692bd026e0de14572a0690e484b7b101ec040`), in the night to 2027-01-02 UTC: on GitHub runners with 2 jobs, x86-64 in 24 min and ARM in 31 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53245570039)), and on our machine in 20 min with 3 jobs. In the directories of this proof only README files changed since.
+From the present place, the complete check without planted bugs passed all 81 steps three times at commit `824692b` (`824692bd026e0de14572a0690e484b7b101ec040`), in the night to 2027-01-02 UTC: on GitHub runners with 2 jobs, x86-64 in 24 min and ARM in 31 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53245570039)), and on our machine in 20 min with 3 jobs. Then a second solver for four lemmas on division in `units` of `rv32imc` was added (`z3int` and `ufs_yices` in `lib.sh`), one line of `../cvw-common/sby.sh`, which finds the files of that solver, and the scripts `random_mutants.sh` and `random_places.py`, which the check does not run. The complete check without planted bugs passed all 81 steps with these files on 2027-01-02 UTC, on our machine with 4 jobs, `rv32e` and `rv32imc` together in 1 h 52 min. Commit `646e77a` also passed on GitHub runners: all 81 steps, x86-64 in 37 min and ARM in 31 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53278487109)).
 
 The output takes 1.5 GB.
 
@@ -260,6 +260,9 @@ With `MUTANTS=1`, the scripts break a copy of the RTL in one place at a time, an
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|
 | RTL of the `rv32e` core | 14 | 10 | 0 | 3 in the register file: its comparison with the model fails. 1: an added assumption, which the comparison with the list finds |
+| The same without the register file, at places that Yosys chose (`random_mutants.sh`) | 40 | 25 | 6 | 9 pass and are not explained yet. [random_mutants.md](random_mutants.md) has every place |
+
+`MUTANTS=1` does not run the last row.
 
 ## Past bugs
 

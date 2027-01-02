@@ -51,25 +51,34 @@ EOF
 smt() {
   local solver=$1 file=$2 log=$3
   shift 3
-  if [ "${solver#uf_}" != "$solver" ]; then solver=${solver#uf_} file=${file%.smt2}.uf.smt2; fi
+  case $solver in
+    uf_*) solver=${solver#uf_} file=${file%.smt2}.uf.smt2 ;;
+    ufs_*) solver=${solver#ufs_} file=${file%.smt2}.ufs.smt2 ;;
+  esac
+  # two solvers that calculate with whole numbers instead of bits, each with a translation of its own
   if [ "$solver" = cvc5int ]; then set -- -S --solve-bv-as-int=sum "$@"; solver=cvc5; fi
+  if [ "$solver" = z3int ]; then set -- -S sat.smt=true -S smt.bv.solver=2 "$@"; solver=z3; fi
   timeout "$limit" yosys-smtbmc -s "$solver" --presat "$@" "$file" > "$log" 2>&1 && grep -q "Status: PASSED" "$log"
 }
 
-# uninterpreted <prefix>: write <prefix>.uf.smt2, in which *, / and % are uninterpreted functions (see uf.v)
+# uninterpreted <prefix> [signed]: write <prefix>.uf.smt2, in which *, / and % are uninterpreted functions (see uf.v)
+# signed: write <prefix>.ufs.smt2 instead, where signed / and % are first written with the unsigned ones, by sdiv_def.v
 uninterpreted() {
-  cat > "$1.uf.ys" <<EOF
+  local kind=uf signed=""
+  [ "${2:-}" != signed ] || kind=ufs signed="techmap -map $here/sdiv_def.v"
+  cat > "$1.$kind.ys" <<EOF
 read_verilog $here/uf_cells.v
 read_rtlil $1.il
 wreduce t:\$mul
 opt_clean
+$signed
 techmap -map $here/uf.v
 opt_clean
 select -assert-none t:\$mul t:\$div t:\$mod
 dffunmap
-write_smt2 -wires -tpl $here/uf.tpl $1.uf.smt2
+write_smt2 -wires -tpl $here/uf.tpl $1.$kind.smt2
 EOF
-  yosys -q "$1.uf.ys" > "$1.uf.out" 2>&1
+  yosys -q "$1.$kind.ys" > "$1.$kind.out" 2>&1
 }
 
 # ladder <name> <step>...: prove the assertions whose names start with each step, assuming those of the steps before it.
@@ -103,9 +112,14 @@ EOF
       fi
       for solver in ${solvers//,/ }; do
         code=0
-        if [ "${solver#uf_}" != "$solver" ]; then uninterpreted "$dir/$prefix" || code=1; fi
+        case $solver in
+          uf_*) uninterpreted "$dir/$prefix" || code=1 ;;
+          ufs_*) uninterpreted "$dir/$prefix" signed || code=1 ;;
+        esac
         smt "$solver" "$dir/$prefix.smt2" "$dir/$prefix.$solver.base" -t 1 || code=1
-        [ $code = 1 ] || smt "$solver" "$dir/$prefix.smt2" "$dir/$prefix.$solver.step" -i -t 1 || code=1
+        # z3int does not finish the induction.  A design without registers does not need it: its first cycle has every input already
+        if [ "$solver" = z3int ]; then yosys -q -p "read_rtlil $dir/$prefix.il; select -assert-none t:\$*ff* t:\$*latch* t:\$mem*" > "$dir/$prefix.$solver.registers" 2>&1 || code=1
+        else [ $code = 1 ] || smt "$solver" "$dir/$prefix.smt2" "$dir/$prefix.$solver.step" -i -t 1 || code=1; fi
         report $code "$name $prefix ($solver)" "$dir/$prefix.$solver.*"
       done
     fi

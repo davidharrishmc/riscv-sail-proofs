@@ -37,7 +37,7 @@ netlist_check() { # step, log, directory... -- option of check_netlist.py...: th
   # Every file that a solver reads, and from it the netlist it was made of.  Not those of planted bugs, and not the register file with flip-flops:
   # clk2fflogic gives its registers for the clock start values, and it is not part of the proof
   mapfile -t netlists < <(find "${dirs[@]}" \( -name mutants -o -name sby_unused_regfile \) -prune -o -name '*.smt2' -print |
-    sed -E 's#/model/[^/]*\.smt2$#/model/design_prep.il#; s#(\.uf)?\.smt2$#.il#' | sort -u)
+    sed -E 's#/model/[^/]*\.smt2$#/model/design_prep.il#; s#(\.ufs?)?\.smt2$#.il#' | sort -u)
   if [ ${#netlists[@]} -gt 0 ] && "$(dirname "${BASH_SOURCE[0]}")/joints/check_netlist.py" "${netlists[@]}" -j "${JOBS:-1}" "${@:2}" > "$log" 2>&1; then echo "PASS $name"
   else echo "FAIL $name: see $log"; failed=1; fi
 }

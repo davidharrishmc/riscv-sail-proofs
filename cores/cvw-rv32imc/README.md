@@ -146,7 +146,7 @@ This is beyond the list in `../cvw-rv32e/README.md`. Items 1 to 3 of that list (
 4. **The configuration.** The stock simulator accepts both `config/rv32imc/act/sail.json` and the copy for the export, which `check.sh` checks. `sail/config.py` prepares `config/rv32imc/act/sail.json` for the export: `num_triggers` is 1 instead of 0, although there are no triggers, and the memory regions are copied to separate names.
 5. **Solvers and Sail's interpreter, where there is no certificate:**
    - The interpreter runs Sail's `reset()` once. It has no input.
-   - Four lemmas on division in `units` rest on one solver: `step1_quot` and `step2_rem` on Bitwuzla, and `unique_result` and `width_` on cvc5. They are facts of arithmetic and do not involve the RTL. z3 and cvc5 also prove `unique_result` for integers of any size.
+   - Four lemmas on division in `units` have two solvers and no certificate: `step1_quot` and `step2_rem` Bitwuzla and Yices, and `unique_result` and `width_` cvc5 and z3. Yices gets a formula in which `units/sdiv_def.v` has written signed division with unsigned division. They are facts of arithmetic and do not involve the RTL. z3 and cvc5 also prove `unique_result` for integers of any size.
    - The memories in `core` are too large to certify. Bitwuzla, Yices and z3 agree on them.
    - Two or more solvers agree on the other steps of `units` that have no certificate.
    - Bitwuzla decides all covers. They only show that the proofs are not empty.
@@ -301,7 +301,7 @@ One short function in `units/lib.sh` builds all of them, where SymbiYosys would 
 - **No outside review.** An AI wrote the statements, the proofs and these texts. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. [`rv32e`](../cvw-rv32e/README.md#samples-from-the-stock-simulator) tests this with random programs on Sail's own simulator. This proof has no such test.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
-- **Some steps have no certificate.** Four lemmas on division rest on one solver, and other steps of the multiplier, the divider and the memories on two or three that agree. [What you have to trust](#what-you-have-to-trust) lists them.
+- **Some steps have no certificate.** Steps of the multiplier, the divider and the memories, and four lemmas on division, rest on two or three solvers that agree. [What you have to trust](#what-you-have-to-trust) lists them.
 - **Some arguments are on paper.** These are the rows with "reader only" above, and [What you have to trust](#what-you-have-to-trust) has more on them.
 - **The proof fits only this RTL.** After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
 - **Only Linux.** The complete check has run on x86-64 and ARM Linux, the one with planted bugs only on x86-64. Nothing of this has run on a Mac.
@@ -318,7 +318,7 @@ All runs in this table were made before this directory had its present place, at
 | `rv32imc` | with | `1a13795` | 409 | 8.5 core-hours | 12.3 GB | 7 h 48 min with 4 jobs |
 
 The full names are `1a13795d0574050e31ef9f2e83a1d89890be58a7` and `a6617c1a82065931fb06dc98be91ae006e062c27`.
-The runs with planted bugs are older than both changes of the path. From `cores/cvw-rv32`, five planted bugs of `rv32imc` and `rv32e` were run alone and caught: `quot_rem`, `mul_stall`, `c_lui_zero`, `load_byte` and `assume_nostall`.
+On 2027-01-02 the complete check with all planted bugs passed from the present place too, at commit `93694f0` (`93694f0e71339e12bb6760e396002e731a966de4`): 409 steps, 5 h 6 min with 3 jobs, largest process 12.2 GB. Each planted bug had the result of the table below.
 No file that a proof or a check reads differs between these commits and the one that you read, except for paths, comments and printed text, for the lists of directories in `formal-wally` and in the last test of `rv32imc`, which follow the new paths, and for one repair that changes no claim and no proof.
 **The repair.** Python wrote a cache file (`__pycache__`) next to our scripts during the check of `rv32imc`. Its last test, that no input changed, then failed, although all steps of the proof passed. In the runs above the directory was read-only, and this hid the error. Two runs on GitHub on 2027-01-01 showed it. Now `../cvw-common/clean_env.sh` keeps Python from writing such files, and `check.sh` of `rv32imc` names each input that did change.
 
@@ -329,7 +329,7 @@ With the repair, the complete check without planted bugs ran on free GitHub runn
 | `rv32imc` | x86-64 | 409 | 3.7 core-hours | 11.3 GB | 2 h 5 min | [run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53227831316) |
 | `rv32imc` | ARM | 409 | 3.1 core-hours | 11.4 GB | 1 h 43 min | the same |
 
-From the present place, the complete check without planted bugs passed all 409 steps three times at commit `824692b` (`824692bd026e0de14572a0690e484b7b101ec040`), in the night to 2027-01-02 UTC: on GitHub runners with 2 jobs, x86-64 in 2 h 5 min and ARM in 1 h 10 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53245557777)), and on our machine in 2 h 4 min with 4 jobs. In the directories of this proof only README files changed since.
+From the present place, the complete check without planted bugs passed all 409 steps three times at commit `824692b` (`824692bd026e0de14572a0690e484b7b101ec040`), in the night to 2027-01-02 UTC: on GitHub runners with 2 jobs, x86-64 in 2 h 5 min and ARM in 1 h 10 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53245557777)), and on our machine in 2 h 4 min with 4 jobs. Then a second solver for four lemmas on division in `units` of `rv32imc` was added (`z3int` and `ufs_yices` in `lib.sh`), with four new steps, one line of `../cvw-common/sby.sh`, which finds the files of that solver, and the scripts `random_mutants.sh` and `random_places.py`, which the check does not run. The complete check without planted bugs passed all 413 steps with these files on 2027-01-02 UTC, on our machine with 4 jobs, `rv32e` and `rv32imc` together in 1 h 52 min. Commit `646e77a` also passed on GitHub runners: all 413 steps, x86-64 in 2 h 20 min and ARM in 1 h 42 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53278497328)).
 
 `step` in `sail` alone needs the 12.3 GB of memory. The output takes 3.7 GB, and 11.8 GB with planted bugs.
 
@@ -341,6 +341,7 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|
 | RTL of the `rv32imc` core | 54 | 39 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 11 in the register file, the memories, the multiplier or the divider: the comparison with the model fails. 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
+| The same without the register file, the memories, the multiplier and the divider, at places that Yosys chose (`core/random_mutants.sh`) | 60 | 36 | 5 | 19 pass and are not explained yet. [random_mutants.md](core/random_mutants.md) has every place. `MUTANTS=1` does not run these |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
 | Specification of `rv32imc` | 33 | | | 33: the comparison with Sail fails |
 | Claims of the comparison of `rv32imc` with Sail | 5, one claim or exception taken away in each | | | 5: the check `complete` names the register that no claim is about |
