@@ -33,14 +33,14 @@ def copy(work: pathlib.Path) -> None:
     shutil.copytree(here, work / "core", ignore=shutil.ignore_patterns("__pycache__"))
 
 
-def simulate(work: pathlib.Path, theorem: pathlib.Path, bench: str, signals: list[str], cycles: int, stop: bool = False, result: int = 0) -> tuple[str, str]:
-    """Return the first claim or assumption that fails, or an error, or nothing, and the log.  stop: end the run there.  result: what the model of the MDU returns."""
+def simulate(work: pathlib.Path, theorem: pathlib.Path, bench: str, signals: list[str], cycles: int, stop: bool = False) -> tuple[str, str]:
+    """Return the first claim or assumption that fails, or an error, or nothing, and the log.  stop: end the run there.  The model of the MDU returns what the bench gives to AnyRes."""
     work.mkdir(parents=True, exist_ok=True)
     (work / "bench.v").write_text(bench)
     (work / "sim.ys").write_text(f"""read_rtlil {theorem}/theorem.il
 expose {' '.join('w:' + s for s in signals)}
 delete t:$anyseq t:$anyconst
-connect -set mdu.o_mdu_rd 32'd{result}
+connect -set mdu.o_mdu_rd AnyRes
 setundef -undriven -zero
 read_verilog {work}/bench.v
 hierarchy -check -top bench

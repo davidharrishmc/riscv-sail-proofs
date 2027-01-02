@@ -8,6 +8,7 @@ Usage: run.py <output directory> [jobs] [bug...]
 Random instructions run on the changed RTL with the theorem beside it, in the simulator of Yosys, and a claim (thm_*) has to fail before any
 assumption (env_*).  The control is the unchanged RTL with the same instructions, bus delays and interrupts: nothing may fail, and the log
 has to show that it takes interrupts, traps and returns.  Each run follows one word of memory: that at 0x7fc for loads and stores, and in a short run that at 4, which the program fetches.
+A reset lasts 1 to 4 cycles, the interrupt line can change in any cycle, and the MDU returns any of a few values.  Two more runs have a reset about every 64 cycles.  The other runs have one about every 1,024 cycles.
 Then the induction of ../proof/core has to fail for the changed RTL too, and to pass for the control.
 The changes of the statement leave out more steps or more runs than the README says.  For them, either the induction has to fail, or the comparison of the
 assumptions with ../proof/assumptions.txt, or a cover that the unchanged statement reaches must become unreachable within DEPTH cycles.  The control passes all three.
@@ -35,7 +36,7 @@ out = pathlib.Path(sys.argv[1]).resolve()
 jobs = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 RTL = (here / "../rtl/serv/rtl").resolve()
 SEEDS = (1, 2, 3)  # of the programs
-RESULT = 0x80C07F01  # of every M instruction
+RESETS = (4, 5)  # two runs more, with a reset about every 64 cycles
 # name: file, text, its replacement, what goes wrong
 BUGS = {
     "slt_sign": ("serv_alu.v", "i_op_b[B]  & i_cmp_sig", "i_op_b[B]", "SLTU, BLTU and BGEU take the second operand as signed"),
@@ -73,6 +74,12 @@ BUGS = {
     "ram_write": ("serv_rf_ram.v", "if (i_wen)", "if (i_wen & ~(i_waddr == 159 & i_wdata == 2'b10))", "bits 31:30 of x9 cannot become 2"),
     "drop_fetch": ("serv_state.v", "assign o_ibus_cyc = ", "reg gap_i; always @(posedge i_clk) gap_i <= o_ibus_cyc; assign o_ibus_cyc = !gap_i & ", "a fetch that waits for its answer is taken back in every second cycle"),
     "drop_data": ("serv_state.v", "assign o_dbus_cyc = ", "reg gap_d; always @(posedge i_clk) gap_d <= o_dbus_cyc; assign o_dbus_cyc = !gap_d & ", "the same for a load or a store"),
+    "rf_reset": ("serv_rf_ram_if.v", 'if (reset_strategy != "NONE") begin', "if (1'b0) begin", "the interface of the register memory has no reset"),
+    "x1_zero": ("serv_rf_ram.v", "regzero <= !(|i_raddr[$clog2(depth)-1:5-$clog2(width)]);", "regzero <= !(|i_raddr[$clog2(depth)-1:6-$clog2(width)]);", "x1 reads as 0"),
+    "res_min": ("serv_top.v", "i_ext_ready ? i_ext_rd:i_dbus_rdt", "i_ext_ready ? (i_ext_rd == 32'h80000000 ? 32'd0 : i_ext_rd):i_dbus_rdt", "the result 0x80000000 of the MDU arrives as 0"),
+    "c_addi16sp": ("serv_compdec.v", "{{3 {i_instr[12]}}, i_instr[4:3], i_instr[5], i_instr[2],\n                        i_instr[6], 4'b0", "{{3 {i_instr[12]}}, i_instr[4:3], i_instr[2], i_instr[5],\n                        i_instr[6], 4'b0", "C.ADDI16SP exchanges two bits of the offset"),
+    "c_bnez": ("serv_compdec.v", "i_instr[9:7], 2'b00, i_instr[13], i_instr[11:10]", "i_instr[9:7], 2'b00, 1'b0, i_instr[11:10]", "C.BNEZ branches as C.BEQZ"),
+    "irq_late": ("serv_csr.v", "wire \ttimer_irq = i_mtip &", "reg mtip_late; always @(posedge i_clk) mtip_late <= i_mtip;\n   wire \ttimer_irq = mtip_late &", "the core takes the interrupt line of the cycle before"),
     "ext_rs1": ("serv_top.v", ".o_ext_rs1  (o_ext_rs1)", ".o_ext_rs1  ({o_ext_rs1[0], o_ext_rs1[31:1]})", "the first operand reaches the MDU rotated by one bit"),
     "ext_rs2": ("serv_top.v", "assign o_ext_rs2 = o_dbus_dat;", "assign o_ext_rs2 = o_ext_rs1;", "the MDU gets the first operand twice"),
     "ext_funct3": ("serv_top.v", ".o_ext_funct3       (o_ext_funct3)", ".o_ext_funct3       ({o_ext_funct3[0], o_ext_funct3[1], o_ext_funct3[2]})", "the bits of the operation reach the MDU in the wrong order"),
@@ -111,8 +118,8 @@ STATEMENT = {
 def program(seed: int) -> list[int]:
     """Return instructions, each legal: every kind at least once, in random order, with the sequences that an interrupt, a trap and a return need."""
     r = random.Random(seed)
-    reg = lambda: r.choice([0, 5, 6, 8, 9])
-    some = lambda: r.choice([5, 6, 8, 9])
+    reg = lambda: r.choice([0, 1, 5, 6, 8, 9])
+    some = lambda: r.choice([1, 5, 6, 8, 9])
     deck: list[list[int]] = []
 
     def i_type(op: int, f3: int, imm: int, rs1: int, rd: int) -> int:
@@ -159,6 +166,9 @@ def program(seed: int) -> list[int]:
         deck += [[c] for c in (0x8401 | rp << 7 | r.randrange(1, 32) << 2, 0x8001 | rp << 7 | r.randrange(1, 32) << 2)]  # C.SRAI, C.SRLI
         deck += [[0xC002 | r.randrange(16) << 9 | r.choice([1, 2]) << 7 | some() << 2], [0x4002 | r.randrange(8) << 4 | r.randrange(4) << 2 | rc]]  # C.SWSP, C.LWSP
         deck += [[c] for c in (rc | 0x0011, rc | 0x507D, 0x8C05 | rp << 2, rc | 0x9016, rc | 0x000E, 0x0044 | rp << 2, 0xB7FD, 0xC011, 0x4000 | rp << 2, 0xC000 | rp << 2)]
+        for _ in range(3):  # C.ADDI16SP with any offset but 0, and C.BNEZ and C.BEQZ with any
+            deck.append([0x6101 | r.randrange(1, 32) << 2 | r.randrange(2) << 12])
+            deck.append([r.choice([0xC001, 0xE001]) | r.getrandbits(5) << 2 | r.randrange(8) << 10 | rp << 7])
     r.shuffle(deck)
     # the first two: C.LI x8, 1 and LUI x9 across the words at 0 and 4, for the run that follows the word at 4
     return [0x4405, 0x123454B7, *(word for words in deck for word in words)]
@@ -168,12 +178,14 @@ BENCH = """module bench(input clk);
   wire ibus_cyc, dbus_cyc, dbus_we, Done, Undefined, int, trap, mret, div_ready;
   wire [31:0] ibus_adr, dbus_adr, dbus_dat, SpecPC;
   wire [3:0]  dbus_sel;
-  reg  started = 0, irq = 0, second_rst = 0, hit = 0;
+  reg  started = 0, irq = 0, hit = 0;
+  reg  [1:0]  more = 0;                                              // cycles of reset that are left
   reg  [1:0]  iwait = 0, dwait = 0;
   reg  [9:0]  n = 0;
-  reg  [31:0] r = 32'h1, mem = @MEM@, ins, data = 32'h80c07f01;      // r: random bits
+  reg  [31:0] r = 32'h1, mem = @MEM@, ins, data = 32'h80c07f01, res = 32'h80000000;      // r: random bits
   wire [31:0] word;
-  wire rst  = ~started | second_rst | ((Undefined | hit) & ~div_ready);      // start again where the claim ends, and now and then in any cycle.  Each reset takes two cycles
+  wire start = more == 2'd0 & (~started | ((Undefined | hit) & ~div_ready));   // start again where the claim ends, and now and then in any cycle
+  wire rst  = start | more != 2'd0;
   wire iack = ibus_cyc & iwait == 2'd0;
   wire dack = dbus_cyc & dwait == 2'd0 & ~rst;
   wire comp = ins[1:0] != 2'b11, second = ibus_adr[31:2] != SpecPC[31:2];
@@ -182,20 +194,26 @@ BENCH = """module bench(input clk);
   assign word = ibus_adr[31:2] == @T@ ? mem : SpecPC[1] ? (second ? {r[15:0], ins[31:16]} : {ins[15:0], r[15:0]}) : comp ? {r[15:0], ins[15:0]} : ins;
   always @(posedge clk) begin
     started <= 1;
-    second_rst <= rst & ~second_rst;
-    hit     <= r[9:0] == 10'h155 | (dbus_cyc & r[4:0] == 5'd9);
+    more    <= start ? r[13:12] : more == 2'd0 ? 2'd0 : more - 2'd1;
+    hit     <= @HIT@ | (dbus_cyc & r[3:0] == 4'd9);
+    if (r[16:15] == 0) irq <= r[9:8] == 0;
     r       <= {r[30:0], r[31] ^ r[21] ^ r[1] ^ r[0]};
     iwait   <= ~ibus_cyc ? 2'd1 : iwait == 0 ? {1'b1, r[4]} : iwait - 2'd1;
     dwait   <= ~dbus_cyc ? r[6:5] : dwait == 0 ? 2'd1 : dwait - 2'd1;
-    if (started & (Done | (rst & ~second_rst))) begin n <= n + 1; irq <= r[9:8] == 0; data <= {r[7:0], r[31:8]}; end
+    if (started & (Done | start)) begin
+      n    <= n + 1;
+      data <= {r[7:0], r[31:8]};
+      res  <= r[18:17] == 0 ? 32'h80000000 : r[18:17] == 1 ? 32'd0 : {r[3:0], r[31:4]};
+    end
     if (rst) mem <= @MEM@;
     else if (dack & dbus_we & mine) for (b = 0; b < 4; b = b + 1) if (dbus_sel[b]) mem[8*b+:8] <= dbus_dat[8*b+:8];
     if (started & Undefined) $display("EVENT end");
-    if (rst & ~second_rst & dbus_cyc) $display("EVENT cut");
+    if (start & dbus_cyc) $display("EVENT cut");
     if (Done & int) $display("EVENT interrupt");
     if (Done & trap & ~int) $display("EVENT exception");
     if (Done & mret & ~trap) $display("EVENT return");
     if (Done & SpecPC[1]) $display("EVENT half");
+    if (start) $display("EVENT reset");
     if (Done) $display("EVENT done");
   end
   always @* case (n)
@@ -203,13 +221,25 @@ BENCH = """module bench(input clk);
     default: ins = 32'h00000013;
   endcase
   serv_refine t(.clk(clk), .rst(rst), .timer_irq(irq), .ibus_rdt(word), .dbus_rdt(mine ? mem : data), .ibus_ack(iack), .dbus_ack(dack),
-    .AnyT(@T@), .AnyMem(@MEM@), .AnyW(data), .AnyRes(32'd@RESULT@), .ibus_cyc(ibus_cyc), .ibus_adr(ibus_adr), .dbus_cyc(dbus_cyc), .dbus_we(dbus_we), .dbus_adr(dbus_adr),
+    .AnyT(@T@), .AnyMem(@MEM@), .AnyW(data), .AnyRes(res), .ibus_cyc(ibus_cyc), .ibus_adr(ibus_adr), .dbus_cyc(dbus_cyc), .dbus_we(dbus_we), .dbus_adr(dbus_adr),
     .dbus_dat(dbus_dat), .dbus_sel(dbus_sel), .SpecPC(SpecPC), .Done(Done), .Undefined(Undefined), .\\dut.cpu.new_irq (int), .\\dut.cpu.trap (trap), .\\dut.cpu.mret (mret),
     .\\mdu.div_ready (div_ready));
 endmodule
 """
 SIGNALS = "ibus_cyc ibus_adr dbus_cyc dbus_we dbus_adr dbus_dat dbus_sel SpecPC Done Undefined dut.cpu.new_irq dut.cpu.trap dut.cpu.mret mdu.div_ready".split()
-WANTED = {"done": 500, "interrupt": 10, "exception": 30, "return": 10, "half": 100, "cut": 1}  # cut: a reset while a load or store waits
+WANTED = {"done": 500, "interrupt": 10, "exception": 30, "return": 10, "half": 100, "cut": 5, "reset": 100}  # cut: a reset while a load or store waits
+
+
+def bench(words: list[int], often: bool = False, short: bool = False) -> str:
+    """Return the bench for a program.  often: many resets.  short: follow the word at 4, which the program fetches."""
+    rom = "\n".join(f"    10'd{i}: ins = 32'h{word:08x};" for i, word in enumerate(words))
+    values = {"ROM": rom, "HIT": "r[5:0] == 6'h15" if often else "r[9:0] == 10'h155", "T": "30'h1" if short else "30'h1ff", "MEM": "32'h00010000 | 16'h1234" if short else "32'd0"}
+    return re.sub("@([A-Z]+)@", lambda match: values[match[1]], BENCH)
+
+
+def runs() -> list[tuple[int, list[int], str]]:
+    """Return the number, the instructions and the bench of each run.  0 is the short run that follows the word at 4."""
+    return [(0, program(1)[:12], bench(program(1)[:12], short=True))] + [(seed, program(seed)[:999], bench(program(seed)[:999], often=seed in RESETS)) for seed in (*SEEDS, *RESETS)]
 
 
 def induction(work: pathlib.Path) -> str:
@@ -284,17 +314,14 @@ def run(name: str) -> tuple[bool, str]:
     shutil.copytree(RTL, work / "rtl")
     error = ""
     if name != "control":
-        file, old, new, text = BUGS[name]
+        file, old, new, effect = BUGS[name]
         error = sim.replace(work / "rtl" / file, old, new)
     error = error or sim.build(work, work / "rtl")
     if error:
         return False, f"FAIL {name}: {error}"
     total: dict[str, int] = dict.fromkeys((*WANTED, "end"), 0)
-    for seed in (0, *SEEDS):  # 0: the short run that follows the word at 4
-        words = program(seed or 1)[: 999 if seed else 12]
-        rom = "\n".join(f"    10'd{i}: ins = 32'h{word:08x};" for i, word in enumerate(words))
-        bench = BENCH.replace("@ROM@", rom).replace("@RESULT@", str(RESULT)).replace("@T@", "30'h1ff" if seed else "30'h1").replace("@MEM@", "32'd0" if seed else "32'h00010000 | 16'h1234")
-        failed, log = sim.simulate(work / f"run{seed}", work, bench, SIGNALS, 52 * len(words), name != "control", RESULT)
+    for seed, words, text in runs():
+        failed, log = sim.simulate(work / f"run{seed}", work, text, SIGNALS, 52 * len(words), name != "control")
         for event in total:
             total[event] += len(re.findall(f"EVENT {event}\\b", log))
         if failed != "nothing":
@@ -302,7 +329,7 @@ def run(name: str) -> tuple[bool, str]:
     proof = induction(work)
     if name != "control":
         good = failed.startswith("thm_") and proof.startswith("fails")
-        return good, f"{'CAUGHT' if good else 'FAIL'} {name}: {failed} in run {seed}, the induction {proof} ({text})"
+        return good, f"{'CAUGHT' if good else 'FAIL'} {name}: {failed} in run {seed}, the induction {proof} ({effect})"
     covers = [how for _, _, _, how, _ in STATEMENT.values() if how.startswith("cov_")]
     cover = reached(work, work / "rtl", covers)
     wrong = joint(work)

@@ -1,0 +1,11 @@
+--- a/rtl/serv_csr.v
++++ b/rtl/serv_csr.v
+@@ -75,7 +75,7 @@
+ 
+    generate
+       if (W==1) begin : gen_mstatus_w1
+-	 assign mstatus = ((mstatus_mie & i_cnt3) | (i_cnt11 | i_cnt12));
++	 assign mstatus = (mstatus_mie & i_cnt3);
+       end else if (W==4) begin : gen_mstatus_w4
+ 	 assign mstatus = {i_cnt11 | (mstatus_mie & i_cnt3), 2'b00, i_cnt12};
+       end

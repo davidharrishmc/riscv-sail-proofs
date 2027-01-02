@@ -1,0 +1,10 @@
+--- a/rtl/serv_state.v
++++ b/rtl/serv_state.v
+@@ -200,7 +200,6 @@
+             cnt_lsb <= {cnt_lsb[2:0],(cnt_lsb[3] & !o_cnt_done) | i_rf_ready};
+ 	    if (i_rst & (RESET_STRATEGY != "NONE")) begin
+ 	       o_cnt   <= 3'd0;
+-	       cnt_lsb <= 4'b0000;
+ 	    end
+ 	 end
+ 	 assign cnt_r = cnt_lsb;

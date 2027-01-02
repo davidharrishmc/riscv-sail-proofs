@@ -1,0 +1,11 @@
+--- a/rtl/serv_decode.v
++++ b/rtl/serv_decode.v
+@@ -206,7 +206,7 @@
+    wire co_alu_cmp_sig = ~((funct3[0] & funct3[1]) | (funct3[1] & funct3[2]));
+ 
+    wire co_mem_cmd  = opcode[3];
+-   wire co_mem_signed = ~funct3[2];
++   wire co_mem_signed = funct3[2];
+    wire co_mem_half   = funct3[0];
+ 
+    wire [1:0] co_alu_bool_op = funct3[1:0];

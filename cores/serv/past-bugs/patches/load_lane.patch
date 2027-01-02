@@ -1,0 +1,35 @@
+--- a/rtl/serv_bufreg2.v
++++ b/rtl/serv_bufreg2.v
+@@ -17,6 +17,7 @@
+    input wire	      i_cnt_done,
+    input wire	      i_sh_right,
+    input wire [1:0]   i_lsb,
++   input wire [1:0]   i_load_lsb,
+    input wire [1:0]   i_bytecnt,
+    output wire	      o_sh_done,
+    //Control
+@@ -88,10 +89,10 @@
+    assign o_sh_done = dat_shamt[5];
+ 
+    assign o_q =
+-	       ({W{(i_lsb == 2'd3)}} & o_dat[W+23:24]) |
+-	       ({W{(i_lsb == 2'd2)}} & o_dat[W+15:16]) |
+-	       ({W{(i_lsb == 2'd1)}} & o_dat[W+7:8])   |
+-	       ({W{(i_lsb == 2'd0)}} & o_dat[W-1:0]);
++	       ({W{(i_load_lsb == 2'd3)}} & o_dat[W+23:24]) |
++	       ({W{(i_load_lsb == 2'd2)}} & o_dat[W+15:16]) |
++	       ({W{(i_load_lsb == 2'd1)}} & o_dat[W+7:8])   |
++	       ({W{(i_load_lsb == 2'd0)}} & o_dat[W-1:0]);
+ 
+    assign o_dat = {dhi,dlo};
+ 
+--- a/rtl/serv_top.v
++++ b/rtl/serv_top.v
+@@ -414,6 +414,7 @@
+       .i_cnt_done   (cnt_done),
+       .i_sh_right   (sh_right),
+       .i_lsb        (lsb),
++      .i_load_lsb   (o_dbus_adr[3:2]),
+       .i_bytecnt    (mem_bytecnt),
+       .o_sh_done    (sh_done),
+       //Control

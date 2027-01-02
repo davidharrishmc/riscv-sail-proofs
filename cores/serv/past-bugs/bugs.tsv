@@ -1,0 +1,92 @@
+row	class	issue	date	fixing commit	pull request	what went wrong	subject	kind of patch	patch	predicted	predicted claim	remark
+R01	RUN	-	2018-10-30	96b1906	-	A byte or halfword load takes its byte from the word by address bits 3:2, not 1:0	loads	by hand	load_lane	CAUGHT	thm_reg	The register with the address is no longer the same, so the patch adds a port to serv_bufreg2.  Stores are not changed: SB and SH did not exist then
+R02	RUN	-	2018-11-01	c90920d	-	A signed comparison takes the sign of the difference, which is wrong after an overflow	branches	by hand	blt_overflow	CAUGHT	thm_pc, thm_iadr or thm_reg	The old core had this for BLT only.  Today SLT, SLTI and BGE use the same signal, so the patch changes them too
+R03	RUN	-	2018-11-01	8409aa4	-	LB gives zeros above the byte, and LBU copies of its sign	loads	by hand	load_sign	CAUGHT	thm_reg	LH and LHU are changed too; they came with the same commit
+R04	RUN	-	2018-11-01	8409aa4	-	The sign of a load follows the bits above the byte, and does not stay that of the byte	loads	REVERSED	load_signbit	CAUGHT	thm_reg	-
+R05	RUN	-	2018-11-14	a92c933	-	JALR does not clear bit 0 of the target	jumps	by hand	jalr_bit0	CAUGHT	thm_pc or thm_iadr	It is also one of the planted errors of ../planted-bugs
+R06	RUN	-	2018-11-15	34fc93b	-	A trap jumps to an odd address if bit 0 of mtvec is 1	traps	by hand	tvec_bit0	CAUGHT	thm_pc or thm_iadr	-
+R07	RUN	-	2018-11-15	0036756	-	CSRRW with rs1 = x0 and CSRRWI with 0 do not write the CSR	CSRs	by hand	csrrw_x0	CAUGHT	thm_csrfile or thm_csrs	The decoder no longer looks at the field of rs1, so the patch adds a register for it
+R08	RUN	-	2018-11-18	7666ac4	-	A reset does not set the upper bits of the bit counter to 0	reset	by hand	reset_cnt	CAUGHT	thm_reg, thm_done or thm_progress	Before this commit the core had no reset at all, only initial values.  The commit also adds the reset of the state machine, which no longer exists
+R09	RUN	-	2018-11-26	cd98319	-	The timer interrupt is taken although it is not enabled	interrupts	by hand	irq_disabled	CAUGHT	thm_int	The old core trapped again and again while the line was 1; the patch keeps the detection of an edge of today
+R10	RUN	-	2018-11-26	cd98319	-	mcause bit 31 is not set for an interrupt	interrupts	by hand	irq_cause31	CAUGHT	thm_csrs	It is also one of the planted errors of ../planted-bugs
+R11	RUN	-	2018-11-26	cd98319	-	mstatus reads 0 in bit 3 (MIE)	CSRs	by hand	mstatus_mie_read	CAUGHT	thm_reg or thm_csrs	The old core read an undefined value
+R12	RUN	-	2018-12-11	09bb050	-	The data address has bits 1:0 of the byte address, which the bus wants as 0	loads and stores	by hand	dbus_adr_low	CAUGHT	thm_adr	-
+R13	RUN	-	2018-12-11	09bb050	-	A reset does not clear the flag of a taken jump, so the first instruction can jump	reset	REVERSED	reset_jump	CAUGHT	thm_pc or thm_iadr	-
+R14	RUN	-	2018-12-11	09bb050	-	A reset does not clear the flag of the second stage: a data request goes on, and the first instruction skips its first stage	reset	REVERSED	reset_stage	CAUGHT	thm_rstdata, thm_xfer or thm_progress	The flag had another name, stage_one_done, and the request had its own register
+R15	RUN	-	2018-12-11	09bb050	-	A reset does not stop a read of the registers that has begun, so the core counts without an instruction	reset	REVERSED	reset_rf_ready	CAUGHT	thm_done or thm_pc	Only a reset of one cycle shows it
+R16	RUN	-	2018-12-11	09bb050	-	A later reset does not set the PC to the reset address	reset	by hand	reset_pc	CAUGHT	thm_iadr or thm_pc	The PC had only an initial value, as the patch has
+R17	RUN	-	2018-12-13	4a224fc	-	The flag of a taken jump stays, so that the next instruction jumps too	jumps	by hand	jump_sticky	CAUGHT	thm_pc or thm_iadr	-
+R18	RUN	-	2018-12-13	4a224fc	-	mtval is 0 after a misaligned load or store	traps	by hand	misalign_tval	CAUGHT	thm_csrfile	-
+R19	RUN	-	2019-01-10	813f9f4	-	MRET is also taken as an ECALL, and traps	traps	REVERSED	mret_trap	CAUGHT	thm_pc, thm_iadr or thm_csrfile	Today the choice of the register with the target is a logic OR, so that the wrong jump goes to mtval and not to mtvec
+R20	RUN	-	2019-11-17	40000cb	-	An interrupt that comes while interrupts are disabled is lost: only a rising edge of the line counts	interrupts	by hand	irq_line_edge	CAUGHT	thm_int	The old core looked at the line in every cycle, the patch only when an instruction is fetched
+R21	RUN	-	2019-11-17	40000cb	-	A trap does not clear MIE, and MRET does not restore it	traps	by hand	trap_keeps_mie	CAUGHT	thm_csrs	-
+R22	RUN	-	2019-11-17	40000cb	-	mcause says interrupt for an exception if the line rises during it	interrupts	by hand	cause_from_line	CAUGHT	thm_csrs	The old core wrote mcause in every cycle of the trap, the patch in the last one
+R23	RUN	-	2019-11-17	40000cb	-	The trap signal is active only while the bits are counted, so that the last bits of mepc and mtval go to another register	traps	by hand	trap_in_count	CAUGHT	thm_csrfile	In the old core the wrong read address was worse: the trap went to a wrong address.  The message of the commit says that mepc was not read properly
+R24	RUN	-	2019-10-30	fc348f3	-	The write enables of the registers are not delayed like the data, so that the last bits are lost	registers	by hand	wen_undelayed	CAUGHT	thm_reg	-
+R25	RUN	-	2020-11-10	90ce4ff	-	A reset does not stop the bit counter	reset	REVERSED	reset_count	CAUGHT	thm_done, thm_iadr or thm_reg	The counter had an enable bit, today it is a ring of four bits
+R26	RUN	-	2020-11-10	90ce4ff	-	A reset does not clear the flag for the trap of a misaligned access	reset	REVERSED	reset_misalign	INDUCTION	no claim; the invariant inv_msync or inv_boot fails	In the old core the flag changed mcause at the next fetch.  Today the fetch clears it before anything uses it
+R27	RUN	[41](https://github.com/olofk/serv/issues/41)	2021-08-26	621baef	-	x0 reads what its place in the memory of the registers holds	registers	REVERSED	x0_read	CAUGHT	thm_reg	-
+R28	RUN	-	2021-08-26	d2a4243	-	A reset does not clear the flag of a taken interrupt	reset	REVERSED	reset_irq	CAUGHT	thm_csrs, for a reason without a meaning: the machine of the proof starts with a value of mcause that assumes the flag is 0	In the old core the first instruction after the reset was lost.  Today the fetch sets the flag again, and only mcause, which has any value after reset, can differ
+R29	RUN	-	2021-08-26	b10a871	-	The sign of an immediate is lost if the instruction before was CSRRWI, CSRRSI or CSRRCI, and that of these instructions is wrong	immediates	REVERSED	imm_sign	CAUGHT	thm_reg	-
+R30	RUN	-	2021-08-27	2989051	-	The shift register is enabled between the decoding of a shift and its first stage	shifts	by hand	bufreg_early	INDUCTION	no claim; the induction passes, or the invariant inv_qcy fails	The first stage loads the whole register again, so nothing wrong could be seen in the old core either, only x in a simulator
+R31	RUN	-	2021-08-27	2989051	-	The same with today's decoder, which also says shift for other instructions: the enable without the new term	shifts	REVERSED	bufreg_ungated	CAUGHT	thm_reg	This is more than the old error: in 2021 the signal was 1 for shifts only
+R32	RUN	[65](https://github.com/olofk/serv/issues/65)	2022-02-09	2bb988b	-	A reset does not clear mie.MTIE	reset	REVERSED	reset_mtie	CAUGHT	thm_csrs or thm_int	-
+R33	RUN	-	2022-03-23	2655861	[79](https://github.com/olofk/serv/pull/79)	mtval is 0 after EBREAK, and not its address	traps	REVERSED	ebreak_tval	CAUGHT	thm_csrfile	The manual allows 0.  Sail and the privilege tests want the address
+R34	RUN	-	2022-03-23	2655861	[79](https://github.com/olofk/serv/pull/79)	mtval after ECALL has bits of an older address or operand	traps	REVERSED	ecall_tval	CAUGHT	thm_csrfile	-
+R35	RUN	-	2023-10-29	c7fc572	-	The trap of a misaligned access ends too early: the last bits of mepc and mtval go to another register	traps	REVERSED	misalign_release	CAUGHT	thm_csrfile or thm_reg	-
+R36	RUN	-	2023-10-29	c7fc572	-	The same for an interrupt, and the line is looked at when an instruction ends and not when the next one is fetched	interrupts	REVERSED	irq_release	CAUGHT	thm_int, because of the time at which the line is looked at, before mepc is wrong	-
+R37	RUN	-	2024-02-22	f68a088	-	A trap jumps to a halfword address if bit 1 of mtvec is 1	traps	by hand	tvec_bit1	CAUGHT	thm_pc or thm_iadr	It is also one of the planted errors of ../planted-bugs.  The same commit brought known error 1
+R38	RUN	-	2024-08-22	1fc6e7d	-	mstatus.MPP reads 0 (user mode), and not 3	CSRs	REVERSED	mpp_zero	CAUGHT	thm_reg	-
+R39	RUN	-	2024-08-22	40d34d2	-	An access to misa is also one to mstatus	CSRs	REVERSED	misa_mstatus	MISSED	no claim: the statement ends at an instruction for misa	-
+R40	CONFIG	-	2018-11-15	aa0e3aa	-	A jump to a misaligned address does not trap	-	-	-	-	-	With compressed instructions there is no misaligned jump, and the signal is tied to 0 by ALIGN = 1
+R41	CONFIG	-	2018-11-15	34fc93b	-	The same for JALR and branches, and mtval after it (the other half of the commit of tvec_bit0)	-	-	-	-	-	As above
+R42	CONFIG	-	2018-12-11	09bb050	-	The trap of a misaligned branch does not see the last bit of the comparison (one more part of this commit)	-	-	-	-	-	As above
+R43	CONFIG	-	2020-03-27	6b0e4fb	-	Misaligned accesses trap also without CSRs	-	-	-	-	-	Only with WITH_CSR = 0
+R44	CONFIG	-	2021-12-29	7765567	-	The result of a load is not gated without CSRs	-	-	-	-	-	Only with WITH_CSR = 0
+R45	CONFIG	-	2021-04-07	0c601f0	-	The write enable of the registers is wrong if their memory is wider than 2 bits	-	-	-	-	-	Only with RF_WIDTH > 2
+R46	CONFIG	[81](https://github.com/olofk/serv/issues/81)	2022-06-13	1beb9d3	[82](https://github.com/olofk/serv/pull/82)	Without compressed instructions the halves of a misaligned fetch are not put together	-	-	-	-	-	Only with COMPRESSED other than ALIGN
+R47	CONFIG	-	2024-02-22	6659811	-	mstatus is accessed also while the core does not count	-	-	-	-	-	Only with W = 4: for W = 1 the signal cnt3 already has it
+R48	CONFIG	-	2024-10-17	cd60abe	-	The debug module records wrong CSR values	-	-	-	-	-	Only with DEBUG = 1, and in simulation
+R49	CONFIG	-	2024-11-19	1e4ea05	-	The debug module records wrong CSR values	-	-	-	-	-	Only with DEBUG = 1, and in simulation
+R50	GONE	-	2018-10-30	96b1906	-	The data request begins again after the second stage of a load (another part of the commit of load_lane)	-	-	-	-	-	The bus with two handshakes and its registers were replaced in 3c98d35
+R51	GONE	-	2018-11-26	cd98319	-	mip.MTIP reads 1 while the interrupt is disabled	-	-	-	-	-	mip was removed later
+R52	GONE	-	2021-08-26	781c07b	-	A reset does not clear stage_two_req	-	-	-	-	-	The signal no longer exists; init_done and the counter do its work, see reset_stage and reset_count
+R53	GONE	-	2021-08-27	64f5ca0	-	A reset does not clear the register cnt_done	-	-	-	-	-	It is no longer a register; see reset_count
+R54	FILES	-	2018-12-06	836a013	-	Wrong clock of a board	-	-	-	-	-	Not the core
+R55	FILES	-	2018-12-06	6cd3d2d	-	Wrong values at the RVFI port	-	-	-	-	-	Only with the macro RISCV_FORMAL, for verification
+R56	FILES	-	2018-12-11	af1d4da	-	Wrong values at the RVFI port	-	-	-	-	-	Only with the macro RISCV_FORMAL, for verification
+R57	FILES	-	2019-12-04	e93fd0d	-	Wrong values at the RVFI port	-	-	-	-	-	Only with the macro RISCV_FORMAL, for verification
+R58	FILES	-	2019-06-26	2fb56ac	-	Wrong values at the RVFI port	-	-	-	-	-	Only with the macro RISCV_FORMAL, for verification
+R59	FILES	-	2019-08-26	286a07b	-	Wrong values at the RVFI port	-	-	-	-	-	Only with the macro RISCV_FORMAL, for verification
+R60	FILES	-	2021-08-27	3971ca9	-	Wrong values at the RVFI port	-	-	-	-	-	Only with the macro RISCV_FORMAL, for verification
+R61	FILES	[167](https://github.com/olofk/serv/issues/167)	2026-07-09	41e8aee	[168](https://github.com/olofk/serv/pull/168)	servile_rf_mem_if does not see that a register is x0 (this commit is not in rtl/)	-	-	-	-	-	The proof uses serv_rf_top with its own memory
+R62	NOEFFECT	-	2018-12-25	ba79ffd	-	Writes to x0 reach the registers	-	-	-	-	-	Reads of x0 gave 0 already then, as today
+R63	NOEFFECT	-	2019-11-20	8b82c85	-	Another default of RESET_PC	-	-	-	-	-	The proof sets it
+R64	NOEFFECT	-	2018-11-22	fa8def6	-	The sign of an immediate comes from the instruction before	-	-	-	-	-	Nothing used the signal before this commit
+R65	LINT	-	2018-11-17	f66f82a	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R66	LINT	-	2018-11-21	f15cab5	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R67	LINT	-	2018-11-22	1bbf8e3	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R68	LINT	-	2018-12-07	468e99a	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R69	LINT	-	2018-12-07	f627aee	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R70	LINT	-	2018-12-12	3f5c25d	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R71	LINT	-	2019-03-25	bba836a	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R72	LINT	-	2019-06-07	bad78b0	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R73	LINT	-	2019-06-24	e107627	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R74	LINT	-	2019-09-26	27621a2	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R75	LINT	-	2019-09-21	bad823f	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R76	LINT	-	2020-03-25	2a7596b	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R77	LINT	-	2020-03-17	726e520	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R78	LINT	-	2020-05-06	2a76adc	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R79	LINT	-	2020-05-26	188fd2e	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R80	LINT	-	2020-09-29	f10cb89	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R81	LINT	-	2020-09-29	ee6a867	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R82	LINT	-	2020-08-28	554bdcc	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R83	LINT	-	2021-01-18	e4b773c	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R84	LINT	-	2021-04-07	1c11365	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R85	LINT	-	2021-10-04	8843005	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R86	LINT	-	2023-11-10	7a6d5d3	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R87	LINT	-	2023-11-16	bc74a9a	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R88	LINT	-	2024-03-19	bebc875	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R89	LINT	-	2024-04-05	a26c296	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R90	LINT	-	2025-10-17	61ef8ea	-	Declarations, widths, names and comments for a tool	-	-	-	-	-	Synthesis and simulation give the same
+R91	NOEFFECT	-	2021-09-04	mdu 3b85bd2	-	The upper half of a product is taken with a shift, and not as a slice	-	-	-	-	-	Both give the same.  It is the only commit of the MDU after its first version that changes its logic

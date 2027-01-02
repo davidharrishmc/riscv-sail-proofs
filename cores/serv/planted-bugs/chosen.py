@@ -9,15 +9,19 @@ The places are in the design that Yosys elaborates from the RTL.  Each cell in i
 different source texts at random, with a fixed seed, then one cell of each, one of its ports, one bit and one kind of error: the bit is inverted, always 0,
 always 1, or inverted when another bit of the port is 1.  COUNT and SEED were fixed before the first run.
 Then the induction of ../proof/core has to fail for the changed design.  chosen.txt lists every error for which it does not fail, with the reason, and this program
-shows for each of them again that it is harmless, in one of two ways:
-  same    the next value of every register and every output are the same function of registers and inputs as before.  The SAT solver of Yosys proves it.
-  claims  not the same function, but all claims still hold, and the reason says where the designs differ.  Random programs run on both, and all requests to the
-          memories and the MDU are the same in every cycle.  This is a test, not a proof.
+proves for each of them again that it is harmless.  The next value of every register and every output have to be the same function of registers and inputs as before:
+  same                       always
+  same unless <condition>    in every state in which the condition does not hold for the instruction that the decoder holds
+Each condition is a list of fields of the instruction with their values, such as "op[6]=1 funct3!=0".  Another proof shows that every word for which it holds is in row 1 of
+the table of steps that are not covered (../proof/core/serv_rows.sv), interrupted or not.  That the registers of the decoder hold the fields of the instruction is the invariant
+inv_dec of ../proof/core.  The SAT solver of Yosys does these proofs.
 Exits 0 if the control, which is the unchanged design, passes, and if exactly the errors in chosen.txt are not found and are harmless in the way that the list says.
-Two more controls: an error that the induction finds must not be the same function, and the random programs must show an error at which a claim fails.
+More controls: without its condition each of these proofs has to fail, and with a part of the condition left out there has to be a word that is not in row 1.
+The proof that an error which the induction finds is the same function has to fail too.
 """
 
 import concurrent.futures
+import functools
 import json
 import pathlib
 import random
@@ -27,8 +31,6 @@ import sys
 
 here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here / "../proof/core"))
-sys.path.insert(0, str(here))
-import run as planted  # noqa: E402
 import sim  # noqa: E402
 
 COUNT, SEED = 100, 1
@@ -71,85 +73,119 @@ def choose(found: dict[str, list[tuple[str, str, int, list]]]) -> list[tuple[str
     return errors
 
 
-def same(number: int, command: str) -> bool:
-    """Prove that the changed logic is the unchanged one, with each register cut into an output and an input."""
+# field of the instruction: register of the decoder, its bit or None for all of it, and the bits of the instruction word
+FIELDS = {f"op[{bit}]": ("opcode", bit - 2, f"Instr[{bit}]") for bit in range(2, 7)} | {
+    "funct3": ("funct3", None, "Instr[14:12]"), "csr[0]": ("op20", None, "Instr[20]"), "csr[1]": ("op21", None, "Instr[21]"), "csr[2]": ("op22", None, "Instr[22]"), "csr[6]": ("op26", None, "Instr[26]")}
+Condition = list[tuple[str, str, int]]                       # field, = or !=, value
+
+
+def parse(how: str) -> Condition:
+    """Return the condition of an entry of chosen.txt, empty for "same"."""
+    if how == "same":
+        return []
+    parts = [re.fullmatch(r"([^=!]+)(!?=)(\d+)", part) for part in how.removeprefix("same unless ").split()]
+    if not how.startswith("same unless ") or not parts or not all(part and part[1] in FIELDS for part in parts):
+        sys.exit(f"FAIL chosen.txt: {how}")
+    return [(part[1], part[2], int(part[3])) for part in parts if part]
+
+
+@functools.cache
+def names() -> dict[str, list[list[str]]]:
+    """Return for each register of the decoder in FIELDS the names of each of its bits after the cut.
+
+    The cut makes a separate input of every name of a register.  Parts of the instruction word have several, and same() says that they are equal.
+    """
+    nets = json.loads((out / "core/cut.json").read_text())["modules"]["serv_refine"]
+    flops = {bit for cell in nets["cells"].values() if "ff" in cell["type"] for bit in cell["connections"]["Q"]}
+    bits: dict[int, list[str]] = {}
+    for net, info in nets["netnames"].items():
+        if not info.get("hide_name") and all(bit in flops for bit in info["bits"]):
+            for position, bit in enumerate(info["bits"]):
+                bits.setdefault(bit, []).append(f"{net}.q[{position}]")
+    return {register: [bits[bit] for bit in nets["netnames"][f"dut.cpu.decode.{register}"]["bits"]] for register in {register for register, _, _ in FIELDS.values()}}
+
+
+def same(number: int, command: str, condition: Condition) -> str:
+    """Prove that the changed logic is the unchanged one, with each register cut into an output and an input, where the condition does not hold.
+
+    It does not hold if one of its parts does not, so there is one proof for each part.  Returns same, not the same, or an error.
+    """
     work = out / str(number)
     side = "read_rtlil {}/core/cut.il\n{}\nexpose -evert-dff\ndesign -stash {}\n"
-    (work / "same.ys").write_text(side.format(out, "", "gold") + side.format(out, command, "gate") + """design -copy-from gold -as gold serv_refine
+    script = side.format(out, "", "gold") + side.format(out, command, "gate") + """design -copy-from gold -as gold serv_refine
 design -copy-from gate -as gate serv_refine
 miter -equiv -flatten -make_outputs gold gate miter
 hierarchy -top miter
 opt -full
-sat -verify -prove trigger 0 miter
-""")
-    done = subprocess.run(["timeout", "3000", "yosys", work / "same.ys"], capture_output=True, text=True)
-    (work / "same.log").write_text(done.stdout + done.stderr)
-    return done.returncode == 0 and "SAT proof finished - no model found: SUCCESS!" in done.stdout
+"""
+    equal = " ".join(f"-set in_{other} in_{first}" for bits in names().values() for first, *others in bits for other in others)
+    cases = []
+    for field, sign, value in condition:
+        register, bit, _ = FIELDS[field]
+        wires = [bits[0] for bits in names()[register]] if bit is None else [names()[register][bit][0]]
+        for other in [value] if sign == "!=" else [other for other in range(2 ** len(wires)) if other != value]:
+            cases.append(" ".join(f"-set in_{wire} 1'd{other >> position & 1}" for position, wire in enumerate(wires)))
+    cases = cases or [""]
+    script += "".join(f"log {case}\nsat -prove trigger 0 {equal} {case} miter\n" for case in cases)
+    file = work / ("same.ys" if condition else "always.ys")
+    file.write_text(script)
+    done = subprocess.run(["timeout", "3000", "yosys", file], capture_output=True, text=True)
+    file.with_suffix(".log").write_text(done.stdout + done.stderr)
+    answers = re.findall(r"SAT proof finished - (no model found: SUCCESS|model found: FAIL)", done.stdout)
+    if done.returncode or len(answers) != len(cases):
+        return f"ERROR: no answer, see {file.with_suffix('.log')}"
+    return "not the same" if "model found: FAIL" in answers else "same"
 
 
-COMPARED = "ibus_cyc ibus_adr dbus_cyc dbus_we dbus_adr dbus_dat dbus_sel Done mdu_valid ext_rs1 ext_rs2 ext_funct3".split()
-COMPARE = """
-  wire [3:0] sel2; wire [31:0] iadr2, dadr2, dat2, rs1, rs1_2, rs2, rs2_2; wire icyc2, dcyc2, we2, done2, val, val2; wire [2:0] op, op2;
-  wire [31:0] mask = {{8{dbus_sel[3]}}, {8{dbus_sel[2]}}, {8{dbus_sel[1]}}, {8{dbus_sel[0]}}};
-  serv_gate u(.clk(clk), .rst(rst), .timer_irq(irq), .ibus_rdt(word), .dbus_rdt(mine ? mem : data), .ibus_ack(iack), .dbus_ack(dack),
-    .AnyT(@T@), .AnyMem(@MEM@), .AnyW(data), .AnyRes(32'd@RESULT@), .ibus_cyc(icyc2), .ibus_adr(iadr2), .dbus_cyc(dcyc2), .dbus_we(we2), .dbus_adr(dadr2),
-    .dbus_dat(dat2), .dbus_sel(sel2), .Done(done2), .mdu_valid(val2), .ext_rs1(rs1_2), .ext_rs2(rs2_2), .ext_funct3(op2));
-  wire differ = ibus_cyc !== icyc2 | dbus_cyc !== dcyc2 | Done !== done2 | val !== val2 | (ibus_cyc & ibus_adr !== iadr2) | (val & {op, rs1, rs2} !== {op2, rs1_2, rs2_2})
-    | (dbus_cyc & ({dbus_we, dbus_sel, dbus_adr} !== {we2, sel2, dadr2} | (dbus_we & ((dbus_dat ^ dat2) & mask) !== 32'd0)));
-  always @(posedge clk) if (started & differ) $display("EVENT differ");
+def outside(number: int, condition: Condition) -> str:
+    """Prove that the statement leaves out every step with an instruction for which the condition holds: row 1 of the table, interrupted or not.
+
+    Returns outside, covered, which means that there is a word in another row or in none, or an error.
+    """
+    work = out / str(number)
+    holds = " & ".join(f"{FIELDS[field][2]} {'==' if sign == '=' else '!='} {value}" for field, sign, value in condition)
+    (work / "outside.sv").write_text(f"""module outside (input logic [31:0] Raw, PC, Rs1Val, Rs2Val, Word, MulDivRes, EPC, input logic TakeInt, output logic Bad, Seen);
+  logic [31:0] Instr;
+  logic        Illegal, Inside;
+  serv_spec spec(.Raw, .PC, .Rs1Val, .Rs2Val, .Word, .MulDivRes, .Instr, .Illegal);
+  serv_rows rows(.Instr, .Rs1Val, .EPC, .Illegal, .TakeInt, .Inside);
+  assign Bad  = {holds} & (Inside | ~rows.Row1);
+  assign Seen = {holds};
 endmodule
-"""
-
-
-def compare(number: int) -> str:
-    """Run random programs on the unchanged and the changed design together, and return in how many cycles their requests differ, or an error."""
-    work, differ, steps = out / str(number), 0, 0
-    for seed in (0, *planted.SEEDS):
-        words = planted.program(seed or 1)[: 999 if seed else 12]
-        rom = "\n".join(f"    10'd{i}: ins = 32'h{word:08x};" for i, word in enumerate(words))
-        bench = planted.BENCH.replace("@ROM@", rom).replace("    .\\mdu.div_ready", "    .mdu_valid(val), .ext_rs1(rs1), .ext_rs2(rs2), .ext_funct3(op), .\\mdu.div_ready")
-        bench = bench.removesuffix("endmodule\n") + COMPARE
-        for key, value in {"@RESULT@": str(planted.RESULT), "@T@": "30'h1ff" if seed else "30'h1", "@MEM@": "32'd0" if seed else "32'h00010000 | 16'h1234"}.items():
-            bench = bench.replace(key, value)
-        (work / f"pair{seed}.v").write_text(bench)
-        script = ""
-        for name, design, signals in (("serv_refine", out / "core", {*planted.SIGNALS, *COMPARED}), ("serv_gate", work, COMPARED)):
-            script += f"""read_rtlil {design}/theorem.il
-delete t:$assert t:$assume
-expose {' '.join('w:' + signal for signal in sorted(signals))}
-delete t:$anyseq t:$anyconst
-connect -set mdu.o_mdu_rd 32'd{planted.RESULT}
-setundef -undriven -zero
-opt_clean
-rename serv_refine {name}
-design -stash {name}
-"""
-        script += f"""design -copy-from serv_refine serv_refine
-design -copy-from serv_gate serv_gate
-read_verilog {work}/pair{seed}.v
-hierarchy -check -top bench
-proc
-flatten
-opt_clean
-sim -clock clk -zinit -n {52 * len(words)} bench
-"""
-        (work / f"pair{seed}.ys").write_text(script)
-        done = subprocess.run(["timeout", "1200", "yosys", work / f"pair{seed}.ys"], capture_output=True, text=True)
-        (work / f"pair{seed}.log").write_text(done.stdout + done.stderr)
-        if done.returncode or "End of script" not in done.stdout:
-            return f"ERROR: simulation, see {work}/pair{seed}.log"
-        differ += done.stdout.count("EVENT differ")
-        steps += done.stdout.count("EVENT done")
-    return f"the requests differ in {differ} cycles of {steps} instructions"
+""")
+    (work / "outside.ys").write_text(f"""plugin -i slang
+read_slang --top outside {out}/core/core/serv_rows.sv {out}/core/core/serv_spec.sv {work}/outside.sv
+prep -top outside -flatten
+setundef -undriven -anyseq
+sat -prove Bad 0 outside
+sat -prove Seen 0 outside
+""")
+    done = subprocess.run(["timeout", "3000", "yosys", work / "outside.ys"], capture_output=True, text=True)
+    (work / "outside.log").write_text(done.stdout + done.stderr)
+    answers = re.findall(r"SAT proof finished - (no model found|model found)", done.stdout)
+    if done.returncode or len(answers) != 2 or answers[1] == "no model found":  # the second one shows that such words exist
+        return f"ERROR: no answer, see {work}/outside.log"
+    return "outside" if answers[0] == "no model found" else "covered"
 
 
 def harmless(number: int, command: str, how: str) -> tuple[bool, str]:
-    """Show that an error which the proof does not find is harmless."""
-    if how == "same":
-        good = same(number, command)
-        return good, "the logic is the same, as SAT proves" if good else "NOT the same logic"
-    text = compare(number)
-    return "differ in 0 cycles" in text, text
+    """Prove that an error which the induction does not find is harmless."""
+    condition = parse(how)
+    answer = same(number, command, condition)
+    if answer != "same":
+        return False, f"the logic: {answer}"
+    if not condition:
+        return True, "the logic is the same"
+    always = same(number, command, [])
+    if always != "not the same":
+        return False, f"without the condition the logic: {always}"
+    answer = outside(number, condition)
+    if answer != "outside":
+        return False, f"the words with {how.removeprefix('same unless ')}: {answer}"
+    wider = {outside(number, condition[:part] + condition[part + 1 :]) for part in range(len(condition))}
+    if "covered" not in wider:
+        return False, f"control: no word is covered with one part of the condition left out: {wider}"
+    return True, f"the logic is the {how}, and no step with such a word is covered"
 
 
 def run(number: int, command: str) -> str:
@@ -182,7 +218,7 @@ def main() -> None:
     if error := sim.build(out / "core", RTL):
         sys.exit(error)
     cut = "delete t:$check t:$print t:$anyseq; memory_map; async2sync; setundef -undriven -expose"
-    subprocess.run(["yosys", "-q", "-p", f"read_rtlil {out}/core/elaborated.il; {cut}; write_rtlil {out}/core/cut.il"], check=True)
+    subprocess.run(["yosys", "-q", "-p", f"read_rtlil {out}/core/elaborated.il; {cut}; write_rtlil {out}/core/cut.il; write_json {out}/core/cut.json"], check=True)
     found = places(out / "core")
     errors = choose(found)
     print(f"{len(found)} source texts in the elaborated RTL, {COUNT} chosen with seed {SEED}", flush=True)
@@ -190,7 +226,8 @@ def main() -> None:
     for line in (here / "chosen.txt").read_text().splitlines():
         if line and not line.startswith("#"):
             number, text, how, reason = line.split(" ||| ")
-            if how not in ("same", "claims") or not 1 <= int(number) <= COUNT:
+            parse(how)
+            if not 1 <= int(number) <= COUNT:
                 sys.exit(f"FAIL chosen.txt: {line}")
             known[int(number)] = (text, how, reason)
     wanted = [int(number) for number in sys.argv[3:]] or [0, *range(1, COUNT + 1)]
@@ -216,15 +253,12 @@ def main() -> None:
             if not first and "fails at thm_" in proof:
                 first = number
     if first:
-        text, command = errors[first - 1]
-        differs = not same(first, command) and "SAT proof finished - model found: FAIL!" in (out / str(first) / "same.log").read_text()
-        requests = compare(first)
-        fine = differs and "cycles of" in requests and "differ in 0 cycles" not in requests
-        good &= fine
-        print(f"{'PASS' if fine else 'FAIL'} control of the two ways, error {first}: {'not the same logic' if differs else 'NO ANSWER'}; {requests}")
+        answer = same(first, errors[first - 1][1], [])
+        good &= answer == "not the same"
+        print(f"{'PASS' if answer == 'not the same' else 'FAIL'} control of the proofs that an error is harmless: error {first} gives logic that is {answer}")
     elif not sys.argv[3:]:
         good = False
-        print("FAIL control of the two ways: no error makes a claim fail")
+        print("FAIL control of the proofs that an error is harmless: no error makes a claim fail")
     sys.exit(not good)
 
 

@@ -1,0 +1,11 @@
+--- a/rtl/serv_csr.v
++++ b/rtl/serv_csr.v
+@@ -97,7 +97,7 @@
+ 
+    always @(posedge i_clk) begin
+       if (i_trig_irq) begin
+-	 timer_irq_r <= timer_irq;
++	 timer_irq_r <= i_mtip;
+ 	 o_new_irq   <= timer_irq & !timer_irq_r;
+       end
+ 

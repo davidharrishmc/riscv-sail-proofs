@@ -1,9 +1,12 @@
 # SERV does what the Sail RISC-V model says, except for ten known errors
 
-**Result: interim.** On 2027-01-01 all steps of one complete run from a clean copy passed, with ten known errors of the RTL left out of the statement. Two reviews by AI agents led to changes before that run. A third look after it found the statement justified, as [Review](#review) says. **After that run the proof was changed, so that result is out of date and the complete check has to run again.** The statement got two more claims, one assumption moved to another place, and there are new checks and planted errors; [STATUS.md](STATUS.md#changes-after-run-5) lists the changes, the checks that were run since, the runs, and what is open. The RTL is the same.
+**Result: interim.** On 2027-01-01 all steps of one complete run from a clean copy passed, with ten known errors of the RTL left out of the statement. Two reviews by AI agents led to changes before that run. A third look after it, and a fourth one at later changes, found the statement justified, as [Review](#review) says. **After that run the proof was changed, so that result is out of date and the complete check has to run again.** The statement got two more claims, one assumption moved to another place, and there are new checks and planted errors; [STATUS.md](STATUS.md#changes-after-run-5) lists the changes, the checks that were run since, the runs, and what is open. The RTL is the same.
 This is **not a clean pass**. The proof found errors in the unmodified RTL, in privileged operations and in the handling of FENCE. The statement leaves out what they touch.
 
-**Known errors of this RTL: ten.** At the end of each run `check.sh` prints this list, from `bugs/known-errors.txt`. [bugs/README.md](bugs/README.md) has the details and the reproducers. The run also prints one observation that is not counted as an error: at a halfword address SERV always fetches the next word too, and stops if nothing answers there.
+**Known errors of this RTL: ten.** At the end of each run `check.sh` prints this list, from `bugs/known-errors.txt`. [bugs/README.md](bugs/README.md) has the details and the reproducers. The run also prints two observations that are not counted as errors:
+
+- **A.** At a halfword address SERV always fetches the next word too, and stops if nothing answers there.
+- **B, a limitation that SERV's author accepts.** An instruction for a CSR that SERV does not have reads and changes another one, to save area ([comment](https://github.com/olofk/serv/issues/133#issuecomment-2306928806)). This is against the ISA for `misa`, which must be readable in every implementation: in SERV a read gives `mtvec`, and a write moves the trap handler. A read of `mhartid` clears `mie.MTIE`, and one of `marchid` or `minstret` can set `mstatus.MIE`. The statement ends at each such instruction. [bugs/README.md](bugs/README.md) has the table.
 
 | # | What happens | Issue |
 |---|---|---|
@@ -21,7 +24,7 @@ This is **not a clean pass**. The proof found errors in the unmodified RTL, in p
 - **RTL.** [SERV](https://github.com/olofk/serv) `f200eb2e` (2026-08-25) and its [multiplier and divider](https://github.com/zeeshanrafique23/mdu) `8016099f` (2024-11-21), unchanged.
 - **Specification.** The official [Sail model](https://github.com/riscv/sail-riscv) 0.17.1, configured for SERV by `proof/sail/sail.json`. That file is our own; it is not the one of ACT.
 - **Configuration.** RV32IMC in machine mode: `serv_rf_top` with `RESET_PC=0`, `COMPRESSED=1`, `MDU=1`, `WITH_CSR=1`, `W=1` and the default width of the register memory.
-- **Author.** An AI (Claude) wrote this proof under the direction of a human. AI agents that did not write it reviewed it twice, and one of them looked at the last changes. No outside expert has reviewed it.
+- **Author.** An AI (Claude) wrote this proof under the direction of a human. AI agents that did not write it reviewed it twice, and looked at later changes two more times. No outside expert has reviewed it.
 - **Origin.** The method and many files come from [`cv32e40p-v1`](../cv32e40p-v1/README.md). Its README explains them in more detail.
 
 ## Running it
@@ -67,6 +70,8 @@ Take any interval that begins when reset ends, and in which the assumptions belo
 > A request to one of the memories, once made, stays with the same address, and for data with the same direction, byte enables and data, until its answer or a reset.
 > Between two steps the core uses fewer than 110 clock cycles in which it does not wait for a bus.
 
+The parameters of `serv_rf_top` are `COMPRESSED=1`, `MDU=1`, `WITH_CSR=1` and `W=1`. The others that change the logic keep their defaults: `ALIGN=COMPRESSED`, so 1 here, `PRE_REGISTER=1` and `RESET_STRATEGY="MINI"`. `RESET_PC` is 0.
+
 These claims of Theorem 1, all in `proof/core/serv_refine.sv`, prove the parts of it. Theorem 2 (`proof/sail`) says that the description in them is that of Sail.
 
 | Part of the statement | Claim |
@@ -85,6 +90,11 @@ These claims of Theorem 1, all in `proof/core/serv_refine.sv`, prove the parts o
 The registers in memory are compared when the fetch of the next instruction has waited for two cycles, because the last bits are still being written before that.
 If the memory answers sooner, the comparison is that of what later instructions read, store and jump to.
 
+**For who connects the core to a system.**
+
+- A fetch and a data request are never active together. `thm_iadr` allows a fetch only while the core fetches, and `thm_xfer` a transfer on the data bus only after that.
+- At a halfword address `o_ibus_cyc` stays 1 between the two fetches, while the address changes after the first answer. So each answer ends one fetch, and a memory must not wait for the request to go to 0 in between. `thm_ihold` keeps the address only until the answer.
+
 **Interrupts.** The timer interrupt is sampled in one cycle of each step, the one in which the core accepts the instruction, which is the last answer of the instruction memory for it. Sail's step is compared with the interrupt line at that value. A change in any other cycle has no effect.
 
 **Each step is compared by itself.** Sail starts it from the state that SERV has reached, not from the state that Sail would have after the steps before. So after a listed difference the two do not run on apart from each other: the next step takes over what SERV has.
@@ -98,7 +108,7 @@ The claim ends at the first of these steps. The same table is in `proof/core/ser
 
 | Step | Why |
 |---|---|
-| An illegal instruction, such as SRET, or a CSR other than `mstatus`, `mie`, `mtvec`, `mscratch`, `mepc`, `mcause` and `mtval` | SERV has no illegal-instruction exception, and says so |
+| An illegal instruction, such as SRET, or a CSR other than `mstatus`, `mie`, `mtvec`, `mscratch`, `mepc`, `mcause` and `mtval` | SERV has no illegal-instruction exception, and says so. For a CSR that it does not have it uses another one (observation B) |
 | An interrupt taken on one of these | 2, 3. Sail takes the interrupt before it looks at the instruction. SERV looks at a few bits of it, and takes some of these words for MRET or for an access to `mstatus` or `mtval`. Others work, but we have not separated them |
 | WFI, if no interrupt is taken instead of it | 8: SERV takes it for EBREAK |
 | FENCE.I with a field that is not 0 | 7 |
@@ -116,9 +126,10 @@ The claim ends at the first of these steps. The same table is in `proof/core/ser
 - After an interrupt `mtval` has any value. In Sail it is 0.
 - x1-x31 and the CSRs have any value after reset, also `mstatus.MIE`. Only `mie.MTIE` is 0.
 
-Theorem 1 states one more, because Sail's comparison is about the instruction and not about the bus:
+Theorem 1 states two more, because Sail's comparison is about the instruction and not about the bus:
 
 - At a halfword address SERV always fetches the next word too. Sail does so only for a 32-bit instruction. So a 16-bit instruction in the last halfword of a memory makes SERV read beyond it. This is harmless in ordinary memory. If the next address belongs to a device, the read can have an effect there, and if nothing ever answers at it, SERV stops. `bugs/rtl/run.sh` shows both fetches and the stop.
+- For a step that is interrupted, SERV has already fetched the instruction (`thm_ack`). Sail takes the interrupt before it fetches. This matters only if a fetch has an effect in the system, or if nothing answers at the address: then SERV does not take the interrupt.
 
 ### Memory maps
 
@@ -154,7 +165,7 @@ The condition of each assumption is part of its text in the list. The script ref
 | `proof/units` | The RTL of the MDU gives the results of `mdu_result.sv`, if the core follows `mdu_rule.sv` (`step6_thm`), and it answers in the same cycles as the model (`step1_thm_ready`). `core` proves that the core follows the rule (`thm_mduhold`) |
 | `proof/units/sail.sh` | Those results, and the expansion of compressed instructions, are those of Sail. It runs the script of `cv32e40p-v1`, with the `sail.json` and `table.sail` of that proof, not with those of SERV. The expansion has the same text in both proofs, which is checked first. The comparison asks only whether a 16-bit word does the same in Sail as its 32-bit form, and what MUL, DIV and REM return |
 | `proof/sail` | Theorem 2, the assertions of the files `proof/sail/*_equiv.sv`: the one-step description does what Sail's `try_step` does, from any state that satisfies an invariant, which the step keeps. Each register of Sail has a claim; `uncompared.txt` lists the exceptions |
-| `planted-bugs/run.py` | Tests with errors of our own. 42 in the RTL of SERV, each to be found by a claim of Theorem 1 in simulation, and by the induction. 19 changes of the statement: 10 that leave out more than it says, to be found by the induction, by the list of assumptions or by a cover that cannot be reached any more, and 9 wrong connections of the MDU, to be found by `joint.py` or by the build |
+| `planted-bugs/run.py` | Tests with errors of our own. 48 in the RTL of SERV, each to be found by a claim of Theorem 1 in simulation, and by the induction. 19 changes of the statement: 10 that leave out more than it says, to be found by the induction, by the list of assumptions or by a cover that cannot be reached any more, and 9 wrong connections of the MDU, to be found by `joint.py` or by the build |
 | `planted-bugs/chosen.py` | 100 errors at places that a program chose, [below](#errors-at-places-that-a-program-chose) |
 | other planted errors | 33 in the specification (`proof/sail/mutants.sh`), to be found by the comparison with Sail; 6 in the MDU (`proof/units/mutants.sh`); 4 in the expansion and the M results (`proof/units/sail.sh`) |
 
@@ -168,15 +179,18 @@ A joint is a place where one part uses what another part proves. If the two side
 | **The model and the RTL of the MDU** | The same file `mdu_model.sv` is in both parts. `units` proves that it has the control of the RTL (`step1_control`, `step1_thm_ready`) | Solver |
 | **The rule for requests to the MDU** | The same file `mdu_rule.sv`: `core` asserts it (`thm_mduhold`), `units` assumes it (`follow_rule`). `joint.py` compares what it watches | Solver and script. `core/check.sh` checks that the claims about requests do not depend on a result of the same cycle |
 | **The result of the MDU** | `core` takes any result R (`env_mdu`) and proves that R reaches the register (`thm_reg`). `units` proves that R is that of `mdu_result.sv` for the operands at the ports (`step6_thm`). `thm_mdurule` proves that these are the operands of the instruction | Solver for each. That `env_mdu` and `step6_thm` speak about the same port and cycle: reader only. A mistake would hide a wrong result of the MDU |
-| **The result of the MDU and Sail** | The same file `mdu_result.sv` in `proof/units`, in `proof/units/sail.sh` and in the part `muldiv` of `proof/sail` | Solver, with the same file on all sides |
+| **The result of the MDU and Sail** | The same file `mdu_result.sv` in `proof/units`, in `proof/units/sail.sh` and in the part `muldiv` of `proof/sail` (`md_value`, `md_rd`) | Solver, with the same file on all sides |
 | **Reset of the MDU** | `env_divreset` in `core` and `start_divreset` in `units` have the same condition | Reader only. A mistake would hide an error after a reset during a division |
 | **The MDU in a system** | Theorem 1 connects it as `serv_refine.sv` shows. SERV's own wrapper `servile.v` is not part of the proof | Reader only: it has the same connections. A mistake there would make M instructions wrong in a real system |
-| **The one-step description** | Both theorems read the same files, `serv_spec.sv` and `serv_priv.sv` | The files are the same. That each side gives the ports the same meaning: reader only. A mistake would hide a difference between SERV and Sail |
+| **The one-step description** | Both theorems read the same files, `serv_spec.sv` and `serv_priv.sv`. Theorem 1 compares them with the RTL (`thm_reg`, `thm_pc`, `thm_csrs`, `thm_mem`), Theorem 2 with Sail (`value`, `keep` and `eq_reg` for x1-x31; `next_pc` and `step_pc`; `step_csrs`; `same_st` and `st_data` for memory) | The files are the same. That each side gives the ports the same meaning: reader only. A mistake would hide a difference between SERV and Sail |
 | **Steps that are not covered** | `serv_rows.sv` and `serv_priv.sv` (`thm_covered`), and the table in this README | Solver for the two files. That the table says the same: reader only. A mistake would hide that the proof says less than this page |
 | **Compressed instructions** | `serv_expand` has the text of `cv_expand` of `cv32e40p-v1`, which is compared with Sail there | Script, it compares the texts. That comparison uses the configuration of Sail of that proof, not ours. That this makes no difference for a 16-bit word: reader only. A mistake would hide a wrong expansion |
-| **Configuration** | `serv_refine.sv` sets the parameters of `serv_rf_top`, and `sail.json` configures Sail | Solver, as far as it changes which instructions and CSRs exist (`decode`, `enabled`, `chain`) or what they do. That the parameters are those of the title: reader only |
-| **Memory** | `core` follows one word at any address. `access` compares the address, byte enables and data of a single load or store with Sail | Solver for each. That one word at any address stands for all words: reader only. A mistake would hide a store that changes a second word; `thm_xfer` and `thm_done` allow only one transfer |
+| **Configuration** | `serv_refine.sv` sets the parameters of `serv_rf_top`, and `sail.json` configures Sail | Solver, as far as it changes which instructions and CSRs exist (`decode`, `enabled`, `chain`) or what they do (`legal` and `csr` of `decode_equiv.sv`, `same` of `enabled_equiv.sv`, `list` of `chain_equiv.sv`). That the parameters are those that this page names: reader only. A mistake would hide that the proof is about another SERV than the page says, for example one without the multiplier |
+| **Memory** | `core` follows one word at any address. `access` compares the address, byte enables and data of a single load or store with Sail (`same_st`, `st_data`, `eq_reg`, `trap_ram`) | Solver for each. That one word at any address stands for all words: reader only. A mistake would hide a store that changes a second word; `thm_xfer` and `thm_done` allow only one transfer |
 | **From one step to the next** | `step` proves for the state after a step what the parts assume before it (`inv_out`, `inv_spec`) | A script compares each assumption with the list. That the part named there proves the same fact: reader only. A mistake would hide a state for which nothing is compared |
+| **The next PC, a misaligned address, and the rest of an ordinary instruction** | `step` does not run Sail's fetch, loads, stores, jumps and arithmetic again. It assumes what they return: the size of the instruction (`fetch_size`), and for an instruction that is not SYSTEM the next PC, whether it traps, whether it is a store, and its address (`other`) | Other parts prove these facts: `fetched` and `word` of `fetch_equiv.sv`; `next_pc` and `retire` of `jump_equiv.sv` and `arith_equiv.sv`; `next_pc`, `retires`, `trap_ret` and `trap_cause` of `access_equiv.sv`; `mem_next` and `muldiv` of `decode_equiv.sv`; `md_value` and `md_rd` of `muldiv_equiv.sv`. That these together are what `step` assumes: reader only. A mistake would hide a wrong next PC or a wrong trap |
+| **The instruction word** | In `core`, `thm_instr` builds the instruction from one or two words of the bus. `fetch_equiv.sv` compares it with a memory of 8 bytes that begins at the PC (`window`) | Solver for each. That the same bytes are at the same addresses on both sides: reader only. A mistake would hide that SERV runs another instruction than the one at the PC |
+| **The interrupt line** | `core` samples the line in the cycle in which the instruction is accepted (`IrqQ`). In `step_equiv.sv` it is `mtimecmp <= mtime` of Sail | Solver for each: `thm_int`, and `eq_mip` and `step_csrs`. That the line and the comparison mean the same, and that this is the right cycle: reader only. A mistake would hide an interrupt that is taken too early, too late or not at all |
 | **Any state before a step, every result after it** | Every register of Sail starts with any value, and the comparison fixes every result | Scripts and solver (`free_registers.py`, `determined.py`). That the reasons in `uncompared.txt` are right: reader only. A mistake would hide a register that is not compared |
 | **Two memory maps** | The part `map` shows that the other parts have the same export from Sail with both | Script, it compares the exports |
 
@@ -184,7 +198,7 @@ A joint is a place where one part uses what another part proves. If the two side
 
 ## Inputs and outputs
 
-[proof/ports.txt](proof/ports.txt) lists every input and output of `serv_rf_top` and of the MDU, with the claims and assumptions that read it and with what is not claimed. Each run compares it with the ports of the RTL, and checks in the design of the solver that each claim named there depends on that port, and that together they reach all its bits. The script cannot see whether the claim says the right thing about the port; that is for a reader.
+[proof/ports.txt](proof/ports.txt) lists every input and output of `serv_rf_top` and of the MDU, with the claims and assumptions that read it and with what is not claimed. Each run compares it with the ports of the RTL, and checks in the elaborated design that each claim named there depends on every bit of that port that it is named for, and that together they reach all its bits. The script follows single bits through wires, registers, multiplexers and bitwise logic, and takes any other cell as a whole. So it notices if a claim no longer compares some bits of a port, such as bits 1:0 of an address, as `lists_test.py` shows for `thm_adr`, `thm_rstfirst` and `thm_iadr`. But behind a cell that it takes as a whole it can see a dependence where there is none. And it cannot see whether the claim says the right thing about the port. Planted errors test that: `data_low` and `fetch_low` for bits 1:0 of the two addresses.
 
 - **Gap: the clock.** No claim reads `clk` of the core and `i_clk` of the MDU. The proof has one cycle for each rising edge, and the build fails if a register uses the other edge.
 - The value of an address, of data, byte enables, direction or operands without a request is not claimed.
@@ -193,7 +207,7 @@ A joint is a place where one part uses what another part proves. If the two side
 
 ## Values that the statement takes from the RTL
 
-The specification machine computes the state by itself, but it takes 16 signals from inside the RTL. [proof/from_rtl.txt](proof/from_rtl.txt) lists each with what would show that it is wrong, and each run compares the list with the source.
+The specification machine computes the state by itself, but it takes 16 signals from inside the RTL. [proof/from_rtl.txt](proof/from_rtl.txt) lists each with what would show that it is wrong, and each run compares the list with the source. That includes the files that `serv_refine.sv` includes: they give names to many signals of the RTL for the helper invariants, and the script follows such a name if the specification uses it.
 
 - **When an instruction begins, when it ends, and when its waiting ends.** `thm_ack`, `thm_done` and `thm_progress` fail if these cycles are wrong.
 - **The instruction word.** `thm_instr` compares it with memory.
@@ -203,24 +217,48 @@ The specification machine computes the state by itself, but it takes 16 signals 
 
 Authors plant errors where they already looked. So `planted-bugs/chosen.py` takes 100 places in the elaborated RTL of SERV at random, and changes one bit at each. The number and the seed of the random numbers were fixed before the first run. The RTL of the MDU is not among the places.
 
-The proof refuses 92 of the 100: the induction fails. It does not refuse these 8, and the errors are harmless. [planted-bugs/chosen.txt](planted-bugs/chosen.txt) lists them, and each run shows it again.
+The proof refuses 92 of the 100: the induction fails. It does not refuse these 8, and the errors are harmless. [planted-bugs/chosen.txt](planted-bugs/chosen.txt) lists them, and each run proves it again.
 
-| Error | Why it is harmless | Shown by |
+| Error | Why it is harmless | Every register and output is the same function as before |
 |---|---|---|
-| 4, 17, 20: a comparison of 2 or 3 bits with a constant, in which one bit is inverted if another is 1 | The comparison gives the same answer for every value | SAT: each register and output is the same function as before |
-| 91: a bit of a constant is inverted if another bit is 1, and that bit is 0 | Nothing changes | the same |
-| 18: bit 0 of the offset of JAL is not cleared | `serv_ctrl.v` clears it again in the next PC | all claims still hold; simulation |
-| 34: words that are not instructions of RV32IMC are taken for LUI or AUIPC | illegal instructions are not covered | the same |
-| 43: the value to be written to a CSR is 0 in a step that is not a CSR instruction | nothing stores it | the same |
-| 52: a write to some CSRs that SERV does not have, such as `mip`, also writes MTIE | these CSRs are not covered | the same |
+| 4, 17, 20: a comparison of 2 or 3 bits with a constant, in which one bit is inverted if another is 1 | The comparison gives the same answer for every value | always |
+| 91: a bit of a constant is inverted if another bit is 1, and that bit is 0 | Nothing changes | always |
+| 18: more words are taken for a branch | No instruction of RV32IMC has such a word | unless bits 6:2 are 1xx10 |
+| 34: more words are taken for LUI or AUIPC | No instruction of RV32IMC has such a word | unless bits 6:2 are 1x1x1 |
+| 43: the value to be written to a CSR is 0 if funct3[1:0] is 0 | No CSR instruction has funct3 = 100 | unless funct3 is 100 and bits 6 and 4 are 1 |
+| 52: a write to some CSRs that SERV does not have, such as `mip`, also writes MTIE | These CSRs are not covered | unless funct3 is not 0, bits 6 and 4 are 1, and the CSR address has bits 6 and 2 at 1 and bit 0 at 0 |
 
-- *SAT* is the solver of Yosys, without a certificate. The same check finds that error 7 does change the logic.
-- *Simulation* runs the unchanged and the changed RTL side by side, with four programs of random instructions that the statement covers. All requests to the memories and to the MDU are the same in every cycle. Error 7 shows up there. This is a test and not a proof. What speaks for these four errors first is that all claims of Theorem 1 still hold with them.
-- Errors 34 and 52 are harmless only for programs without illegal instructions. The statement says nothing about the others.
+- The SAT solver of Yosys proves the last column, without a certificate. For the last four it proves the condition too: every word for which it holds is in the first row of the [steps that are not covered](#steps-that-are-not-covered), interrupted or not. So these four errors change only what the statement says nothing about.
+- The condition is about the bits of the instruction that the decoder holds. The invariant `inv_dec` of Theorem 1 says that they are those of the instruction that runs. Before the first instruction after a reset they can be anything. That this does no harm follows from the induction, which passes with these errors.
+- Controls: error 7, which the induction finds, is not the same function; without its condition none of the last four is; and if a part of the condition is left out, there is a word that is covered.
+
+## Past bugs
+
+Would the proof notice a real bug? To find out, another agent put 39 bugs that were fixed in the history of SERV back into `f200eb2`, with the proof of commit `c4609dc`. List, patches and predictions were frozen before the first run. Whoever wrote the proof had not seen the list, nor read the issues and the history of the core; [Weaknesses](#weaknesses) says what was seen.
+
+| | Bugs |
+|---|---|
+| rows found in the history of SERV and its MDU | 91 |
+| left out: only for a tool (26), not in this configuration (10), not in files that the proof reads (8), code that no longer exists (4), no wrong result (4) | 52 |
+| **put back and run** | **39** |
+| **missed** | **1** |
+| caught from reset by a random program | 30 |
+| caught from reset only by a program that was written for this bug | 4 |
+| only the induction fails | 4 |
+
+- **The miss does harm.** With the old decoder an access to `misa` also changes `mstatus` (R39), so a write to `misa` can enable interrupts. The statement ends at an instruction for `misa`, so the proof says nothing about it. It was predicted.
+- **Of the four that only the induction showed, two do harm:** R13 and R15, registers that a reset does not clear. A failed induction does not show that a program goes wrong, so they do not count as caught. The random programs reset the core only about every 1,024 cycles. Since this test two runs reset it about every 64 cycles, and both bugs now make a claim fail in a random program. So the proof is no longer blind for these two. The other two, R26 and R30, are harmless in this version.
+- R28 is among the 30, but it is harmless here: a claim fails through a side effect.
+- Three of the 39 are also planted errors of this proof, R05, R10 and R37, so they say little.
+- None of them is in the MDU: none of its commits corrects a wrong result.
+- None of the 39 is one of the ten known errors, which were never fixed.
+- Author and tester were two instances of the same AI.
+
+[past-bugs](past-bugs/README.md) has the list, the patches, every result, and how to run it again.
 
 ## Review
 
-AI agents that did not write the proof reviewed it twice on 2027-01-01, and one of them looked at it a third time.
+AI agents that did not write the proof reviewed it twice on 2027-01-01, and looked at later changes two more times.
 
 ### First review
 
@@ -274,23 +312,38 @@ The agent of the second review looked at the changes made after it, and at the r
 | A wrong data request in the first cycle of a reset | caught by `thm_rstfirst` |
 | The tracked word is only in the lower half of memory | noticed: `cov_word1` is not reached |
 
+### Fourth look
+
+It looked at the changes after run 5, as they were in commit `c4609dc`. Its judgement is that the statement is justified. It planted 24 wrong cores of its own, and the induction refused all of them. It found no new error of the RTL. The author then changed the following, and no reviewer has seen that.
+
+| Finding | What was done |
+|---|---|
+| The explanation of chosen error 18 was wrong: it is about branches, not about JAL | Corrected. The reasons for 18, 34, 43 and 52 are now proved, and not only simulated |
+| The list of values from the RTL did not see a signal that reaches the specification through an included file | `from_rtl.py` reads these files too. The case of the reviewer is in `lists_test.py` |
+| The list of ports did not notice if bits 1:0 of the addresses were taken out of `thm_adr`, `thm_rstfirst` and `thm_iadr` | `ports.py` follows single bits. All three cases are in `lists_test.py` |
+| Three rows were missing in the table of joints, and the row on the configuration did not say what a mistake would hide | Added, with the names of the claims |
+| The README did not name all parameters, nor that an interrupted instruction has already been fetched, nor how the two requests overlap | Added |
+| Six of its errors were refused only by a helper invariant, and no random program showed them | The programs also use x1, C.ADDI16SP and C.BNEZ, resets of 1 to 4 cycles, and several results of the MDU. The six are among the planted errors, and a claim now fails in simulation for each |
+
 ### What the reviews did not check
 
 - No reviewer made the complete run or the certificates of Theorem 1 and of the comparison with Sail.
 - Of the comparison with Sail the reviewers ran only the part `step`, in the second review with exports of Sail from an earlier run. They did not run the other parts of `proof/sail` or the classes of `proof/units/sail.sh`.
 - In the second review `planted-bugs/run.py` was run only for its control, on a changed copy, and `proof/sail/mutants.sh`, `proof/units/mutants.sh` and `proof/units/sail.sh` not at all. The reviewer planted errors of its own instead. It did run `bugs/rtl/run.sh`, and saw all 37 cases.
 - The third look did not run again `needed.py`, the planted errors as `run.py` runs them, all 42 covers, any certificate, the MDU or any part of the comparison with Sail.
+- The author knows of the fourth look only the findings and the result above. So this page cannot say which checks it ran, and nothing beyond the 24 errors and the induction should be taken as run again. It was made before the changes in its table.
 - The logs of the first two reviews show no check of the translators and scripts named under Trust below, and no run on another machine.
 
 ## Weaknesses
 
 - **Review.** By AI agents only. [Review](#what-the-reviews-did-not-check) says what they left out.
 - **Out of date.** The complete run has passed once, from a clean copy on one Mac, before the [last changes](STATUS.md#changes-after-run-5). It has not run with the files as they are now, or on Linux.
-- **Not reviewed.** No reviewer has looked at these last changes: two claims, the new place of `env_mdu`, the lists of ports and of values from the RTL, the table of joints, and the new planted errors.
+- **Not reviewed.** No reviewer has looked at what was changed after the [fourth look](#fourth-look): the two scripts for the lists, the proofs that four chosen errors are harmless, the richer programs, and the new rows of the table of joints.
 - **Joints.** Where the table above says "reader only", the reader was the author, an AI.
 - **Assumptions.** The list compares the text of each assumption, not the definitions of the signals in it. The covers show that single bits of the free inputs are free, not that all combinations are.
 - **Conditions.** `thm_live` guards `Live`, the condition before all claims, but not the other conditions before some of them, such as `Idle`; the reviewer expects the helper invariants to catch an error there, but that was not tested.
-- **What the author saw.** After the errors were found, the author read the configuration of ACT for SERV, which names some known errors of this version. Then another agent compared the errors with the tracker of SERV and told the author which ones were already reported (1, 4 and 5), with the numbers, the titles and a short description of these issues and of the proposed fixes. The author has not read the issues, pull requests, changelog or history of SERV.
-- **No past bugs yet.** No test has put old errors of SERV back.
+- **What the author saw.** After the errors were found, the author read the configuration of ACT for SERV, which names some known errors of this version. Then another agent compared the errors with the tracker of SERV and told the author which ones were already reported (1, 4 and 5), with the numbers, the titles and a short description of these issues and of the proposed fixes. The author has not read the issues, pull requests, changelog or history of SERV. The result of the past-bugs test was read only after it was final, and so was the remark that the author of SERV accepts observation B.
+- **CSRs that SERV does not have.** The claim ends at an instruction for one, such as `misa`, and nothing after it is compared. So an error there is not noticed: the [past bug](#past-bugs) that was missed is one. [STATUS.md](STATUS.md#open) says what it would take to go on.
+- **Resets in simulation.** A register without a reset was found by the induction, but not by the random programs, until the past bugs showed it. The programs are tests: other bugs can need a cycle that they do not meet.
 - **No sample test** of the exported Sail against the stock simulator with this `sail.json`. `cv32e40p-v1` has one for its own configuration.
 - **Trust.** The translators (Yosys, yosys-slang, Sail's export and the scripts that repair it) are not verified, as in `cv32e40p-v1`.

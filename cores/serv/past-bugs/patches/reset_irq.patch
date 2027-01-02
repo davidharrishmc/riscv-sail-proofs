@@ -1,0 +1,10 @@
+--- a/rtl/serv_csr.v
++++ b/rtl/serv_csr.v
+@@ -156,7 +156,6 @@
+ 	mcause31 <= i_trap ? o_new_irq : csr_in[B];
+       if (i_rst)
+ 	if (RESET_STRATEGY != "NONE") begin
+-	   o_new_irq <= 1'b0;
+ 	   mie_mtie <= 1'b0;
+ 	end
+    end

@@ -61,5 +61,42 @@ check "interrupt on CSRRW x6, mie, x0: the same" lost_swap irq "MTIE=0 *$never" 
 check "interrupt on CSRRC x6, mie, x5 with bit 7: the same" lost_clear irq "MTIE=0 *$never" +mtie=1
 check "interrupt on CSRR x6, mie: the same, because mie reads 0" lost_read irq "MTIE=0 *$never" +mtie=1
 check "CSRRW x6, mie, x0 and later CSRW mie, x6 loses MTIE, also without an interrupt" save no "end, MTIE=0" +mtie=1
+# CSRs that SERV does not have.  csr_read and csr_write store the value read, mstatus, mtvec, mscratch, mepc, mcause and mtval at 0x1010 to 0x1028, and the bench prints MTIE
+old() { # the value read, then what differs from the values before, as mstatus=..., mtvec=... and so on; "want" is the output for it
+  local value=$1 mstatus=00001800 mtvec=00000100 mscratch=22222220 mcause=80000005 mtie=1; shift
+  [ $# = 0 ] || local "$@"
+  want="$(s 1010 "$value") *$(s 1014 $mstatus) *$(s 1018 $mtvec) *$(s 101c $mscratch) *$(s 1020 33333330) *$(s 1024 $mcause) *$(s 1028 44444440) *end, MTIE=$mtie"
+}
+csr() { # name, address, value read, then what a write of 1555550b changes
+  local name=$1 address=$2 value=$3; shift 3
+  old "$value" ${readback:-}; check "CSRR $name gives $value${readback:+, and then $readback}" "csr_read_$address" no "$want" +mtie=1
+  old 00000000 "$@"; check "CSRW $name, 1555550b changes $*" "csr_write_$address" no "$want" +mtie=1
+}
+both="mstatus=00001808 mcause=0000000b"
+csr "mscratch (control)" 340 22222220 mscratch=1555550b
+csr "misa" 301 00000100 mtvec=1555550b
+csr "mideleg" 303 00000100 mtvec=1555550b
+csr "mvendorid" f11 00000100 mtvec=1555550b
+csr "mimpid" f13 00000100 mtvec=1555550b
+csr "mconfigptr" f15 00000100 mtvec=1555550b
+csr "time" c01 00000100 mtvec=1555550b
+csr "mip" 344 22222220 mscratch=1555550b
+csr "mstatush" 310 00001800 mstatus=00001808
+csr "mcountinhibit" 320 00001800 mstatus=00001808
+csr "pmpcfg0" 3a0 00001800 mstatus=00001808
+csr "pmpaddr0" 3b0 00001800 mstatus=00001808
+csr "mcycle" b00 00001800 mstatus=00001808
+csr "cycle" c00 00001800 mstatus=00001808
+# shellcheck disable=SC2086
+for c in "medeleg 302" "marchid f12" "minstret b02" "instret c02"; do csr $c 80001805 $both; done
+readback=mtie=0 csr "mcounteren" 306 80000005 mcause=0000000b mtie=0
+readback=mtie=0 csr "mhartid" f14 00000000 mtie=0
+old 0000000b mcause=0000000b; want=${want/0000000b/22222220}
+check "control: CSRR mscratch with mcause = 11, as after ECALL: MIE stays 0" csr_cause_340 no "$want" +mtie=1
+for c in "marchid f12" "minstret b02" "instret c02"; do
+  old 0000180b $both; check "CSRR ${c% *} with mcause = 11, as after ECALL, sets MIE (right: 1800)" "csr_cause_${c#* }" no "$want" +mtie=1
+done
+check "control: CSRW mscratch, then ECALL: the trap goes to mtvec, 0x100" csr_trap_340 no "^ *$(s 1030 00000100)"
+check "CSRW misa, then ECALL: the trap goes to the value written, 0x80 (right: 100)" csr_trap_301 no "^ *$(s 1030 00000080)"
 check "a data request stays for the first cycle of reset, and not longer" store no "first cycle of reset: request 1 *later cycle of reset: request 0 *later cycle of reset: request 0" +rstbus=1
 exit $failed

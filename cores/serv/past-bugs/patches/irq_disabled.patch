@@ -1,0 +1,11 @@
+--- a/rtl/serv_csr.v
++++ b/rtl/serv_csr.v
+@@ -87,7 +87,7 @@
+ 
+    assign o_q = csr_out;
+ 
+-   wire 	timer_irq = i_mtip & mstatus_mie & mie_mtie;
++   wire 	timer_irq = i_mtip;
+ 
+    assign mcause = i_cnt0to3 ? mcause3_0[B:0] : //[3:0]
+ 		   i_cnt_done ? {mcause31,{B{1'b0}}} //[31]

@@ -1,0 +1,11 @@
+--- a/rtl/serv_top.v
++++ b/rtl/serv_top.v
+@@ -559,7 +559,7 @@
+ 	    .i_clk        (clk),
+ 	    .i_rst        (i_rst),
+ 	    //State
+-	    .i_trig_irq   (wb_ibus_ack),
++	    .i_trig_irq   (!init & cnt_done),
+ 	    .i_en         (cnt_en),
+ 	    .i_cnt0to3    (cnt0to3),
+ 	    .i_cnt3       (cnt3),

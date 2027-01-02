@@ -1,0 +1,41 @@
+patch	predicted	result	random programs	directed program	induction	wall time s	CPU s	largest process kB	row	unchanged RTL right in sim.py	patched RTL wrong in sim.py	note
+control	PASS	PASS	nothing	nothing in 39 programs	passes	2248	2234	1997520	-	-	-	-
+load_lane	CAUGHT	RANDOM	thm_reg in run 1	-	fails at inv_wd0	18	21	1851904	R01	4 of 4	4 of 4	-
+blt_overflow	CAUGHT	DIRECTED	nothing	thm_pc	fails at inv_slt	113	115	2001008	R02	4 of 4	4 of 4	-
+load_sign	CAUGHT	RANDOM	thm_csrfile in run 2	-	fails at inv_wd0	77	80	1994224	R03	4 of 4	4 of 4	-
+load_signbit	CAUGHT	RANDOM	thm_csrfile in run 2	-	fails at inv_sign	75	78	2006416	R04	4 of 4	4 of 4	-
+jalr_bit0	CAUGHT	RANDOM	thm_pc in run 2	-	fails at inv_pc	62	65	2006912	R05	4 of 4	4 of 4	-
+tvec_bit0	CAUGHT	RANDOM	thm_pc in run 2	-	fails at inv_pc	63	64	2005600	R06	4 of 4	4 of 4	-
+csrrw_x0	CAUGHT	DIRECTED	nothing	thm_wdata	fails at inv_cint	124	122	2005728	R07	4 of 4	4 of 4	-
+reset_cnt	CAUGHT	RANDOM	thm_mdurule in run 0	-	fails at inv_cnt	15	16	2001648	R08	391 of 391	308 of 391	-
+irq_disabled	CAUGHT	RANDOM	thm_int in run 0	-	fails at inv_irqr	15	16	2008576	R09	4 of 4	4 of 4	-
+irq_cause31	CAUGHT	RANDOM	thm_csrs in run 1	-	fails at inv_cint	30	31	2006576	R10	4 of 4	4 of 4	-
+mstatus_mie_read	CAUGHT	RANDOM	thm_reg in run 3	-	fails at inv_wd0	122	120	2018272	R11	4 of 4	4 of 4	-
+dbus_adr_low	CAUGHT	RANDOM	thm_adr in run 1	-	fails at thm_rstfirst	17	20	1995280	R12	4 of 4	4 of 4	-
+reset_jump	CAUGHT	INDUCTION	nothing	nothing	fails at inv_jump	159	156	1851600	R13	459 of 459	32 of 459	wrong prediction.  Later search: thm_pc fails
+reset_stage	CAUGHT	RANDOM	thm_mdurule in run 0	-	fails at inv_idone	15	17	1788448	R14	563 of 563	105 of 563	-
+reset_rf_ready	CAUGHT	INDUCTION	nothing	nothing	fails at inv_rreq	174	165	2013664	R15	391 of 391	18 of 391	wrong prediction.  Later search: thm_iadr fails
+reset_pc	CAUGHT	RANDOM	thm_pc in run 0	-	fails at inv_pc	16	17	1981392	R16	427 of 427	145 of 427	-
+jump_sticky	CAUGHT	RANDOM	thm_pc in run 0	-	fails at inv_jump	21	22	2004768	R17	4 of 4	4 of 4	-
+misalign_tval	CAUGHT	RANDOM	thm_csrfile in run 1	-	fails at inv_wd0	27	28	2001392	R18	4 of 4	4 of 4	-
+mret_trap	CAUGHT	RANDOM	thm_pc in run 1	-	fails at inv_mie	38	37	1997984	R19	4 of 4	4 of 4	-
+irq_line_edge	CAUGHT	RANDOM	thm_int in run 1	-	fails at inv_irqr	53	51	1847760	R20	4 of 4	4 of 4	-
+trap_keeps_mie	CAUGHT	RANDOM	thm_int in run 1	-	fails at inv_mie	24	24	2011744	R21	4 of 4	4 of 4	-
+cause_from_line	CAUGHT	DIRECTED	nothing	thm_wdata	fails at inv_cint	155	140	2010208	R22	4 of 4	4 of 4	-
+trap_in_count	CAUGHT	RANDOM	thm_csrfile in run 1	-	fails at inv_cint	22	23	1998672	R23	4 of 4	4 of 4	-
+wen_undelayed	CAUGHT	RANDOM	thm_reg in run 0	-	fails at file[35].inv_file	19	19	1943760	R24	4 of 4	4 of 4	-
+reset_count	CAUGHT	RANDOM	thm_done in run 0	-	fails at inv_cnt	20	19	1910240	R25	391 of 391	351 of 391	-
+reset_misalign	INDUCTION	INDUCTION	nothing	nothing	fails at inv_msync	173	164	1999024	R26	673 of 673	0 of 673	harmless in this version
+x0_read	CAUGHT	DIRECTED	nothing	thm_wdata	fails at inv_rq0	132	128	2006064	R27	4 of 4	4 of 4	-
+reset_irq	CAUGHT	RANDOM	thm_csrs in run 2	-	fails at inv_boot	69	69	2007056	R28	783 of 783	0 of 783	side effect, not the reported error: see README.md
+imm_sign	CAUGHT	RANDOM	thm_adr in run 2	-	fails at inv_imm31	88	86	2001488	R29	4 of 4	4 of 4	-
+bufreg_early	INDUCTION	INDUCTION	nothing	nothing	fails at inv_qcy	175	171	2004976	R30	4 of 4	0 of 4	harmless, in the old core too
+bufreg_ungated	CAUGHT	RANDOM	thm_reg in run 0	-	fails at inv_wd0	18	20	1996304	R31	4 of 4	4 of 4	-
+reset_mtie	CAUGHT	RANDOM	thm_int in run 1	-	fails at inv_boot	31	32	2003632	R32	819 of 819	417 of 819	-
+ebreak_tval	CAUGHT	RANDOM	thm_csrfile in run 1	-	fails at inv_wd0	28	31	1999552	R33	4 of 4	4 of 4	-
+ecall_tval	CAUGHT	RANDOM	thm_csrfile in run 1	-	fails at inv_wd0	23	25	2007248	R34	4 of 4	4 of 4	-
+misalign_release	CAUGHT	RANDOM	thm_csrfile in run 1	-	fails at inv_msync	20	23	2005328	R35	4 of 4	4 of 4	-
+irq_release	CAUGHT	RANDOM	thm_int in run 1	-	fails at inv_irqr	19	20	1994208	R36	4 of 4	4 of 4	the run fails because the line is looked at too early, not because mepc is wrong
+tvec_bit1	CAUGHT	RANDOM	thm_pc in run 3	-	fails at inv_pc	99	98	2000656	R37	4 of 4	4 of 4	-
+mpp_zero	CAUGHT	RANDOM	thm_reg in run 1	-	fails at inv_wd0	38	36	1994896	R38	4 of 4	4 of 4	-
+misa_mstatus	MISSED	MISSED	nothing	nothing	passes	194	184	2003616	R39	4 of 4	4 of 4	CSRW misa with 8 sets mstatus.MIE.  The statement ends at an instruction for misa

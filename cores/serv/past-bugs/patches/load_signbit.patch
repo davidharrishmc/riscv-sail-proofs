@@ -1,0 +1,12 @@
+--- a/rtl/serv_mem_if.v
++++ b/rtl/serv_mem_if.v
+@@ -45,8 +45,7 @@
+    assign o_wb_sel[0] = (i_lsb == 2'b00);
+ 
+    always @(posedge i_clk) begin
+-      if (dat_valid)
+-        signbit <= i_bufreg2_q[B];
++      signbit <= i_bufreg2_q[B];
+    end
+ 
+    /*

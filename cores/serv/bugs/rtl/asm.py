@@ -60,4 +60,16 @@ if t=='save': put(0,pre+[I(0x73,1,6,0,0x304),nop,csrw('mie',6),nop]+end); put(0x
 if t in('last16','last32'):
     put(0,[lui(30,1),lui(31,2),0x0380006f]); put(0x20,[addi(5,0,1),sw(5,30,0x10),sw(0,31,0)]); put(0x40,[0xbff90001 if t=='last16' else 0xfe1ff06f])
 if t=='store': put(0,[lui(31,2),sw(31,31,4),sw(0,31,0)])
+# csr_<read or write>_<address>: every CSR that SERV has gets another value, MIE = 0 and MTIE = 1.  Then one instruction for the CSR at this address, and a look at all of them:
+# the value read at 0x1010, and then mstatus, mtvec, mscratch, mepc, mcause and mtval at 0x1014 to 0x1028.  The bench prints MTIE
+# csr_cause_<address>: the same read, after an mcause of 11, which is that of ECALL.  csr_trap_<address>: ECALL after a write of 0x80 to the CSR, with mtvec = 0x100
+li=lambda rd,v:[lui(rd,(v+0x800>>12)&0xfffff),addi(rd,rd,v)]
+if t.startswith('csr_'):
+    kind,number=t.split('_')[1:]; number=int(number,16)
+    begin=[lui(30,1),lui(31,2),addi(5,0,0x80),csrw('mie',5),csrw('mstatus',0)]
+    for c,v in dict(mtvec=0x100,mscratch=0x22222220,mepc=0x33333330,mcause=11 if kind=='cause' else 0x80000005,mtval=0x44444440).items(): begin+=li(5,v)+[csrw(c,5)]
+    one=li(5,0x1555550b)+[I(0x73,1,0,5,number)] if kind=='write' else [addi(5,0,0x80),I(0x73,1,0,5,number),ecall] if kind=='trap' else [I(0x73,2,6,0,number)]
+    look=[sw(6,30,0x10)]+[x for k,c in enumerate(['mstatus','mtvec','mscratch','mepc','mcause','mtval']) for x in (csrr(7,c),sw(7,30,0x14+4*k))]
+    put(0x200,begin+one+look+[sw(0,31,0)]); put(0,[0x2000006f])
+    put(0x80,[addi(8,0,0x80),sw(8,30,0x30),sw(0,31,0)]); put(0x100,[addi(8,0,0x100),sw(8,30,0x30),sw(0,31,0)])   # where the trap goes
 open('prog.hex','w').write('\n'.join('@%x %08x'%(a,m[a]) for a in sorted(m))+'\n'); print('%x'%T)

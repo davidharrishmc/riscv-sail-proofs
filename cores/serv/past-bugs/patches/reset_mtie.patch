@@ -1,0 +1,10 @@
+--- a/rtl/serv_csr.v
++++ b/rtl/serv_csr.v
+@@ -157,7 +157,6 @@
+       if (i_rst)
+ 	if (RESET_STRATEGY != "NONE") begin
+ 	   o_new_irq <= 1'b0;
+-	   mie_mtie <= 1'b0;
+ 	end
+    end
+ 

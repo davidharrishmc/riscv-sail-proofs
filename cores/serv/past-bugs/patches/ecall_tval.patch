@@ -1,0 +1,11 @@
+--- a/rtl/serv_state.v
++++ b/rtl/serv_state.v
+@@ -136,7 +136,7 @@
+             for the first cycle after init). Shift out during phase 2
+     */
+    
+-   assign o_bufreg_en = (o_cnt_en & (o_init | ((o_ctrl_trap | i_branch_op) & i_two_stage_op))) | (i_shift_op & init_done & (i_sh_right | i_sh_done));
++   assign o_bufreg_en = (o_cnt_en & (o_init | o_ctrl_trap | i_branch_op)) | (i_shift_op & init_done & (i_sh_right | i_sh_done));
+ 
+    assign o_ibus_cyc = ibus_cyc & !i_rst;
+ 

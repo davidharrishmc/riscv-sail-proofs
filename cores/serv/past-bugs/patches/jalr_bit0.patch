@@ -1,0 +1,11 @@
+--- a/rtl/serv_ctrl.v
++++ b/rtl/serv_ctrl.v
+@@ -94,7 +94,7 @@
+    end
+    endgenerate
+ 
+-   assign pc_plus_offset_aligned[0] = pc_plus_offset[0] & !i_cnt0;
++   assign pc_plus_offset_aligned[0] = pc_plus_offset[0];
+    assign pc_plus_offset_cy_r_w[0] = pc_plus_offset_cy_r;
+    assign pc_plus_4_cy_r_w[0] = pc_plus_4_cy_r;
+ 

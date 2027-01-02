@@ -1,0 +1,13 @@
+--- a/rtl/serv_state.v
++++ b/rtl/serv_state.v
+@@ -228,8 +228,8 @@
+ 	 reg 	misalign_trap_sync_r;
+ 
+ 	 always @(posedge i_clk) begin
+-	    if (i_ibus_ack | o_cnt_done | i_rst)
+-	      misalign_trap_sync_r <= !(i_ibus_ack | i_rst) & ((trap_pending & o_init) | misalign_trap_sync_r);
++	    if (o_cnt_done | i_rst)
++	      misalign_trap_sync_r <= !i_rst & trap_pending & o_init;
+ 	 end
+ 	 assign misalign_trap_sync = misalign_trap_sync_r;
+       end else begin : gen_no_csr

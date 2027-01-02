@@ -1,0 +1,11 @@
+--- a/rtl/serv_bufreg.v
++++ b/rtl/serv_bufreg.v
+@@ -95,7 +95,7 @@
+    endgenerate
+ 
+ 
+-   assign o_dbus_adr = {data[31:2], 2'b00};
++   assign o_dbus_adr = data;
+    assign o_ext_rs1  = data;
+ 
+ endmodule

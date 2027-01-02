@@ -1,6 +1,6 @@
 # Status of the SERV proof
 
-Interim. All steps of one complete run from a clean copy passed on 2027-01-01, with ten known errors of the RTL left out of the statement. [README.md](README.md) has the statement, the numbers of the run, the two reviews by AI agents that came before it, and the third look after it, which found the statement justified. After that run the proof was changed, so **its result is out of date, and the complete check has to run again**. [Below](#changes-after-run-5) is what changed, and what was run since. [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-01.
+Interim. All steps of one complete run from a clean copy passed on 2027-01-01, with ten known errors of the RTL left out of the statement. [README.md](README.md) has the statement, the numbers of the run, the two reviews by AI agents that came before it, and the third and fourth look after it, which found the statement justified. After that run the proof was changed, so **its result is out of date, and the complete check has to run again**. [Below](#changes-after-run-5) is what changed, and what was run since. [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-01.
 
 ## The complete runs
 
@@ -42,21 +42,32 @@ They were tested with stand-ins for the parts, and with two real parts, `enabled
 - 8 more planted errors in the RTL: 6 at the boundary of the MDU, and 2 that take back a request. 9 wrong connections of the model of the MDU and of its rule. In the simulations the MDU now returns a value that is not 0.
 - 100 errors at places that a program chose (`planted-bugs/chosen.py`).
 
+**After the fourth look**, at commit `c4609dc`. The statement, its assumptions and the invariants are the same as in that commit.
+
+- `ports.py` follows single bits, and `from_rtl.py` also reads the files that `serv_refine.sv` includes. `lists_test.py` has 18 wrong lists and sources, 6 more than before.
+- For the chosen errors 18, 34, 43 and 52 a SAT proof replaces the simulation: nothing changes unless the instruction is one of some words, and none of these is covered. The explanation of 18 was wrong and is corrected.
+- The random programs also use x1, C.ADDI16SP, C.BNEZ and C.BEQZ with any offset, resets of 1 to 4 cycles, two runs with a reset about every 64 cycles, an interrupt line that changes in any cycle, and several results of the MDU, among them 0x80000000. 6 more planted errors in the RTL need these.
+- The result of the past-bugs test at `c4609dc` was added: [past-bugs](past-bugs/README.md). The two runs with many resets came from it.
+- `bugs/rtl/run.sh` shows which CSR of SERV an instruction reaches for 19 CSRs that it does not have (observation B).
+- More rows in the table of joints, and more about the parameters, the fetch of an interrupted instruction and the two requests in the README.
+
 ### What was run since
 
 Each of these alone, on the same busy Mac on 2027-01-01, with the files as they are now:
 
 | Check | Result |
 |---|---|
-| `proof/core/check.sh` with `CERTIFY=0` | all steps pass: build, list of constraints, ports, values from the RTL, first cycle, induction, 42 of 42 covers. 559 s |
+| `proof/core/check.sh` with `CERTIFY=0` | all steps pass: build, list of constraints, ports, values from the RTL, first cycle, induction, 42 of 42 covers. 515 s |
 | `proof/units/check.sh` with `MUTANTS=1` | all steps pass, with certificates or two solvers. 6 of 6 planted errors caught |
-| `joint.py`, `lists_test.py`, `solver_files.py` | pass. 12 of 12 wrong lists refused |
+| `joint.py`, `lists_test.py`, `solver_files.py` | pass. 18 of 18 wrong lists and sources refused |
 | `proof/core/needed.py` | 16 of 16 |
 | `proof/sail/check.sh` with `ONLY="enabled chain"` | both parts pass, each with a certificate |
-| `planted-bugs/run.py` | 42 of 42 in the RTL and 19 of 19 in the statement caught, and the control passes. 1,702 s |
+| `planted-bugs/run.py` | 48 of 48 in the RTL and 19 of 19 in the statement caught, and the control passes. 1,223 s. Twenty more random programs on the unmodified RTL, outside of this script, showed no failure either |
 | `planted-bugs/chosen.py` | 92 of 100 caught, 8 harmless, control passes. The 92 were run before the script could show that the others are harmless; the 8, the control and error 7 were run with the script as it is now |
+| `past-bugs/run.sh` for 5 of the 39 bugs and the unchanged RTL | R01 and R07 are caught as in the test, R13 and R15 now by a random program, R39 is missed again, and the unchanged RTL passes |
+| `bugs/rtl/run.sh` | all 83 cases as `bugs/README.md` says |
 
-Not run since these changes: the other parts of `proof/sail` and its planted errors, `proof/units/sail.sh`, the certificates of Theorem 1, `check.sh` as a whole, and `bugs/rtl/run.sh`. None of the files of the first two was changed after the correction of `proof/sail/check.sh`.
+Not run since these changes: the other parts of `proof/sail` and its planted errors, `proof/units/sail.sh`, the certificates of Theorem 1, and `check.sh` as a whole. None of the files of the first two was changed after the correction of `proof/sail/check.sh`.
 
 ## State of each part in run 5
 
@@ -71,17 +82,22 @@ Not run since these changes: the other parts of `proof/sail` and its planted err
 | Planted errors in the specification (`proof/sail/mutants.sh`) | 33 of 33 caught. |
 | Planted errors in the RTL (`planted-bugs/run.py`) | 34 of 34: a claim fails in simulation, and the induction fails. The control passes both. |
 | Changes of the statement (`planted-bugs/run.py`) | 10 of 10 caught. |
-| Known errors of the RTL (`../../known-errors.py`) | Ten, and one observation, printed at the end of the run. The script refuses a list that is missing, empty, malformed, or other than `bugs/README.md`. |
+| Known errors of the RTL (`../../known-errors.py`) | Ten, and one observation, printed at the end of the run. There are two observations now. The script refuses a list that is missing, empty, malformed, or other than `bugs/README.md`. |
 
-Two tests are not part of the run. `bugs/rtl/run.sh` showed all 37 cases as `bugs/README.md` says, after the first review and again in the second. And if bit 31 of the results of the MDU is always 0 in the statement, `cov_res1` cannot be reached.
+Two tests are not part of the run. `bugs/rtl/run.sh` showed all of its 37 cases at that time as `bugs/README.md` says, after the first review and again in the second. And if bit 31 of the results of the MDU is always 0 in the statement, `cov_res1` cannot be reached.
 
 ## Open
 
 - The complete run from a commit, with the files as they are now.
-- A review of the changes after run 5.
+- A review of what was changed after the fourth look.
 - The answers to the reported errors. Of the ten, 5 are reported by us (2, 3, 7, 9 and, since 2027-01-01, [10](https://github.com/olofk/serv/issues/190)), 3 by others (1, 4, 5), and 2 are not reported (6, 8).
 - A run on Linux.
-- Past bugs: put old errors of SERV back. The author of the proof must not prepare this.
+- To go on past an instruction for a CSR that SERV does not have. Then the past bug that was missed would be caught, and an error in what comes after such an instruction too. The one-step description would have to say what SERV really does there, and Theorem 1 would prove it. It is not much, because only bits 6, 2, 1 and 0 of the address count:
+  - Bit 0 is 1: `mtvec` if bit 6 is 0, and else `mepc` or `mtval`, by bit 1. Bit 0 is 0, bit 6 is 1 and bit 1 is 0: `mscratch`.
+  - Bits 6, 2 and 0 are 0: `mstatus`. Bits 6 and 0 are 0 and bit 2 is 1: `mie`. Bit 1 is 1 and bit 0 is 0: `mcause`, also together with one of these two.
+  - A read gives the OR of the CSRs that are reached, and a write changes all of them. `mie` reads 0 (error 5).
+  - Sail does something else, or raises an exception. So Theorem 2 would leave these steps out, and each would be a listed difference after which the comparison goes on from the state of SERV. The README would have to say that such a step is proved against our description only, and not against Sail. Interrupts on these instructions would stay excluded where errors 2, 3 and 10 reach them.
+  - Needed: the description in `serv_priv.sv`, the rows of `serv_rows.sv`, covers and planted errors for the new steps, a reason in Theorem 2, and a review.
 - A sample test of the exported Sail against the stock simulator, with this `sail.json`.
 - Time to write and tokens are not measured. The author cannot see the number of tokens.
 
@@ -91,3 +107,4 @@ After the errors in `bugs/README.md` were found, the author read the SERV config
 It names known errors of this version: `mepc` bit 0, FENCE.I, missing CSRs, `mie` and MPIE. Issues, pull requests, changelog and history of SERV were not read.
 Another agent compared the errors with the tracker of SERV, before some of them were reported. It told the author that 1, 4 and 5 are already reported, and that 2, 3, 7 and 9 were not, and that the tracker already has a point about the documentation.
 Later the author got the numbers and titles of the issues and proposed fixes for 1, 4 and 5, and the short description in `bugs/README.md`.
+After the past-bugs test was final, the author of the proof read its result.

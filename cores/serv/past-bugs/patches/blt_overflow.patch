@@ -1,0 +1,11 @@
+--- a/rtl/serv_alu.v
++++ b/rtl/serv_alu.v
+@@ -44,7 +44,7 @@
+ 
+    assign {add_cy,result_add}   = i_rs1+add_b+add_cy_r;
+ 
+-   wire result_lt = rs1_sx + ~op_b_sx + add_cy;
++   wire result_lt = i_cmp_sig ? result_add[B] : rs1_sx + ~op_b_sx + add_cy;
+ 
+    wire result_eq = !(|result_add) & (cmp_r | i_cnt0);
+ 

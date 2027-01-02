@@ -1,0 +1,35 @@
+--- a/rtl/serv_decode.v
++++ b/rtl/serv_decode.v
+@@ -76,6 +76,7 @@
+    reg        op26;
+ 
+    reg       imm25;
++   reg       rs1_x0;
+    reg       imm30;
+ 
+    wire co_mdu_op     = MDU & (opcode == 5'b01100) & imm25;
+@@ -196,7 +197,7 @@
+    wire co_csr_mie_en     = csr_op & !op26 &  op22 & !op20;
+    wire co_csr_mcause_en  = csr_op         &  op21 & !op20;
+ 
+-   wire [1:0] co_csr_source = funct3[1:0];
++   wire [1:0] co_csr_source = rs1_x0 ? 2'b00 : funct3[1:0];
+    wire co_csr_d_sel = funct3[2];
+    wire co_csr_imm_en = opcode[4] & opcode[2] & funct3[2];
+    wire [1:0] co_csr_addr = {op26 & op20, !op26 | op21};
+@@ -244,6 +245,7 @@
+                funct3 <= i_wb_rdt[14:12];
+                imm30  <= i_wb_rdt[30];
+                imm25  <= i_wb_rdt[25];
++               rs1_x0 <= i_wb_rdt[19:15] == 5'd0;
+                opcode <= i_wb_rdt[6:2];
+                op20   <= i_wb_rdt[20];
+                op21   <= i_wb_rdt[21];
+@@ -305,6 +307,7 @@
+             funct3  = i_wb_rdt[14:12];
+             imm30   = i_wb_rdt[30];
+             imm25   = i_wb_rdt[25];
++            rs1_x0  = i_wb_rdt[19:15] == 5'd0;
+             opcode  = i_wb_rdt[6:2];
+             op20    = i_wb_rdt[20];
+             op21    = i_wb_rdt[21];

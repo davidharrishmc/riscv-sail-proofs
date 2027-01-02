@@ -1,13 +1,13 @@
 # Errors of SERV that the proof found
 
 SERV f200eb2e with mdu 8016099f, both unmodified, width=1, compressed=1, with_csr=1, MDU=1.
-`rtl/run.sh <new directory>` shows 1 to 10 in simulation, each next to a control or the right value. Reported to the authors of SERV on 2026-12-31, with the approval of the maintainer: 2 ([#189](https://github.com/olofk/serv/issues/189)), 3 ([#188](https://github.com/olofk/serv/issues/188)), 7 ([#187](https://github.com/olofk/serv/issues/187)) and 9 ([#186](https://github.com/olofk/serv/issues/186)). Error 10 followed on 2027-01-01 ([#190](https://github.com/olofk/serv/issues/190)).
+`rtl/run.sh <new directory>` shows 1 to 10 and both observations in simulation, each next to a control or the right value. Reported to the authors of SERV on 2026-12-31, with the approval of the maintainer: 2 ([#189](https://github.com/olofk/serv/issues/189)), 3 ([#188](https://github.com/olofk/serv/issues/188)), 7 ([#187](https://github.com/olofk/serv/issues/187)) and 9 ([#186](https://github.com/olofk/serv/issues/186)). Error 10 followed on 2027-01-01 ([#190](https://github.com/olofk/serv/issues/190)).
 Others had already reported 1 ([#175](https://github.com/olofk/serv/issues/175), fix proposed in [#184](https://github.com/olofk/serv/pull/184)), 4 ([#179](https://github.com/olofk/serv/issues/179), fix proposed in [#180](https://github.com/olofk/serv/pull/180)) and 5 ([#173](https://github.com/olofk/serv/issues/173), fix proposed in [#174](https://github.com/olofk/serv/pull/174)).
 On 2027-01-01 these three issues were open, and the fixes were not merged. The issue of 5 shows only the forms that should not write; the same cause also covers CSRRS and CSRRC with a mask that is not 0 and does not have bit 7.
 6 and 8 were not reported. Error 10 was found later than the others, by the independent review of this proof. Another agent searched the tracker for it on 2027-01-01, before it was reported, and found no report.
 
 What the author of the proof knows about these reports: another agent searched the tracker, and passed on the numbers, the titles and what is said here. The author did not open them.
-The numbers are those in `../proof`. Below them is one observation that is not counted as an error.
+The numbers are those in `../proof`. Below them are two observations that are not counted as errors.
 
 | # | What happens | What is right | Effect on the statement |
 |---|---|---|---|
@@ -32,11 +32,33 @@ Number 10 in detail. All of this was simulated on the unmodified RTL, with MTIE 
 - It is an error of its own. In a copy of the RTL in which `mie` can be read, which is not the RTL of this proof, the sequence works without an interrupt and still fails with one, and `csrr x6, mie` is right. So it would remain after a fix of 5 alone.
 
 Number 8 in detail. Simulated: `mtval` is not 0 after an interrupt; `mstatus.MIE` has no reset; software cannot write MPIE, and MRET leaves it unchanged.
-By reading only: `mtvec[1:0]` and `mepc[0]` are stored and read back; `mcause` has only bits 31 and 3:0; CSR addresses that do not exist, `mip` for example,
-reach another CSR; WFI is taken for EBREAK. This one is simulated, in `../proof/core/needed.py`.
+By reading only: `mtvec[1:0]` and `mepc[0]` are stored and read back; `mcause` has only bits 31 and 3:0; WFI is taken for EBREAK. This one is simulated, in `../proof/core/needed.py`.
 
 **Observation A.** At a halfword address SERV always fetches the next word too, also if the instruction there has only 16 bits. So a 16-bit instruction in the last halfword of a memory makes it ask for a word beyond the end. If nothing answers there, SERV stops for good. If a device is there, the read can have an effect in it.
 Simulated on the unmodified RTL, with C.J in the last halfword (`last16` in `rtl/run.sh`); the control is a 32-bit JAL in the last word.
 It is not counted as an error, because the ISA allows extra fetches from memory where a read has no side effect. It is worth knowing for two reasons: a core can hang at the end of its memory, and the map of a system has to keep the next word free of devices. We have not reported it, and nobody has searched the tracker for it.
+
+**Observation B.** An instruction for a CSR that SERV does not have reads and changes another CSR. SERV looks only at bits 6, 2, 1 and 0 of the address. A read and a write of each of the 4,096 addresses in simulation showed the same for all addresses that agree in these bits. (`rtl/run.sh` has only the 19 below.) SERV's author knows and accepts this, to save area ([comment](https://github.com/olofk/serv/issues/133#issuecomment-2306928806)). So it is not counted as an error here.
+It is still against the ISA for `misa`, `mvendorid`, `marchid`, `mimpid`, `mhartid`, `mip`, `mcycle`, `minstret` and others, which must be readable in every implementation. Zero would be allowed for most of them. That `misa` reaches `mtvec` is not reported or documented, as far as the agent that searched the tracker found. The statement ends at each such instruction, so the proof says nothing about what follows.
+
+Simulated on the unmodified RTL, each with a read and a write, and with `mscratch` as the control (`rtl/run.sh`):
+
+| CSR in the instruction | CSR of SERV that it reads and writes |
+|---|---|
+| `misa`, `mideleg`, `mvendorid`, `mimpid`, `mconfigptr`, `time` | `mtvec` |
+| `mip` | `mscratch` |
+| `mcycle`, `mstatush`, `mcountinhibit`, `pmpcfg0`, `pmpaddr0`, `cycle` | `mstatus` |
+| `marchid`, `minstret`, `medeleg`, `instret` | `mstatus` and `mcause`. A read gives the OR of both |
+| `mcounteren` | `mie` and `mcause` |
+| `mhartid` | `mie`. It reads 0 |
+
+`medeleg`, `mideleg` and `mcounteren` should raise an exception here, because SERV has only machine mode. So should a write to `mvendorid`, `marchid`, `mimpid`, `mhartid`, `mconfigptr`, `cycle`, `time` and `instret`, which are read-only.
+
+Four results can surprise a program. All are simulated, and the controls with `mscratch` are right.
+
+- **`csrw misa`, and then a trap:** the trap goes to the value written, and not to the handler.
+- **`csrr` of `mhartid` clears MTIE.** The timer interrupt stays off until software sets it again. The reason is error 5: the instruction writes back the 0 that it read.
+- **`csrr` of `marchid`, `minstret` or `instret` can set MIE.** It writes back the OR of `mstatus` and `mcause`. If `mcause` is 11, as after ECALL, interrupts are on afterwards, for example inside the handler.
+- **`csrr` of `misa` returns the address of the trap handler,** which a program can take for a list of extensions.
 
 SERV has no illegal-instruction exception. Its README says so, and the statement ends at such an instruction.

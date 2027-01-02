@@ -1,0 +1,11 @@
+--- a/rtl/serv_rf_ram.v
++++ b/rtl/serv_rf_ram.v
+@@ -40,7 +40,7 @@
+    always @(posedge i_clk)
+      regzero <= !(|i_raddr[$clog2(depth)-1:5-$clog2(width)]);
+ 
+-   assign o_rdata = rdata & ~{width{regzero}};
++   assign o_rdata = rdata;
+ 
+ `ifdef SERV_CLEAR_RAM
+    integer i;

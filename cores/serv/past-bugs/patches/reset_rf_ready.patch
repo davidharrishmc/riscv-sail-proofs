@@ -1,0 +1,11 @@
+--- a/rtl/serv_rf_ram_if.v
++++ b/rtl/serv_rf_ram_if.v
+@@ -174,8 +174,6 @@
+       if (i_rst) begin
+ 	 if (reset_strategy != "NONE") begin
+ 	    rgate <= 1'b0;
+-	    rgnt <= 1'b0;
+-	    rreq_r <= 1'b0;
+ 	    rcnt <= {CMSB+1{1'b0}};
+ 	 end
+       end

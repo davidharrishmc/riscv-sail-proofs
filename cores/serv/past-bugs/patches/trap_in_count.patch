@@ -1,0 +1,11 @@
+--- a/rtl/serv_state.v
++++ b/rtl/serv_state.v
+@@ -221,7 +221,7 @@
+       end
+    endgenerate
+ 
+-   assign o_ctrl_trap = WITH_CSR & (i_e_op | i_new_irq | misalign_trap_sync);
++   assign o_ctrl_trap = WITH_CSR & o_cnt_en & (i_e_op | i_new_irq | misalign_trap_sync);
+ 
+    generate
+       if (WITH_CSR) begin : gen_csr

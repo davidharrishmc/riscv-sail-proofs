@@ -1,0 +1,13 @@
+--- a/rtl/serv_csr.v
++++ b/rtl/serv_csr.v
+@@ -114,8 +114,8 @@
+ 
+        These conditions are all mutually exclusive
+        */
+-      if ((i_trap & i_cnt_done) | i_mstatus_en & i_cnt3 & i_en | i_mret)
+-	mstatus_mie <= !i_trap & (i_mret ?  mstatus_mpie : csr_in[B]);
++      if (i_mstatus_en & i_cnt3 & i_en)
++	mstatus_mie <= csr_in[B];
+ 
+       /*
+        Note: To save resources mstatus_mpie (mstatus bit 7) is not

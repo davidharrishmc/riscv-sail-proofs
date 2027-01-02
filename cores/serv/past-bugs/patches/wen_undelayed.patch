@@ -1,0 +1,11 @@
+--- a/rtl/serv_rf_ram_if.v
++++ b/rtl/serv_rf_ram_if.v
+@@ -95,7 +95,7 @@
+    end
+    endgenerate
+ 
+-   assign o_wen = (wtrig0 & wen0_r) | (wtrig1 & wen1_r);
++   assign o_wen = (wtrig0 & i_wen0) | (wtrig1 & i_wen1);
+ 
+    assign wcnt = rcnt-4;
+ 
