@@ -1,12 +1,12 @@
 # SERV does what the Sail RISC-V model says, except for ten known errors
 
-**Result: interim.** On 2027-01-01 all steps of one complete run from a clean copy passed, with ten known errors of the RTL left out of the statement. Two reviews by AI agents led to changes before that run. A third look after it, and a fourth one at later changes, found the statement justified, as [Review](#review) says. **After that run the proof was changed, so that result is out of date and the complete check has to run again.** The statement got two more claims, one assumption moved to another place, and there are new checks and planted errors; [STATUS.md](STATUS.md#changes-after-run-5) lists the changes, the checks that were run since, the runs, and what is open. The RTL is the same.
+**Result: interim.** On 2027-01-01 all steps of one complete run from a clean copy passed, with ten known errors of the RTL left out of the statement. Two reviews by AI agents led to changes before that run. A third look after it, and a fourth and a last one at later changes, found the statement justified, as [Review](#review) says. **After that run the proof was changed, so that result is out of date and the complete check has to run again.** The statement got two more claims, one assumption moved to another place, and there are new checks and planted errors; [STATUS.md](STATUS.md#changes-after-run-5) lists the changes, the checks that were run since, the runs, and what is open. The RTL is the same.
 This is **not a clean pass**. The proof found errors in the unmodified RTL, in privileged operations and in the handling of FENCE. The statement leaves out what they touch.
 
 **Known errors of this RTL: ten.** At the end of each run `check.sh` prints this list, from `bugs/known-errors.txt`. [bugs/README.md](bugs/README.md) has the details and the reproducers. The run also prints two observations that are not counted as errors:
 
 - **A.** At a halfword address SERV always fetches the next word too, and stops if nothing answers there.
-- **B, a limitation that SERV's author accepts.** An instruction for a CSR that SERV does not have reads and changes another one, to save area ([comment](https://github.com/olofk/serv/issues/133#issuecomment-2306928806)). This is against the ISA for `misa`, which must be readable in every implementation: in SERV a read gives `mtvec`, and a write moves the trap handler. A read of `mhartid` clears `mie.MTIE`, and one of `marchid` or `minstret` can set `mstatus.MIE`. The statement ends at each such instruction. [bugs/README.md](bugs/README.md) has the table.
+- **B, a limitation that SERV's author accepts.** An instruction for a CSR that SERV does not have reads and changes another one, to save area ([comment](https://github.com/olofk/serv/issues/133#issuecomment-2306928806)). This is against the ISA for `misa`, which must be readable in every implementation: in SERV a read gives `mtvec`, and a write moves the trap handler. A read of `mhartid` clears `mie.MTIE`, and one of `marchid` or `minstret` can set `mstatus.MIE`. The statement ends at each such instruction, until the next reset. [bugs/README.md](bugs/README.md) has the table.
 
 | # | What happens | Issue |
 |---|---|---|
@@ -24,7 +24,7 @@ This is **not a clean pass**. The proof found errors in the unmodified RTL, in p
 - **RTL.** [SERV](https://github.com/olofk/serv) `f200eb2e` (2026-08-25) and its [multiplier and divider](https://github.com/zeeshanrafique23/mdu) `8016099f` (2024-11-21), unchanged.
 - **Specification.** The official [Sail model](https://github.com/riscv/sail-riscv) 0.17.1, configured for SERV by `proof/sail/sail.json`. That file is our own; it is not the one of ACT.
 - **Configuration.** RV32IMC in machine mode: `serv_rf_top` with `RESET_PC=0`, `COMPRESSED=1`, `MDU=1`, `WITH_CSR=1`, `W=1` and the default width of the register memory.
-- **Author.** An AI (Claude) wrote this proof under the direction of a human. AI agents that did not write it reviewed it twice, and looked at later changes two more times. No outside expert has reviewed it.
+- **Author.** An AI (Claude) wrote this proof under the direction of a human. AI agents that did not write it reviewed it twice, and looked at later changes three more times. No outside expert has reviewed it.
 - **Origin.** The method and many files come from [`cv32e40p-v1`](../cv32e40p-v1/README.md). Its README explains them in more detail.
 
 ## Running it
@@ -58,6 +58,20 @@ The measured run was `check.sh` with `MUTANTS=1` and 2 jobs, on 2027-01-01 on a 
 
 The clean copy was a new clone to which the files of the proof were copied, because they were not committed then. The RTL was fetched again. The run was made on this one machine, and nobody has made it on Linux.
 The author cannot see how many tokens the work used.
+
+<!-- PLACE FOR THE COMPLETE RUN OF COMMIT 6f14e6d: fill in this table, and then correct the texts that say "out of date" -->
+**The complete run of commit `6f14e6d` has not ended yet.** So none of its numbers is here, and it is not a result.
+
+| | |
+|---|---|
+| Commit | `6f14e6d` |
+| Result | to come |
+| Steps | to come |
+| Certificates | to come |
+| Planted errors caught | to come |
+| Time, for all and for each part | to come |
+| CPU time | to come |
+| Largest process | to come |
 
 ## The statement
 
@@ -217,7 +231,7 @@ The specification machine computes the state by itself, but it takes 16 signals 
 
 Authors plant errors where they already looked. So `planted-bugs/chosen.py` takes 100 places in the elaborated RTL of SERV at random, and changes one bit at each. The number and the seed of the random numbers were fixed before the first run. The RTL of the MDU is not among the places.
 
-The proof refuses 92 of the 100: the induction fails. It does not refuse these 8, and the errors are harmless. [planted-bugs/chosen.txt](planted-bugs/chosen.txt) lists them, and each run proves it again.
+The proof refuses 92 of the 100: the induction fails. **No simulation shows the harm of these 92 yet.** A failed induction alone does not show a wrong program, and [AGENTS.md](../../AGENTS.md) asks for a simulation of the harm of each, or a proof that it is harmless. So this test is done only in part. The proof does not refuse the other 8, and the errors are harmless. [planted-bugs/chosen.txt](planted-bugs/chosen.txt) lists them, and each run proves it again.
 
 | Error | Why it is harmless | Every register and output is the same function as before |
 |---|---|---|
@@ -234,6 +248,8 @@ The proof refuses 92 of the 100: the induction fails. It does not refuse these 8
 
 ## Past bugs
 
+**34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed.**
+
 Would the proof notice a real bug? To find out, another agent put 39 bugs that were fixed in the history of SERV back into `f200eb2`, with the proof of commit `c4609dc`. List, patches and predictions were frozen before the first run. Whoever wrote the proof had not seen the list, nor read the issues and the history of the core; [Weaknesses](#weaknesses) says what was seen.
 
 | | Bugs |
@@ -246,8 +262,10 @@ Would the proof notice a real bug? To find out, another agent put 39 bugs that w
 | caught from reset only by a program that was written for this bug | 4 |
 | only the induction fails | 4 |
 
-- **The miss does harm.** With the old decoder an access to `misa` also changes `mstatus` (R39), so a write to `misa` can enable interrupts. The statement ends at an instruction for `misa`, so the proof says nothing about it. It was predicted.
-- **Of the four that only the induction showed, two do harm:** R13 and R15, registers that a reset does not clear. A failed induction does not show that a program goes wrong, so they do not count as caught. The random programs reset the core only about every 1,024 cycles. Since this test two runs reset it about every 64 cycles, and both bugs now make a claim fail in a random program. So the proof is no longer blind for these two. The other two, R26 and R30, are harmless in this version.
+- **The miss does harm.** With the old decoder an access to `misa` also changes `mstatus` (R39), so a write to `misa` can enable interrupts. The statement ends at an instruction for `misa`, until the next reset, so the proof says nothing about it. It was predicted.
+- **R13 and R15, which only the induction showed, do harm.** They are registers that a reset does not clear. A failed induction does not show that a program goes wrong, so they do not count as caught. The random programs reset the core only about every 1,024 cycles. Since this test two runs reset it about every 64 cycles, and both bugs now make a claim fail in a random program. So the test is no longer blind for these two. Whether a random program meets such a cycle is a matter of chance: with slightly other resets the program for R13 did not show it in 300 instructions.
+- **R30, which only the induction showed, does harm only from an unusual power-up state; otherwise it is harmless.** A solver found a run from power-up in which `thm_reg` fails.
+- **R26, the fourth of them, is harmless,** but for one case this is only argued. [past-bugs](past-bugs/README.md#the-four-that-only-the-induction-showed) has the details of all four.
 - R28 is among the 30, but it is harmless here: a claim fails through a side effect.
 - Three of the 39 are also planted errors of this proof, R05, R10 and R37, so they say little.
 - None of them is in the MDU: none of its commits corrects a wrong result.
@@ -258,7 +276,7 @@ Would the proof notice a real bug? To find out, another agent put 39 bugs that w
 
 ## Review
 
-AI agents that did not write the proof reviewed it twice on 2027-01-01, and looked at later changes two more times.
+AI agents that did not write the proof reviewed it twice on 2027-01-01, and looked at later changes three more times.
 
 ### First review
 
@@ -314,7 +332,7 @@ The agent of the second review looked at the changes made after it, and at the r
 
 ### Fourth look
 
-It looked at the changes after run 5, as they were in commit `c4609dc`. Its judgement is that the statement is justified. It planted 24 wrong cores of its own, and the induction refused all of them. It found no new error of the RTL. The author then changed the following, and no reviewer has seen that.
+It looked at the changes after run 5, as they were in commit `c4609dc`. Its judgement is that the statement is justified. It planted 24 errors of its own. The induction refused 22 of them, and the build 2. It found no new error of the RTL. The author then changed the following.
 
 | Finding | What was done |
 |---|---|
@@ -323,7 +341,21 @@ It looked at the changes after run 5, as they were in commit `c4609dc`. Its judg
 | The list of ports did not notice if bits 1:0 of the addresses were taken out of `thm_adr`, `thm_rstfirst` and `thm_iadr` | `ports.py` follows single bits. All three cases are in `lists_test.py` |
 | Three rows were missing in the table of joints, and the row on the configuration did not say what a mistake would hide | Added, with the names of the claims |
 | The README did not name all parameters, nor that an interrupted instruction has already been fetched, nor how the two requests overlap | Added |
-| Six of its errors were refused only by a helper invariant, and no random program showed them | The programs also use x1, C.ADDI16SP and C.BNEZ, resets of 1 to 4 cycles, and several results of the MDU. The six are among the planted errors, and a claim now fails in simulation for each |
+| No random program showed six of its errors. Five of them were refused only by a helper invariant; for the sixth, the late interrupt line, `thm_int` failed too | The programs also use x1, C.ADDI16SP and C.BNEZ, resets of 1 to 4 cycles, and several results of the MDU. The six are among the planted errors, and a claim now fails in simulation for each |
+
+### Last look
+
+It was made at commit `6f14e6d`, by the agent of the fourth look. It found the statement justified. The findings of the fourth look are corrected in the files. Statement, assumptions and invariants are the same as in `c4609dc`: the files for the solver are identical except for paths.
+
+| Test in the last look | Result |
+|---|---|
+| The build, the list of assumptions, `lists_test.py` and `bugs/rtl/run.sh` (83 cases) | all passed |
+| Nine wrong lists and sources of its own | Six were refused. One that was not is a gap in `from_rtl.py`, and the other two are the known limit of `ports.py`. Both are under [Weaknesses](#weaknesses) |
+| Five planted errors of its own | The induction refused all. The random programs showed three |
+
+In its fourth look, at `c4609dc`, this agent ran the first cycle, the induction and the 42 covers, `proof/units/check.sh`, `joint.py` and `lists_test.py`.
+
+In neither look did it run the complete check, the certificates of Theorem 1, `proof/sail`, `proof/units/sail.sh`, `needed.py`, the `mutants.sh` scripts, or `run.py` and `chosen.py` as a whole. It did not repeat the past-bugs test, nor check whether its list of bugs is complete.
 
 ### What the reviews did not check
 
@@ -331,19 +363,23 @@ It looked at the changes after run 5, as they were in commit `c4609dc`. Its judg
 - Of the comparison with Sail the reviewers ran only the part `step`, in the second review with exports of Sail from an earlier run. They did not run the other parts of `proof/sail` or the classes of `proof/units/sail.sh`.
 - In the second review `planted-bugs/run.py` was run only for its control, on a changed copy, and `proof/sail/mutants.sh`, `proof/units/mutants.sh` and `proof/units/sail.sh` not at all. The reviewer planted errors of its own instead. It did run `bugs/rtl/run.sh`, and saw all 37 cases.
 - The third look did not run again `needed.py`, the planted errors as `run.py` runs them, all 42 covers, any certificate, the MDU or any part of the comparison with Sail.
-- The author knows of the fourth look only the findings and the result above. So this page cannot say which checks it ran, and nothing beyond the 24 errors and the induction should be taken as run again. It was made before the changes in its table.
+- The [last look](#last-look) says what it and the fourth look did not run.
 - The logs of the first two reviews show no check of the translators and scripts named under Trust below, and no run on another machine.
 
 ## Weaknesses
 
 - **Review.** By AI agents only. [Review](#what-the-reviews-did-not-check) says what they left out.
 - **Out of date.** The complete run has passed once, from a clean copy on one Mac, before the [last changes](STATUS.md#changes-after-run-5). It has not run with the files as they are now, or on Linux.
-- **Not reviewed.** No reviewer has looked at what was changed after the [fourth look](#fourth-look): the two scripts for the lists, the proofs that four chosen errors are harmless, the richer programs, and the new rows of the table of joints.
+- **Not reviewed.** After the [last look](#last-look) only texts were changed, and no reviewer has read these.
+- **Chosen errors.** The induction refuses 92 of the [100](#errors-at-places-that-a-program-chose), but no simulation shows their harm yet.
+- **The list of values from the RTL.** `from_rtl.py` can lose the condition of a block in an included file, if the block has a local declaration on a line of its own. Then it can miss a signal in that condition. No present file has such a block.
+- **The list of ports.** `ports.py` takes some cells as a whole, as [Inputs and outputs](#inputs-and-outputs) says. Behind them it can miss that a claim no longer reads a bit.
+- **Random programs.** They have no C.JAL, C.ANDI, C.JALR, C.JR, C.LUI, C.MV, C.XOR, C.OR, C.AND and C.EBREAK. Theorem 1 covers these, but the tests in simulation do not.
 - **Joints.** Where the table above says "reader only", the reader was the author, an AI.
 - **Assumptions.** The list compares the text of each assumption, not the definitions of the signals in it. The covers show that single bits of the free inputs are free, not that all combinations are.
 - **Conditions.** `thm_live` guards `Live`, the condition before all claims, but not the other conditions before some of them, such as `Idle`; the reviewer expects the helper invariants to catch an error there, but that was not tested.
 - **What the author saw.** After the errors were found, the author read the configuration of ACT for SERV, which names some known errors of this version. Then another agent compared the errors with the tracker of SERV and told the author which ones were already reported (1, 4 and 5), with the numbers, the titles and a short description of these issues and of the proposed fixes. The author has not read the issues, pull requests, changelog or history of SERV. The result of the past-bugs test was read only after it was final, and so was the remark that the author of SERV accepts observation B.
-- **CSRs that SERV does not have.** The claim ends at an instruction for one, such as `misa`, and nothing after it is compared. So an error there is not noticed: the [past bug](#past-bugs) that was missed is one. [STATUS.md](STATUS.md#open) says what it would take to go on.
+- **CSRs that SERV does not have.** The claim ends at an instruction for one, such as `misa`, and nothing after it is compared until the next reset. So an error there is not noticed: the [past bug](#past-bugs) that was missed is one. [STATUS.md](STATUS.md#open) says what it would take to go on.
 - **Resets in simulation.** A register without a reset was found by the induction, but not by the random programs, until the past bugs showed it. The programs are tests: other bugs can need a cycle that they do not meet.
 - **No sample test** of the exported Sail against the stock simulator with this `sail.json`. `cv32e40p-v1` has one for its own configuration.
 - **Trust.** The translators (Yosys, yosys-slang, Sail's export and the scripts that repair it) are not verified, as in `cv32e40p-v1`.

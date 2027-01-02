@@ -1,6 +1,6 @@
 # Status of the SERV proof
 
-Interim. All steps of one complete run from a clean copy passed on 2027-01-01, with ten known errors of the RTL left out of the statement. [README.md](README.md) has the statement, the numbers of the run, the two reviews by AI agents that came before it, and the third and fourth look after it, which found the statement justified. After that run the proof was changed, so **its result is out of date, and the complete check has to run again**. [Below](#changes-after-run-5) is what changed, and what was run since. [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-01.
+Interim. All steps of one complete run from a clean copy passed on 2027-01-01, with ten known errors of the RTL left out of the statement. [README.md](README.md) has the statement, the numbers of the run, the two reviews by AI agents that came before it, and the third, the fourth and the last look after it, which found the statement justified. After that run the proof was changed, so **its result is out of date, and the complete check has to run again**. [Below](#changes-after-run-5) is what changed, and what was run since. [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-01.
 
 ## The complete runs
 
@@ -13,8 +13,9 @@ All on the same Mac on 2027-01-01, with `MUTANTS=1` and 2 jobs. Runs 1, 2 and 4 
 | 3 | 15:09 | `ALL STEPS PASSED`, with the nine errors known then: 268 `PASS`, 35 `CHECKED`, 57 `CAUGHT`. The first review looked at these files, and they were changed after it. | 9,410 s |
 | 4 | 19:16 | Failed: the part `sail`, although no step printed `FAIL` (283 `PASS`, 35 `CHECKED`, 82 `CAUGHT`). `proof/sail/check.sh` had lost the exit status of one of its parallel jobs, and counted that as a failure. Now each part writes its name to a file when it passes, and a part that is not there has failed. This was tested with a part that fails and one that is killed. The files were those between the two reviews. | 8,047 s |
 | 5 | 21:30 | **`ALL STEPS PASSED`**, with the ten known errors: 283 `PASS`, 35 `CHECKED`, 87 `CAUGHT`, no `FAIL` | 7,052 s |
+| 6 | to come | Commit `6f14e6d`, from a clean copy. It has not ended yet, so it is not a result <!-- PLACE FOR THE NUMBERS OF THE COMPLETE RUN OF COMMIT 6f14e6d: start, result, PASS, CHECKED, CAUGHT, time --> | to come |
 
-Run 5 is the result. Runs 4 and 5 were made from a clean copy: a new clone, with the files of the proof copied to it, because they were not committed then, and the RTL fetched again. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`. [README.md](README.md) has the times of the parts.
+Run 5 is the last result. Runs 4 and 5 were made from a clean copy: a new clone, with the files of the proof copied to it, because they were not committed then, and the RTL fetched again. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`. [README.md](README.md) has the times of the parts.
 
 ## Changes after run 5
 
@@ -47,9 +48,11 @@ They were tested with stand-ins for the parts, and with two real parts, `enabled
 - `ports.py` follows single bits, and `from_rtl.py` also reads the files that `serv_refine.sv` includes. `lists_test.py` has 18 wrong lists and sources, 6 more than before.
 - For the chosen errors 18, 34, 43 and 52 a SAT proof replaces the simulation: nothing changes unless the instruction is one of some words, and none of these is covered. The explanation of 18 was wrong and is corrected.
 - The random programs also use x1, C.ADDI16SP, C.BNEZ and C.BEQZ with any offset, resets of 1 to 4 cycles, two runs with a reset about every 64 cycles, an interrupt line that changes in any cycle, and several results of the MDU, among them 0x80000000. 6 more planted errors in the RTL need these.
-- The result of the past-bugs test at `c4609dc` was added: [past-bugs](past-bugs/README.md). The two runs with many resets came from it.
+- The result of the past-bugs test at `c4609dc` was added: 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed ([past-bugs](past-bugs/README.md)). The two runs with many resets came from it.
 - `bugs/rtl/run.sh` shows which CSR of SERV an instruction reaches for 19 CSRs that it does not have (observation B).
 - More rows in the table of joints, and more about the parameters, the fetch of an interrupted instruction and the two requests in the README.
+
+**After the last look**, at commit `6f14e6d`, only texts were changed: what the last two looks found and ran, the weak places, and what was shown since about the past bugs R26 and R30.
 
 ### What was run since
 
@@ -63,7 +66,7 @@ Each of these alone, on the same busy Mac on 2027-01-01, with the files as they 
 | `proof/core/needed.py` | 16 of 16 |
 | `proof/sail/check.sh` with `ONLY="enabled chain"` | both parts pass, each with a certificate |
 | `planted-bugs/run.py` | 48 of 48 in the RTL and 19 of 19 in the statement caught, and the control passes. 1,223 s. Twenty more random programs on the unmodified RTL, outside of this script, showed no failure either |
-| `planted-bugs/chosen.py` | 92 of 100 caught, 8 harmless, control passes. The 92 were run before the script could show that the others are harmless; the 8, the control and error 7 were run with the script as it is now |
+| `planted-bugs/chosen.py` | 92 of 100 refused by the induction, 8 harmless, control passes. No simulation shows the harm of the 92 yet. The 92 were run before the script could show that the others are harmless; the 8, the control and error 7 were run with the script as it is now |
 | `past-bugs/run.sh` for 5 of the 39 bugs and the unchanged RTL | R01 and R07 are caught as in the test, R13 and R15 now by a random program, R39 is missed again, and the unchanged RTL passes |
 | `bugs/rtl/run.sh` | all 83 cases as `bugs/README.md` says |
 
@@ -89,7 +92,9 @@ Two tests are not part of the run. `bugs/rtl/run.sh` showed all of its 37 cases 
 ## Open
 
 - The complete run from a commit, with the files as they are now.
-- A review of what was changed after the fourth look.
+- A simulation of the harm of the 92 chosen errors that only the induction refused, or a proof that they are harmless. [AGENTS.md](../../AGENTS.md) asks for it.
+- The gap in `from_rtl.py`, and the compressed instructions that the random programs do not have: see [Weaknesses](README.md#weaknesses).
+- A proof for the case of R26 that is only argued.
 - The answers to the reported errors. Of the ten, 5 are reported by us (2, 3, 7, 9 and, since 2027-01-01, [10](https://github.com/olofk/serv/issues/190)), 3 by others (1, 4, 5), and 2 are not reported (6, 8).
 - A run on Linux.
 - To go on past an instruction for a CSR that SERV does not have. Then the past bug that was missed would be caught, and an error in what comes after such an instruction too. The one-step description would have to say what SERV really does there, and Theorem 1 would prove it. It is not much, because only bits 6, 2, 1 and 0 of the address count:

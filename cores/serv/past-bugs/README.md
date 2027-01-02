@@ -2,7 +2,7 @@
 
 **Question.** If a real bug that SERV once had were still in `f200eb2`, would the proof notice it?
 
-**Answer.** We put 39 past bugs back. One of them is missed, and it does harm: an access to `misa` also changes `mstatus` (R39). The statement ends at an instruction for `misa`, so the proof says nothing about it.
+**Answer.** 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed. The miss: an access to `misa` also changes `mstatus` (R39). The statement ends at an instruction for `misa`, until the next reset, so the proof says nothing about it.
 For the other 38 the proof fails, and it passes on the unchanged RTL.
 
 | Result | Rows | Which |
@@ -10,7 +10,7 @@ For the other 38 the proof fails, and it passes on the unchanged RTL.
 | missed | 1 | R39 |
 | caught from reset by a random program: a claim of the theorem fails, and the induction fails | 30 | one of them, R28, through a side effect: the bug is harmless in this version |
 | caught from reset only by a program that was written for this bug | 4 | R02 R07 R22 R27 |
-| only the induction fails | 4 | R13 R15, which do harm; R26 R30, which are harmless in this version |
+| only the induction fails | 4 | R13 R15, which do harm; R30, which does harm only from an unusual power-up state; R26, which is harmless |
 | timeout, or no answer | 0 | |
 
 "Passes on the unchanged RTL" holds for a statement that leaves out the [ten known errors](#the-ten-known-errors) of this RTL.
@@ -33,10 +33,14 @@ A failed induction does not show that a program goes wrong. So these four do not
 - **R13, `reset_jump`, and R15, `reset_rf_ready`, do harm.** Both are registers that a reset does not clear, and both show only if the reset comes in certain cycles. `sim/sim.py` has wrong runs for them: a reset in 32 of 459 cycles, and in 18 of 391.
   The programs of `run.sh` have a reset about once in 1,024 cycles, which was not enough to meet such a cycle.
   In a [later search](#later-search) with more resets, a claim of the theorem fails for both.
-- **R26, `reset_misalign`, is harmless in this version.** The flag that reset leaves at 1 is cleared by the next fetch, before anything uses it. A reset in each of 673 cycles gave no difference. Only `inv_msync` fails, a helper that says the flag is 0 after reset.
-- **R30, `bufreg_early`, is harmless, and was so in the old core.** The shift register moves too early, but the first stage loads it again. Only `inv_qcy` fails, which describes that register.
+  Whether a random program meets such a cycle is a matter of chance.
+- **R30, `bufreg_early`, does harm only from an unusual power-up state; otherwise it is harmless.** The shift register moves too early, but normally the first stage loads it again. Only `inv_qcy` fails, which describes that register, and the program of `sim.py` gave no wrong result.
+  - *Harm.* After the test a solver found a run from power-up in which `thm_reg` fails: one cycle of reset, and then `srli x5, x0, 0` gives 1. At power-up it needs the carry bit `c_r` at 1, a right shift in the decoder, and a register memory that gives ones while it is not read. The statement allows any state at power-up, so this run is inside it. The unchanged RTL passes the same search, over 84 cycles.
+  - *Otherwise harmless.* This is proved with one more invariant, and with the assumption that `c_r` is 0 in reset while `opcode[2]` is 1.
+- **R26, `reset_misalign`, is harmless.** The flag that reset leaves at 1 is cleared by the next fetch, before anything uses it. A reset in each of 673 cycles gave no difference. Only `inv_msync` fails, a helper that says the flag is 0 after reset.
+  After the test this was shown by the first cycle and the induction, with `inv_msync` relaxed before the first instruction. It holds if a stale flag and a stale MRET are not both there during reset. That exception is only argued, and not proved.
 
-That R26 and R30 are harmless was concluded from the code and from simulation. It is not proved.
+What was shown after the test for R30 and R26 is not part of `run.sh` or of the complete run. `results.tsv` keeps the remarks of the test, which call both harmless.
 
 **R28, `reset_irq`, counts as caught but is harmless too.** `thm_csrs` fails because the machine of the proof starts with a value of `mcause` that assumes the flag is 0. After a reset `mcause` may have any value here. A reset in each of 783 cycles gave no difference.
 
@@ -118,7 +122,7 @@ So the theorem does see R13 and R15. What was too weak is the search from reset 
 
 ## Since the test
 
-After this result the programs of `../planted-bugs/run.py` got two runs with a reset about once in 64 cycles, and more kinds of instructions. This came from R13 and R15, so the proof is no longer blind for these two.
+After this result the programs of `../planted-bugs/run.py` got two runs with a reset about once in 64 cycles, and more kinds of instructions. This came from R13 and R15, so the test is no longer blind for these two.
 The scripts here use the present programs and bench, and so does `run.sh`. It compares its results with `results.tsv`, which stays the result of the test, and says if one is better now. Run again with the present files:
 
 | Row | In the test | Now |
@@ -135,7 +139,7 @@ The other 34 rows were not run again.
 - **How blind was it?** One AI agent chose the bugs and made the patches, and another had written the proof. The author did not get the list before the results were final. The predictions are not blind: whoever made them had read the claims of the proof and the list of planted errors.
 - **Three patches are also planted errors of `../planted-bugs`:** R05, R10 and R37. That the proof catches them was known before.
 - **Author and tester are the same AI model.** No person outside has checked the list or the classes.
-- **The patches are not the old RTL.** Each one puts an old error into the code of today. R31 goes further than the old error: in 2021 the same mistake, R30, was harmless.
+- **The patches are not the old RTL.** Each one puts an old error into the code of today. R31 goes further than the old error: the mistake of 2021 itself is R30.
 - **R36 is caught for one half of its bug.** The run fails because the interrupt line is looked at too early, before `mepc` is wrong.
 - **R33 is allowed by the ISA manual.** `mtval` may be 0 after EBREAK. Sail was configured to write the address.
 - **The search from reset is simulation.** A search by a solver did not get far enough: after 10 minutes it was at cycle 39, which is about one instruction. That a program finds nothing is not a proof.

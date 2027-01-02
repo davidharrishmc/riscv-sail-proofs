@@ -26,7 +26,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP; platform interrupts 16-31 are not compared with Sail |
 | [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, non-maskable interrupt, values of event counters; fast interrupts are not compared with Sail |
-| [SERV](cores/serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; the proof was changed after it, so that result is out of date and the run has to be made again; reviewed by AI agents only, before the last of these changes | illegal instructions, WFI, most CSRs, bus errors |
+| [SERV](cores/serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; the proof was changed after it, so that result is out of date and the run has to be made again; reviewed by AI agents only | illegal instructions, WFI, most CSRs, bus errors |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
@@ -65,7 +65,7 @@ What is behind the symbols:
 - **CV32E40P**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: 47 of 47 caught; *Run*: before the move to `cores/`; open: *Check*.
 - **CV32E20**: *Joints*: no list of inputs or of values from the RTL; *Plant*: no places chosen by a program; *Past*: 18 of 19 caught; *Run*: before the move to `cores/`; open: *Check*.
 - **CV32A60X** (in work, not in this repository yet; release `cv32a60x-v6.0.0` of CVA6): *T1*, *T2*: passed part by part, not yet with final files, and *T1* leaves out the situations of errors 1 and 2 below; *Cert.*: some are running again; *Joints*: no list of inputs; *Plant*: no places chosen by a program; *Check*: before the comparison with Sail was added; open: *Past*, *Run*.
-- **SERV** (interim): *T2*: run before the last changes; *Cert.*: run before the last changes; *Joints*: changes after the review; *Plant*: to be run again; *Past*: 38 of 39 caught, a harmful one missed; *Check*: last findings in work; open: *Run*.
+- **SERV** (interim): *T2*: run before the last changes; *Cert.*: run before the last changes; *Joints*: a known gap in the script for values from the RTL; *Plant*: 92 of the 100 errors at places that a program chose are refused by the induction, but no simulation shows their harm yet; *Past*: 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed; *Check*: the last look found the statement justified, and its findings in the scripts are open; open: *Run*.
 - **Hazard3** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: Theorem 1 only; *Plant*: running; open: *Past*, *Check*, *Run*.
 - **PicoRV32** (in work, not in this repository yet): *T1*, *T2*, *Cert.*: one complete run passed, before the last changes of the files; *Joints*: lists written, not yet run with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), places chosen by a program are running; open: *Past*, *Check*, *Run*.
 
@@ -452,7 +452,9 @@ The small numbers refer to these definitions:
 
 ### SERV, interim
 
-**This is not a finished proof, and the core has ten known errors.** All steps of one complete run from a clean copy passed on 2027-01-01, with these errors left out of the statement. [Its page](cores/serv/README.md) lists them, and what the statement leaves out because of them. Two reviews by AI agents came before that run, and a third look after it found the statement justified. After that the proof was changed, so the result is out of date and the complete check has to run again. A fourth look at these changes found the statement justified too. Nobody has reviewed what was changed after that, which is checks, tests and texts, but not the statement.
+**This is not a finished proof, and the core has ten known errors.** All steps of one complete run from a clean copy passed on 2027-01-01, with these errors left out of the statement. [Its page](cores/serv/README.md) lists them, and what the statement leaves out because of them. Two reviews by AI agents came before that run, and a third look after it found the statement justified. After that the proof was changed, so the result is out of date and the complete check has to run again. A fourth and a last look at these changes found the statement justified too. After the last one only texts were changed.
+
+<!-- PLACE FOR THE COMPLETE RUN OF COMMIT 6f14e6d: steps, certificates, caught, times, memory. Also in the two tables at the top, and in the paragraph above -->
 
 | | |
 |---|---|
@@ -468,8 +470,8 @@ The small numbers refer to these definitions:
 | – planted errors in the RTL and the statement, audits | 21 min |
 | Largest process <sup>6</sup> | 11.9 GB |
 | Steps <sup>7</sup> | 283 passed, and 35 certificates |
-| Planted bugs <sup>8</sup> | In the last complete run 87 of 87 caught: 34 in the RTL of SERV, 10 in the statement, 33 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail. Added after it: 14 in the RTL and 9 wrong connections of the multiplier and divider, all caught; and 100 at places in the RTL that a program chose, of which 92 were caught and 8 change nothing that the statement is about |
-| Past bugs put back into the RTL | 39: 1 missed, which does harm: the statement ends at an instruction for `misa`; 34 caught with a run from reset; 4 by the induction only ([details](cores/serv/README.md#past-bugs)) |
+| Planted bugs <sup>8</sup> | In the last complete run 87 of 87 caught: 34 in the RTL of SERV, 10 in the statement, 33 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail. Added after it: 14 in the RTL and 9 wrong connections of the multiplier and divider, all caught; and 100 at places in the RTL that a program chose, of which the induction refuses 92, and 8 change nothing that the statement is about. No simulation shows the harm of the 92 yet |
+| Past bugs put back into the RTL | 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed: the statement ends at an instruction for `misa` ([details](cores/serv/README.md#past-bugs)) |
 | Time to write, tokens | not measured |
 | Errors in this RTL that the statement leaves out | 10: 5 reported by us, 3 by others, 2 not reported |
 
