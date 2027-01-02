@@ -279,6 +279,9 @@ We planted errors in the rules, mostly the opposite reading of a sentence. Simul
 
 A proof that fails shows only that the induction does not go through. The run from reset in simulation shows that the error is real.
 
+**Errors in Wally's RTL, at places that Yosys chose.** `random_mutants.sh` planted 50 of them, 10 in each of the five blocks that are proved for every run on Wally. 37 break a rule in a run from reset, 2 only the induction, and 11 pass and are not explained yet.
+[random_mutants.md](random_mutants.md) lists every place. `run.sh` does not run this.
+
 **Adapters.** An error in an adapter could hide a difference. We planted 31 errors in them. 27 are seen. The other four are wrong byte strobes: `spi_apb`, `gpio_apb`, `pwm_apb` and `plic_apb` ignore `PSTRB` and expect word accesses.
 The Wishbone side of uart16550 has a proof of its own, with three planted errors.
 
