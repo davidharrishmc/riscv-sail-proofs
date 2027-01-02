@@ -146,7 +146,7 @@ This is beyond the list in `../cvw-rv32e/README.md`. Items 1 to 3 of that list (
 4. **The configuration.** The stock simulator accepts both `config/rv32imc/act/sail.json` and the copy for the export, which `check.sh` checks. `sail/config.py` prepares `config/rv32imc/act/sail.json` for the export: `num_triggers` is 1 instead of 0, although there are no triggers, and the memory regions are copied to separate names.
 5. **Solvers and Sail's interpreter, where there is no certificate:**
    - The interpreter runs Sail's `reset()` once. It has no input.
-   - Four lemmas on division in `units` rest on one solver: `step1_quot` and `step2_rem` on Bitwuzla, and `unique_result` and `width_` on cvc5. They are facts of arithmetic and do not involve the RTL. z3 and cvc5 also prove `unique_result` for integers of any size.
+   - Four lemmas on division in `units` have two solvers and no certificate: `step1_quot` and `step2_rem` Bitwuzla and Yices, and `unique_result` and `width_` cvc5 and z3. Yices gets a formula in which `units/sdiv_def.v` has written signed division with unsigned division. They are facts of arithmetic and do not involve the RTL. z3 and cvc5 also prove `unique_result` for integers of any size.
    - The memories in `core` are too large to certify. Bitwuzla, Yices and z3 agree on them.
    - Two or more solvers agree on the other steps of `units` that have no certificate.
    - Bitwuzla decides all covers. They only show that the proofs are not empty.
@@ -301,7 +301,7 @@ One short function in `units/lib.sh` builds all of them, where SymbiYosys would 
 - **No outside review.** An AI wrote the statements, the proofs and these texts. No outside expert has checked them.
 - **The Sail side is repaired.** The export of Sail 0.20.3 has errors, and scripts repair the generated text. An error in a repair could hide a difference. [`rv32e`](../cvw-rv32e/README.md#samples-from-the-stock-simulator) tests this with random programs on Sail's own simulator. This proof has no such test.
 - **The translators are not verified.** Yosys and yosys-slang read both the core and the exported Sail. An error there could hide a difference.
-- **Some steps have no certificate.** Four lemmas on division rest on one solver, and other steps of the multiplier, the divider and the memories on two or three that agree. [What you have to trust](#what-you-have-to-trust) lists them.
+- **Some steps have no certificate.** Steps of the multiplier, the divider and the memories, and four lemmas on division, rest on two or three solvers that agree. [What you have to trust](#what-you-have-to-trust) lists them.
 - **Some arguments are on paper.** These are the rows with "reader only" above, and [What you have to trust](#what-you-have-to-trust) has more on them.
 - **The proof fits only this RTL.** After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
 - **Only Linux.** The complete check has run on x86-64 and ARM Linux, the one with planted bugs only on x86-64. Nothing of this has run on a Mac.

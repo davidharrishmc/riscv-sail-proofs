@@ -19,7 +19,7 @@ echo "== Lemmas on arithmetic"
 build ring mul_ring "" "$here/mul_ring.sv"
 ladder ring ring_expand:yices,z3
 build unique div_unique "" "$here/div_unique.sv"
-ladder unique unique_result:cvc5int
+ladder unique unique_result:cvc5int,z3int
 covers unique 1
 for solver in z3 cvc5; do
   code=0
@@ -28,9 +28,9 @@ for solver in z3 cvc5; do
 done
 
 build width udiv_width "" "$here/sdiv_lemma.sv"
-ladder width width_:cvc5int
+ladder width width_:cvc5int,z3int
 build sdiv sdiv_lemma "" "$here/sdiv_lemma.sv"
-ladder sdiv width_:lemma step1_quot:bitwuzla step2_rem:bitwuzla step3_:uf_bitwuzla,uf_yices step4_thm:uf_bitwuzla,uf_yices
+ladder sdiv width_:lemma step1_quot:bitwuzla,ufs_yices step2_rem:bitwuzla,ufs_yices step3_:uf_bitwuzla,uf_yices step4_thm:uf_bitwuzla,uf_yices
 covers sdiv 1
 build low low_half "" "$here/mdu_lemmas.sv"
 ladder low low_same:bitwuzla,yices,z3

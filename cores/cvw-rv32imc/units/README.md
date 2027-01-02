@@ -74,7 +74,7 @@ So the classes do not overlap and cover all 16-bit words.
 
 It prints PASS or FAIL for each step, and CHECKED for a certificate that `cake_lpr` accepted, and exits 0 only if every step passes.
 
-`mutants.sh <work directory> <sail output directory>` breaks a copy of the RTL in 20 ways and shows that a named assertion fails for each.
+`mutants.sh <work directory> <sail output directory>` breaks a copy of the RTL in 20 ways and shows that a named assertion fails for each. It also runs `wrong_lemmas.sh <output directory>`, which makes each of the four lemmas on division wrong and shows that both of its solvers find a counterexample.
 
 ## What you have to trust
 
@@ -83,9 +83,9 @@ It prints PASS or FAIL for each step, and CHECKED for a certificate that `cake_l
    - `misa_c`, `misa_m`: Sail's `misa` has C and M set. The RTL hardwires them.
    - `pc_even`: the PC is even.
 2. **Translation.** yosys-slang and Yosys read the SystemVerilog correctly, and `uf.v` maps the operators as described.
-3. **The solvers.** Most steps are decided by two solvers, or by one and a certificate that `cake_lpr` checked. These rest on one:
-   - `unique_result` and `width_`, by cvc5 with integer reasoning. The integer form of the first is also proved by z3.
-   - `step1_quot` and `step2_rem` of `sdiv_lemma`, by Bitwuzla.
+3. **The solvers.** Every step is decided by two solvers, or by one and a certificate that `cake_lpr` checked. Four lemmas on division have no certificate:
+   - `unique_result` and `width_`, by cvc5 and by z3. Both calculate with integers instead of bits (`cvc5int` and `z3int` in `lib.sh`), each with a translation of its own. The integer form of the first, `div_unique.smt2`, is also proved by both.
+   - `step1_quot` and `step2_rem` of `sdiv_lemma`, by Bitwuzla, and by Yices on a formula that a script makes from the same one (`ufs_yices`). `sdiv_def.v` writes signed `/` and `%` with the unsigned ones, as SMT-LIB defines `bvsdiv` and `bvsrem`, and `uf.v` then makes the unsigned ones unknown functions. This also trusts `sdiv_def.v`.
 4. **The Sail export**, as in `../../cvw-rv32e`, item 3, for the configuration `config/rv32imc/act/sail.json`. `../sail/table.sail` takes the place of the function that tells which extensions are enabled; the `enabled` part of `../sail` proves them equal. `sail/wrap.py` also replaces the 128-bit signed `/` and `%` in the generated SystemVerilog by `sail/sdiv.svh`. `sdiv_lemma.sv` proves that they are equal, and an assertion shows that the operands are in range.
 5. **The Sail stand-ins.** `begin.sail` of rv32e, with `ExecuteAs` added, and `sail/step.sail`, a short step function that decodes a 16-bit or a 32-bit word.
 6. **Reading the Sail text.** Only the clauses of `zca_insts.sail` can match when Zca is the only compressed extension; the clauses in other files need Zcb, Zcf, Zcd, Zcmop, Zihintntl or Zicfiss. The `decode` part of `../sail` proves this (`kept`).

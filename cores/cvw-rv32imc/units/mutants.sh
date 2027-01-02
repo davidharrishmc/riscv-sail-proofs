@@ -68,4 +68,5 @@ c_xor_or|subxor|ifu/decompress.sv|s/(2'b01\) +LInstrD = \{1'b1, 7'b0000000, rs2p
 c_ld_legal|mem64|ifu/decompress.sv|s/(5'b10011: )if \(P.XLEN == 32\)/\1if (P.XLEN == 64)/
 c_xtval|mem64|ifu/decompress.sv|s/LInstrD = \{1'b0, 16'b0, instr16\}/LInstrD = {1'b0, 32'b0}/
 LIST
+[ "$only" != "  " ] || LIMIT=600 "$here/wrong_lemmas.sh" "$work/lemmas" || bad=1
 exit $bad
