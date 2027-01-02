@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 """Help ../random_mutants.sh: let Yosys choose places for planted bugs in the RTL that is in the netlist of a core proof.
 
-Usage: random_places.py mark <net.json> <src directory> <marked.json>
+Usage: random_places.py mark <net.json> <src directory> <marked.json> [claims]
        random_places.py pick <net.json> <src directory> <mutate list> <number> <places.txt>
        random_places.py name <net.json> <src directory> <changed.json> <named.json>
 
 mark gives the attribute "rtl" to each cell of the core: its source line is in the src directory, and a signal of the instance dut depends on it.  The second
 condition leaves out the copies of RTL modules in the specification.  The cells of models, checkers, specification and harness have no such source line.
+With "claims", for a design that is no core, the second condition is that a claim, an assumption or a cover depends on the cell.
 pick takes the first places of the list that are not at the clock pin of a register: the proof has one clock edge, so the solver could not see a change there.
 name gives the cells and signals that mutate added names of their own.  A later run of Yosys can want one of
 the names that mutate gives for a cell of its own, and then it stops with an error.
@@ -31,7 +32,11 @@ def lines(cell):
 
 
 if mode == "mark":
-    ends = [net.driver[b][0] for n, w in net.wires.items() if n.startswith("dut.") for b in w["bits"] if isinstance(b, int) and net.driver.get(b)]
+    ends = (
+        net.checks()
+        if sys.argv[5:] == ["claims"]
+        else [net.driver[b][0] for n, w in net.wires.items() if n.startswith("dut.") for b in w["bits"] if isinstance(b, int) and net.driver.get(b)]
+    )
     inside, _ = net.cone(sorted(set(ends)))
     count = other = bare = 0
     for name, cell in net.cells.items():
@@ -55,8 +60,9 @@ elif mode == "name":
     changed.write(sys.argv[5])
 else:
     names, readers = {}, {}
+    core = any(name.startswith("dut.") for name in net.wires)
     for name, wire in net.wires.items():
-        if name.startswith("dut."):
+        if name.startswith("dut.") or not (core or name.startswith("$")):
             for i, bit in enumerate(wire["bits"]):
                 if isinstance(bit, int) and (bit not in names or len(name) < len(names[bit][0])):
                     names[bit] = (name, f"[{i}]" if len(wire["bits"]) > 1 else "")
