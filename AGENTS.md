@@ -21,6 +21,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 - **Not empty.** Cover properties show from reset that the interesting cases happen, such as traps, interrupts and stalls.
 - **Solvers.** Each step has a certificate that a verified checker accepted, or the same answer from two independent solvers. A timeout is a failure.
 - **Planted bugs.** Errors put into the RTL and the specification are caught, and the same search passes on the unchanged RTL. Each one that is missed is explained. They include a wrong connection at each boundary of a unit that a model replaces, and bugs at places that a program chose, because authors plant bugs where they already looked.
+- **Caught by the induction only.** If a planted or past bug makes only a step of the induction fail, and no run from reset fails, that does not show a wrong program. For each such bug a simulation shows the harm, or a proof shows that it is harmless. Until then the scoreboard says "part" for these bugs.
 - **Past bugs.** Real bugs from the history of the core are put back into the RTL, where there are any. The author of the proof does not look at them, nor at the issues and the history of the core. The README sums up the result: how many bugs there were, how many were left out and why, how many were caught and how, each miss with its reason, and what the author may have seen before.
 - **Run.** One script runs everything from a clean copy without AI, and ends with `ALL STEPS PASSED` only if every step passed.
 - **README.** It says what is not covered, what has to be trusted, what is weak, and who reviewed the proof, people or AIs. Each sentence that says that something is proved names the claim.
@@ -57,4 +58,11 @@ If a proof does not meet a point, its README says so.
 - Keep `main` runnable. A change from outside comes as a pull request, and the maintainer decides what is merged.
 - Run `shellcheck` on changed scripts, and the first try of the proof that you changed.
 - Each push of a new or changed proof of a core also updates the main README, in the same push: the table of cores, and the numbers under "Cores in numbers". This holds for an interim result too. Its row says "interim, not a finished proof", and its page lists the known weak places first. Give measured numbers only. Count lines of RTL with `count-lines.py`, for the files that the proof reads.
+- Each push that changes the proof of a core, or something that it depends on, also updates the [scoreboard](README.md#scoreboard) in the main README, in the same push. A proof depends on the commit of the RTL, the Sail model and compiler, the tools, the shared scripts, the rules in this file, and the list of known errors.
+  - A step is "done" only if the page of the core or a log shows it. A test on older files, or one that left something out, is "part".
+  - After a change of a proof file or of a dependency, the complete run (*Run*) is open again until the run has passed with the new files. Other steps that the change touches go back to "part".
+  - A new rule in this file sets its step back for every core that does not meet it yet.
+  - *Done* says "yes" only when every step in its row is done.
+  - The table has to fit the width of a GitHub page: only symbols and counts in its cells, and the reasons in the list below it.
+  - A known error that is found, reported or fixed changes the number and its note, with the links.
 - Workflows start by hand only, because a complete run takes hours.

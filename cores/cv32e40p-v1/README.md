@@ -1,7 +1,8 @@
 # CV32E40P v1.0.0 does what the Sail RISC-V model says
 
 **Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `b4e199f` (2026-12-31): 273 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
-It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
+It proves that the RTL of `cv32e40p_core` runs programs of any length as the Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time. Platform interrupts 16-31 are not compared with Sail, which has none, but with our own description.
+The files of the model are the official ones, unchanged. Scripts replace parts of their text for the proof, such as the memory, and repair the export to SystemVerilog.
 No error of the RTL was found.
 
 - **RTL.** The release `cv32e40p_v1.0.0` of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), unchanged. This is the RTL freeze that OpenHW lists with TRL 5. (The tag `v1.0.0` in the same repository is an older core.)
