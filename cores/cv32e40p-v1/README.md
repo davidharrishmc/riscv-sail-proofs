@@ -223,6 +223,8 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 - **Two claims are stricter than the statement.** `thm_exres` and `thm_trap` also fix some inner timing of this version, so they can fail on a changed core that is right. "Past bugs" has an example of each.
 - **The tests with planted and past bugs were not all repeated with the present files.** The past bugs ran with those of commit `4a1bcb8`. Since then the rule for the multiplier and divider was rewritten, and Theorem 2 got more claims. The second run of the past bugs and of the 14 in `planted-bugs`, on a Mac, used the present files of `core` and `units`.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
+- **A gap: writes to `mhpmcounter3`.** Nothing claims that a CSR write to this counter takes effect. With an error that drops the write, the proof still passes, and a program reads a wrong value. The unchanged core is right in simulation. An AI that did not write the proof found this on 2027-01-02, and a claim that closes the gap is in work.
+- **A read of `mip` can be one clock cycle newer** than the value on which the core decided whether to take an interrupt. So a program can read a pending interrupt that Sail would have taken first. The ISA allows both, but the comparison with Sail does not cover this case.
 - **Newer rules of `AGENTS.md` are not met yet.** There is no list of the inputs and outputs of the core with the claims about each, no list of the values that the description takes from the RTL, and no planted bugs at places that a program chose.
 
 ## Times
