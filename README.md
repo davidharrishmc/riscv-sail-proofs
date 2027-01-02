@@ -253,10 +253,11 @@ A proof in this section is about the RTL of one operation of an FPU, for all ope
 
 | FPU | Lines of RTL <sup>a</sup> | Operation | Formats | Reference | Result <sup>e</sup> | Not covered <sup>f</sup> |
 |---|---|---|---|---|---|---|
-| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | add, subtract, multiply, fused multiply-add: 7 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, square root |
+| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | add, subtract, multiply, fused multiply-add: 7 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers |
 | [CVFPU](fp/cvfpu/acl2/README.md) (FPnew) | 672 | compare, minimum, maximum, sign injection, classify: 9 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, moves, Zfa |
 | [CVFPU](fp/cvfpu/acl2/conversions.md) (FPnew) | 1080 | conversions between formats and with integers: 30 instructions | half, single, double, 32-bit and 64-bit integers | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, Zfa |
-| [CVFPU](fp/cvfpu/acl2/divide.md) (FPnew), unit of T-Head's OpenC910 | 6560 | divide: 3 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | square root, a second operation after the first, stall and flush, pipeline registers, the unit without half precision |
+| [CVFPU](fp/cvfpu/acl2/divide.md) (FPnew), unit of T-Head's OpenC910 | 6560 | divide: 3 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | a second operation after the first, stall and flush, pipeline registers, the unit without half precision |
+| [CVFPU](fp/cvfpu/acl2/sqrt.md) (FPnew), the same unit | 6560 | square root: 3 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | as for divide |
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 830 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | operands that are not NaN-boxed, add, subtract and multiply, all other operations; the version in Chisel |
 
 The letters refer to the notes at the table of cores.

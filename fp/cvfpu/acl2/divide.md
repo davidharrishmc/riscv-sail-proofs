@@ -57,7 +57,7 @@ Somebody who uses this rounding logic for something else, or changes the number 
 | The RTL of a round and the calculation with integers | `div-round-0` to `div-round-13` | SAT solver, with a checked proof |
 | The last registers and the quotient | `regs-end` and `close-normal` | ACL2 |
 | How many rounds a format has, in the proof (`last-of`) and in the RTL | `div-round-*`: round `last-of` is the last one | SAT solver, with a checked proof |
-| The numbers for the operation, the format and the rounding mode, in the proof and in `fpnew_pkg` | `div_top.sv` passes the numbers to the RTL; with a wrong number for the operation or the format, the theorems would be false | ACL2; that `rv-mode` gives each number the meaning that RISC-V gives it: reader only. A mistake there could hide an error of the RTL in the same two modes |
+| The numbers for the operation, the format and the rounding mode, in the proof and in `fpnew_pkg` | `div_top.sv` passes the numbers to the RTL; with a wrong number for the operation, half or single precision, the theorems would be false | ACL2. The number 1 for double precision: reader only, because the unit takes an unknown format for double. That `rv-mode` gives each number the meaning that RISC-V gives it: reader only. A mistake there could hide an error of the RTL in the same two modes |
 | The unit and its surroundings in `fpnew_top` | `div_top.sv` connects the ports by hand | reader only. A mistake there would hide that `fpnew_top` uses the unit in another way |
 | The list of source files and the unit | `div-rtl.lisp`; a missing module stops the run | ACL2 |
 
@@ -72,7 +72,7 @@ Somebody who uses this rounding logic for something else, or changes the number 
 
 ## What is not covered
 
-- **The square root.** It uses the same unit, and its proof is not done yet.
+- The square root, which uses the same unit. It has [a proof of its own](sqrt.md).
 - A second operation after the first one, an operation that waits while the unit is busy, a stall with `out_ready_i` = 0, and `flush_i`. The outputs `in_ready_o` and `busy_o`.
 - Other values of `FpFmtConfig`, and pipeline registers. CVA6 uses this unit with single and double precision only, and with two pipeline registers.
 - The two other dividers of CVFPU, for `DivSqrtSel = PULP` and `TH32`.

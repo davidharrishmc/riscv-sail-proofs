@@ -9,6 +9,7 @@ the exception flags that IEEE 754 and the RISC-V manual ask for.
 | [CVFPU](cvfpu/acl2/README.md), `fpnew_noncomp` | compare, minimum, maximum, sign injection, classify | half, single, double | passes, no RTL error found | as above |
 | [CVFPU](cvfpu/acl2/conversions.md), `fpnew_cast_multi` | 30 conversions between formats and with integers | half, single, double, 32-bit and 64-bit integers | passes, no RTL error found | as above |
 | [CVFPU](cvfpu/acl2/divide.md), `fpnew_divsqrt_th_64_multi` | divide | half, single, double | passes, no RTL error found | CVA6, if it has double precision, with two pipeline registers and without half precision, a configuration that the proof does not cover |
+| [CVFPU](cvfpu/acl2/sqrt.md), the same unit | square root | half, single, double | passes, no RTL error found | as for divide |
 | [HardFloat](hardfloat/README.md) Release 1, `mulAddRecFN` | fused multiply-add | half, single, double | passes, no RTL error found | [BlackParrot](https://github.com/black-parrot/black-parrot), a modified copy. Not in Rocket or BOOM, which use the [Chisel version](https://github.com/ucb-bar/berkeley-hardfloat), another source |
 | [SoftFloat](https://www.jhauser.us/arithmetic/SoftFloat.html) Release 3e, a C library and not an FPU | | | no proof yet, planned | the [Sail model](https://github.com/riscv/sail-riscv) calls this release for its floating-point arithmetic; [Spike](https://github.com/riscv-software-src/riscv-isa-sim) has its own copy of SoftFloat |
 

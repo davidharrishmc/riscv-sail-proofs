@@ -67,7 +67,7 @@ There is one: `top_mode`, that the rounding mode is one of the five. The others 
 - `ADDS`, another operation code of CVFPU, which the unit treats like `ADD`.
 - The pipeline registers (`NumPipeRegs` above 0), the handshake, `flush_i`, tags, and `fpnew_top` with its arbitration. A core that contains CVFPU usually has pipeline registers.
 - `fpnew_fma_multi`, which is another module, and vectors.
-- Square root. The [division](acl2/divide.md), the [conversions](acl2/conversions.md) and the operations of [`fpnew_noncomp`](acl2/README.md) have proofs of their own.
+- The [division](acl2/divide.md), the [square root](acl2/sqrt.md), the [conversions](acl2/conversions.md) and the operations of [`fpnew_noncomp`](acl2/README.md) have proofs of their own.
 - The formats of `fpnew_pkg` that RISC-V does not have, or that are alternative ones.
 - The "round to odd" mode of CVFPU, which RISC-V does not have.
 - Synthesis and timing.
