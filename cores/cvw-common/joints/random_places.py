@@ -49,7 +49,7 @@ else:
     for name, wire in net.wires.items():
         if name.startswith("dut."):
             for i, bit in enumerate(wire["bits"]):
-                if bit not in names or len(name) < len(names[bit][0]):
+                if isinstance(bit, int) and (bit not in names or len(name) < len(names[bit][0])):
                     names[bit] = (name, f"[{i}]" if len(wire["bits"]) > 1 else "")
     for name, cell in net.cells.items():
         for bit in net.pins(name, "input"):
@@ -58,6 +58,8 @@ else:
     def signal(cell, port, index):
         """the signal of the core at this pin, or else the first one that the cell has an effect on"""
         bit = net.cells[cell]["connections"][port][index]
+        if not isinstance(bit, int):
+            return f"constant {bit}"
         if bit in names:
             return "`" + "".join(names[bit]) + "`"
         bits, seen = net.pins(cell, "output") if net.cells[cell]["port_directions"][port] == "input" else [bit], set()

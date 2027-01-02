@@ -260,6 +260,9 @@ With `MUTANTS=1`, the scripts break a copy of the RTL in one place at a time, an
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|
 | RTL of the `rv32e` core | 14 | 10 | 0 | 3 in the register file: its comparison with the model fails. 1: an added assumption, which the comparison with the list finds |
+| The same without the register file, at places that Yosys chose (`random_mutants.sh`) | 40 | 25 | 6 | 9 pass and are not explained yet. [random_mutants.md](random_mutants.md) has every place |
+
+`MUTANTS=1` does not run the last row.
 
 ## Past bugs
 

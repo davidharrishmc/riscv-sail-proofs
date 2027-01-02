@@ -47,7 +47,7 @@ one() { # number of a place
   search=$d/sby_core_theorem
   claim=$(broken "$search" | head -1)
   step=$(grep -o 'Checking assertions in step [0-9]*' "$search/logfile.txt" | tail -1 | grep -o '[0-9]*$')
-  if [ -n "$claim" ]; then answer RESET "`$claim` in step $step"; return; fi
+  if [ -n "$claim" ]; then answer RESET "\`$claim\` in step $step"; return; fi
   if grep -qs '^PASS 0 ' "$search/status"; then step="passes all $cycles cycles"
   elif [ "$n" != 0 ] && grep -qs '^TIMEOUT ' "$search/status"; then step="stopped by its time limit in step ${step:-0}"
   else answer ERROR "the search from reset gave no answer"; return; fi
