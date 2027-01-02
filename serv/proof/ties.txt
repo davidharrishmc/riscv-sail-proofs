@@ -1,0 +1,20 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every instance input that a property file ties to a constant or leaves open.  common/ties.py compares this list with the elaborated designs.
+# design ||| instance.port ||| value ||| reason
+core ||| dut.i_ext_rd ||| open ||| The model of the MDU gives any result, on purpose: env_mdu joins it with the result of the specification machine, and units/ proves that the real MDU returns that one.
+ring ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+low ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+unique ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+long ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+sail_step ||| sail_globals.arg0 ||| all 0 ||| The hart does not wait in WFI: WFI is not covered, and no other instruction starts to wait (step_ret).
+sail_fetch ||| sail_globals.arg0 ||| all 0 ||| The unit value, the argument of Sail's fetch().
+sail_fetch_flat ||| sail_globals.arg0 ||| all 0 ||| The unit value, the argument of Sail's fetch().
+sail_chain ||| priv.Instr ||| ............00000001000001110011 ||| CSRRW x0, csr, x0: covered exactly if the description has the CSR. The CSR address is free.
+sail_chain ||| priv.Illegal ||| all 0 ||| That word is legal and a CSR access, as decode proves.
+sail_chain ||| priv.Sys ||| all 0 ||| The same.
+sail_chain ||| priv.Csr ||| all 1 ||| The same.
+sail_chain ||| priv.Store ||| all 0 ||| The same.
+sail_chain ||| priv.Misaligned ||| all 0 ||| The same.
+sail_chain ||| priv.TakeInt ||| all 0 ||| This part asks only which CSRs exist. step has the interrupts.
+sail_chain ||| sail_globals.arg1 ||| 0100 ||| Machine mode, the only one: step (inv_out) proves that Sail's privilege never changes.

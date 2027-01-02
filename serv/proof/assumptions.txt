@@ -1,0 +1,53 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every constraint of the elaborated designs, with its reason.  common/assumptions.py compares this list with them.
+# It also refuses a constraint that has a condition around it, so each condition is in the text here.
+# design ||| file ||| name ||| text ||| reason
+core ||| serv_refine.sv ||| Started ||| initial value 1'0 ||| History flag of the property file: marks the first cycle, where env_reset applies.
+core ||| mdu_rule.sv ||| mdurule.Asked ||| initial value 1'0 ||| History flag of the property file: no request has been made yet.
+core ||| mdu_rule.sv ||| mdurule.Quiet ||| initial value 2'00 ||| History counter of the property file: nothing is known about the cycles before the run.
+core ||| serv_refine.sv ||| env_reset ||| env_reset: assume (Started | rst); ||| The run starts in reset. The integrator must do this; nothing is claimed before it.
+core ||| serv_refine.sv ||| env_divreset ||| env_divreset: assume (~rst | ~mdu.div_ready); ||| Reset does not begin in the cycle in which a division finishes, and div_ready is 0 at power-up. Without this the theorem is false: div_ready of the MDU has no reset (bugs/README.md, 6).
+core ||| serv_refine.sv ||| env_iack ||| env_iack: assume (~ibus_ack | (ibus_cyc & Tail != 2'd0)); ||| The instruction memory answers only a request, and not in its first cycle. Without the second part the theorem is false: an instant answer cuts off the last bits of a CSR write (bugs/README.md, 9). Any later cycle is allowed.
+core ||| serv_refine.sv ||| env_irdata ||| env_irdata: assume (~ibus_ack | ibus_adr[31:2] != T | ibus_rdt == BusMem); ||| A fetch of the tracked word returns what the stores left there. All other fetches return any value. Bits 1:0 of the address are ignored: at a halfword address SERV asks for two words, both with bit 1 = 1, and wants the whole word. So the memory must ignore these bits.
+core ||| serv_refine.sv ||| env_dack ||| env_dack: assume (~dbus_ack | dbus_cyc); ||| The data memory answers only a request. It may do so in the same cycle.
+core ||| serv_refine.sv ||| env_drdata ||| env_drdata: assume (~dbus_ack | dbus_we | E.Fence | dbus_rdt == (dbus_adr[31:2] == T ? BusMem : E.Word)); ||| A load returns what the stores left in the tracked word, or the word that the machine took for another address. The machine takes an arbitrary word, so for loads this leaves out no run. The read of FENCE may return anything.
+core ||| serv_refine.sv ||| env_mdu ||| env_mdu: assume (~ext_ready | ext_rd == E.Val); ||| Joins the free result of the machine with that of the MDU model. units/mdu_equiv.sv proves what the RTL returns under thm_mduhold and thm_mdurule.
+long ||| div_long.sv ||| Active ||| initial value 1'0 ||| History flag of the property file: no division has started yet.
+mdu ||| div_long.sv ||| long.Active ||| initial value 1'0 ||| History flag of the property file: no division has started yet.
+mdu ||| mdu_equiv.sv ||| Started ||| initial value 1'0 ||| Marks the first cycle.
+mdu ||| mdu_rule.sv ||| rule.Asked ||| initial value 1'0 ||| As in core: the same module.
+mdu ||| mdu_rule.sv ||| rule.Quiet ||| initial value 2'00 ||| As in core: the same module.
+mdu ||| mdu_equiv.sv ||| start_in_reset ||| start_in_reset: assume (Started | rst); ||| The first cycle is in reset, as in core (env_reset, same reset net).
+mdu ||| mdu_equiv.sv ||| start_same ||| start_same: assume (Started | (dut.mul_en == model.mul_en & dut.mul_done == model.mul_done & dut.div_ready == model.div_ready & dut.quotient_msk == model.quotient_msk)); ||| The registers of the model that have no reset start with any value in core, and so with those of the RTL.
+mdu ||| mdu_equiv.sv ||| start_divreset ||| start_divreset: assume (~rst | ~dut.div_ready); ||| As in core: env_divreset.
+mdu ||| mdu_equiv.sv ||| follow_rule ||| follow_rule: assume (Rule); ||| core: thm_mduhold, which asserts the same output of the same module (core/mdu_rule.sv).
+sail_enabled ||| enabled_equiv.sv ||| known ||| known: assume (Ext <= Ext.last()); ||| Not a restriction: the type has only these values, the encoding has unused ones.
+sail_chain ||| chain_equiv.sv ||| inv ||| inv: assume ((in_mstatus.bits & ~64'h1888) == 0); ||| step: inv_out.
+sail_decode ||| decode_equiv.sv ||| misa ||| misa: assume (in_misa.bits == 32'h40001104); ||| reset for the first state, step (inv_out) for every later one.
+sail_decode ||| decode_equiv.sv ||| vtype ||| vtype: assume (~in_vtype.bits[5]); ||| reset checks it for the first state. No vector instruction is legal, so nothing writes vtype.
+sail_jump ||| jump_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_pc0; step: inv_out and inv_spec.
+sail_jump ||| jump_equiv.sv ||| misa ||| misa: assume (in_misa.bits == 32'h40001104); ||| reset for the first state, step (inv_out) for every later one.
+sail_arith ||| arith_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_pc0; step: inv_out and inv_spec.
+sail_arith ||| arith_equiv.sv ||| misa ||| misa: assume (in_misa.bits == 32'h40001104); ||| reset for the first state, step (inv_out) for every later one.
+sail_access ||| access_equiv.sv ||| data_word ||| data_word: assume ((Load | Store) & ~Illegal & Instr[1:0] == 2'b11); ||| Selects loads and stores. decode proves that these are the words that Sail takes for them.
+sail_access_flat ||| access_equiv.sv ||| data_word ||| data_word: assume ((Load | Store) & ~Illegal & Instr[1:0] == 2'b11); ||| Selects loads and stores. decode proves that these are the words that Sail takes for them.
+sail_access ||| access_equiv.sv ||| csrs ||| csrs: assume ((in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_access_flat ||| access_equiv.sv ||| csrs ||| csrs: assume ((in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_access ||| access_equiv.sv ||| window ||| window: assume (in_w_base == {MemAdr[31:2], 2'b00}); ||| memory.sail holds the 8 bytes from this address; the proof covers every address.
+sail_access_flat ||| access_equiv.sv ||| window ||| window: assume (in_w_base == {MemAdr[31:2], 2'b00}); ||| memory.sail holds the 8 bytes from this address; the proof covers every address.
+sail_fetch ||| fetch_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_pc0; step: inv_out and inv_spec.
+sail_fetch_flat ||| fetch_equiv.sv ||| pc_even ||| pc_even: assume (~PC[0]); ||| core: inv_pc0; step: inv_out and inv_spec.
+sail_fetch ||| fetch_equiv.sv ||| window ||| window: assume (in_w_base == PC); ||| memory.sail holds the 8 bytes from this address; the proof covers every address.
+sail_fetch_flat ||| fetch_equiv.sv ||| window ||| window: assume (in_w_base == PC); ||| memory.sail holds the 8 bytes from this address; the proof covers every address.
+sail_fetch_flat ||| fetch_equiv.sv ||| generator ||| generator: assume (PC > 32'h0100001F | PC < 32'h01000000 - (Compressed ? 32'd1 : 32'd3)); ||| Leaves out the 32 bytes of the interrupt generator in the flat map, and instructions that touch them. fetch compares those with the other map, where they are memory (cov_moved).
+sail_fetch ||| fetch_equiv.sv ||| memory ||| memory: assume (PC < 32'h02000000 - (Compressed ? 32'd1 : 32'd3)); ||| The executable region of the map in sail.json. fetch_flat compares the fetches from all other addresses with the flat map.
+sail_fetch ||| fetch_equiv.sv ||| csrs ||| csrs: assume (in_misa.bits == 32'h40001104 & (in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_fetch_flat ||| fetch_equiv.sv ||| csrs ||| csrs: assume (in_misa.bits == 32'h40001104 & (in_mstatus.bits & ~64'h1888) == 0 & in_mstatus.bits[12:11] == 2'b11 & in_cur_privilege == Machine); ||| reset for the first state, step (inv_out) for every later one.
+sail_step ||| step_equiv.sv ||| fetch_size ||| fetch_size: assume (in_w_rvc == (Word[1:0] != 2'b11)); ||| fetch: the size that the official fetch returns.
+sail_step ||| step_equiv.sv ||| other ||| other: assume (in_w_other == (~Illegal & ~Sys & ~Csr) & in_w_next == ExecNextPC & in_w_trap == Misaligned & in_w_store == Store & in_w_adr == MemAdr); ||| arith, jump, access and muldiv compare what these instructions do; access also proves the trap of a misaligned address.
+sail_step ||| step_equiv.sv ||| covered ||| covered: assume (Covered); ||| The statement ends at every other step (Covered in core/serv_priv.sv). The README lists which ones.
+sail_step ||| step_equiv.sv ||| inv_in ||| inv_in: assume (OkIn & ~PC[0] & in_written_trigger_index.tag == ZNONEZIZ8IZCETDATAZ5Z9ZK & in_minstretcfg.bits == 0); ||| reset for the first state; inv_out and inv_spec prove it again after every step.
+units_sail_pair ||| expand_equiv.sv ||| misa_c ||| misa_c: assume (MisaC); ||| ../sail: reset and step prove that misa keeps its value, with C.
+units_sail_pair ||| expand_equiv.sv ||| pc_even ||| pc_even: assume (~PC0); ||| core: inv_pc0; ../sail: step (inv_out and inv_spec).
+units_sail_single ||| mdu_sail.sv ||| misa_m ||| misa_m: assume (MisaM); ||| ../sail: reset and step prove that misa keeps its value, with M.

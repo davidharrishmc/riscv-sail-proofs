@@ -19,6 +19,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If your change is not of the kind
 - **Solvers.** Each step has a certificate that a verified checker accepted, or the same answer from two independent solvers. A timeout is a failure.
 - **Planted bugs.** Errors put into the RTL and the specification are caught, and the same search passes on the unchanged RTL. Each one that is missed is explained.
 - **Past bugs.** Real bugs from the history of the core are put back into the RTL, where there are any. The author of the proof does not look at them, nor at the issues and the history of the core. The README sums up the result: how many bugs there were, how many were left out and why, how many were caught and how, each miss with its reason, and what the author may have seen before.
+- **Known errors.** Every result names the known errors of the RTL: how many there are, what each one does, what the statement leaves out because of it, and a link to its issue or pull request, or "not reported". This holds for the output of the run, the README of the proof, the table in the main README and every report to the maintainer. Never say only that a proof passes if errors are known. The author of the proof does not search the tracker for the links: another agent does, and passes on only those.
 - **Run.** One script runs everything from a clean copy without AI, and ends with `ALL STEPS PASSED` only if every step passed.
 - **README.** It says what is not covered, what has to be trusted, what is weak, and who reviewed the proof, people or AIs.
 

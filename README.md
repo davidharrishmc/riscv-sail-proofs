@@ -18,16 +18,17 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-| Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Not covered <sup>f</sup> |
-|---|---|---|---|---|---|---|---|
-| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP |
-| [CORE-V Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
+| Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Known RTL errors | Not covered <sup>f</sup> |
+|---|---|---|---|---|---|---|---|---|
+| [CV32E40P](cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes | none found | debug, bus errors, FPU, PULP |
+| [SERV](serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; a script was corrected after it, so it has to run again from a commit; reviewed by AI agents only | **[ten](serv/README.md)**, mostly in traps, CSRs and FENCE; the statement leaves out what they touch. Reported: [186](https://github.com/olofk/serv/issues/186), [187](https://github.com/olofk/serv/issues/187), [188](https://github.com/olofk/serv/issues/188), [189](https://github.com/olofk/serv/issues/189); [175](https://github.com/olofk/serv/issues/175), [179](https://github.com/olofk/serv/issues/179), [173](https://github.com/olofk/serv/issues/173) by others; three not reported | illegal instructions, WFI, most CSRs, bus errors |
+| [CORE-V Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places | **[five](cvw-rv64gc-interim-2026-12-28/README.md#known-errors-of-this-rtl)**; the statement leaves them out. All reported: [2213](https://github.com/openhwfoundation/cvw/issues/2213), [2231](https://github.com/openhwfoundation/cvw/issues/2231), [2235](https://github.com/openhwfoundation/cvw/issues/2235), [2253](https://github.com/openhwfoundation/cvw/issues/2253), [2254](https://github.com/openhwfoundation/cvw/issues/2254) | parts of divide, peripherals, bus errors, debug |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
 <sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more. Modes are M, MU, MSU, or MHSU with the hypervisor extension.<br>
 <sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
-<sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
+<sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer. It does not mean that the core is free of errors: a statement leaves out what the known errors touch, and the column beside it names them.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
 
 **About the interim result for Wally rv64gc.** All steps of its run on 2026-12-28 passed, but we have since found places where that proof claims too little or where nobody checked that its parts fit.
@@ -39,8 +40,9 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 |---|---|---|---|---|---|
 | [CV32E40P](cv32e40p-v1/README.md) | 3.1 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
 | [CORE-V Wally rv64gc](cvw-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
+| [SERV](serv/README.md), interim | 4.2 core-hours, with planted errors | 11.9 GB | not measured | not measured | not measured |
 
-<sup>g</sup> Of one complete run, with certificates and without planted bugs.<br>
+<sup>g</sup> Of one complete run, with certificates and without planted bugs, except where the table says so.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
 <sup>i</sup> From the logs of the AI agents that wrote the proof, for CV32E40P in 585 calls of the AI model. For Wally rv64gc, 5,553 calls of the seven agents whose files are in the run, until the files were frozen for it; trials of other methods for floating point are not counted. At each call the model reads its whole conversation again, which is the last number. Not counted: the later tests with bugs, the agent that gave out the work, and the Wally proofs whose scripts were the start.
 
@@ -275,6 +277,29 @@ Notable:
 - The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
 - The planted bug that was not caught is in effect a harmless change of timing. The proof of Theorem 1 passed with it without an edit.
 - The translation from Sail had errors that hid some exceptions. The first results for Theorem 2 were void because of that, and were run again after a repair.
+
+### SERV, interim
+
+**This is not a finished proof, and the core has ten known errors.** All steps of one complete run from a clean copy passed on 2027-01-01, with these errors left out of the statement. [Its page](serv/README.md) lists them, and what the statement leaves out because of them. Two reviews by AI agents came before that run, and a third look after it found the statement justified. After the run a script that starts its parts was corrected, so the complete check has to run again, from a commit.
+
+| | |
+|---|---|
+| RTL | [olofk/serv](https://github.com/olofk/serv), commit `f200eb2ed7b6`, 2026-08-25; [zeeshanrafique23/mdu](https://github.com/zeeshanrafique23/mdu), commit `8016099f2442`, 2024-11-21 |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
+| Core | 32-bit, bit-serial, one instruction at a time, separate Wishbone buses for instructions and data |
+| Proved configuration | RV32IMC, Zicsr, Zifencei, machine mode |
+| Size of the RTL <sup>1</sup> | 2,250 lines in 17 files |
+| Size of the proof <sup>2</sup> | 4,900 lines, of which the one-step description has 300 and the claims and invariants of Theorem 1 have 680; 7 more files are links to those of CV32E40P |
+| Time to check <sup>5</sup> | 1 h 58 min with 2 jobs, 4.2 h of CPU time, on a busy Mac on 2027-01-01. Unlike for the other cores this includes the planted errors |
+| – Theorem 1 | 13 min: core 607 s, tests that the exclusions are needed 146 s, multiplier and divider 51 s |
+| – Theorem 2 | 1 h 23 min: integer and system instructions, traps, memory 4,075 s, with the planted errors in the specification; compressed instructions, multiply and divide 905 s |
+| – planted errors in the RTL and the statement, audits | 21 min |
+| Largest process <sup>6</sup> | 11.9 GB |
+| Steps <sup>7</sup> | 283 passed, and 35 certificates |
+| Planted bugs <sup>8</sup> | 87 of 87 caught: 34 in the RTL of SERV, 10 in the statement, 33 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail |
+| Past bugs put back into the RTL | none yet |
+| Time to write, tokens | not measured |
+| Errors in this RTL that the statement leaves out | 10: 4 reported by us, 3 by others, 3 not reported |
 
 ### CORE-V Wally rv64gc, interim
 

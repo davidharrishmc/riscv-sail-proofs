@@ -8,3 +8,4 @@ __pycache__/
 /cvw-rv64gc-interim-2026-12-28/config/
 # fetched by fp/fetch-rtl.sh
 /fp/*/rtl/
+/serv/rtl/
