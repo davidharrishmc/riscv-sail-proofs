@@ -54,7 +54,7 @@ The SiFive blocks and the PLIC are written in Chisel. `generator/` makes SystemV
 
 | Manual | Version |
 |---|---|
-| SPI, GPIO, PWM | SiFive FU540-C000 Manual v1p4, SHA-256 `0053c7781703724e0dc36353062b56de8c0bb2eb3e65d60ad20a87bb1b40188f` |
+| SPI, GPIO, PWM | SiFive [FU540-C000 Manual](https://sifive.cdn.prismic.io/sifive/d3ed5cd0-6e74-46b2-a12d-72b06706513e_fu540-c000-manual-v1p4.pdf) v1p4, SHA-256 `0053c7781703724e0dc36353062b56de8c0bb2eb3e65d60ad20a87bb1b40188f` |
 | UART | National Semiconductor [PC16550D data sheet](https://www.scs.stanford.edu/10wi-cs140/pintos/specs/pc16550d.pdf), June 1995, SHA-256 `4d6b3c2f74f013e416be87cccf8d68b0e1858872e2b4bfcf8e5a2b9b3920e49a` |
 | PLIC | [RISC-V PLIC specification](https://github.com/riscv/riscv-plic-spec) 1.0.0, commit `f8ec1b7e9b1a92c34af8e0ab7eb33838813785a3`, 2023-03-12 |
 

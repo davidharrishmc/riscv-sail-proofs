@@ -1,2 +1,0 @@
-# The blocks of the core that models replace.  ../common/joints/joints.sh explains the format
-regfile phases dut.ieu.dp.regf joint rd1=Out1 rd2=Out2 : clk reset a1 a2 a3 we3 wd3

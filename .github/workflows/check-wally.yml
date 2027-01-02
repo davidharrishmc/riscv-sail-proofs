@@ -40,18 +40,18 @@ jobs:
         env:
           RTL: ${{ inputs.rtl }}
         run: |
-          if [ "$RTL" = newest-main ]; then cores/cvw-rv32/fetch-rtl.sh main; else cores/cvw-rv32/fetch-rtl.sh; fi
+          if [ "$RTL" = newest-main ]; then cores/cvw-common/fetch-rtl.sh main; else cores/cvw-common/fetch-rtl.sh; fi
       - name: What is compared, and with which tools
-        run: cores/cvw-rv32/identify.sh ~/tools/sail-riscv
+        run: cores/cvw-common/identify.sh ~/tools/sail-riscv
       # the two pipelines against their one-step specifications, and one small part that needs Sail's translation to SystemVerilog
       - name: First try
         if: inputs.part == 'first-try'
         run: |
           mkdir ~/out
           failed=0
-          (cd cores/cvw-rv32/formal/rv32e && ./joints.sh ../../src ~/out/rv32e/net_core && OUT=~/out/rv32e /usr/bin/time -v sby -f -d ~/out/rv32e/core rv32e.sby core 2>&1 | tee ~/out/rv32e.log) || failed=1
-          (cd cores/cvw-rv32/formal/rv32imc/core && ./joints.sh ../../../src ~/out/rv32imc/net_core && OUT=~/out/rv32imc /usr/bin/time -v sby -f -d ~/out/rv32imc/core core.sby core 2>&1 | tee ~/out/rv32imc.log) || failed=1
-          ONLY=jump /usr/bin/time -v cores/cvw-rv32/formal/rv32imc/sail/check.sh ~/tools/sail-riscv/model ~/out/sail 1 2>&1 | tee ~/out/sail.log || failed=1
+          (cd cores/cvw-rv32e && ./joints.sh ../cvw-common/src ~/out/rv32e/net_core && OUT=~/out/rv32e /usr/bin/time -v sby -f -d ~/out/rv32e/core rv32e.sby core 2>&1 | tee ~/out/rv32e.log) || failed=1
+          (cd cores/cvw-rv32imc/core && ./joints.sh ../../cvw-common/src ~/out/rv32imc/net_core && OUT=~/out/rv32imc /usr/bin/time -v sby -f -d ~/out/rv32imc/core core.sby core 2>&1 | tee ~/out/rv32imc.log) || failed=1
+          ONLY=jump /usr/bin/time -v cores/cvw-rv32imc/sail/check.sh ~/tools/sail-riscv/model ~/out/sail 1 2>&1 | tee ~/out/sail.log || failed=1
           exit $failed
       # two jobs, because the largest process needs 12 GB; the limit leaves time to save the logs
       - name: Complete check
@@ -61,13 +61,13 @@ jobs:
           PART: ${{ inputs.part }}
         run: |
           mkdir ~/out
-          /usr/bin/time -v cores/cvw-rv32/bin/formal-wally "$PART" --tools ~/tools -j 2 --report ~/out/report.md 2>&1 | tee ~/out/check.log
+          /usr/bin/time -v cores/cvw-common/bin/formal-wally "$PART" --tools ~/tools -j 2 --report ~/out/report.md 2>&1 | tee ~/out/check.log
       - name: Logs
         if: always()
         run: |
           df -h .
           mkdir -p ~/out
-          for part in rv32e rv32imc; do [ ! -d cores/cvw-rv32/formal/$part/work ] || mv cores/cvw-rv32/formal/$part/work ~/out/work-$part; done
+          for part in rv32e rv32imc; do [ ! -d cores/cvw-$part/work ] || mv cores/cvw-$part/work ~/out/work-$part; done
           cd ~/out && find . \( -name '*.log' -o -name '*.txt' -o -name report.md \) -size -20M -print0 | tar czf ~/logs.tgz --null -T -
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

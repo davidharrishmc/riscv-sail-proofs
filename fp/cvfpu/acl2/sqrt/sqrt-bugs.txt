@@ -1,0 +1,15 @@
+# Planted bugs for sqrt, for ../../acl2/check-fpu.py.  Separated by tabs: name, file, text that occurs once, changed text
+root_rounds_half	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_ctrl.v	(ex1_half)   ? 5'b00011	(ex1_half)   ? 5'b00010
+root_rounds_double	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_ctrl.v	(ex1_double) ? 5'b01101 :	(ex1_double) ? 5'b01100 :
+second_round	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_ctrl.v	vfdsu_ex2_single ? srt_cnt[4:0]==5'b00110 :	vfdsu_ex2_single ? srt_cnt[4:0]==5'b00101 :
+first_table	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_bound_table.v	sqrt_first_round ? 12'h1c2 :	sqrt_first_round ? 12'h1d0 :
+second_table	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_bound_table.v	sqrt_digit_boundp2_5[11:0] = 12'h12b;	sqrt_digit_boundp2_5[11:0] = 12'h13b;
+digit_7	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_with_sqrt.v	| qt_rt_const_q7[REM_WIDTH+1:2]	| qt_rt_const_q3[REM_WIDTH+1:2]
+digit_minus_3	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_with_sqrt.v	|qt_rt_const_q27[REM_WIDTH+1:2]	|qt_rt_const_q31[REM_WIDTH+1:2]
+row_fixed	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt_radix16_with_sqrt.v	else if(srt_sm_on && srt_sel_sqrt)	else if(srt_sm_on && srt_sel_sqrt && srt_secd_round)
+root_last_negative	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_round.v	assign frac_rtz_sub_1 = ex3_qt_zero && vfdsu_ex3_rem_sign;	assign frac_rtz_sub_1 = 1'b0;
+exponent_half	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_srt.v	                                      ex2_expnt_result[12:1]};	                                      ex2_expnt_result[12:2],1'b0};
+odd_exponent	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	? {5'b0,ex1_sqrt_srt_op0[52:0],2'b0}	? {6'b0,ex1_sqrt_srt_op0[52:0],1'b0}
+subnormal_single	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	assign ex1_sing_expnt0_zero        = ~|ex1_oper0[30:23];	assign ex1_sing_expnt0_zero        = ~|ex1_oper0[30:24];
+minus_zero	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	assign sqrt_sign                   = ex1_op0_sign;	assign sqrt_sign                   = 1'b0;
+minus_infinity	cvfpu/vendor/openc910/C910_RTL_FACTORY/gen_rtl/vfdsu/rtl/ct_vfdsu_prepare.v	                     ex1_op0_inf );	                     1'b0 );
