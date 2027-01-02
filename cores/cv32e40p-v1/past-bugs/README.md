@@ -96,6 +96,10 @@ The first search had not found these, because it did not get deep enough in its 
 The unchanged RTL passed each of these searches to the step at which the bug fails, or further. For R22, R23 and R24 it passed up to step 14, and then reached the time limit.
 R36 is a hang. The claim on progress allows 220 cycles, which such a search cannot reach.
 
+**A second run** of all 47 on macOS with Apple silicon, from 2026-12-31 to 2027-01-01 with the files of commit `ebc27d7`, caught all 47 again, and every control passed: 39 fail from reset and 8 by the induction only, instead of 38 and 9.
+The difference is R43, where the first search now found a run from reset: `thm_status` fails at step 11, as in the table above. Two others failed with other claims: R26 with `thm_ack` and `thm_trap` (induction), and R38 with `thm_wdata` at step 8.
+For R03, R04, R05, R07 and R09 the solver named only one of the two claims in the table below.
+
 **Smaller patches for R42 and R25** are in [later](later). With `flush_counters_not3.patch`, which leaves out `mhpmcounter3`, only an invariant fails (`inv_status`), and 40 simulations show no difference. That these two changes are harmless is not proved.
 
 ## Limits

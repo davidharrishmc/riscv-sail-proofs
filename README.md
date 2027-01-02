@@ -212,7 +212,7 @@ The workflow [check-wally](.github/workflows/check-wally.yml) runs the first try
 | CaDiCaL | 2.1.3 | a second solution of a step, with a proof |
 | `cake_lpr` | commit 2f20b14 | the verified checker for those proofs |
 
-Verilator was 5.054 in the run that the README of CV32E40P reports, and the suite has a development version after 5.054.
+Verilator was 5.054 in an earlier run of CV32E40P, and the suite has a development version after 5.054.
 Only the tests by simulation use it, not the proof.
 
 Each proof names the branch, the commit and the date of both sides, and the versions of the tools, in its README and in the first lines of its log.
