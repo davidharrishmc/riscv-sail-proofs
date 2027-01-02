@@ -34,31 +34,31 @@ This is **not a clean pass**. The proof found errors in the unmodified RTL, in p
 MUTANTS=1 ./check.sh ~/riscv-sail-tools/sail-riscv <output directory> [jobs]
 ```
 
-The measured run was `check.sh` with `MUTANTS=1` and «RUN7 jobs». It began on 2027-01-02 at 13:15 UTC, on a Mac (Apple M4 Pro, 48 GB, macOS 27.3.1):
+The measured run was `check.sh` with `MUTANTS=1` and 1 job. It began on 2027-01-02 at 13:15 UTC, on a Mac (Apple M4 Pro, 48 GB, macOS 27.3.1):
 
 | | |
 |---|---|
 | Result | `ALL STEPS PASSED`, after the list of the ten known errors |
-| Files | Commit `5799fe0`, unchanged. The run prints sha256 `«RUN7 sha256»` for the scripts, the proof, the RTL and the Sail model. The files that it reads are still the same |
-| Steps | «RUN7 PASS» lines `PASS`; «RUN7 CHECKED» certificates that `cake_lpr` accepted (lines `CHECKED`); no `FAIL`, `MISSED` or `UNKNOWN` |
+| Files | Commit `5799fe0`, unchanged. The run prints sha256 `ad2ccbd0e4a191004087cd4476dca095b987946d9f3dbb6e579756e85117d90f` for the scripts, the proof, the RTL and the Sail model. The files that it reads are still the same |
+| Steps | 295 lines `PASS`; 35 certificates that `cake_lpr` accepted (lines `CHECKED`); no `FAIL`, `MISSED` or `UNKNOWN` |
 | Planted errors that the author chose | 128 of 128 caught: 63 in the RTL of SERV, 21 in the statement, 34 in the specification, 6 in the MDU, and 4 in the expansion and the M results |
 | Errors at [places that a program chose](#errors-at-places-that-a-program-chose) | 92 of 100 make a claim fail from reset, and 8 are harmless |
-| Wrong lists of ports and of values from the RTL, and wrong sources | 21 of 21 refused. With them the log has «RUN7 CAUGHT» lines `CAUGHT` |
-| Time | «RUN7 wall time» |
-| CPU time | «RUN7 user, system and core-hours» |
-| Largest process | «RUN7 GB». The log does not say which part needs it |
+| Wrong lists of ports and of values from the RTL, and wrong sources | 21 of 21 refused. With them the log has 241 lines `CAUGHT` |
+| Time | 13,594 s, which is 3 h 47 min. Other heavy jobs ran on the same machine, which makes this time and those of the parts high |
+| CPU time | 13,780 s user and 2,174 s system, together 4.4 core-hours |
+| Largest process | 8.5 GB. The log does not say which part needs it |
 
 | Part | Time |
 |---|---|
-| `core` | «RUN7 s», of which «RUN7 s» for the covers |
-| `needed`, tests that each exclusion is necessary | «RUN7 s» |
-| `units` and `joint`, with the 6 planted errors in the MDU | «RUN7 s» |
-| `lists`, the wrong lists and sources | «RUN7 s» |
-| `unit-sail`, with its 4 planted errors | «RUN7 s» |
-| `sail`, with the 34 planted errors in the specification | «RUN7 s» |
-| `solver-files` | «RUN7 s» |
-| `planted`, the 63 planted errors in the RTL and 21 in the statement | «RUN7 s» |
-| `chosen`, the 100 errors at places that a program chose | «RUN7 s» |
+| `core` | 499 s, of which 440 s for the covers |
+| `needed`, tests that each exclusion is necessary | 236 s |
+| `units` and `joint`, with the 6 planted errors in the MDU | 48 s |
+| `lists`, the wrong lists and sources | 9 s |
+| `unit-sail`, with its 4 planted errors | 1,445 s |
+| `sail`, with the 34 planted errors in the specification | 4,589 s |
+| `solver-files` | 54 s |
+| `planted`, the 63 planted errors in the RTL and 21 in the statement | 2,885 s |
+| `chosen`, the 100 errors at places that a program chose | 3,817 s |
 
 The clean copy was a new clone at this commit, and the RTL was fetched again. The run was made on this one machine, and nobody has made it on Linux.
 The author cannot see how many tokens the work used.

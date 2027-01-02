@@ -4,7 +4,7 @@ Interim. All steps of one complete run from a clean copy passed on 2027-01-02, w
 
 ## The complete runs
 
-All on the same Mac with `MUTANTS=1`. Runs 1 to 5 were made on 2027-01-01 with 2 jobs, run 6 on 2027-01-02 with 1 job, and run 7 on 2027-01-02 with «RUN7 jobs». Runs 1, 2 and 4 failed because of errors in our own scripts, and not because of the RTL.
+All on the same Mac with `MUTANTS=1`. Runs 1 to 5 were made on 2027-01-01 with 2 jobs, and runs 6 and 7 on 2027-01-02 with 1 job. Runs 1, 2 and 4 failed because of errors in our own scripts, and not because of the RTL.
 
 | Run | Start (UTC) | Result | Wall time |
 |---|---|---|---|
@@ -14,9 +14,9 @@ All on the same Mac with `MUTANTS=1`. Runs 1 to 5 were made on 2027-01-01 with 2
 | 4 | 19:16 | Failed: the part `sail`, although no step printed `FAIL` (283 `PASS`, 35 `CHECKED`, 82 `CAUGHT`). `proof/sail/check.sh` had lost the exit status of one of its parallel jobs, and counted that as a failure. Now each part writes its name to a file when it passes, and a part that is not there has failed. This was tested with a part that fails and one that is killed. The files were those between the two reviews. | 8,047 s |
 | 5 | 21:30 | **`ALL STEPS PASSED`**, with the ten known errors: 283 `PASS`, 35 `CHECKED`, 87 `CAUGHT`, no `FAIL` | 7,052 s |
 | 6 | 05:05 | **`ALL STEPS PASSED`** for commit `6f14e6d`, with the ten known errors: 291 `PASS`, 35 `CHECKED`, 220 `CAUGHT`, no `FAIL`. 8 of the chosen errors are `HARMLESS` | 10,465 s |
-| 7 | 13:15 | **`ALL STEPS PASSED`** for commit `5799fe0`, with the ten known errors: «RUN7 PASS» `PASS`, «RUN7 CHECKED» `CHECKED`, «RUN7 CAUGHT» `CAUGHT`, no `FAIL`. 8 of the chosen errors are `HARMLESS` | «RUN7 wall time» |
+| 7 | 13:15 | **`ALL STEPS PASSED`** for commit `5799fe0`, with the ten known errors: 295 `PASS`, 35 `CHECKED`, 241 `CAUGHT`, no `FAIL`. 8 of the chosen errors are `HARMLESS` | 13,594 s, beside other heavy jobs |
 
-Run 7 is the result. It was made from a new clone at commit `5799fe0`, and its inputs have the sha256 `«RUN7 sha256»`. [README.md](README.md#running-it) has the times of the parts. Run 6 was made from a new clone at commit `6f14e6d`, with the RTL fetched again, and its inputs have the sha256 `8c65d1df8f48eedd349819f72a0913f9c8c84a6ae6ef6a5a309f15ef2ae2a30c`. Runs 4 and 5 were made from a new clone with the files of the proof copied to it, because they were not committed then. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`.
+Run 7 is the result. It was made from a new clone at commit `5799fe0`, and its inputs have the sha256 `ad2ccbd0e4a191004087cd4476dca095b987946d9f3dbb6e579756e85117d90f`. [README.md](README.md#running-it) has the times of the parts. Run 6 was made from a new clone at commit `6f14e6d`, with the RTL fetched again, and its inputs have the sha256 `8c65d1df8f48eedd349819f72a0913f9c8c84a6ae6ef6a5a309f15ef2ae2a30c`. Runs 4 and 5 were made from a new clone with the files of the proof copied to it, because they were not committed then. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`.
 
 ## Changes after run 6
 

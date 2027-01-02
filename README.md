@@ -59,9 +59,9 @@ The steps also ask how well the proof itself was tested and reviewed, not only w
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ⬜ | ✅ | no |
 | [CV32E20](cores/cv32e20/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
 | [CV32A60X](https://github.com/openhwfoundation/cva6/tree/cv32a60x-v6.0.0) | **5** <sup>s3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
-| [SERV](cores/serv/README.md) | **10** <sup>s4</sup> | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | no |
+| [SERV](cores/serv/README.md) | **10** <sup>s4</sup> | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | no |
 | [Hazard3](https://github.com/Wren6991/Hazard3) | **10** <sup>s5</sup> | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | no |
-| [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s6</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | ⬜ | no |
+| [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s6</sup> | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | no |
 
 What is behind the symbols:
 
@@ -71,9 +71,9 @@ What is behind the symbols:
 - **CV32E40P**: *Joints*: no lists, and nothing claims that a write to `mhpmcounter3` takes effect; *Plant*: no places chosen by a program; *Past*: 47 of 47 caught; *Run*: [passed on ARM Linux](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53241740657); open: *Check*.
 - **CV32E20**: *Joints*: no list of inputs or of values from the RTL; *Plant*: no places chosen by a program; *Past*: 18 of 19 caught; *Run*: [passed on ARM Linux](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53241737298); open: *Check*.
 - **CV32A60X** (in work, not in this repository yet; release `cv32a60x-v6.0.0` of CVA6): *T1*, *T2*: passed part by part, not yet with final files, and *T1* leaves out the situations of errors 1 and 2 below; *Cert.*: some are running again; *Joints*: no list of inputs; *Plant*: no places chosen by a program; *Check*: before the comparison with Sail was added; open: *Past*, *Run*.
-- **SERV** (interim): *Plant*: of 100 places chosen by a program, 92 fail a claim from reset and 8 are proved harmless; *Past*: blind: 34 of 39 from reset, 4 by the induction only, 1 harmful one missed; the proof was then widened because of it, and with the present files every harmful one is caught; *Check*: six looks by AI agents, the last one at the files of the run; *Run*: passed on a Mac, commit `5799fe0`; only texts changed since.
+- **SERV** (interim): *Joints*: the script for values from the RTL misses two forms of writing, which [its page](cores/serv/README.md#weaknesses) names, and which the present files do not use; *Plant*: of 100 places chosen by a program, 92 fail a claim from reset and 8 are proved harmless; *Past*: blind: 34 of 39 from reset, 4 by the induction only, 1 harmful one missed; the proof was then widened because of it, and with the present files every harmful one is caught; *Check*: six looks by AI agents, the last one at the files of the run; *Run*: passed on a Mac, commit `5799fe0`; only texts changed since.
 - **Hazard3** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: Theorem 1 only; *Plant*: running; open: *Past*, *Check*, *Run*.
-- **PicoRV32** (in work, not in this repository yet): *T1*, *T2*, *Cert.*: one complete run passed, before the last changes of the files; *Joints*: lists written, not yet run with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), places chosen by a program are running; open: *Past*, *Check*, *Run*.
+- **PicoRV32** (in work, not in this repository yet): one complete run passed on 2027-01-02 with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), and 23 of 30 at places that a program chose; 6 of the others survive, with reasons why they are harmless, and 1 fails in the induction only, which is not yet shown to be harmless by a proof; *Past*: started; *Run*: passed, but the files are not here yet; open: *Check*.
 
 *T1*, Theorem 1: the RTL does what our one-step description says. *T2*, Theorem 2: the description does what Sail says.<br>
 *Cert.*: Every step that needs a solver has a certificate that a verified checker accepted, or the same answer from two solvers.<br>
@@ -98,7 +98,7 @@ What is behind the symbols:
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 1.8 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
 | [CV32E20](cores/cv32e20/README.md) | 1.4 core-hours | 7.8 GB | about 24 hours | 0.62 million | 13.1 million new, 131 million read again |
-| [SERV](cores/serv/README.md), interim | «RUN7 core-hours» core-hours, with planted errors | «RUN7 GB» | not measured | not measured | not measured |
+| [SERV](cores/serv/README.md), interim | 4.4 core-hours, with planted errors | 8.5 GB | not measured | not measured | not measured |
 
 <sup>g</sup> Of one complete run, with certificates and without planted bugs, except where the table says so. Those of Wally shared a busy server, which makes the CPU time somewhat higher: two runs of `rv32imc` took 4.0 and 4.6 core-hours.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
@@ -470,12 +470,12 @@ The small numbers refer to these definitions:
 | Proved configuration | RV32IMC, Zicsr, Zifencei, machine mode |
 | Size of the RTL <sup>1</sup> | 2,250 lines in 17 files |
 | Size of the proof <sup>2</sup> | 4,510 lines, of which the one-step description has 340 and the claims and invariants of Theorem 1 have 720; 7 more files are links to those of CV32E40P |
-| Time to check <sup>5</sup> | «RUN7 wall time, jobs and CPU time», on a Mac. Unlike for the other cores this includes the planted errors |
-| – Theorem 1 | «RUN7 sum»: core «RUN7 s», tests that the exclusions are needed «RUN7 s», multiplier and divider «RUN7 s» |
-| – Theorem 2 | «RUN7 sum»: integer and system instructions, traps, memory «RUN7 s», with the planted errors in the specification; compressed instructions, multiply and divide «RUN7 s» |
-| – planted errors in the RTL and the statement, audits | «RUN7 sum» |
-| Largest process <sup>6</sup> | «RUN7 GB» |
-| Steps <sup>7</sup> | «RUN7 PASS» passed, and «RUN7 CHECKED» certificates |
+| Time to check <sup>5</sup> | 3 h 47 min with 1 job, 4.4 h of CPU time, on a Mac that did other heavy work too, which makes the wall time high. Unlike for the other cores this includes the planted errors |
+| – Theorem 1 | 13 min: core 499 s, tests that the exclusions are needed 236 s, multiplier and divider 48 s |
+| – Theorem 2 | 1 h 41 min: integer and system instructions, traps, memory 4,589 s, with the planted errors in the specification; compressed instructions, multiply and divide 1,445 s |
+| – planted errors in the RTL and the statement, audits | 1 h 53 min |
+| Largest process <sup>6</sup> | 8.5 GB |
+| Steps <sup>7</sup> | 295 passed, and 35 certificates |
 | Planted bugs <sup>8</sup> | 128 of 128 that the author chose are caught: 63 in the RTL of SERV, 21 in the statement, 34 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail. Of 100 at places in the RTL that a program chose, 92 make a claim fail from reset, and 8 are proved harmless |
 | Past bugs put back into the RTL | 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed: the statement ended at an instruction for `misa`. It was widened after the test, and with the present files every harmful one is caught, which is no blind test any more ([details](cores/serv/README.md#past-bugs)) |
 | Time to write, tokens | not measured |
