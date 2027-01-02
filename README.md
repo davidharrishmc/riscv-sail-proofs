@@ -53,7 +53,6 @@ This does not contradict the word *passes* in the table above, which is only abo
 | [Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | **5** <sup>s2</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | no |
 | [SERV](https://github.com/olofk/serv) | **10** <sup>s3</sup> | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | no |
 | [Hazard3](https://github.com/Wren6991/Hazard3) | **10** <sup>s4</sup> | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | no |
-| [Ibex](https://github.com/lowRISC/ibex) | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 
 What is behind the symbols:
 
@@ -64,7 +63,6 @@ What is behind the symbols:
 - **Wally rv64gc** (interim): *T1*: weak places; *T2*: weak places; *Cert.*: 6 lemmas rest on one solver; *Joints*: some joints unchecked, no lists; *Plant*: 2 of 90 shown by the induction only; *Run*: passed, but a corrected proof will replace it; open: *Past*, *Check*.
 - **SERV** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: run before the last changes; *Joints*: changes after the review; *Plant*: to be run again; *Past*: 38 of 39 caught, a harmful one missed; *Check*: last findings in work; open: *Run*.
 - **Hazard3** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: Theorem 1 only; *Plant*: running; open: *Past*, *Check*, *Run*.
-- **Ibex** (parked: a plan, no proof).
 
 *T1*, Theorem 1: the RTL does what our one-step description says. *T2*, Theorem 2: the description does what Sail says.<br>
 *Cert.*: Every step that needs a solver has a certificate that a verified checker accepted, or the same answer from two solvers.<br>
