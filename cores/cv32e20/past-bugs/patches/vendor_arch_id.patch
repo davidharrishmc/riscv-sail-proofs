@@ -1,0 +1,13 @@
+--- a/rtl/cve2_pkg.sv
++++ b/rtl/cve2_pkg.sv
+@@ -562,8 +562,8 @@
+   // Machine Architecture ID (https://github.com/riscv/riscv-isa-manual/blob/master/marchid.md)
+   parameter MARCHID = 32'd35;
+ 
+-  localparam logic [31:0] CSR_MVENDORID_VALUE  = {MVENDORID_BANK, MVENDORID_OFFSET};
+-  localparam logic [31:0] CSR_MARCHID_VALUE = MARCHID;
++  localparam logic [31:0] CSR_MVENDORID_VALUE  = 32'b0;
++  localparam logic [31:0] CSR_MARCHID_VALUE = {1'b0, 31'd22};
+ 
+   // Implementation ID
+   // 0 indicates this field is not implemeted. cve2 implementors may wish to indicate an RTL/netlist

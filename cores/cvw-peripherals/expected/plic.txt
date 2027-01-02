@@ -1,0 +1,15 @@
+CASE 0: registers after reset, with random values in the flops before it
+  some priorities are not 0: Rocket Chip yes, Wally  no
+CASE 1: a completion of source 10 before its claim
+  write 0200004 <- 0000000a  completion, not claimed
+  read  0200004: Rocket Chip 0000000a, Wally 0000000a  claim
+  read  0001000: Rocket Chip 00000400, Wally 00000000  pending: a second request without a completion?
+  read  0200004: Rocket Chip 0000000a, Wally 00000000  claim again
+CASE 2: a completion with ID 26 = 16 + 10
+  read  0200004: Rocket Chip 0000000a, Wally 0000000a  claim
+  write 0200004 <- 0000001a  completion of source 26, which does not exist
+  read  0001000: Rocket Chip 00000400, Wally 00000000  pending
+CASE 3: offset 0x400028, for a context that does not exist
+  read  0400028: Rocket Chip 00000003, Wally 00000000  reserved
+  write 0400028 <- 00000005  reserved
+  read  0000028: Rocket Chip 00000005, Wally 00000003  priority of source 10

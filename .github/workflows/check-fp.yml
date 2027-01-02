@@ -74,7 +74,11 @@ jobs:
           path: ~/check.log
   acl2:
     if: inputs.part == 'acl2'
-    name: cvfpu noncomp, directly in ACL2
+    name: cvfpu ${{ matrix.book }}, directly in ACL2
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [noncomp, conv, div]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -89,9 +93,9 @@ jobs:
         shell: bash
         env:
           BUGS: 1
-        run: fp/acl2/check-fpu.py cvfpu noncomp ~/tools ~/out 2 2>&1 | tee ~/check.log
+        run: fp/acl2/check-fpu.py cvfpu ${{ matrix.book }} ~/tools ~/out 2 2>&1 | tee ~/check.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: log-acl2
+          name: log-acl2-${{ matrix.book }}
           path: ~/check.log

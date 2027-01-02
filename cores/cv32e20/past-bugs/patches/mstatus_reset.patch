@@ -1,0 +1,13 @@
+--- a/rtl/cve2_cs_registers.sv
++++ b/rtl/cve2_cs_registers.sv
+@@ -777,8 +777,8 @@
+ 
+   // MSTATUS
+   localparam status_t MSTATUS_RST_VAL = '{mie:  1'b0,
+-                                          mpie: 1'b0,
+-                                          mpp:  PRIV_LVL_M,
++                                          mpie: 1'b1,
++                                          mpp:  PRIV_LVL_U,
+                                           mprv: 1'b0,
+                                           tw:   1'b0};
+   cve2_csr #(

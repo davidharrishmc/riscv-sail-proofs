@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check.sh: prove in ACL2 that ../spec/fma_spec.sv gives the result and the flags of rv-fma, the IEEE 754 and RISC-V rules in rvfp.lisp
+# check.sh: prove in ACL2 that ../spec/fma_spec.sv gives the result and the flags of rv-fma, rv-add and rv-mul, the IEEE 754 and RISC-V rules in rvfp.lisp
 # usage: check.sh <prefix of install.sh> <new output directory> [jobs]
 # SAT_TIMEOUT=86400  seconds for each run of the SAT solver
 # Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
@@ -28,7 +28,7 @@ echo "TOOL ACL2: $(echo '(good-bye)' | "$acl2/saved_acl2" | sed -n 's/.*\(ACL2 V
 cp "$here"/*.lisp "$here"/*.acl2 "$here/fma_spec_sh.sv" "$here/../spec/fma_spec.sv" "$work"
 cp "$here/cadical-lrat.sh" "$out/bin"
 cc -O2 -o "$out/bin/lrat-trim" "$here/lrat-trim.c" || exit 1
-maths="rvfp iround-base iround isum order arith karith product kfma9 kfma9-rv"    # the other books read SystemVerilog or use a SAT solver
+maths="rvfp iround-base iround isum order arith karith product kfma9 kfma9-rv addmul"    # the other books read SystemVerilog or use a SAT solver
 for book in "$work"/*.lisp; do
   name=$(basename "$book" .lisp)
   [[ " $maths " == *" $name "* ]] || cp "$here/cert-hw.acl2" "$work/$name.acl2"
@@ -44,7 +44,7 @@ with open(sys.argv[1], "w") as log:
 usage = resource.getrusage(resource.RUSAGE_CHILDREN)
 unit = 1e9 if sys.platform == "darwin" else 1e6
 print(f"TIME {time.time() - start:.0f} s, {usage.ru_utime + usage.ru_stime:.0f} s of CPU time, largest process {usage.ru_maxrss / unit:.1f} GB")
-' "$out/cert.log" "$acl2/books/build/cert.pl" --acl2 "$acl2/saved_acl2" -j "$jobs" fma-link-h fma-link-s fma-link-d
+' "$out/cert.log" "$acl2/books/build/cert.pl" --acl2 "$acl2/saved_acl2" -j "$jobs" addmul-link-h addmul-link-s addmul-link-d
 for book in *.lisp; do
   name=${book%.lisp}
   if [ -f "$name.cert" ]; then echo "PASS $name: $(sed -n 's/^; Purpose: //p' "$book")"; else echo "FAIL $name, see $work/$name.cert.out"; failed=1; fi

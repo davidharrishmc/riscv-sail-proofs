@@ -3,7 +3,7 @@
 # usage: install-tools.sh <prefix>
 # Runs on x86-64 and ARM (aarch64) Linux, and on Macs with Apple silicon.  Needs curl, git, make and a C++ compiler.
 # On a Mac it also needs some packages of Homebrew, which it names, and builds Sail from source, because there is no download.
-# From CORE-V Wally (formal/install-tools.sh in https://github.com/openhwfoundation/cvw/pull/2234), with Verilator, ARM and macOS added.
+# First written for the proofs of CORE-V Wally in the directory cores/cvw-rv32.  Verilator, ARM and macOS were added later.
 # Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail
@@ -90,14 +90,14 @@ checkout sail-riscv-0.17.1 https://github.com/riscv/sail-riscv \
   23337e32c831e3cb569f5c3ffd7e3bfea1c62524 0.17.1
 
 # The OSS CAD Suite scripts find their files from their own path, so they need wrappers instead of links
-for tool in sby yosys yosys-smtbmc bitwuzla yices-smt2 cvc5 verilator; do
+for tool in sby slang yosys yosys-smtbmc bitwuzla yices-smt2 cvc5 verilator; do
   printf '#!/bin/sh\nexec "%s" "$@"\n' "$prefix/oss-cad-suite-20261116/bin/$tool" > "$prefix/bin/$tool"
   chmod +x "$prefix/bin/$tool"
 done
 ln -sfn ../cadical-2.1.3/build/cadical ../cake_lpr-2f20b14/cake_lpr \
   ../sail-riscv-sim-0.17.1/bin/sail_riscv_sim "$prefix/bin/"
 ln -sfn sail-riscv-0.17.1 "$prefix/sail-riscv"
-for tool in sby yosys yosys-smtbmc bitwuzla yices-smt2 cvc5 verilator sail z3 cadical cake_lpr sail_riscv_sim; do
+for tool in sby slang yosys yosys-smtbmc bitwuzla yices-smt2 cvc5 verilator sail z3 cadical cake_lpr sail_riscv_sim; do
   [ -x "$prefix/bin/$tool" ] || { echo "install-tools.sh: $tool is missing from $prefix/bin" >&2; exit 1; }
 done
 

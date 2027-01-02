@@ -1,0 +1,54 @@
+== sifive, a hold is ended by a write of csmode
+pol 0 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 9); from the last edge 10 cycles                 
+pol 0 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 9); from the last edge 15 cycles                 
+pol 1 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 9); from the last edge 10 cycles                 
+pol 1 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 9); from the last edge 15 cycles                 
+pol 0 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 49); from the last edge 50 cycles                 
+pol 0 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 49); from the last edge 75 cycles                 
+pol 1 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 49); from the last edge 50 cycles                 
+pol 1 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 49); from the last edge 75 cycles                 
+== sifive, a hold is ended by a write of csid
+pol 0 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 10 cycles                 
+pol 0 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 15 cycles                 
+pol 1 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 10 cycles                 
+pol 1 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 15 cycles                 
+pol 0 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 50 cycles                 
+pol 0 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 75 cycles                 
+pol 1 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 50 cycles                 
+pol 1 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 75 cycles                 
+== sifive, a hold is ended by a write of csdef
+pol 0 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 10 cycles                 
+pol 0 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 15 cycles                 
+pol 1 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 10 cycles                 
+pol 1 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 15 cycles = 1.50 periods of SCK (write at 10); from the last edge 15 cycles                 
+pol 0 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 50 cycles                 
+pol 0 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 75 cycles                 
+pol 1 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 50 cycles                 
+pol 1 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 75 cycles = 1.50 periods of SCK (write at 50); from the last edge 75 cycles                 
+== wally, a hold is ended by a write of csmode
+pol 0 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 5 cycles = 0.50 periods of SCK (write at 97); from the last edge 0 cycles                 
+pol 0 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 5 cycles = 0.50 periods of SCK (write at 97); from the last edge 5 cycles                 
+pol 1 pha 0 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 5 cycles = 0.50 periods of SCK (write at 97); from the last edge 0 cycles                 
+pol 1 pha 1 sckdiv  4: 120 writes; released before the 8th sample in 0; least time from the last sample 5 cycles = 0.50 periods of SCK (write at 97); from the last edge 5 cycles                 
+pol 0 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 25 cycles = 0.50 periods of SCK (write at 477); from the last edge 0 cycles                 
+pol 0 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 25 cycles = 0.50 periods of SCK (write at 477); from the last edge 25 cycles                 
+pol 1 pha 0 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 25 cycles = 0.50 periods of SCK (write at 477); from the last edge 0 cycles                 
+pol 1 pha 1 sckdiv 24: 600 writes; released before the 8th sample in 0; least time from the last sample 25 cycles = 0.50 periods of SCK (write at 477); from the last edge 25 cycles                 
+== wally, a hold is ended by a write of csid
+pol 0 pha 0 sckdiv  4: 113 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles                 
+pol 0 pha 1 sckdiv  4: 113 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles                 
+pol 1 pha 0 sckdiv  4: 113 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles                 
+pol 1 pha 1 sckdiv  4: 113 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles                 
+pol 0 pha 0 sckdiv 24: 573 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles                 
+pol 0 pha 1 sckdiv 24: 573 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles                 
+pol 1 pha 0 sckdiv 24: 573 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles                 
+pol 1 pha 1 sckdiv 24: 573 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles                 
+== wally, a hold is ended by a write of csdef
+pol 0 pha 0 sckdiv  4: 95 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles (never after it)
+pol 0 pha 1 sckdiv  4: 95 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles                 
+pol 1 pha 0 sckdiv  4: 95 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles (never after it)
+pol 1 pha 1 sckdiv  4: 95 writes; released before the 8th sample in 69; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 92); from the last edge 0 cycles                 
+pol 0 pha 0 sckdiv 24: 475 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles (never after it)
+pol 0 pha 1 sckdiv 24: 475 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles                 
+pol 1 pha 0 sckdiv 24: 475 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles (never after it)
+pol 1 pha 1 sckdiv 24: 475 writes; released before the 8th sample in 349; least time from the last sample 0 cycles = 0.00 periods of SCK (write at 452); from the last edge 0 cycles                 

@@ -1,0 +1,30 @@
+--- a/rtl/cve2_cs_registers.sv
++++ b/rtl/cve2_cs_registers.sv
+@@ -298,13 +298,7 @@
+       // features are implemented). Per the RISC-V Privileged spec ([RVpriv] SS3.1.18), these
+       // registers do not exist when U-mode is not supported, so access must be illegal in
+       // that case (matching the CSR_MSECCFG pattern above, gated on PMPEnable).
+-      CSR_MENVCFG, CSR_MENVCFGH: begin
+-        if (umode_control) begin
+-          csr_rdata_int = '0;
+-        end else begin
+-          illegal_csr = 1'b1;
+-        end
+-      end
++      CSR_MENVCFG, CSR_MENVCFGH: csr_rdata_int = '0;
+ 
+       // misa
+       CSR_MISA: csr_rdata_int = MISA_VALUE;
+@@ -321,11 +315,7 @@
+       // mcounteren: machine counter enable. Per [RVpriv] SS3.1.11, "In
+       // systems without U-mode, the mcounteren register should not exist."
+       CSR_MCOUNTEREN: begin
+-        if (umode_control) begin
+-          csr_rdata_int = '0;
+-        end else begin
+-          illegal_csr = 1'b1;
+-        end
++        csr_rdata_int = '0;
+       end
+ 
+       CSR_MSCRATCH: csr_rdata_int = mscratch_q;

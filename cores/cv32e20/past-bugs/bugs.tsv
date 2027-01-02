@@ -1,0 +1,112 @@
+id	group	class	source	date	fixing commit	PR	what went wrong	kind	patch	patch file	reason of the class	doubt
+A01	A	RUN	#128	2023-06-26	34214541	129	mstatus after reset has MPIE=1 and MPP=U (0x80) instead of 0x1800	CSR	REVERSED	patches/mstatus_reset.patch	wrong result in the proved configuration, and the present RTL can express it	-
+A02	A	RUN	#142	2026-12-06	f4c50cfa	350	mcountinhibit is 0 after reset, so mcycle and minstret count from reset on	CSR	REVERSED	patches/mcountinhibit_reset.patch	wrong result in the proved configuration, and the present RTL can express it	the old value is legal in the ISA; the issue has the label bug and the discussion says the RTL should be fixed. baa1f866 in the same PR only names the value
+A03	A	RUN	#164	2024-02-26	00bad970	180	DRET outside debug mode traps but is counted in minstret	CSR	REVERSED	patches/dret_counted.patch	wrong result in the proved configuration, and the present RTL can express it	-
+A04	A	RUN	#12, #58	2023-09-20	9b3fb44a	152	mvendorid and marchid read 0 and 22, the values of Ibex	CSR	REVERSED	patches/vendor_arch_id.patch	wrong result in the proved configuration, and the present RTL can express it	one row: both values were corrected by one commit, though #58 is about one of them
+A05	A	RUN	PR 335	2026-09-05	094e9742	335	mcounteren, menvcfg and menvcfgh can be read and written without U-mode; they must trap	decoding	REVERSED	patches/mcounteren_menvcfg_legal.patch	wrong result in the proved configuration, and the present RTL can express it	-
+A06	A	RUN	#332	2026-06-22	f2179171	333	user mode can be reached although the core does not support it: misa.U=1, MPP=U is writable and set by MRET, MPRV and TW are writable, tdata1.u=1	CSR	REVERSED	patches/umode_reachable.patch	wrong result in the proved configuration, and the present RTL can express it	several places, but one cause and one commit, so one row. #332 is open as a tracking issue; related: #13, #327
+A07	A	RUN	PR 155	2023-09-26	d2a1be82	155	pmpcfg0-3 and pmpaddr0-15 read 0 without PMP, instead of trapping	decoding	REVERSED	patches/pmp_csrs_legal.patch	wrong result in the proved configuration, and the present RTL can express it	the commit says that the old behavior was acceptable too; it is a correction against Spike
+A08	A	RUN	PR 96	2023-03-03	685f1f6e	96	mstatush and mconfigptr do not exist, so an access traps	decoding	REVERSED	patches/mstatush_mconfigptr_illegal.patch	wrong result in the proved configuration, and the present RTL can express it	only this part of the commit: its menvcfg part was undone by PR 335, and MPRV cleared by MRET needs user mode
+A09	A	RUN	#121	2023-07-28	a439ef7a	131	core_sleep_o is 1 and the clock is controlled as if asleep before fetch_enable_i was seen	interrupt	REVERSED	patches/sleep_before_enable.patch	wrong result in the proved configuration, and the present RTL can express it	kind: clock and sleep. thm_sleep allows core_sleep_o=1 in the state RESET, so the proof may well not see it
+A10	A	RUN	#310	2026-02-12	eb285860	312	bits 7:2 of boot_addr_i are ignored at the first fetch	pipeline	REVERSED	patches/boot_addr_low_bits.patch	wrong result in the proved configuration, and the present RTL can express it	close to a change of the requirement: the old RTL asked for 256-byte alignment, and the issue is about a manual that did not match the RTL
+B01	B	RUN	#567	2020-02-04	2a42c23e	575	reads of mip show only the interrupts that are enabled in mie	CSR	REVERSED	patches/mip_masked_by_mie.patch	wrong result in the proved configuration, and the present RTL can express it	only the place of the AND is taken over; the new names of signals in that commit play no part
+B02	B	RUN	#709	2020-03-18	42aa761c	713	mtval of an instruction access fault is the PC also when only the second half of an unaligned instruction failed	CSR	REVERSED	patches/fetch_error_mtval.patch	wrong result in the proved configuration, and the present RTL can express it	-
+B03	B	RUN	#832	2020-05-05	15ab023e	835	a load with a bus error still writes the destination register	bus	REVERSED	patches/load_error_writes.patch	wrong result in the proved configuration, and the present RTL can express it	the planted bug error_write of ../proof/core/mutants.txt is almost the same, so this row is no independent test
+B04	B	RUN	#1018	2020-07-17	7f9e704f	1036	SLLI, SRLI and SRAI with instruction bit 25 or 26 set are executed instead of trapping	decoding	REVERSED	patches/shift_bits_26_25.patch	wrong result in the proved configuration, and the present RTL can express it	the present decoder takes SRLI and SRAI with bit 26 set in another branch, so there only bit 25 brings back the error
+B05	B	RUN	#1129	2020-10-14	adc574b8	1130	GORCI encodings are executed without the B extension instead of trapping	decoding	REVERSED	patches/gorci_legal.patch	wrong result in the proved configuration, and the present RTL can express it	-
+B06	B	RUN	#1132	2020-11-10	62405f93	1141	minstret counts instructions that trap: illegal ones, ECALL, EBREAK and those with fetch, load or store errors	CSR	REBUILT	patches/traps_counted.patch	wrong result in the proved configuration, and the present RTL can express it	written by hand, because the fix made the signal and rewired the count. The term for DRET (#164, its own row) goes with it
+B07	B	RUN	PR 1421	2021-08-13	3f9022a1	1421	mtval of an access fault in the second half of a split load or store is the address + 4 instead of the start of the second word	CSR	REVERSED	patches/split_mtval_plus4.patch	wrong result in the proved configuration, and the present RTL can express it	-
+B08	B	RUN	PR 1338	2021-08-31	6815e7b7	1338	mvendorid, marchid and mimpid give an illegal instruction exception	decoding	REVERSED	patches/id_csrs_illegal.patch	wrong result in the proved configuration, and the present RTL can express it	-
+B09	B	RUN	commit	2021-10-15	f4e3eefc	-	among the fast interrupts the highest number wins instead of the lowest	interrupt	REBUILT	patches/fast_irq_highest_first.patch	wrong result in the proved configuration, and the present RTL can express it	the old order was the documented one; corrected to match Spike. Written as a loop for 16 lines, not as the old chain for 15. The planted bug irq_lowest of ../proof/core/mutants.txt is the same change, so this row is no independent test
+A11	A	OUT	PR 99	2023-03-03	91eb8564	99	no pipeline flush after a write of a PMP CSR or mseccfg	pipeline	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+A12	A	OUT	PR 97	2023-03-03	ec096aaf	97	interrupts are taken while single stepping	interrupt	-	-	needs debug mode (dcsr.step)	the correction was lost again in 72c2f3ec (PR 156); cve2 #352 is open about it. See C
+A13	A	OUT	PR 154	2023-09-26	cb3c4a4b	154	dcsr.cause: single step wins over a halt request	CSR	-	-	needs debug mode	-
+A14	A	OUT	PR 304	2025-11-13	98b0a20f	304	outputs of the X interface are not driven	bus	-	-	only with XInterface=1; the proof has XInterface=0	the same commit drives signals for RV32MNone, also another parameter
+A15	A	OUT	#306	2026-02-09	f720d409	308	X interface: instruction handling reported in #306	pipeline	-	-	only with XInterface=1	-
+A16	A	OUT	#300	2026-02-23	7c05fc5c	313	X interface: error reported in #300	pipeline	-	-	only with XInterface=1	-
+A17	A	OUT	#341	2026-10-07	4c81b432	343	X interface: wrong destination register of a result	pipeline	-	-	only with XInterface=1	656627aa and 3cee2843 in the same PR only simplify it
+A18	A	OUT	#342	2026-10-07	23089679	344	X interface: leaves MULTI_CYCLE without regard to the write enable	pipeline	-	-	only with XInterface=1	-
+A19	A	OUT	PR 143	2023-09-20	4e11d547	143	RVFI: MRET is reported wrongly	tracer	-	-	RVFI is not part of the proved RTL	-
+A20	A	OUT	PR 339	2026-09-18	1748dfd4	339	RVFI: signals have wrong widths	tracer	-	-	RVFI is not part of the proved RTL	-
+A21	A	OUT	#321	2026-07-17	76701eee	334	form of $fatal in cve2_top_tracing	tracer	-	-	simulation code only	-
+A22	A	OUT	PR 328	2026-07-27	0e973f78	328	the simulation check for a stuck PC after an illegal instruction fires wrongly	tracer	-	-	simulation code only	-
+A23	A	NOEFFECT	PR 119	2023-05-31	cd76f83e	119	zero value of the register file written as 32'0, which tools reject	naming	-	-	does not build in the old form; no wrong result	-
+B10	B	OUT	#557	2020-01-31	b22fca7b	-	an interrupt is taken inside an NMI handler	interrupt	-	-	needs an NMI; irq_nm_i=0 is assumed	-
+B11	B	OUT	#612	2020-02-20	7c9c7599	613	misa.I is 1 with RV32E	CSR	-	-	needs RV32E=1	-
+B12	B	OUT	PR 680	2020-03-11	4f31a0e6	680	single-cycle multiplier: needless stall, and mult_hold not set	pipeline	-	-	needs RV32MSingleCycle; the proof has RV32MFast	-
+B13	B	OUT	PR 742	2020-03-27	ea2ffe82	742	PMP: the highest matching region wins instead of the lowest	bus	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B14	B	OUT	#808	2020-04-24	73155145	813	PMP error bit of the LSU is never cleared	bus	-	-	needs PMP; cve2_top sets PMPEnable=0	pmp_err_q is always 0 without PMP
+B15	B	OUT	#864	2020-05-26	34427990	-	PMP: wrong TOR address match	bus	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B16	B	OUT	#902	2020-06-02	f190e3ab	903	PMP: wrong NA4 address match	bus	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B17	B	OUT	PR 1054	2020-08-05	7eaf0e4a	1054	PMP: pmpaddr[i] can be written although region i+1 is locked and TOR	CSR	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B18	B	OUT	#1178	2020-11-06	9b0d78cf	-	PMP: NAPOT mask wrong for a region as large as the granule	bus	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B19	B	OUT	#1181	2020-11-09	6fb378c4	1182	PMP: low bits of pmpaddr read wrongly with a granularity above 0	CSR	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B20	B	OUT	PR 1234	2021-01-19	6a61e0ec	1234	PMP: NAPOT match wrong with granularity 0	bus	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B21	B	OUT	#1471	2021-12-09	72a892d6	1474	PMP check wrong with the instruction cache	bus	-	-	needs PMP; cve2_top sets PMPEnable=0	-
+B22	B	OUT	OpenTitan #2099	2020-05-04	5bcacb87	836	jump signal stays high while the writeback stage stalls	pipeline	-	-	needs the writeback stage, which cve2 no longer has	-
+B23	B	OUT	#849	2020-05-15	8934267c	854	an exception from the writeback stage is missed when ID is empty	pipeline	-	-	needs the writeback stage, which cve2 no longer has	-
+B24	B	OUT	#912	2020-06-02	833bdefe	-	wrong priority between errors in writeback and in ID	pipeline	-	-	needs the writeback stage, which cve2 no longer has	the order without a writeback stage was right before and after
+B25	B	OUT	commit	2020-06-02	c0ae8ffb	-	an exception in ID does not wait for the instruction in writeback	pipeline	-	-	needs the writeback stage, which cve2 no longer has	-
+B26	B	OUT	commit	2020-06-10	5ecaa11c	-	an interrupt together with a load or store in ID is taken too early	interrupt	-	-	needs the writeback stage, which cve2 no longer has	-
+B27	B	OUT	commit	2021-09-17	31b2f6c8	-	minstret read one too low while an instruction is in writeback	CSR	-	-	needs the writeback stage, which cve2 no longer has	-
+B28	B	OUT	#1029	2020-08-11	21ad6624	1034	single step over a load does not return to debug mode	pipeline	-	-	needs debug mode	-
+B29	B	OUT	#1106	2020-09-14	2c22c1ee	1107	single step over EBREAK saves the wrong dpc	pipeline	-	-	needs debug mode	-
+B30	B	OUT	#1134	2020-10-14	dbd92c5d	1136	dcsr.cause can be written	CSR	-	-	needs debug mode	-
+B31	B	OUT	PR 1270	2021-02-18	99b8f612	1270	a debug request during WFI diverts the FSM in FLUSH	pipeline	-	-	needs debug mode	-
+B32	B	OUT	commit	2021-03-17	50be9752	-	hardware breakpoints and exceptions: entries are missed	pipeline	-	-	needs a trigger or a step, both only through debug mode	-
+B33	B	OUT	#1279	2021-03-17	d78e0d9a	-	dcsr.stepie can be written	CSR	-	-	needs debug mode	-
+B34	B	OUT	PR 1247	2021-01-22	07b65abb	1247	tselect can become 1 with one trigger	CSR	-	-	tselect is written only in debug mode	caused by a lint fix of the same day, 76244819, in another commit series
+B35	B	OUT	#1080, #1094, #1095	2020-10-14	8953d82c	1135	false alarms of the PC check (SecureIbex)	pipeline	-	-	needs SecureIbex, which cve2 no longer has	the commit also changes the PC step after an unaligned fetch error from 2 to 4; no instruction can see it, because that instruction traps
+B36	B	OUT	PR 982	2020-06-23	684d4205	982	the seed of the dummy instructions can be set to a known value	CSR	-	-	needs dummy instructions, which cve2 no longer has	-
+B37	B	OUT	#1367	2021-06-18	a8e17579	-	illegal operand select with data-independent timing	decoding	-	-	needs the branch target ALU and DataIndTiming, both removed	-
+B38	B	OUT	#1368	2021-06-18	f3b163af	-	lockstep inputs keep old values through reset	bus	-	-	needs the lockstep core	-
+B39	B	OUT	PR 782	2020-04-17	06f50dde	-	decoding of ORC.B and of ternary bit instructions wrong	decoding	-	-	needs the B extension; cve2_top sets RV32BNone	its change of the bit slices brought in #1018, which has its own row
+B40	B	OUT	PR 561	2020-01-20	0f9e2e33	561	FPGA register file reads through a wrong name	naming	-	-	cve2 has no FPGA register file; the old form does not build	-
+B41	B	OUT	PR 712	2020-03-18	8bb649e4	712	instruction cache: PMP error logic counts requests that were never made	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B42	B	OUT	PR 718	2020-03-23	0a540cff	718	instruction cache: speculative requests with a PMP error are counted	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B43	B	OUT	PR 722	2020-03-24	3c561e41	722	instruction cache: valid_o is dropped after one cycle	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B44	B	OUT	PR 792	2020-04-20	a3a1f9f4	792	instruction cache: a request with a PMP error gets no valid	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B45	B	OUT	PR 817	2020-04-24	eb4913c8	817	instruction cache: error outputs depend on invalid data	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B46	B	OUT	PR 819	2020-04-27	36b05e2e	819	instruction cache: wrong RAM request	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B47	B	OUT	PR 829	2020-05-04	c862f104	829	instruction cache: error signalled for a later beat	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B48	B	OUT	PR 882	2020-05-26	84c5373c	882	instruction cache: several handshake and invalidation errors	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B49	B	OUT	PR 990	2020-06-25	71b34747	990	instruction cache: all ways must be invalidated after a tag error	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B50	B	OUT	commit	2022-01-19	187944c4	-	instruction cache: fill_way_q is not initialized, so the first hit can hang	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B51	B	OUT	commit	2022-03-09	f89e7210	-	instruction cache: ECC error reported without a hit	bus	-	-	needs the instruction cache, which cve2 no longer has	-
+B52	B	OUT	commit	2020-05-25	f45b3eca	-	RVFI: next PC wrong after a branch	tracer	-	-	RVFI is not part of the proved RTL	-
+B53	B	OUT	commit	2020-05-25	12f4f3b9	-	RVFI: register data of unused operands	tracer	-	-	RVFI is not part of the proved RTL	-
+B54	B	OUT	commit	2020-05-25	d1854e8c	-	RVFI: order number wrong	tracer	-	-	RVFI is not part of the proved RTL	-
+B55	B	OUT	PR 611	2020-02-21	fde40564	611	tracer: text grows from call to call	tracer	-	-	the tracer is not part of the proved RTL	-
+B56	B	OUT	commit	2020-04-24	edd8e1d2	-	tracer: rd of FSRI is not read	tracer	-	-	the tracer is not part of the proved RTL	-
+B57	B	OUT	PR 1242	2021-01-19	760baa1e	1242	tracer: encoding of ORC16 and REV16	tracer	-	-	the tracer is not part of the proved RTL	-
+B58	B	OUT	commit	2021-01-21	e64f94e7	-	tracer: encoding of ZIP and UNZIP	tracer	-	-	the tracer is not part of the proved RTL	-
+B59	B	OUT	commit	2021-01-21	c69fc8b6	-	tracer: overlapping encodings	tracer	-	-	the tracer is not part of the proved RTL	-
+B60	B	OUT	commit	2021-10-01	873e2281	-	tracer: rd shown for branches	tracer	-	-	the tracer is not part of the proved RTL	-
+B61	B	NOEFFECT	#574	2020-06-01	4b01580a	907	the prefetch buffer stops asking for words too early	pipeline	-	-	speed only: the same words in the same order, later	which words are fetched ahead is not claimed either
+B62	B	NOEFFECT	#957	2020-06-22	fdfdcc04	974	the gated clock runs between reset and fetch_enable_i	pipeline	-	-	power only; the FSM waited in RESET	core_sleep_o before fetch_enable_i is the row of a439ef7a in group A
+B63	B	NOEFFECT	PR 944	2020-06-12	3c55a72d	944	register file and writeback stage get the clock that is not gated	pipeline	-	-	power only: nothing is written while the gate is closed	two stages assumed, as in cve2
+B64	B	NOEFFECT	#864	2020-05-26	99c740e5	-	the FIFO decides on the length of an instruction from data that came with an error	pipeline	-	-	concerns X in simulation; an instruction with an error traps whatever its length	-
+B65	B	NOEFFECT	PR 1329	2021-04-12	ed5f12c9	1329	read enables of the register file are set for illegal instructions	decoding	-	-	read enables only drive outputs for ECC and debug; no result depends on them	-
+B66	B	NOEFFECT	commit	2021-09-17	75c030b7	-	an instruction with an exception enters writeback and stays in ID	pipeline	-	-	the commit says it had no functional effect, and it needs the writeback stage	-
+B67	B	NOFIT	#1278	2021-03-04	53634991	-	mcounteren does not exist, so an access traps	decoding	-	-	the old error is now the right behavior: without user mode mcounteren must trap (PR 335). Tried: removing the case item gives the present behavior	-
+B68	B	NOFIT	#1379	2021-06-09	7071b04a	1380	mcounteren traps if DbgTriggerEn=0	decoding	-	-	as 53634991: mcounteren traps now in every configuration, and DbgTriggerEn is 1	-
+C01	C	OUT	#1814	2022-10-13	48789dd0	-	interrupts are taken while single stepping	interrupt	-	-	outside the statement: needs dcsr.step, so debug mode	still in the core: cve2 #352
+C02	C	OUT	commit	2022-10-13	48733e23	-	mstatus.MIE=0 blocks interrupts in user mode	interrupt	-	-	outside the statement: user mode cannot be reached	still in the core: cve2 #327
+C03	C	OUT	#1772	2022-10-14	f2c1d6dc	1816	dcsr.cause is taken from inputs that can have changed since the decision	CSR	-	-	outside the statement: debug mode	-
+C04	C	OUT	commit	2026-11-03	4c2f9b94	-	a trigger match that did not fire overwrites dcsr.cause	CSR	-	-	outside the statement: debug mode	-
+C05	C	OUT	PR 1839	2022-10-06	7ab2571b	1839	PMP check of the second half uses address bit 2 instead of bit 1	bus	-	-	outside the statement: PMP off, both error inputs are 0	-
+C06	C	OUT	#2193	2025-02-17	0f27580c	2214	CSRRC on a PMP CSR does not flush the pipeline	pipeline	-	-	outside the statement: PMP off	the same old code also leaves out the flush after CSRRC on mstatus and mie. That is inside the statement, and the proof covers it: clearing bits needs no flush there
+C07	C	OUT	PR 1737	2022-08-03	e242ef07	1737	ePMP: machine mode may execute from unmatched regions with MML=1	bus	-	-	outside the statement: PMP off	-
+C08	C	OUT	#1740	2022-08-18	a646737d	1780	ePMP: executable machine-mode regions can be added with MML=1	CSR	-	-	outside the statement: PMP off	-
+C09	C	OUT	PR 2232	2024-12-19	a05d4d82	2232	PMP blocks the debug module in debug mode	bus	-	-	outside the statement: PMP off and no debug mode	-
+C10	C	OUT	commit	2026-12-09	1f4e3f9c	-	RV32E: illegal uses of x16-x31 still have side effects	decoding	-	-	outside the statement: RV32E=0	-
+C11	C	OUT	commit	2022-08-09	19d12ee3	-	misa.B is set for RV32B, which was not ratified	CSR	-	-	outside the statement: RV32BNone, so the bit is 0	-
+C12	C	OUT	PR 2228	2024-12-06	667fd20d	2228	counters wider than 48 bits get a synchronous reset on Xilinx FPGAs	CSR	-	-	outside the statement: only with the macro FPGA_XILINX	-
+C13	C	OUT	#886	2024-06-04	5977d4e3	2166	a memory response that nobody asked for is acted on	bus	-	-	outside the statement: the bus is assumed to follow its protocol	a protection against faults, not an error under the protocol; 590d196e belongs to it
+C14	C	OUT	PR 2337	2025-12-03	2fadd1af	2337	RVFI reports a read mask on stores	tracer	-	-	RVFI is not part of the proved RTL	-
+C15	C	OUT	#2556	2026-12-24	35c95d7a	2572	rvfi_intr is not set for exceptions	tracer	-	-	RVFI is not part of the proved RTL	-
+C16	C	OUT	PR 2261	2025-03-26	26786548	2261	the message about an illegal compressed instruction shows the expanded one	tracer	-	-	simulation code only	-
+C17	C	NOEFFECT	PR 2571	2026-11-06	ad9166b7	2571	writes of tselect in machine mode are ignored	CSR	-	-	inside the statement, no contradiction: with one trigger tselect is always 0. The statement says that it reads 0	-
+C18	C	NOEFFECT	commit	2026-06-11	64184334	-	minstret is incremented after an instruction that writes it	CSR	-	-	inside the statement, no contradiction: cve2 has the old term in cve2_id_stage.sv, but without a writeback stage the write and the increment fall in one cycle, and cve2_counter.sv lets the write win. The proof states exactly that	-
+C19	C	NOEFFECT	PR 1834	2022-10-05	836bd675	1834	scontext is at 0x7AA instead of 0x5A8	CSR	-	-	inside the statement, no contradiction: 0x7AA is right in Debug Spec 0.13.2, which cve2 follows; the statement has the same value. Version 1.0 moved it	-
+C20	C	NOEFFECT	commit	2022-08-09	e53a02ab	-	mcountinhibit reads 1 for counters that do not exist; mhpmevent and MPP legalize in another way than Spike	CSR	-	-	inside the statement as far as mcountinhibit goes, no contradiction: the commit says that both forms follow the ISA. mhpmevent values are not claimed	-

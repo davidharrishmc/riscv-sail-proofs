@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # identify.sh: print which sources and which tools a proof uses, so that the log of a run says what was compared
-# usage: identify.sh source <name> <directory> <url> <branch> <tag or -> <full commit>
-#          prints a SOURCE line, and fails if the directory is not this commit, or if a file in it was changed
+# usage: identify.sh source <name> <directory> <url> <branch> <tag or -> <full commit> [path...]
+#          prints a SOURCE line, and fails if the directory is not this commit, or if a file in it (or in the paths) was changed
 #        identify.sh proof
 #          prints the branch, commit and date of this repository, and whether a file was changed
 #        identify.sh tools <tool>...
@@ -32,16 +32,18 @@ version() { # tool
 
 case ${1:-} in
   source)
-    [ $# = 7 ] || { echo "usage: identify.sh source <name> <directory> <url> <branch> <tag or -> <full commit>" >&2; exit 1; }
+    [ $# -ge 7 ] || { echo "usage: identify.sh source <name> <directory> <url> <branch> <tag or -> <full commit> [path...]" >&2; exit 1; }
     name=$2 dir=$3 url=$4 branch=$5 tag=$6 commit=$7
+    shift 7
     found=$(git -C "$dir" rev-parse HEAD 2> /dev/null) || { echo "FAIL $name: $dir is not a git checkout"; exit 1; }
     # a directory inside another repository, such as an unpacked archive, would give the commit of that repository
     [ -z "$(git -C "$dir" rev-parse --show-prefix)" ] || { echo "FAIL $name: $dir is not the top of a git checkout"; exit 1; }
     [ "$found" = "$commit" ] || { echo "FAIL $name: $dir is commit $found, not $commit"; exit 1; }
-    changes=$(git -C "$dir" status --porcelain) || { echo "FAIL $name: git status fails in $dir"; exit 1; }
+    changes=$(git -C "$dir" status --porcelain -- "$@") || { echo "FAIL $name: git status fails in $dir"; exit 1; }
     [ -z "$changes" ] || { echo "FAIL $name: files in $dir were changed"; exit 1; }
+    [ $# = 0 ] || paths=" in $*"
     [ "$tag" = - ] && tag="no tag" || tag="tag $tag"
-    echo "SOURCE $name: $url, branch $branch, $tag, commit $commit, $(commit_date "$dir"), unchanged" ;;
+    echo "SOURCE $name: $url, branch $branch, $tag, commit $commit, $(commit_date "$dir"), unchanged${paths:-}" ;;
   proof)
     here=$(cd "$(dirname "$0")" && pwd)
     if [ "$(git -C "$here" rev-parse --show-toplevel 2> /dev/null)" = "$(cd "$here" && pwd -P)" ]; then

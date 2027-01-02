@@ -1,0 +1,101 @@
+# core.sby: the solver steps of the cve2 core proof.  check.sh runs them and reports their results, and mutants.sh runs the theorem and control tasks.
+# Run it in this directory, one sby for each task, each with its own -d directory:  sby -f -d /tmp/cve2_core core.sby core
+# Variables: RTL, another copy of the cve2 repository; LIMIT, seconds for each task.  For mutants.sh and work by hand: GUIDE, DEPTH and SKIP
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+[tasks]
+core prove once
+theorem bmc
+control bmc
+controlall prove once
+# the covers in groups; each group but the last is searched in a narrow environment, which only leaves out runs
+cover_quiet cover
+cover_int cover
+cover_err cover
+cover_slow cover
+cover_free cover
+
+[options]
+# solve exactly the model that the script makes, and not one that sby has changed again
+skip_prep on
+prove: mode prove
+bmc: mode bmc
+cover: mode cover
+cover: vcd off
+theorem: vcd off
+once: depth 1
+--pycode-begin--
+import os
+output("bmc: depth " + os.environ.get("DEPTH", "10"))
+if os.environ.get("SKIP"):                           # look only at the steps from this one on
+    output("theorem: skip " + os.environ["SKIP"])
+output("cover: depth 20")
+output("timeout " + os.environ.get("LIMIT", "7200"))
+--pycode-end--
+
+[engines]
+smtbmc --presat bitwuzla
+
+[script]
+plugin -i slang
+--pycode-begin--
+import os
+here = os.getcwd()
+root = os.path.abspath(os.environ.get("RTL", here + "/../../cve2"))
+rtl = root + "/rtl"
+prim = root + "/vendor/lowrisc_ip/ip/prim/rtl"
+# the RTL of cve2_core.core that the elaboration needs; models replace cve2_multdiv_fast and cve2_clock_gate, and unused alternatives stay out
+names = "pkg alu compressed_decoder controller core counter cs_registers csr decoder ex_block fetch_fifo id_stage if_stage load_store_unit pmp prefetch_buffer register_file_ff top wb"
+files = [prim + "/prim_ram_1p_pkg.sv"] + [f"{rtl}/cve2_{n}.sv" for n in names.split()]
+files += [f"{here}/{n}.sv" for n in ("any", "clock_gate_box", "md_count", "md_protocol", "imd_regs", "ex_params", "multdiv_model", "cve2_priv", "cve2_spec", "cve2_refine")]
+group = task.partition("_")[2]
+covers = {                                           # group: GUIDE of cve2_refine.sv, covers
+    "int": ("1", "cov_awake cov_wfiint cov_intfast cov_intext cov_intsw cov_inttim cov_intset cov_inthandler cov_nested cov_withdrawn"),
+    "err": ("4", "cov_ferr cov_ferr2 cov_lderr cov_lderr0 cov_lderr1 cov_sterr cov_sterr1"),
+    "slow": ("10", "cov_drop cov_disc2 cov_ls1 cov_ls3 cov_ls4"),
+    "free": ("", "cov_test cov_rereset"),
+}
+covers["quiet"] = ("0", " ".join(c for _, names in covers.values() for c in names.split()))    # all others
+defines = "-DSYNTHESIS" + (" -DCOVER" if group else "")
+guide = covers[group][0] if group else os.environ.get("GUIDE", "")
+if guide and task != "core":
+    defines += f" -DGUIDE={guide}"
+tidy = """setundef -undriven -anyseq
+setundef -anyseq
+"""
+output(f"""read_slang --no-proc --allow-genblk-reference --top cve2_refine {defines} -I {prim} -I {root}/vendor/lowrisc_ip/dv/sv/dv_utils -I {rtl} -I {here} {" ".join(files)}
+hierarchy -check -top cve2_refine
+proc -norom -noopt
+json -o ties.json cve2_refine
+{tidy}flatten
+assertpmux -always
+opt_clean
+opt_expr
+opt_dff -nodffe -nosdff
+opt_clean
+write_rtlil -readable gated.il
+exec -expect-return 0 -- env -u PYTHONHOME -u PYTHONPATH python3 {here}/ungate.py gated.il ungated.il
+design -reset
+read_rtlil ungated.il
+setundef -undriven -anyseq
+prep -top cve2_refine -flatten
+memory_map
+select -assert-none t:*dlatch*
+select -assert-none t:*ff* r:CLK_POLARITY=0 %i
+select -assert-none t:$mem*
+async2sync
+chformal -lower
+{tidy}opt -full
+{tidy}opt_clean
+check -assert""")
+if task == "theorem":                                # without the helper invariants, to look for real failures from reset
+    output("""delete t:*assert* n:*thm_* %d
+select -assert-min 1 t:*assert* n:*thm_* %i""")
+if group:                                            # the assertions play no part here and are dropped for speed
+    names = " ".join("n:" + name for name in covers[group][1].split())
+    output(f"""chformal -assert -remove
+select -set named {names}
+delete {"@named" if group == "quiet" else "t:$cover @named %d"}
+select -assert-min 1 t:$cover
+opt_clean -purge""")
+--pycode-end--

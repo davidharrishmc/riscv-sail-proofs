@@ -1,0 +1,125 @@
+== sifive, case 0
+402: write 0x18 = 0
+413: cs 1111
+432: write 0x00 = 9
+436: write 0x48 = 5a
+440: write 0x48 = 5a
+477: cs 1110
+489: sck edge 1 of the byte, 395 cycles after the last one
+549: sck edge 16 of the byte, 4 cycles after the last one
+557: cs 1111
+711: cs 1110
+741: sck edge 1 of the byte, 192 cycles after the last one
+751: sck edge 2 of the byte, 10 cycles after the last one
+891: sck edge 16 of the byte, 10 cycles after the last one
+911: cs 1111
+== sifive, case 1
+402: write 0x10 = 1
+406: write 0x18 = 0
+410: write 0x48 = 5a
+412: cs 1111
+414: write 0x48 = 5a
+476: cs 1101
+488: sck edge 1 of the byte, 394 cycles after the last one
+548: sck edge 16 of the byte, 4 cycles after the last one
+556: cs 1100
+620: cs 1101
+692: sck edge 16 of the byte, 4 cycles after the last one
+700: cs 1100
+701: cs 1111
+== sifive, case 2
+402: write 0x14 = e
+410: write 0x48 = 5a
+412: cs 1111
+414: write 0x48 = 5a
+488: sck edge 1 of the byte, 394 cycles after the last one
+548: sck edge 16 of the byte, 4 cycles after the last one
+612: sck edge 16 of the byte, 4 cycles after the last one
+== sifive, case 3
+402: write 0x10 = 1
+406: write 0x18 = 0
+410: write 0x48 = 5a
+414: write 0x48 = 5a
+481: cs 1101
+493: sck edge 1 of the byte, 399 cycles after the last one
+553: sck edge 16 of the byte, 4 cycles after the last one
+561: cs 1100
+625: cs 1101
+697: sck edge 16 of the byte, 4 cycles after the last one
+705: cs 1100
+706: cs 1111
+== sifive, case 4
+402: write 0x10 = 1
+406: write 0x18 = 0
+412: cs 1111
+702: write 0x48 = 5a
+704: cs 1101
+706: write 0x48 = 5a
+716: sck edge 1 of the byte, 622 cycles after the last one
+776: sck edge 16 of the byte, 4 cycles after the last one
+784: cs 1111
+848: cs 1101
+920: sck edge 16 of the byte, 4 cycles after the last one
+928: cs 1111
+== wally, case 0
+402: write 0x18 = 0
+403: cs 1111
+432: write 0x00 = 9
+436: write 0x48 = 5a
+440: write 0x48 = 5a
+523: cs 1110
+553: sck edge 1 of the byte, 453 cycles after the last one
+563: sck edge 2 of the byte, 10 cycles after the last one
+703: sck edge 16 of the byte, 10 cycles after the last one
+723: cs 1111
+883: cs 1110
+913: sck edge 1 of the byte, 210 cycles after the last one
+923: sck edge 2 of the byte, 10 cycles after the last one
+1063: sck edge 16 of the byte, 10 cycles after the last one
+1083: cs 1111
+== wally, case 1
+402: write 0x10 = 1
+403: cs 1111
+406: write 0x18 = 0
+410: write 0x48 = 5a
+414: write 0x48 = 5a
+468: cs 1101
+480: sck edge 1 of the byte, 380 cycles after the last one
+540: sck edge 16 of the byte, 4 cycles after the last one
+548: cs 1111
+612: cs 1101
+684: sck edge 16 of the byte, 4 cycles after the last one
+692: cs 1111
+== wally, case 2
+402: write 0x14 = e
+410: write 0x48 = 5a
+414: write 0x48 = 5a
+468: cs 1111
+480: sck edge 1 of the byte, 380 cycles after the last one
+540: sck edge 16 of the byte, 4 cycles after the last one
+604: sck edge 16 of the byte, 4 cycles after the last one
+== wally, case 3
+402: write 0x10 = 1
+406: write 0x18 = 0
+410: write 0x48 = 5a
+414: write 0x48 = 5a
+468: cs 1101
+480: sck edge 1 of the byte, 380 cycles after the last one
+540: sck edge 16 of the byte, 4 cycles after the last one
+548: cs 1111
+612: cs 1101
+684: sck edge 16 of the byte, 4 cycles after the last one
+692: cs 1111
+== wally, case 4
+402: write 0x10 = 1
+403: cs 1111
+406: write 0x18 = 0
+702: write 0x48 = 5a
+706: write 0x48 = 5a
+710: cs 1101
+722: sck edge 1 of the byte, 622 cycles after the last one
+782: sck edge 16 of the byte, 4 cycles after the last one
+790: cs 1111
+854: cs 1101
+926: sck edge 16 of the byte, 4 cycles after the last one
+934: cs 1111

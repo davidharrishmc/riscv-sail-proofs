@@ -28,6 +28,8 @@ There is no integer specification, no list of steps, and no second tool whose re
 
 None about the operands. The operation and the `rm` field are those of the instruction: CVFPU uses the same numbers as RISC-V for `rm`, and `op_mod_i` is 0.
 
+One check that is only for simulation (`$fatal` in `fpnew_pkg.sv`) is left out, [as for the conversions](conversions.md#assumptions).
+
 ## What is not covered
 
 - `fmv` between the registers, for which CVFPU also uses the sign injection, and the inverted comparisons (`op_mod_i` = 1), which RISC-V does not have.
@@ -43,16 +45,18 @@ cd fp
 ./fetch-rtl.sh cvfpu
 acl2/install.sh ~/riscv-sail-tools 4                                      # once, if the link to IEEE 754 was not checked before
 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-try 4        # 4 min
-BUGS=1 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-out 4 # with the planted bugs: 29 min, 48 min of CPU time, largest process 3.4 GB
+BUGS=1 acl2/check-fpu.py cvfpu noncomp ~/riscv-sail-tools ~/noncomp-out 4 # with the planted bugs: 28 min, 47 min of CPU time, largest process 3.4 GB
 ```
 
 ## Planted bugs
 
-Errors were put into the RTL (14) and into the rules in `rvfp.lisp` (3), one at a time; [planted-bugs.txt](planted-bugs.txt) lists them.
+Errors were put into the RTL (14) and into the rules in `rvfp.lisp` (3), one at a time; [noncomp-bugs.txt](noncomp-bugs.txt) lists them.
 A bug counts as caught only if ACL2 finds operands for which a theorem is false, and confirms them by running the changed RTL.
 The control is a copy without a change, which passes the same way.
 
 **All 17 were caught.** One of them, `only_double`, is an error in double precision alone: the theorems for half and single precision pass with it, and one for double fails.
 No past bug of CVFPU was tried.
 
-What you have to trust is in [fp/README.md](../../README.md#what-you-have-to-trust). For this proof it is less: the rules in `rvfp.lisp`, ACL2 with its reader of SystemVerilog, and the trust tags of its books.
+What you have to trust is in [fp/README.md](../../README.md#what-you-have-to-trust). For this proof it is less: the rules in `rvfp.lisp`, ACL2 with its reader of SystemVerilog, the trust tags of its books, `noncomp_top.sv`, and `check-fpu.py`, which empties a region of `fpnew_pkg.sv` that is not for synthesis.
+
+Another AI agent, which had not seen the work on this proof, reviewed it on 2027-01-01 and found nothing wrong in it.

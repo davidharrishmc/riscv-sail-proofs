@@ -1,0 +1,84 @@
+# Misreadings planted in the rules.  Options: all (every place), env=<define> (the condition of the simulation), noproof (the proof does not cover this case)
+# Read by ../plant.py: ### name | file | options | what the change means
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+### greater | pwm/pwm_rules.sv | - | a comparator is high above pwmcmp, not at it
+--- old
+: Scaled) >= Compare[i]
++++ new
+: Scaled) > Compare[i]
+### center_neg | pwm/pwm_rules.sv | - | center mode negates pwms instead of inverting it
+--- old
+16'hffff - Scaled
++++ new
+16'd0 - Scaled
+### no_center | pwm/pwm_rules.sv | - | center mode changes nothing
+--- old
+Falling[i] = Config.Center[i] & Scaled[15];
++++ new
+Falling[i] = 0;
+### zero_enable | pwm/pwm_rules.sv | - | pwmzerocmp needs an enabled counter
+--- old
+Config.ZeroCmp & High[0] |
++++ new
+Config.ZeroCmp & Enabled & High[0] |
+### zero_equal | pwm/pwm_rules.sv | - | the count clears only when pwms equals pwmcmp0
+--- old
+Config.ZeroCmp & High[0] |
++++ new
+Config.ZeroCmp & Scaled == Compare[0] |
+### oneshot_always | pwm/pwm_rules.sv | - | pwmenoneshot overrides pwmenalways
+--- old
+assign Enabled = Config.Always | Config.OneShot;
++++ new
+assign Enabled = Config.Always & ~Config.OneShot | Config.OneShot & ~Config.Always;
+### oneshot_stays | pwm/pwm_rules.sv | - | pwmenoneshot is not cleared
+--- old
+if (CycleEnd) ConfigNew.OneShot = 1'b0;
++++ new
+
+### oneshot_write | pwm/pwm_rules.sv | - | a write of pwmenoneshot wins over the end of the cycle
+--- old
+if (CycleEnd) ConfigNew.OneShot = 1'b0;
++++ new
+if (CycleEnd & ~(Store & Offset == 0)) ConfigNew.OneShot = 1'b0;
+### gang_down | pwm/pwm_rules.sv | - | a comparator is ganged with the one below
+--- old
+{Config.Pending[0], Config.Pending[3:1]}
++++ new
+{Config.Pending[2:0], Config.Pending[3]}
+### sticky_set | pwm/pwm_rules.sv | - | pwmsticky also keeps a bit from being set
+--- old
+else            ConfigNew.Pending[i] = High[i] | Config.Pending[i] & Hold;
++++ new
+else            ConfigNew.Pending[i] = High[i] & ~Config.Sticky | Config.Pending[i] & Hold;
+### deglitch_end | pwm/pwm_rules.sv | - | pwmdeglitch holds over the end of the cycle
+--- old
+Config.Deglitch & ~CycleEnd | Config.Sticky
++++ new
+Config.Deglitch | Config.Sticky
+### no_deglitch | pwm/pwm_rules.sv | - | pwmdeglitch does nothing
+--- old
+Config.Deglitch & ~CycleEnd | Config.Sticky
++++ new
+Config.Sticky
+### scale_shift | pwm/pwm_rules.sv | - | pwmscale counts from bit 1
+--- old
+assign Scaled = Count[Config.Scale +: 16];
++++ new
+assign Scaled = 16'(Count >> (5'(Config.Scale) + 5'd1));
+### count_end_wins | pwm/pwm_rules.sv | - | the end of a cycle wins over a write of pwmcount
+--- old
+if (Offset == 8'h08) Count <= StoreData[30:0];
++++ new
+if (Offset == 8'h08 & ~CycleEnd) Count <= StoreData[30:0];
+### bit31 | pwm/pwm_rules.sv | - | bit 31 of pwmcount can be read back
+--- old
+8'h08: LoadData = {1'b0, Count};
++++ new
+8'h08: LoadData = {Count[30], Count};
+### ip_clear1 | pwm/pwm_rules.sv | - | a 1 clears a pending bit
+--- old
+ConfigNew = StoreData & 32'hff0f_370f;
++++ new
+ConfigNew = {Config.Pending & ~StoreData[31:28], StoreData[27:0] & 28'hf0f_370f};

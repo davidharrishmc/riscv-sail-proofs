@@ -1,0 +1,39 @@
+// Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+// Origin: cv32e40p-v1/proof/sail/access.sail, adapted to cve2
+// The outcome of an instruction word that is a load or store, and of a fetch
+
+function w_exception(ctx : ExceptionContext) -> unit = {
+  w_cause = exceptionType_bits(ctx.trap);
+  w_tval = ctx.excinfo;
+  w_plain = not(ctx.excinfo_is_gva) & is_none(ctx.excinfo2) & is_none(ctx.excinst) & is_none(ctx.ext);
+}
+
+// Returns whether the load or store retires
+val wally_access : bits(32) -> bool
+function wally_access(w) = {
+  w_ram = false;
+  w_plain = false;
+  w_strb = zeros();
+  w_write = zeros();
+  match execute(encdec(w)) {
+    Retire_Success() => true,
+    Trap(priv, ctx, pc) => { w_exception(ctx); w_plain = w_plain & priv == cur_privilege & pc == PC; false },
+    _                => { assert(false); false },
+  }
+}
+
+// Returns whether the fetch succeeds, the instruction, and whether it is a compressed one
+register w_instr : bits(32)
+register w_rvc   : bool
+val wally_fetch : unit -> bool
+function wally_fetch() = {
+  w_rvc = false;
+  w_plain = false;
+  match fetch() {
+    F_Error(ctx) => { w_exception(ctx); w_plain = w_plain & ctx.excinst_offset == zeros(); false },
+    F_RVC(h)     => { w_instr = zero_extend(h); w_rvc = true; true },
+    F_Base(w)    => { w_instr = w; true },
+    _            => { assert(false); false },
+  }
+}

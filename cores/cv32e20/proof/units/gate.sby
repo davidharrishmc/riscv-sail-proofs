@@ -1,0 +1,54 @@
+# gate.sby: ../core/ungate.py replaces the clock gate correctly: gate_equiv.sv for the unchanged rtl/cve2_clock_gate.sv.  REPO: another copy of cve2
+# Origin of the script: cv32e40p-v1/proof/units/gate.sh, changed to use sby.
+# Contains code adapted from CORE-V Wally, Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+[tasks]
+gate prove
+gate_covers cover
+gate_theorem bmc
+
+[options]
+skip_prep on
+prove: mode prove
+prove: depth 4
+cover: mode cover
+cover: depth 16
+bmc: mode bmc
+bmc: depth 10
+timeout 600
+
+[engines]
+smtbmc --presat bitwuzla
+
+[script]
+plugin -i slang
+--pycode-begin--
+import os
+here = os.getcwd()
+repo = os.path.abspath(os.environ.get("REPO") or here + "/../../cve2")
+output(f"""read_slang --top gate_equiv {repo}/rtl/cve2_clock_gate.sv {here}/gate_equiv.sv
+hierarchy -check -top gate_equiv
+proc
+json -o ties.json gate_equiv
+opt_clean
+# the registers of global_flop have no clock; every other clock is a signal like any other
+select -set global w:past.Q w:start.Q w:load.Q %u %u %ci1 t:$dff %i
+select -assert-count 3 @global
+techmap -map {here}/dff2ff.v @global
+select -assert-count 3 t:$ff
+flatten
+select -assert-min 1 t:$dlatch
+opt_clean
+clk2fflogic
+select -assert-none t:$dff* t:$adff* t:$dlatch*
+chformal -lower
+setundef -undriven -anyseq
+setundef -anyseq
+opt -full
+setundef -anyseq
+opt_clean
+check -assert""")
+if task == "gate_covers":
+    output("chformal -assert -remove")
+--pycode-end--

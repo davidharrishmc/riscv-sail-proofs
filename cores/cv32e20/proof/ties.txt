@@ -1,0 +1,22 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every instance input that the property file ties to a constant or leaves open.  common/ties.py compares this list with the elaborated design.
+# core has none: every input of the core is a free input of cve2_refine.sv, some under the assumptions of assumptions.txt.
+# design ||| instance.port ||| value ||| reason
+sail_decode ||| priv.TakeInt ||| all 0 ||| This part asks which words are illegal, which an interrupt would hide. step has the interrupts.
+sail_fetch ||| sail_globals.arg0 ||| all 0 ||| The unit value, the argument of Sail's fetch().
+sail_fetch_flat ||| sail_globals.arg0 ||| all 0 ||| The unit value, the argument of Sail's fetch().
+sail_chain ||| priv.Instr ||| ............00000010000001110011 ||| CSRRS x0, csr, x0: only reads, so it traps exactly if the CSR does not exist. The CSR address is free.
+sail_chain ||| priv.Illegal ||| all 0 ||| That word is legal and a CSR access, as decode proves.
+sail_chain ||| priv.Sys ||| all 0 ||| The same.
+sail_chain ||| priv.Csr ||| all 1 ||| The same.
+sail_chain ||| priv.TakeInt ||| all 0 ||| An interrupt would hide the exception. step has the interrupts.
+sail_chain ||| sail_globals.arg1 ||| 0100 ||| Machine mode, the only one: step (inv_out) proves that Sail's privilege never changes.
+sail_decode ||| priv.FetchErr ||| all 0 ||| This part asks which words are illegal, which a fetch fault would hide. step has the faults.
+sail_decode ||| priv.FetchErr2 ||| all 0 ||| This part asks which words are illegal, which a fetch fault would hide. step has the faults.
+sail_decode ||| priv.AccErr ||| all 0 ||| This part asks which words are illegal, which a fetch fault would hide. step has the faults.
+sail_chain ||| priv.FetchErr ||| all 0 ||| A fault would hide the exception. step has the faults.
+sail_chain ||| priv.FetchErr2 ||| all 0 ||| A fault would hide the exception. step has the faults.
+sail_chain ||| priv.AccErr ||| all 0 ||| A fault would hide the exception. step has the faults.
+low ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
+bound ||| - ||| no instance ||| A lemma on arithmetic: there is no RTL in it, and its own inputs are free.
