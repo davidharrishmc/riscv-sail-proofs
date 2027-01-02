@@ -48,7 +48,7 @@ This does not contradict the word *passes* in the table above, which is only abo
 | Core | Bugs | T1 | T2 | Cert. | Joints | Plant | Past | Check | Run | Done |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | [Wally rv32e](cores/cvw-rv32e/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
-| [Wally rv32imc](cores/cvw-rv32imc/README.md) | 0 <sup>s1</sup> | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
+| [Wally rv32imc](cores/cvw-rv32imc/README.md) | 0 <sup>s1</sup> | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
 | [Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | **5** <sup>s2</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | no |
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ⬜ | ✅ | no |
 | [CV32E20](cores/cv32e20/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
@@ -59,8 +59,8 @@ This does not contradict the word *passes* in the table above, which is only abo
 
 What is behind the symbols:
 
-- **Wally rv32e**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: the blind test was of an early version, 7 of 7 caught; 2 others run again with the present files, neither harmful; open: *Check*.
-- **Wally rv32imc**: *Cert.*: 4 lemmas rest on one solver; *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: not blind; every harmful one of 8 caught with the present files; open: *Check*.
+- **Wally rv32e**: *Joints*: no lists; *Plant*: of 40 places chosen by a program, 9 pass and 6 are shown by the induction only, none of them explained yet; *Past*: the blind test was of an early version, 7 of 7 caught; 2 others run again with the present files, neither harmful; open: *Check*.
+- **Wally rv32imc**: *Joints*: no lists; *Plant*: of 60 places chosen by a program, 19 pass and 5 are shown by the induction only, none of them explained yet; *Past*: not blind; every harmful one of 8 caught with the present files; open: *Check*.
 - **Wally rv64gc** (interim): *T1*: weak places; *T2*: weak places; *Cert.*: 6 lemmas rest on one solver; *Joints*: some joints unchecked, no lists; *Plant*: 2 of 90 shown by the induction only; *Run*: passed, but a corrected proof will replace it; open: *Past*, *Check*.
 - **CV32E40P**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: 47 of 47 caught; *Run*: [passed on ARM Linux](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53241740657); open: *Check*.
 - **CV32E20**: *Joints*: no list of inputs or of values from the RTL; *Plant*: no places chosen by a program; *Past*: 18 of 19 caught; *Run*: [passed on ARM Linux](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53241737298); open: *Check*.

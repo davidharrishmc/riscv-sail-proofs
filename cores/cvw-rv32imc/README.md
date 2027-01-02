@@ -329,7 +329,7 @@ With the repair, the complete check without planted bugs ran on free GitHub runn
 | `rv32imc` | x86-64 | 409 | 3.7 core-hours | 11.3 GB | 2 h 5 min | [run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53227831316) |
 | `rv32imc` | ARM | 409 | 3.1 core-hours | 11.4 GB | 1 h 43 min | the same |
 
-From the present place, the complete check without planted bugs passed all 409 steps three times at commit `824692b` (`824692bd026e0de14572a0690e484b7b101ec040`), in the night to 2027-01-02 UTC: on GitHub runners with 2 jobs, x86-64 in 2 h 5 min and ARM in 1 h 10 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53245557777)), and on our machine in 2 h 4 min with 4 jobs. In the directories of this proof only README files changed since.
+From the present place, the complete check without planted bugs passed all 409 steps three times at commit `824692b` (`824692bd026e0de14572a0690e484b7b101ec040`), in the night to 2027-01-02 UTC: on GitHub runners with 2 jobs, x86-64 in 2 h 5 min and ARM in 1 h 10 min ([run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53245557777)), and on our machine in 2 h 4 min with 4 jobs. Then a second solver for four lemmas on division in `units` of `rv32imc` was added (`z3int` and `ufs_yices` in `lib.sh`), with four new steps, one line of `../cvw-common/sby.sh`, which finds the files of that solver, and the scripts `random_mutants.sh` and `random_places.py`, which the check does not run. The complete check without planted bugs passed all 413 steps with these files on 2027-01-02 UTC, on our machine with 4 jobs, `rv32e` and `rv32imc` together in 1 h 52 min.
 
 `step` in `sail` alone needs the 12.3 GB of memory. The output takes 3.7 GB, and 11.8 GB with planted bugs.
 
