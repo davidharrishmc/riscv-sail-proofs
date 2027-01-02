@@ -1,10 +1,10 @@
 # Errors of SERV that the proof found
 
 SERV f200eb2e with mdu 8016099f, both unmodified, width=1, compressed=1, with_csr=1, MDU=1.
-`rtl/run.sh <new directory>` shows 1 to 10 in simulation, each next to a control or the right value. Reported to the authors of SERV on 2026-12-31, with the approval of the maintainer: 2 ([#189](https://github.com/olofk/serv/issues/189)), 3 ([#188](https://github.com/olofk/serv/issues/188)), 7 ([#187](https://github.com/olofk/serv/issues/187)) and 9 ([#186](https://github.com/olofk/serv/issues/186)).
+`rtl/run.sh <new directory>` shows 1 to 10 in simulation, each next to a control or the right value. Reported to the authors of SERV on 2026-12-31, with the approval of the maintainer: 2 ([#189](https://github.com/olofk/serv/issues/189)), 3 ([#188](https://github.com/olofk/serv/issues/188)), 7 ([#187](https://github.com/olofk/serv/issues/187)) and 9 ([#186](https://github.com/olofk/serv/issues/186)). Error 10 followed on 2027-01-01 ([#190](https://github.com/olofk/serv/issues/190)).
 Others had already reported 1 ([#175](https://github.com/olofk/serv/issues/175), fix proposed in [#184](https://github.com/olofk/serv/pull/184)), 4 ([#179](https://github.com/olofk/serv/issues/179), fix proposed in [#180](https://github.com/olofk/serv/pull/180)) and 5 ([#173](https://github.com/olofk/serv/issues/173), fix proposed in [#174](https://github.com/olofk/serv/pull/174)).
 On 2027-01-01 these three issues were open, and the fixes were not merged. The issue of 5 shows only the forms that should not write; the same cause also covers CSRRS and CSRRC with a mask that is not 0 and does not have bit 7.
-6, 8 and 10 were not reported. Error 10 was found later, by the independent review of this proof. Another agent searched the tracker for it on 2027-01-01 and found no report.
+6 and 8 were not reported. Error 10 was found later than the others, by the independent review of this proof. Another agent searched the tracker for it on 2027-01-01, before it was reported, and found no report.
 
 What the author of the proof knows about these reports: another agent searched the tracker, and passed on the numbers, the titles and what is said here. The author did not open them.
 The numbers are those in `../proof`. Below them is one observation that is not counted as an error.

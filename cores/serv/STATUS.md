@@ -1,6 +1,6 @@
 # Status of the SERV proof
 
-Interim. All steps of one complete run from a clean copy passed on 2027-01-01, with ten known errors of the RTL left out of the statement. [README.md](README.md) has the statement, the numbers of the run, the two reviews by AI agents that came before it, and the third look after it, which found the statement justified. After the run a script was corrected, so **the complete check has to run again, from a commit**. [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-01.
+Interim. All steps of one complete run from a clean copy passed on 2027-01-01, with ten known errors of the RTL left out of the statement. [README.md](README.md) has the statement, the numbers of the run, the two reviews by AI agents that came before it, and the third look after it, which found the statement justified. After that run the proof was changed, so **its result is out of date, and the complete check has to run again**. [Below](#changes-after-run-5) is what changed, and what was run since. [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-01.
 
 ## The complete runs
 
@@ -16,14 +16,47 @@ All on the same Mac on 2027-01-01, with `MUTANTS=1` and 2 jobs. Runs 1, 2 and 4 
 
 Run 5 is the result. Runs 4 and 5 were made from a clean copy: a new clone, with the files of the proof copied to it, because they were not committed then, and the RTL fetched again. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`. [README.md](README.md) has the times of the parts.
 
-After run 5 only one of the files that it read was changed: `proof/sail/check.sh`, which starts the parts of the comparison with Sail and decides whether they passed. So run 5 does not have the checksum of the files as they are now. The corrections are:
+## Changes after run 5
+
+The files were moved to `cores/serv`, and the files that SERV takes from `cv32e40p-v1` were only moved too, without a change. The RTL is the same.
+
+**The script `proof/sail/check.sh`**, which starts the parts of the comparison with Sail and decides whether they passed. The corrections are:
 
 - The script fails if it cannot empty the file in which the parts that passed write their names. An old file could hide a failure. `check.sh` deletes the output before a run, so run 5 had no old file.
 - A part that ends with an error status counts as failed, also if it did not report a failure itself.
 - `ONLY` with an unknown name, or with names that select nothing, is an error. Run 5 did not use `ONLY`.
 - A part is no longer printed as failed because an earlier one failed.
 
-They were tested with stand-ins for the parts, and not with the real ones.
+They were tested with stand-ins for the parts, and with two real parts, `enabled` and `chain`.
+
+**The statement and its assumptions.**
+
+- Two claims more: a request to the instruction memory (`thm_ihold`) or to the data memory (`thm_dhold`) stays as it is until its answer or a reset.
+- `env_mdu` now stands on the outputs of the model of the MDU, and no longer on the wires to which the core is connected. It assumes the same as before, and a wrong connection between the two can no longer be hidden by it.
+- No other assumption and no exclusion was changed.
+
+**Checks.**
+
+- `proof/ports.txt` and `proof/from_rtl.txt`, with `ports.py` and `from_rtl.py`, which compare them with the RTL and the source, and `lists_test.py`, which shows that both can fail.
+- `joint.py` also compares the 8 ports of the MDU with the core, and tries each connection wrong.
+- 8 more planted errors in the RTL: 6 at the boundary of the MDU, and 2 that take back a request. 9 wrong connections of the model of the MDU and of its rule. In the simulations the MDU now returns a value that is not 0.
+- 100 errors at places that a program chose (`planted-bugs/chosen.py`).
+
+### What was run since
+
+Each of these alone, on the same busy Mac on 2027-01-01, with the files as they are now:
+
+| Check | Result |
+|---|---|
+| `proof/core/check.sh` with `CERTIFY=0` | all steps pass: build, list of constraints, ports, values from the RTL, first cycle, induction, 42 of 42 covers. 559 s |
+| `proof/units/check.sh` with `MUTANTS=1` | all steps pass, with certificates or two solvers. 6 of 6 planted errors caught |
+| `joint.py`, `lists_test.py`, `solver_files.py` | pass. 12 of 12 wrong lists refused |
+| `proof/core/needed.py` | 16 of 16 |
+| `proof/sail/check.sh` with `ONLY="enabled chain"` | both parts pass, each with a certificate |
+| `planted-bugs/run.py` | 42 of 42 in the RTL and 19 of 19 in the statement caught, and the control passes. 1,702 s |
+| `planted-bugs/chosen.py` | 92 of 100 caught, 8 harmless, control passes. The 92 were run before the script could show that the others are harmless; the 8, the control and error 7 were run with the script as it is now |
+
+Not run since these changes: the other parts of `proof/sail` and its planted errors, `proof/units/sail.sh`, the certificates of Theorem 1, `check.sh` as a whole, and `bugs/rtl/run.sh`. None of the files of the first two was changed after the correction of `proof/sail/check.sh`.
 
 ## State of each part in run 5
 
@@ -44,8 +77,9 @@ Two tests are not part of the run. `bugs/rtl/run.sh` showed all 37 cases as `bug
 
 ## Open
 
-- The complete run from a commit, with the corrected `proof/sail/check.sh`.
-- Error 10 has not been reported to the authors of SERV.
+- The complete run from a commit, with the files as they are now.
+- A review of the changes after run 5.
+- The answers to the reported errors. Of the ten, 5 are reported by us (2, 3, 7, 9 and, since 2027-01-01, [10](https://github.com/olofk/serv/issues/190)), 3 by others (1, 4, 5), and 2 are not reported (6, 8).
 - A run on Linux.
 - Past bugs: put old errors of SERV back. The author of the proof must not prepare this.
 - A sample test of the exported Sail against the stock simulator, with this `sail.json`.

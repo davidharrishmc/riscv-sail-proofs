@@ -191,7 +191,7 @@ module serv_refine import serv_priv_pkg::*; (
     env_irdata: assume (~ibus_ack | ibus_adr[31:2] != T | ibus_rdt == BusMem);
     env_dack:   assume (~dbus_ack | dbus_cyc);
     env_drdata: assume (~dbus_ack | dbus_we | E.Fence | dbus_rdt == (dbus_adr[31:2] == T ? BusMem : E.Word));   // the machine took this value in RD1.  FENCE may read anything
-    env_mdu:    assume (~ext_ready | ext_rd == E.Val);       // units/ proves it under thm_mdurule
+    env_mdu:    assume (~mdu.o_mdu_ready | mdu.o_mdu_rd == E.Val);   // on the outputs of the model itself.  units/ proves it under thm_mduhold
   end
 
   logic MduRule;
@@ -210,6 +210,15 @@ module serv_refine import serv_priv_pkg::*; (
   always_ff @(posedge clk) if (Ph == RD1) Xfer <= 1'b0; else if (dbus_ack) Xfer <= 1'b1;
   logic [1:0] Fetched;                                       // answers of the instruction memory for this instruction
   always_ff @(posedge clk) if (rst | Ack) Fetched <= 2'd0; else if (ibus_ack) Fetched <= Fetched + 2'd1;
+  logic        OpenI, OpenD;                                 // the cycle before had a request without answer
+  logic [31:0] LastI;
+  logic [68:0] LastD;
+  always_ff @(posedge clk) begin
+    OpenI <= ~rst & ibus_cyc & ~ibus_ack;
+    OpenD <= ~rst & dbus_cyc & ~dbus_ack;
+    LastI <= ibus_adr;
+    LastD <= {dbus_we, dbus_sel, dbus_adr, dbus_dat};
+  end
   always_comb begin
     // no request in reset, but in its first cycle a data request can still be there: it is not gated by reset, and the state is not reset yet
     if (rst) thm_rstfetch: assert (~ibus_cyc);
@@ -222,6 +231,9 @@ module serv_refine import serv_priv_pkg::*; (
     // fetches: one at PC, and at a halfword address always a second one, at PC + 4.  All 32 bits, so bit 1 of both is that of the PC
     if (ibus_cyc) thm_iadr: assert (Ph == FETCH & Fetched <= {1'b0, SpecPC[1]} & ibus_adr == (Fetched[0] ? PC4 : SpecPC));
     if (Ack) thm_ack: assert (Ph == FETCH & Fetched == {1'b0, SpecPC[1]});
+    // a request stays, without a change, until its answer
+    if (OpenI) thm_ihold: assert (ibus_cyc & ibus_adr == LastI);
+    if (OpenD) thm_dhold: assert (dbus_cyc & {dbus_we, dbus_sel, dbus_adr, dbus_dat} == LastD);
     if (Ph == RD1) begin
       thm_instr: assert ((SpecPC[31:2] != T | Raw[15:0] == (SpecPC[1] ? SpecMem[31:16] : SpecMem[15:0])) &
                          (Raw[1:0] != 2'b11 | (SpecPC[1] ? PC4[31:2] != T | Raw[31:16] == SpecMem[15:0] : SpecPC[31:2] != T | Raw[31:16] == SpecMem[31:16])));

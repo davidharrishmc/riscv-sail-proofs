@@ -25,7 +25,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes | none found | debug, non-maskable interrupt, values of event counters; fast interrupts are not compared with Sail |
 | [Wally rv32e](cores/cvw-rv32/README.md) | 2,200 | 5 stages, in order | RV32E | M | no caches, MMU or PMP; one AHB bus | passes | none found | exceptions, misaligned accesses, bus errors |
 | [Wally rv32imc](cores/cvw-rv32/README.md) | 4,200 | 5 stages, in order | RV32IMC, Zicsr, Zicntr, Zihpm | MU | no caches, MMU or PMP; local instruction and data memories, one AHB bus | passes | none found in this configuration; [one known problem](cores/cvw-rv32/formal/rv32imc/README.md#known-problem-of-the-rtl) with a parameter that it does not set ([2213](https://github.com/openhwfoundation/cvw/issues/2213)) | bus errors, debug, fetching stored code |
-| [SERV](cores/serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; a script was corrected after it, so it has to run again from a commit; reviewed by AI agents only | **[ten](cores/serv/README.md)**, mostly in traps, CSRs and FENCE; the statement leaves out what they touch. Reported: [186](https://github.com/olofk/serv/issues/186), [187](https://github.com/olofk/serv/issues/187), [188](https://github.com/olofk/serv/issues/188), [189](https://github.com/olofk/serv/issues/189); [175](https://github.com/olofk/serv/issues/175), [179](https://github.com/olofk/serv/issues/179), [173](https://github.com/olofk/serv/issues/173) by others; three not reported | illegal instructions, WFI, most CSRs, bus errors |
+| [SERV](cores/serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; the proof was changed after it, so that result is out of date and the run has to be made again; reviewed by AI agents only, before these changes | **[ten](cores/serv/README.md)**, mostly in traps, CSRs and FENCE; the statement leaves out what they touch. Reported: [186](https://github.com/olofk/serv/issues/186), [187](https://github.com/olofk/serv/issues/187), [188](https://github.com/olofk/serv/issues/188), [189](https://github.com/olofk/serv/issues/189), [190](https://github.com/olofk/serv/issues/190); [175](https://github.com/olofk/serv/issues/175), [179](https://github.com/olofk/serv/issues/179), [173](https://github.com/olofk/serv/issues/173) by others; two not reported | illegal instructions, WFI, most CSRs, bus errors |
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places | **[five](cores/cvw-rv64gc-interim-2026-12-28/README.md#known-errors-of-this-rtl)**; the statement leaves them out. All reported: [2213](https://github.com/openhwfoundation/cvw/issues/2213), [2231](https://github.com/openhwfoundation/cvw/issues/2231), [2235](https://github.com/openhwfoundation/cvw/issues/2235), [2253](https://github.com/openhwfoundation/cvw/issues/2253), [2254](https://github.com/openhwfoundation/cvw/issues/2254) | parts of divide, peripherals, bus errors, debug |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
@@ -419,7 +419,7 @@ Notable:
 
 ### SERV, interim
 
-**This is not a finished proof, and the core has ten known errors.** All steps of one complete run from a clean copy passed on 2027-01-01, with these errors left out of the statement. [Its page](cores/serv/README.md) lists them, and what the statement leaves out because of them. Two reviews by AI agents came before that run, and a third look after it found the statement justified. After the run a script that starts its parts was corrected, so the complete check has to run again, from a commit.
+**This is not a finished proof, and the core has ten known errors.** All steps of one complete run from a clean copy passed on 2027-01-01, with these errors left out of the statement. [Its page](cores/serv/README.md) lists them, and what the statement leaves out because of them. Two reviews by AI agents came before that run, and a third look after it found the statement justified. After that the proof was changed, so the result is out of date and the complete check has to run again. Nobody has reviewed these last changes.
 
 | | |
 |---|---|
@@ -428,17 +428,17 @@ Notable:
 | Core | 32-bit, bit-serial, one instruction at a time, separate Wishbone buses for instructions and data |
 | Proved configuration | RV32IMC, Zicsr, Zifencei, machine mode |
 | Size of the RTL <sup>1</sup> | 2,250 lines in 17 files |
-| Size of the proof <sup>2</sup> | 4,900 lines, of which the one-step description has 300 and the claims and invariants of Theorem 1 have 680; 7 more files are links to those of CV32E40P |
+| Size of the proof <sup>2</sup> | 4,340 lines, of which the one-step description has 300 and the claims and invariants of Theorem 1 have 700; 7 more files are links to those of CV32E40P |
 | Time to check <sup>5</sup> | 1 h 58 min with 2 jobs, 4.2 h of CPU time, on a busy Mac on 2027-01-01. Unlike for the other cores this includes the planted errors |
 | – Theorem 1 | 13 min: core 607 s, tests that the exclusions are needed 146 s, multiplier and divider 51 s |
 | – Theorem 2 | 1 h 23 min: integer and system instructions, traps, memory 4,075 s, with the planted errors in the specification; compressed instructions, multiply and divide 905 s |
 | – planted errors in the RTL and the statement, audits | 21 min |
 | Largest process <sup>6</sup> | 11.9 GB |
 | Steps <sup>7</sup> | 283 passed, and 35 certificates |
-| Planted bugs <sup>8</sup> | 87 of 87 caught: 34 in the RTL of SERV, 10 in the statement, 33 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail |
+| Planted bugs <sup>8</sup> | In the last complete run 87 of 87 caught: 34 in the RTL of SERV, 10 in the statement, 33 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail. Added after it: 8 in the RTL and 9 wrong connections of the multiplier and divider, all caught; and 100 at places in the RTL that a program chose, of which 92 were caught and 8 change nothing that the statement is about |
 | Past bugs put back into the RTL | none yet |
 | Time to write, tokens | not measured |
-| Errors in this RTL that the statement leaves out | 10: 4 reported by us, 3 by others, 3 not reported |
+| Errors in this RTL that the statement leaves out | 10: 5 reported by us, 3 by others, 2 not reported |
 
 ### CORE-V Wally rv64gc, interim
 

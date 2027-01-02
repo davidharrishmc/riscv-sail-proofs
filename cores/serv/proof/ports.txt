@@ -1,0 +1,33 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every input and output of serv_rf_top and of mdu_top, the claims (thm_, step) and assumptions (env_, follow_, start_) that read it, and what is not claimed.
+# common/ports.py compares this list with the ports of the RTL and with the designs that the solver reads.
+# design ||| port ||| in or out ||| claims and assumptions ||| what is not claimed ("-": nothing is left out)
+core ||| clk ||| in ||| - ||| the clock. The proof has one cycle for each rising edge, and the build fails if a register uses another edge. Nothing is claimed about a clock that stops or has short pulses.
+core ||| i_rst ||| in ||| env_reset env_divreset thm_rstfetch thm_rstdata ||| reset that does not last over a rising edge.
+core ||| i_timer_irq ||| in ||| thm_int ||| a level that does not last until the core accepts an instruction: it has no effect.
+core ||| i_ibus_rdt ||| in ||| env_irdata thm_instr ||| words other than the tracked one may have any value, a new one at each fetch.
+core ||| i_ibus_ack ||| in ||| env_iack ||| -
+core ||| i_dbus_rdt ||| in ||| env_drdata ||| its value in a store or FENCE has no effect on what is claimed.
+core ||| i_dbus_ack ||| in ||| env_dack ||| -
+core ||| i_ext_rd ||| in ||| env_mdu ||| its value without i_ext_ready.
+core ||| i_ext_ready ||| in ||| env_mdu thm_mduready ||| -
+core ||| o_ibus_adr ||| out ||| thm_iadr thm_ihold ||| its value without a request.
+core ||| o_ibus_cyc ||| out ||| thm_iadr thm_rstfetch thm_progress thm_ihold ||| the cycle in which the request begins.
+core ||| o_dbus_adr ||| out ||| thm_adr thm_rstfirst thm_dhold ||| its value without a request, and bits 31:2 in FENCE and FENCE.I.
+core ||| o_dbus_dat ||| out ||| thm_wdata thm_dhold ||| bytes without byte enable, its value in a read or without a request, and the data of a store that a reset interrupts.
+core ||| o_dbus_sel ||| out ||| thm_sel thm_rstfirst thm_dhold ||| its value without a request, and in FENCE and FENCE.I.
+core ||| o_dbus_we ||| out ||| thm_xfer thm_rstfirst thm_dhold ||| its value without a request.
+core ||| o_dbus_cyc ||| out ||| thm_xfer thm_rstdata thm_rstfirst thm_dhold ||| the cycle in which the request begins.
+core ||| o_ext_rs1 ||| out ||| thm_mdurule thm_mduhold ||| its value without o_mdu_valid.
+core ||| o_ext_rs2 ||| out ||| thm_mdurule thm_mduhold ||| its value without o_mdu_valid.
+core ||| o_ext_funct3 ||| out ||| thm_mdurule thm_mduhold ||| its value without o_mdu_valid.
+core ||| o_mdu_valid ||| out ||| thm_mdurule thm_mduhold thm_mduready ||| -
+mdu ||| i_clk ||| in ||| - ||| the clock, as in the core.
+mdu ||| i_rst ||| in ||| start_in_reset start_divreset follow_rule ||| -
+mdu ||| i_mdu_rs1 ||| in ||| follow_rule step6_thm ||| -
+mdu ||| i_mdu_rs2 ||| in ||| follow_rule step6_thm ||| -
+mdu ||| i_mdu_op ||| in ||| follow_rule step6_thm ||| -
+mdu ||| i_mdu_valid ||| in ||| follow_rule step1_thm_ready ||| -
+mdu ||| o_mdu_ready ||| out ||| step1_thm_ready ||| -
+mdu ||| o_mdu_rd ||| out ||| step6_thm ||| its value without i_mdu_valid and o_mdu_ready.

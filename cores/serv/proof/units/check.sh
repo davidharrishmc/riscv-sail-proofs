@@ -31,5 +31,8 @@ INLINED="dut=mdu_top model=mdu_model" build mdu mdu_equiv "" "$rtl/mdu_top.v" "$
 ladder mdu low_same:lemma step1_:bitwuzla,cert long0_:bitwuzla,cert step2_:bitwuzla,cert long9_:lemma step3_:bitwuzla,cert step4_:uf_bitwuzla,uf_yices step6_:uf_bitwuzla,uf_yices
 covers mdu 40
 ports "$out/mdu/rule.json" mdu_rule "$core/mdu_rule.sv"     # for joint.py
+code=0
+"$here/../common/ports.py" "$out/mdu/dut.json" "$out/mdu/design.il" mdu_equiv dut mdu "$here/../ports.txt" > "$out/mdu/ports.txt" 2>&1 || code=1
+report $code "mdu ports are all listed, with the claims that read them" "$out/mdu/ports.txt"
 [ "${MUTANTS:-0}" != 1 ] || "$here/mutants.sh" "$out/mutants" || failed=1
 exit $failed

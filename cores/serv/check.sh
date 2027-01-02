@@ -17,7 +17,7 @@ for tool in yosys yosys-smtbmc bitwuzla yices-smt2 z3 cvc5 sail cadical cake_lpr
 done
 sail=$(realpath "$1") out=$(realpath -m "$2") jobs=${3:-1}
 mkdir -p "$out"
-rm -rf "$out"/{core,mutants-needed,units,unit-sail,sail,mutants-planted}    # so that no step can use an old result
+rm -rf "$out"/{core,mutants-needed,units,unit-sail,sail,mutants-planted,mutants-chosen}    # so that no step can use an old result
 unset ONLY REUSE EXPORT CLASSES DEFS DEFINES BUILD_ONLY PART TREE SOLVER CERT UNCOMPARED    # settings that would leave something out or use something again
 export LIMIT=${LIMIT:-40000} CERTIFY=${CERTIFY:-1} MUTANTS=${MUTANTS:-0} PYTHONDONTWRITEBYTECODE=1
 failed=0
@@ -43,10 +43,12 @@ part core "$here/proof/core/check.sh" "$out/core"
 part needed python3 "$here/proof/core/needed.py" "$out/mutants-needed" "$here/rtl/serv/rtl" "$jobs"      # tests, by simulation
 part units "$here/proof/units/check.sh" "$out/units"
 part joint python3 "$here/proof/units/joint.py" "$out/core" "$out/units"                # both connect the rule of the MDU to the same signals
+part lists python3 "$here/proof/common/lists_test.py" "$out/core" "$out/units"          # the checks of ports.txt and from_rtl.txt can fail
 part unit-sail "$here/proof/units/sail.sh" "$out/unit-sail" "$sail" "$jobs"
 part sail "$here/proof/sail/check.sh" "$sail/model" "$out/sail" "$jobs"
 part solver-files python3 "$here/proof/common/solver_files.py" "$out"      # no design that a solver read has other constraints
 [ "$MUTANTS" != 1 ] || part planted python3 "$here/planted-bugs/run.py" "$out/mutants-planted" "$jobs"  # tests, by simulation
+[ "$MUTANTS" != 1 ] || part chosen python3 "$here/planted-bugs/chosen.py" "$out/mutants-chosen" "$jobs"  # errors at places that a program chose
 if [ "$(inputs)" = "$before" ]; then echo "PASS inputs did not change during the run"; else echo "FAIL inputs did not change during the run: they did"; failed=1; fi
 echo "== Assumptions in the proof files"
 (cd "$here/proof" && grep -nE 'assume *\(' core/*.sv core/*.svh units/*.sv sail/*.sv | sed 's/^/ASSUME /')

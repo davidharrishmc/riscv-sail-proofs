@@ -11,6 +11,7 @@ has to show that it takes interrupts, traps and returns.  Each run follows one w
 Then the induction of ../proof/core has to fail for the changed RTL too, and to pass for the control.
 The changes of the statement leave out more steps or more runs than the README says.  For them, either the induction has to fail, or the comparison of the
 assumptions with ../proof/assumptions.txt, or a cover that the unchanged statement reaches must become unreachable within DEPTH cycles.  The control passes all three.
+Wrong connections between the core, the model of the MDU and its rule have to be found by ../proof/units/joint.py, because the model gives any result for any operands.
 Exits 0 if every error is found in these ways and the control passes.
 The errors of the MDU are in ../proof/units/mutants.sh, and those of the comparison with Sail in ../proof/sail/mutants.sh and ../proof/units/sail.sh.
 Not in the list, because it changes nothing: without the test of serv_rf_if.v that the register is not x0, a write to x0 reaches the memory of the
@@ -34,6 +35,7 @@ out = pathlib.Path(sys.argv[1]).resolve()
 jobs = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 RTL = (here / "../rtl/serv/rtl").resolve()
 SEEDS = (1, 2, 3)  # of the programs
+RESULT = 0x80C07F01  # of every M instruction
 # name: file, text, its replacement, what goes wrong
 BUGS = {
     "slt_sign": ("serv_alu.v", "i_op_b[B]  & i_cmp_sig", "i_op_b[B]", "SLTU, BLTU and BGEU take the second operand as signed"),
@@ -69,11 +71,20 @@ BUGS = {
     "c_swsp": ("serv_compdec.v", "{4'b0, i_instr[8:7], i_instr[12]", "{4'b0, i_instr[7], i_instr[8], i_instr[12]", "C.SWSP exchanges two bits of the offset"),
     "c_srai": ("serv_compdec.v", "{1'b0, i_instr[10], 5'b0", "{1'b0, 1'b0, 5'b0", "C.SRAI does not extend the sign"),
     "ram_write": ("serv_rf_ram.v", "if (i_wen)", "if (i_wen & ~(i_waddr == 159 & i_wdata == 2'b10))", "bits 31:30 of x9 cannot become 2"),
+    "drop_fetch": ("serv_state.v", "assign o_ibus_cyc = ", "reg gap_i; always @(posedge i_clk) gap_i <= o_ibus_cyc; assign o_ibus_cyc = !gap_i & ", "a fetch that waits for its answer is taken back in every second cycle"),
+    "drop_data": ("serv_state.v", "assign o_dbus_cyc = ", "reg gap_d; always @(posedge i_clk) gap_d <= o_dbus_cyc; assign o_dbus_cyc = !gap_d & ", "the same for a load or a store"),
+    "ext_rs1": ("serv_top.v", ".o_ext_rs1  (o_ext_rs1)", ".o_ext_rs1  ({o_ext_rs1[0], o_ext_rs1[31:1]})", "the first operand reaches the MDU rotated by one bit"),
+    "ext_rs2": ("serv_top.v", "assign o_ext_rs2 = o_dbus_dat;", "assign o_ext_rs2 = o_ext_rs1;", "the MDU gets the first operand twice"),
+    "ext_funct3": ("serv_top.v", ".o_ext_funct3       (o_ext_funct3)", ".o_ext_funct3       ({o_ext_funct3[0], o_ext_funct3[1], o_ext_funct3[2]})", "the bits of the operation reach the MDU in the wrong order"),
+    "ext_valid": ("serv_state.v", "MDU & !o_cnt_en & init_done & i_mdu_op", "MDU & !o_cnt_en & init_done", "the MDU gets a request for loads, stores, shifts and branches too"),
+    "ext_ready": ("serv_top.v", ".i_mdu_ready    (i_ext_ready)", ".i_mdu_ready    (i_dbus_ack)", "the core does not see the answer of the MDU"),
+    "ext_rd": ("serv_top.v", "i_ext_ready ? i_ext_rd:i_dbus_rdt", "i_ext_ready ? {i_ext_rd[30:0], i_ext_rd[31]}:i_dbus_rdt", "the result of the MDU arrives rotated by one bit"),
     "ram_read": ("serv_rf_ram_if.v", "rtrig1 ? i_rdata[B:0] : rdata1[B:0]", "i_rdata[B:0]", "odd bits of the second operand are wrong"),
 }
 CORE = here / "../proof/core"
 DEPTH = 80  # cycles for the covers of STATEMENT
-# changes of the statement.  name: file, text, its replacement, whether the induction, the list of assumptions or a cover finds it, what goes wrong
+# changes of the statement.  name: file, text, its replacement, what goes wrong, and before that what finds it: the induction, the list of assumptions, a cover,
+# the comparison of the connections of the MDU (joint, ../proof/units/joint.py) or the build
 STATEMENT = {
     "no_int_m": ("serv_priv.sv", "if (Ecall | Mret | (Csr", "if (Ecall | Mret | (Instr[6:0] == 7'h33 & Instr[25]) | (Csr", "induction", "no claim for an interrupt on an M instruction"),
     "no_csr_imm": ("serv_priv.sv", "(~Csr | Exists)", "(~Csr | (Exists & ~Instr[14]))", "induction", "no claim for CSRRWI, CSRRSI and CSRRCI"),
@@ -84,6 +95,15 @@ STATEMENT = {
     "less_live": ("serv_refine.sv", "assign Live = ~rst & ~Ended;", "logic Off, Mulhu;\n  assign Mulhu = Ph == RD1 & SInstr[6:0] == 7'h33 & SInstr[25] & SInstr[14:12] == 3'b011;\n  always_ff @(posedge clk) Off <= ~rst & (Off | Mulhu);\n  assign Live = ~rst & ~Ended & ~Off & ~Mulhu;", "induction", "no claim from MULHU on, which the table does not say"),
     "half_memory": ("serv_refine.sv", "T <= AnyT;", "T <= {1'b0, AnyT[30:2]};", "cov_word1", "the tracked word is only in the lower half of memory"),
     "half_loads": ("serv_refine.sv", "SpecMem : AnyW;", "SpecMem : {1'b0, AnyW[30:0]};", "cov_other1", "loads of other words never give bit 31"),
+    "model_rs1": ("serv_refine.sv", ".i_mdu_rs1(ext_rs1)", ".i_mdu_rs1(ext_rs2)", "joint", "the model of the MDU gets the second operand twice"),
+    "model_rs2": ("serv_refine.sv", ".i_mdu_rs2(ext_rs2)", ".i_mdu_rs2(ext_rs1)", "joint", "the model of the MDU gets the first operand twice"),
+    "model_op": ("serv_refine.sv", ".i_mdu_op(ext_funct3)", ".i_mdu_op({ext_funct3[2], ext_funct3[0], ext_funct3[1]})", "joint", "the model of the MDU gets another operation"),
+    "model_valid": ("serv_refine.sv", ".i_mdu_valid(mdu_valid)", ".i_mdu_valid(mdu_valid & ~timer_irq)", "joint", "the model of the MDU does not see every request"),
+    "model_rst": ("serv_refine.sv", ".i_rst(rst), .i_mdu_rs1", ".i_rst(1'b0), .i_mdu_rs1", "joint", "the model of the MDU gets no reset"),
+    "model_clk": ("serv_refine.sv", ".i_clk(clk), .i_rst(rst), .i_mdu_rs1", ".i_clk(~clk), .i_rst(rst), .i_mdu_rs1", "build", "the model of the MDU uses the other edge of the clock"),
+    "model_ready": ("serv_refine.sv", ".i_ext_ready(ext_ready)", ".i_ext_ready(ext_ready & ~timer_irq)", "joint", "the core does not see every answer of the model"),
+    "model_rd": ("serv_refine.sv", ".i_ext_rd(ext_rd)", ".i_ext_rd({ext_rd[30:0], ext_rd[31]})", "joint", "the result of the model reaches the core rotated by one bit"),
+    "rule_a": ("serv_refine.sv", ".A(ext_rs1), .B(ext_rs2), .Rule(MduRule)", ".A(ext_rs2), .B(ext_rs2), .Rule(MduRule)", "joint", "the rule for requests to the MDU does not watch the first operand"),
     "irq_start": ("serv_refine.sv", "Started <= 1'b1;", "Started <= Started | ~timer_irq;", "cov_irqon", "reset lasts at least as long as the first interrupt"),
 }
 
@@ -183,7 +203,7 @@ BENCH = """module bench(input clk);
     default: ins = 32'h00000013;
   endcase
   serv_refine t(.clk(clk), .rst(rst), .timer_irq(irq), .ibus_rdt(word), .dbus_rdt(mine ? mem : data), .ibus_ack(iack), .dbus_ack(dack),
-    .AnyT(@T@), .AnyMem(@MEM@), .AnyW(data), .AnyRes(32'd0), .ibus_cyc(ibus_cyc), .ibus_adr(ibus_adr), .dbus_cyc(dbus_cyc), .dbus_we(dbus_we), .dbus_adr(dbus_adr),
+    .AnyT(@T@), .AnyMem(@MEM@), .AnyW(data), .AnyRes(32'd@RESULT@), .ibus_cyc(ibus_cyc), .ibus_adr(ibus_adr), .dbus_cyc(dbus_cyc), .dbus_we(dbus_we), .dbus_adr(dbus_adr),
     .dbus_dat(dbus_dat), .dbus_sel(dbus_sel), .SpecPC(SpecPC), .Done(Done), .Undefined(Undefined), .\\dut.cpu.new_irq (int), .\\dut.cpu.trap (trap), .\\dut.cpu.mret (mret),
     .\\mdu.div_ready (div_ready));
 endmodule
@@ -213,6 +233,17 @@ def listed(work: pathlib.Path) -> bool:
         return subprocess.run(command, stdout=log, stderr=log).returncode == 0
 
 
+def units() -> None:
+    """Build the designs of ../proof/units, without proofs, for joint.py."""
+    subprocess.run([CORE / "../units/check.sh", out / "units"], env={**os.environ, "BUILD_ONLY": "1", "MUTANTS": "0"}, capture_output=True, text=True)
+
+
+def joint(work: pathlib.Path) -> str:
+    """Return the wrong connections of the MDU, or nothing."""
+    run = subprocess.run([sys.executable, CORE / "../units/joint.py", work, out / "units"], capture_output=True, text=True)
+    return "" if run.returncode == 0 and "ports of the MDU are connected" in run.stdout else (run.stderr.strip().splitlines() or ["ERROR"])[-1].removeprefix("joint.py: ")
+
+
 def reached(work: pathlib.Path, rtl: pathlib.Path, names: list[str]) -> str:
     """Return reaches, or does not reach, for some covers from reset, or an error."""
     run = subprocess.run([work / "core/cover.sh", work / "cover", "3000", str(DEPTH), rtl, *names], env={**os.environ, "DEFS": ""}, capture_output=True, text=True)
@@ -230,12 +261,17 @@ def statement(name: str) -> tuple[bool, str]:
     file, old, new, how, text = STATEMENT[name]
     sim.copy(work)
     error = sim.replace(work / "core" / file, old, new) or sim.build(work, RTL)
+    if how == "build":
+        good = "ERROR: build" in error and "CLK_POLARITY" in (work / "build.txt").read_text()
+        return good, f"{'CAUGHT' if good else 'FAIL'} {name}, in the statement: {'the build refuses it' if good else 'the build: ' + (error or 'passes')} ({text})"
     if error:
         return False, f"FAIL {name}: {error}"
     proof = induction(work) if how == "induction" else "was not run"
     found = "is that of the design" if listed(work) else "is not that of the design"
     cover = f", it {reached(work, RTL, [how])} {how}" if how.startswith("cov_") else ""
-    good = {"induction": proof.startswith("fails"), "list": "not that" in found}.get(how, "does not reach" in cover)
+    wrong = joint(work) if how == "joint" else ""
+    cover += f", joint.py says: {wrong or 'nothing'}" if how == "joint" else ""
+    good = {"induction": proof.startswith("fails"), "list": "not that" in found, "joint": " is not " in wrong}.get(how, "does not reach" in cover)
     return good, f"{'CAUGHT' if good else 'FAIL'} {name}, in the statement: the induction {proof}, the list of assumptions {found}{cover} ({text})"
 
 
@@ -257,8 +293,8 @@ def run(name: str) -> tuple[bool, str]:
     for seed in (0, *SEEDS):  # 0: the short run that follows the word at 4
         words = program(seed or 1)[: 999 if seed else 12]
         rom = "\n".join(f"    10'd{i}: ins = 32'h{word:08x};" for i, word in enumerate(words))
-        bench = BENCH.replace("@ROM@", rom).replace("@T@", "30'h1ff" if seed else "30'h1").replace("@MEM@", "32'd0" if seed else "32'h00010000 | 16'h1234")
-        failed, log = sim.simulate(work / f"run{seed}", work, bench, SIGNALS, 52 * len(words), name != "control")
+        bench = BENCH.replace("@ROM@", rom).replace("@RESULT@", str(RESULT)).replace("@T@", "30'h1ff" if seed else "30'h1").replace("@MEM@", "32'd0" if seed else "32'h00010000 | 16'h1234")
+        failed, log = sim.simulate(work / f"run{seed}", work, bench, SIGNALS, 52 * len(words), name != "control", RESULT)
         for event in total:
             total[event] += len(re.findall(f"EVENT {event}\\b", log))
         if failed != "nothing":
@@ -269,12 +305,15 @@ def run(name: str) -> tuple[bool, str]:
         return good, f"{'CAUGHT' if good else 'FAIL'} {name}: {failed} in run {seed}, the induction {proof} ({text})"
     covers = [how for _, _, _, how, _ in STATEMENT.values() if how.startswith("cov_")]
     cover = reached(work, work / "rtl", covers)
-    good = failed == "nothing" and proof == "passes" and cover == "reaches" and listed(work) and all(total[event] >= least for event, least in WANTED.items())
-    return good, f"{'PASS' if good else 'FAIL'} control, the unchanged RTL: {failed} fails, the induction {proof}, it {cover} {' '.join(covers)}; {total}"
+    wrong = joint(work)
+    good = failed == "nothing" and proof == "passes" and cover == "reaches" and listed(work) and not wrong and all(total[event] >= least for event, least in WANTED.items())
+    return good, f"{'PASS' if good else 'FAIL'} control, the unchanged RTL: {failed} fails, the induction {proof}, it {cover} {' '.join(covers)}, joint.py says: {wrong or 'nothing'}; {total}"
 
 
 def main() -> None:
     names = sys.argv[3:] or ["control", *BUGS, *STATEMENT]
+    if "control" in names or any(STATEMENT.get(name, [""] * 5)[3] == "joint" for name in names):
+        units()
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         results = list(pool.map(run, names))
     print("\n".join(text for _, text in results))

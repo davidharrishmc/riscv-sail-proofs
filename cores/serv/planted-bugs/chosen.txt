@@ -1,0 +1,12 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# The errors of chosen.py that the proof does not refuse.  chosen.py explains "same" and "claims", and shows both again in each run.
+# number ||| error ||| same or claims ||| why it is harmless
+4 ||| serv_compdec.v:178.9-223.16 A[1] is inverted if bit 0 is 1, in one of the cells ||| same ||| The cell compares two bits with 10, and the change maps 10 to itself and the other three values to one another.
+17 ||| serv_decode.v:149.53-149.60 A[2] is inverted if bit 0 is 1, in the cell ||| same ||| The cell asks whether funct3 is 0. The change maps 0 to itself, and no other value to 0.
+18 ||| serv_decode.v:105.43-105.63 A[1] is 0, in the cell ||| claims ||| Bit 0 of the offset of JAL is no longer cleared in the register bufreg. The next PC does not use this bit, because serv_ctrl.v clears it again and PC bit 0 is 0, so there is no carry either.
+20 ||| serv_decode.v:231.31-231.47 A[2] is inverted if bit 0 is 1, in the cell ||| same ||| As 17: the cell asks whether funct3 is 0.
+34 ||| serv_decode.v:112.31-112.53 A[0] is 1, in the cell ||| claims ||| The decoder takes a word with opcode bits 6:2 = 101x1 or 111x1 for LUI or AUIPC. No instruction of RV32IMC has them, and steps with illegal instructions are not covered.
+43 ||| serv_csr.v:71.6-72.15 B[0] is 0, in the cell ||| claims ||| The value to be written to a CSR is 0 if funct3[1:0] is 0. No CSR instruction has that, and in other steps nothing stores the value.
+52 ||| serv_decode.v:196.38-196.43 Y[0] is 1, in the cell ||| claims ||| An access to a CSR with address bits 6 and 2 at 1 and bit 0 at 0, such as mip (0x344), also writes MTIE. No CSR that SERV has is there, and steps with other CSRs are not covered.
+91 ||| serv_rf_ram_if.v:163.15-163.39 B[2] is inverted if bit 3 is 1, in the cell ||| same ||| Bit 2 of a constant is inverted if bit 3 is 1, but bit 3 of that constant is 0.

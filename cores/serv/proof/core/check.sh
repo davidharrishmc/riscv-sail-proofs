@@ -38,6 +38,8 @@ same_cycle() {
     select -assert-none @rules %ci*:-\$dff,\$dffe,\$sdff,\$sdffe,\$adff,\$adffe @any %i; \
     select -assert-count 1 t:\$assume */env_mdu %i %ci*:-\$dff,\$dffe,\$sdff,\$sdffe,\$adff,\$adffe @any %i"
 }
+step "core ports are all listed, with the claims that read them" "$out/ports.txt" "$here/../common/ports.py" "$out/dut.json" "$out/refine.il" serv_refine dut core "$here/../ports.txt"
+step "core values taken from the RTL are all listed" "$out/from_rtl.txt" "$here/../common/from_rtl.py" "$here/serv_refine.sv" "$here/../from_rtl.txt"
 step "core rules use no result of the same cycle" "$out/same_cycle.txt" same_cycle
 step "core first cycle" "$out/base.log" passed -t 1 "$out/refine.smt2"
 step "core induction" "$out/induction.log" passed -i -t 1 "$out/refine.smt2"

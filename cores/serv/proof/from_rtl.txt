@@ -1,0 +1,21 @@
+# Copyright (C) 2026 David_Harris@hmc.edu
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Every signal inside the RTL that core/serv_refine.sv reads outside of its assertions: what the specification takes from the RTL instead of computing it.
+# common/from_rtl.py compares this list with the file.
+# signal ||| what the specification takes ||| what would show that it is wrong
+dut.cpu.wb_ibus_ack ||| the cycle in which an instruction begins, and in which the interrupt line is sampled ||| thm_ack: in the fetch phase, after exactly the right number of answers. thm_progress: it comes. thm_int: the core takes the interrupt exactly if the line was 1 in this cycle
+dut.cpu.wb_ibus_rdt ||| the instruction word, 32 bits ||| thm_instr compares it with the tracked word of memory, at every address, except bits 31:16 of a 16-bit instruction, which have no meaning
+dut.cpu.ctrl_pc_en ||| with cnt_done, the cycle in which an instruction ends ||| thm_done: at the last bit of the last pass, which the specification counts itself. thm_progress: it comes
+dut.cpu.cnt_done ||| the same ||| the same
+dut.rf_wreq ||| the cycle in which waiting for the data memory, the MDU or a shift ends ||| thm_done: the transfer took place. thm_reg and thm_pc compare the results. thm_progress: it comes
+dut.rf_ram.memory ||| x1-x31, mscratch, mtvec, mepc and mtval when the first instruction after reset begins ||| nothing: any value is allowed after reset, a listed difference from Sail. From the end of that instruction on, thm_reg and thm_csrfile compare them
+dut.wen ||| for the same: a write in the same cycle ||| the same
+dut.waddr ||| the same ||| the same
+dut.wdata ||| the same ||| the same
+dut.cpu.gen_csr.csr.mstatus_mie ||| mstatus.MIE when the first instruction after reset begins ||| nothing: any value is allowed after reset. From the end of that instruction on, thm_csrs compares it. An interrupt cannot come before that, because mie.MTIE is 0 in the specification, and thm_int compares
+dut.cpu.gen_csr.csr.mstatus_mpie ||| MPIE, in the same way ||| the same
+dut.cpu.mret ||| whether the cycle still carries out a stale MRET, which gives MIE the value of MPIE ||| the same: a wrong value of MIE makes thm_csrs fail
+dut.cpu.gen_csr.csr.mcause31 ||| bit 31 of mcause, in the same way ||| the same
+dut.cpu.trap ||| whether the cycle still carries out a stale trap, which clears that bit ||| the same
+dut.cpu.gen_csr.csr.mcause3_0 ||| bits 3:0 of mcause, in the same way ||| the same
+dut.wdata0 ||| mtval after an interrupt, bit by bit as it is written ||| nothing: any value is allowed there, a listed difference from Sail. That mtval then keeps this value is thm_csrfile
