@@ -21,11 +21,11 @@ It says nothing about other versions or configurations, synthesis or physical ti
 
 | Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Not covered <sup>f</sup> |
 |---|---|---|---|---|---|---|---|
-| [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP; platform interrupts 16-31 are not compared with Sail |
-| [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, non-maskable interrupt, values of event counters; fast interrupts are not compared with Sail |
 | [Wally rv32e](cores/cvw-rv32/README.md) | 2,200 | 5 stages, in order | RV32E | M | no caches, MMU or PMP; one AHB bus | passes, no RTL error found | exceptions, misaligned accesses, bus errors |
 | [Wally rv32imc](cores/cvw-rv32/README.md) | 4,200 | 5 stages, in order | RV32IMC, Zicsr, Zicntr, Zihpm | MU | no caches, MMU or PMP; local instruction and data memories, one AHB bus | passes, no RTL error found | bus errors, debug, fetching stored code |
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
+| [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP; platform interrupts 16-31 are not compared with Sail |
+| [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, non-maskable interrupt, values of event counters; fast interrupts are not compared with Sail |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
@@ -46,27 +46,27 @@ This does not contradict the word *passes* in the table above, which is only abo
 
 | Core | Bugs | T1 | T2 | Cert. | Joints | Plant | Past | Check | Run | Done |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| [CV32E40P](cores/cv32e40p-v1/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ⬜ | 🟡 | no |
-| [CV32E20](cores/cv32e20/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | no |
 | [Wally rv32e](cores/cvw-rv32/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
 | [Wally rv32imc](cores/cvw-rv32/README.md) | 0 <sup>s1</sup> | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
 | [Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | **5** <sup>s2</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | no |
-| [SERV](https://github.com/olofk/serv) | **10** <sup>s3</sup> | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | no |
-| [Hazard3](https://github.com/Wren6991/Hazard3) | **10** <sup>s4</sup> | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | no |
-| [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s5</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | ⬜ | no |
-| [CV32A60X](https://github.com/openhwfoundation/cva6/tree/cv32a60x-v6.0.0) | **5** <sup>s6</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
+| [CV32E40P](cores/cv32e40p-v1/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ⬜ | 🟡 | no |
+| [CV32E20](cores/cv32e20/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | no |
+| [CV32A60X](https://github.com/openhwfoundation/cva6/tree/cv32a60x-v6.0.0) | **5** <sup>s3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
+| [SERV](https://github.com/olofk/serv) | **10** <sup>s4</sup> | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | no |
+| [Hazard3](https://github.com/Wren6991/Hazard3) | **10** <sup>s5</sup> | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | no |
+| [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s6</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | ⬜ | no |
 
 What is behind the symbols:
 
-- **CV32E40P**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: 47 of 47 caught; *Run*: before the move to `cores/`; open: *Check*.
-- **CV32E20**: *Joints*: no list of inputs or of values from the RTL; *Plant*: no places chosen by a program; *Past*: 18 of 19 caught; *Run*: before the move to `cores/`; open: *Check*.
 - **Wally rv32e**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: an early version, 7 of 7 caught; open: *Check*.
 - **Wally rv32imc**: *Cert.*: 4 lemmas rest on one solver; *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: not blind, older version; open: *Check*.
 - **Wally rv64gc** (interim): *T1*: weak places; *T2*: weak places; *Cert.*: 6 lemmas rest on one solver; *Joints*: some joints unchecked, no lists; *Plant*: 2 of 90 shown by the induction only; *Run*: passed, but a corrected proof will replace it; open: *Past*, *Check*.
+- **CV32E40P**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: 47 of 47 caught; *Run*: before the move to `cores/`; open: *Check*.
+- **CV32E20**: *Joints*: no list of inputs or of values from the RTL; *Plant*: no places chosen by a program; *Past*: 18 of 19 caught; *Run*: before the move to `cores/`; open: *Check*.
+- **CV32A60X** (in work, not in this repository yet; release `cv32a60x-v6.0.0` of CVA6): *T1*, *T2*: passed part by part, not yet with final files, and *T1* leaves out the situations of errors 1 and 2 below; *Cert.*: some are running again; *Joints*: no list of inputs; *Plant*: no places chosen by a program; *Check*: before the comparison with Sail was added; open: *Past*, *Run*.
 - **SERV** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: run before the last changes; *Joints*: changes after the review; *Plant*: to be run again; *Past*: 38 of 39 caught, a harmful one missed; *Check*: last findings in work; open: *Run*.
 - **Hazard3** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: Theorem 1 only; *Plant*: running; open: *Past*, *Check*, *Run*.
 - **PicoRV32** (in work, not in this repository yet): *T1*, *T2*, *Cert.*: one complete run passed, before the last changes of the files; *Joints*: lists written, not yet run with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), places chosen by a program are running; open: *Past*, *Check*, *Run*.
-- **CV32A60X** (in work, not in this repository yet; release `cv32a60x-v6.0.0` of CVA6): *T1*, *T2*: passed part by part, not yet with final files, and *T1* leaves out the situations of errors 1 and 2 below; *Cert.*: some are running again; *Joints*: no list of inputs; *Plant*: no places chosen by a program; *Check*: before the comparison with Sail was added; open: *Past*, *Run*.
 
 *T1*, Theorem 1: the RTL does what our one-step description says. *T2*, Theorem 2: the description does what Sail says.<br>
 *Cert.*: Every step that needs a solver has a certificate that a verified checker accepted, or the same answer from two solvers.<br>
@@ -77,20 +77,20 @@ What is behind the symbols:
 *Run*: One run of everything passed with exactly the files that are here now. The files of CV32E40P and CV32E20 moved after their runs; a path in their `identify.sh` and the shared `identify.sh` changed. A run of CV32E40P on macOS ended with a failure on 2027-01-01: a script compared names that Sail had numbered differently. The correction is being tested.<br>
 <sup>s1</sup> One error needs a parameter that this configuration does not set, `EXTERNAL_STALL_SUPPORTED`: issue [2213](https://github.com/openhwfoundation/cvw/issues/2213), proposed fix [2214](https://github.com/openhwfoundation/cvw/pull/2214).<br>
 <sup>s2</sup> The first three need `ExternalStall`. An interrupt that goes away can lose an instruction: issue [2213](https://github.com/openhwfoundation/cvw/issues/2213), fix [2214](https://github.com/openhwfoundation/cvw/pull/2214). A store that crosses a cache line and traps can overwrite another line: [2235](https://github.com/openhwfoundation/cvw/issues/2235), fix [2251](https://github.com/openhwfoundation/cvw/pull/2251). A page fault of a load or store can be lost: [2254](https://github.com/openhwfoundation/cvw/issues/2254), fix [2251](https://github.com/openhwfoundation/cvw/pull/2251). After SINVAL.VMA with an ASID, a fetch can go on during its own page-table walk: [2253](https://github.com/openhwfoundation/cvw/issues/2253), fix [2255](https://github.com/openhwfoundation/cvw/pull/2255). A TLB entry of one paging mode can translate an address in another: [2231](https://github.com/openhwfoundation/cvw/issues/2231), fix [2273](https://github.com/openhwfoundation/cvw/pull/2273). The fixes are proposed; none was merged on 2027-01-01.<br>
-<sup>s3</sup> (1) MRET to a halfword address runs the instruction before it again: issue [175](https://github.com/olofk/serv/issues/175), fix [184](https://github.com/olofk/serv/pull/184). (2) An interrupt on MRET or on a CSR instruction for `mepc` or `mtval` jumps to a wrong address: [189](https://github.com/olofk/serv/issues/189). (3) An interrupt on a CSR instruction for `mstatus` leaves interrupts off: [188](https://github.com/olofk/serv/issues/188). (4) An interrupt on ECALL gives a wrong `mcause`: [179](https://github.com/olofk/serv/issues/179), fix [180](https://github.com/olofk/serv/pull/180). (5) `mie` reads as 0: [173](https://github.com/olofk/serv/issues/173), fix [174](https://github.com/olofk/serv/pull/174). (6) A reset in the cycle in which a division finishes can break the first instruction or stop the core: not reported. (7) FENCE and FENCE.I read the data bus: [187](https://github.com/olofk/serv/issues/187). (8) Smaller differences in CSRs: not reported. (9) A CSR write loses two bits if the instruction memory answers in the cycle of the request: [186](https://github.com/olofk/serv/issues/186). (10) An interrupted write of `mie` takes effect: [190](https://github.com/olofk/serv/issues/190). The fixes are proposed.<br>
-<sup>s4</sup> (1) The core hangs at a 32-bit instruction that overlaps a predicted branch, until an interrupt, and (2) a jump into the second half of such a branch can continue at its target: issue [55](https://github.com/Wren6991/Hazard3/issues/55). (3) A load or store with a bus error is counted in `minstret`: [49](https://github.com/Wren6991/Hazard3/issues/49). (4) Code that replaces a predicted branch without FENCE.I can continue at the old target: not reported. (5) `pmpcfg` keeps the reserved value R=0, W=1: [63](https://github.com/Wren6991/Hazard3/issues/63). (6) A CSR instruction that writes a PMP register does not return the old value: [62](https://github.com/Wren6991/Hazard3/issues/62). (7) An illegal write of the CSR 0xBE5 also sets bits of `mie`: [46](https://github.com/Wren6991/Hazard3/issues/46). (8) `mepc` is 4 too small after some traps at a predicted branch: [77](https://github.com/Wren6991/Hazard3/issues/77). (9) A division gives a wrong result if an interrupt request goes away at a certain time: [56](https://github.com/Wren6991/Hazard3/issues/56). (10) After FENCE.I in user mode, user mode can run code that PMP forbids: [69](https://github.com/Wren6991/Hazard3/issues/69).<br>
-<sup>s5</sup> The proof is for the core without its interrupts, which are not standard and are off by default. (1) A misaligned load or store starts its transfer on the memory bus before the core traps: issue [279](https://github.com/YosysHQ/picorv32/issues/279), fix [282](https://github.com/YosysHQ/picorv32/pull/282) for stores. (2) FENCE with a nonzero `rd` field writes that register: issue [293](https://github.com/YosysHQ/picorv32/issues/293). Its maintainers do not see it as an error. The fix is proposed.<br>
-<sup>s6</sup> In the release that the proof is about; newer versions of CVA6 were not checked. (1) If the answer of a fetch comes late while the full instruction queue asks for a fetch again, the core can execute wrong instructions. This needs compressed instructions: no report found. (2) A return to address 0 with an empty return address stack goes on behind the return: issue [3023](https://github.com/openhwfoundation/cva6/issues/3023), closed. (3) After a write to `mie`, the next instructions still use the old value for interrupts: issue [3175](https://github.com/openhwfoundation/cva6/issues/3175), fixed later in [3807](https://github.com/openhwfoundation/cva6/pull/3807). (4) After WFI, the core executes instructions before it takes the interrupt: issue [3709](https://github.com/openhwfoundation/cva6/issues/3709), closed. (5) Two request outputs that this configuration does not use are not driven; the cache of CVA6 does not read them here: proposed fix for one of them [3914](https://github.com/openhwfoundation/cva6/pull/3914).
+<sup>s3</sup> In the release that the proof is about; newer versions of CVA6 were not checked. (1) If the answer of a fetch comes late while the full instruction queue asks for a fetch again, the core can execute wrong instructions. This needs compressed instructions: no report found. (2) A return to address 0 with an empty return address stack goes on behind the return: issue [3023](https://github.com/openhwfoundation/cva6/issues/3023), closed. (3) After a write to `mie`, the next instructions still use the old value for interrupts: issue [3175](https://github.com/openhwfoundation/cva6/issues/3175), fixed later in [3807](https://github.com/openhwfoundation/cva6/pull/3807). (4) After WFI, the core executes instructions before it takes the interrupt: issue [3709](https://github.com/openhwfoundation/cva6/issues/3709), closed. (5) Two request outputs that this configuration does not use are not driven; the cache of CVA6 does not read them here: proposed fix for one of them [3914](https://github.com/openhwfoundation/cva6/pull/3914).<br>
+<sup>s4</sup> (1) MRET to a halfword address runs the instruction before it again: issue [175](https://github.com/olofk/serv/issues/175), fix [184](https://github.com/olofk/serv/pull/184). (2) An interrupt on MRET or on a CSR instruction for `mepc` or `mtval` jumps to a wrong address: [189](https://github.com/olofk/serv/issues/189). (3) An interrupt on a CSR instruction for `mstatus` leaves interrupts off: [188](https://github.com/olofk/serv/issues/188). (4) An interrupt on ECALL gives a wrong `mcause`: [179](https://github.com/olofk/serv/issues/179), fix [180](https://github.com/olofk/serv/pull/180). (5) `mie` reads as 0: [173](https://github.com/olofk/serv/issues/173), fix [174](https://github.com/olofk/serv/pull/174). (6) A reset in the cycle in which a division finishes can break the first instruction or stop the core: not reported. (7) FENCE and FENCE.I read the data bus: [187](https://github.com/olofk/serv/issues/187). (8) Smaller differences in CSRs: not reported. (9) A CSR write loses two bits if the instruction memory answers in the cycle of the request: [186](https://github.com/olofk/serv/issues/186). (10) An interrupted write of `mie` takes effect: [190](https://github.com/olofk/serv/issues/190). The fixes are proposed.<br>
+<sup>s5</sup> (1) The core hangs at a 32-bit instruction that overlaps a predicted branch, until an interrupt, and (2) a jump into the second half of such a branch can continue at its target: issue [55](https://github.com/Wren6991/Hazard3/issues/55). (3) A load or store with a bus error is counted in `minstret`: [49](https://github.com/Wren6991/Hazard3/issues/49). (4) Code that replaces a predicted branch without FENCE.I can continue at the old target: not reported. (5) `pmpcfg` keeps the reserved value R=0, W=1: [63](https://github.com/Wren6991/Hazard3/issues/63). (6) A CSR instruction that writes a PMP register does not return the old value: [62](https://github.com/Wren6991/Hazard3/issues/62). (7) An illegal write of the CSR 0xBE5 also sets bits of `mie`: [46](https://github.com/Wren6991/Hazard3/issues/46). (8) `mepc` is 4 too small after some traps at a predicted branch: [77](https://github.com/Wren6991/Hazard3/issues/77). (9) A division gives a wrong result if an interrupt request goes away at a certain time: [56](https://github.com/Wren6991/Hazard3/issues/56). (10) After FENCE.I in user mode, user mode can run code that PMP forbids: [69](https://github.com/Wren6991/Hazard3/issues/69).<br>
+<sup>s6</sup> The proof is for the core without its interrupts, which are not standard and are off by default. (1) A misaligned load or store starts its transfer on the memory bus before the core traps: issue [279](https://github.com/YosysHQ/picorv32/issues/279), fix [282](https://github.com/YosysHQ/picorv32/pull/282) for stores. (2) FENCE with a nonzero `rd` field writes that register: issue [293](https://github.com/YosysHQ/picorv32/issues/293). Its maintainers do not see it as an error. The fix is proposed.
 
 **What the proofs cost**, to check and to write:
 
 | Core | To check: CPU time <sup>g</sup> | To check: largest process | To write: time <sup>h</sup> | To write: tokens the AI wrote <sup>i</sup> | To write: tokens the AI read <sup>i</sup> |
 |---|---|---|---|---|---|
-| [CV32E40P](cores/cv32e40p-v1/README.md) | 1.8 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
-| [CV32E20](cores/cv32e20/README.md) | 1.4 core-hours | 7.8 GB | about 24 hours | 0.62 million | 13.1 million new, 131 million read again |
 | [Wally rv32e](cores/cvw-rv32/README.md) | 0.84 core-hours | 4.2 GB | about 2 hours | 0.31 million | 1.8 million new, 46 million read again |
 | [Wally rv32imc](cores/cvw-rv32/README.md) | 4.0 core-hours | 12.3 GB | about 13 hours | 1.1 million | 6.8 million new, 239 million read again |
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
+| [CV32E40P](cores/cv32e40p-v1/README.md) | 1.8 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
+| [CV32E20](cores/cv32e20/README.md) | 1.4 core-hours | 7.8 GB | about 24 hours | 0.62 million | 13.1 million new, 131 million read again |
 
 <sup>g</sup> Of one complete run, with certificates and without planted bugs. Those of Wally shared a busy server, which makes the CPU time somewhat higher: two runs of `rv32imc` took 4.0 and 4.6 core-hours.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
@@ -395,58 +395,6 @@ The small numbers refer to these definitions:
 7. A step is one line `PASS` of the run. A step with a certificate also has a line `CHECKED`.
 8. Caught means that a run from reset fails, or that the proof no longer goes through, while the unchanged RTL passes the same check.
 
-### CV32E40P v1
-
-| | |
-|---|---|
-| RTL | [openhwfoundation/cv32e40p](https://github.com/openhwfoundation/cv32e40p), branch `master`, tag `cv32e40p_v1.0.0`, commit `120ac3ee79ef`, 2020-12-08 |
-| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
-| Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
-| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses in hardware; no FPU, no PULP extensions |
-| Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
-| Size of the proof <sup>2</sup> | 6,550 lines, of which the one-step description has 340 and the claims and invariants of Theorem 1 have 680 |
-| State in Theorem 1 <sup>3</sup> | 4,600 bits, core and description together |
-| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
-| Time to check <sup>5</sup> | 1 h 44 min with 1 job, 1 h 48 min of CPU time |
-| – Theorem 1 | 5 min: core 215 s, multiplier and divider 98 s, clock gate below 1 s |
-| – Theorem 2 | 1 h 37 min: integer and system instructions, traps, memory 4,366 s; compressed instructions, multiply and divide 1,451 s |
-| – tests and audits | 2 min |
-| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in Theorem 1 |
-| Disk | 3.5 GB of output |
-| Steps <sup>7</sup> | 273 passed, 46 of them also with a certificate |
-| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the other one changes only the timing, which the proof allows, so it passes |
-| Past bugs put back into the RTL | 47, and the proof fails for all: 35 with a run that shows the error, 9 by the induction, 3 for another reason ([details](cores/cv32e40p-v1/README.md#past-bugs)) |
-| Errors found in the RTL | none |
-
-Notable:
-
-- The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
-- The planted bug that was not caught is in effect a harmless change of timing. The proof of Theorem 1 passed with it without an edit.
-- The translation from Sail had errors that hid some exceptions. The first results for Theorem 2 were void because of that, and were run again after a repair.
-
-### CV32E20
-
-| | |
-|---|---|
-| RTL | [openhwfoundation/cve2](https://github.com/openhwfoundation/cve2), branch `main`, no tag, commit `48e6c2788682`, 2026-12-07 |
-| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
-| Core | 32-bit, 2-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
-| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, bus errors, misaligned accesses in hardware; no PMP, no B extension |
-| Size of the RTL <sup>1</sup> | 7,700 lines in 22 files, without comments and blank lines |
-| Size of the proof <sup>2</sup> | 7,270 lines, of which the one-step description has 350 and the claims and invariants of Theorem 1 have 590 |
-| State in Theorem 1 <sup>3</sup> | 4,200 bits, core and description together |
-| Time to write <sup>4</sup> | about 24 hours with AI, starting from scripts of the Wally proofs and after a study of the proof of Ibex; 0.62 million tokens of AI output in 629 calls of the model |
-| Time to check <sup>5</sup> | 1 h 23 min with 1 job, 1 h 26 min of CPU time |
-| – Theorem 1 | 4 min: core 201 s, multiplier, divider and clock gate 46 s |
-| – Theorem 2 | 1 h 17 min: integer and system instructions, traps, memory 3,293 s; compressed instructions, multiply and divide 1,347 s |
-| – tests and audits | 2 min |
-| Largest process <sup>6</sup> | 7.8 GB |
-| Disk | 3.5 GB of output |
-| Steps <sup>7</sup> | 272 passed, 37 of them also with a certificate |
-| Planted bugs in the RTL <sup>8</sup> | 66 of 66 caught, all with a run from reset |
-| Past bugs put back into the RTL | 18 of 19 caught, all with a run from reset. One is missed: the statement is too weak for the output `core_sleep_o`: it allows 1 before the core has started ([details](cores/cv32e20/README.md#past-bugs)) |
-| Errors found in the RTL | none |
-
 ### CORE-V Wally rv32e
 
 | | |
@@ -510,6 +458,58 @@ Notable:
 | Steps <sup>7</sup> | 1,072 passed, 546 of them also with a certificate |
 | Planted bugs in the pipeline <sup>8</sup> | 88 of 90 caught with a run that shows the error or by the PMP proof; for 2 only the induction fails. These tests were separate runs |
 | Errors in this RTL that the statement leaves out | 5, [with their issues and fixes](cores/cvw-rv64gc-interim-2026-12-28/README.md#known-errors-of-this-rtl); no fix is merged yet |
+
+### CV32E40P v1
+
+| | |
+|---|---|
+| RTL | [openhwfoundation/cv32e40p](https://github.com/openhwfoundation/cv32e40p), branch `master`, tag `cv32e40p_v1.0.0`, commit `120ac3ee79ef`, 2020-12-08 |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
+| Core | 32-bit, 4-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
+| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, misaligned accesses in hardware; no FPU, no PULP extensions |
+| Size of the RTL <sup>1</sup> | 10,300 lines in 28 files, without comments and blank lines; this includes PULP and FPU code that is switched off |
+| Size of the proof <sup>2</sup> | 6,550 lines, of which the one-step description has 340 and the claims and invariants of Theorem 1 have 680 |
+| State in Theorem 1 <sup>3</sup> | 4,600 bits, core and description together |
+| Time to write <sup>4</sup> | about 14 hours with AI, starting from scripts of the Wally proofs; 0.59 million tokens of AI output in 585 calls of the model |
+| Time to check <sup>5</sup> | 1 h 44 min with 1 job, 1 h 48 min of CPU time |
+| – Theorem 1 | 5 min: core 215 s, multiplier and divider 98 s, clock gate below 1 s |
+| – Theorem 2 | 1 h 37 min: integer and system instructions, traps, memory 4,366 s; compressed instructions, multiply and divide 1,451 s |
+| – tests and audits | 2 min |
+| Largest process <sup>6</sup> | 10.0 GB; 4.2 GB for the core in Theorem 1 |
+| Disk | 3.5 GB of output |
+| Steps <sup>7</sup> | 273 passed, 46 of them also with a certificate |
+| Planted bugs in the RTL <sup>8</sup> | 63 of 64 caught; the other one changes only the timing, which the proof allows, so it passes |
+| Past bugs put back into the RTL | 47, and the proof fails for all: 35 with a run that shows the error, 9 by the induction, 3 for another reason ([details](cores/cv32e40p-v1/README.md#past-bugs)) |
+| Errors found in the RTL | none |
+
+Notable:
+
+- The proof covers every bus timing, and it shows that the core does not hang: fewer than 220 cycles pass between two steps, not counting those in which it waits for the bus or an interrupt.
+- The planted bug that was not caught is in effect a harmless change of timing. The proof of Theorem 1 passed with it without an edit.
+- The translation from Sail had errors that hid some exceptions. The first results for Theorem 2 were void because of that, and were run again after a repair.
+
+### CV32E20
+
+| | |
+|---|---|
+| RTL | [openhwfoundation/cve2](https://github.com/openhwfoundation/cve2), branch `main`, no tag, commit `48e6c2788682`, 2026-12-07 |
+| Sail model | [riscv/sail-riscv](https://github.com/riscv/sail-riscv), branch `master`, tag `0.17.1`, commit `23337e32c831`, 2026-12-08 |
+| Core | 32-bit, 2-stage in-order pipeline, single issue, separate OBI buses for instructions and data |
+| Proved configuration | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm, machine mode, interrupts, bus errors, misaligned accesses in hardware; no PMP, no B extension |
+| Size of the RTL <sup>1</sup> | 7,700 lines in 22 files, without comments and blank lines |
+| Size of the proof <sup>2</sup> | 7,270 lines, of which the one-step description has 350 and the claims and invariants of Theorem 1 have 590 |
+| State in Theorem 1 <sup>3</sup> | 4,200 bits, core and description together |
+| Time to write <sup>4</sup> | about 24 hours with AI, starting from scripts of the Wally proofs and after a study of the proof of Ibex; 0.62 million tokens of AI output in 629 calls of the model |
+| Time to check <sup>5</sup> | 1 h 23 min with 1 job, 1 h 26 min of CPU time |
+| – Theorem 1 | 4 min: core 201 s, multiplier, divider and clock gate 46 s |
+| – Theorem 2 | 1 h 17 min: integer and system instructions, traps, memory 3,293 s; compressed instructions, multiply and divide 1,347 s |
+| – tests and audits | 2 min |
+| Largest process <sup>6</sup> | 7.8 GB |
+| Disk | 3.5 GB of output |
+| Steps <sup>7</sup> | 272 passed, 37 of them also with a certificate |
+| Planted bugs in the RTL <sup>8</sup> | 66 of 66 caught, all with a run from reset |
+| Past bugs put back into the RTL | 18 of 19 caught, all with a run from reset. One is missed: the statement is too weak for the output `core_sleep_o`: it allows 1 before the core has started ([details](cores/cv32e20/README.md#past-bugs)) |
+| Errors found in the RTL | none |
 
 ## FPUs in numbers
 
