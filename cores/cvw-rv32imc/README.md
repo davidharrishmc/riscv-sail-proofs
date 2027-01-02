@@ -341,6 +341,7 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 | Where | Planted | From reset | Induction | Otherwise |
 |---|---|---|---|---|
 | RTL of the `rv32imc` core | 54 | 39 | 2: the limit of 2^16 cycles on WFI, which no search from reset reaches | 11 in the register file, the memories, the multiplier or the divider: the comparison with the model fails. 1: an added assumption. 1 is missed (`decomp_shared`), and `units` catches it |
+| The same without the register file, the memories, the multiplier and the divider, at places that Yosys chose (`core/random_mutants.sh`) | 60 | 36 | 5 | 19 pass and are not explained yet. [random_mutants.md](core/random_mutants.md) has every place. `MUTANTS=1` does not run these |
 | RTL of multiplier, divider and decompressor | 20 | | | 20: a named claim of `units` fails |
 | Specification of `rv32imc` | 33 | | | 33: the comparison with Sail fails |
 | Claims of the comparison of `rv32imc` with Sail | 5, one claim or exception taken away in each | | | 5: the check `complete` names the register that no claim is about |
