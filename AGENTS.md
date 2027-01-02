@@ -57,4 +57,10 @@ If a proof does not meet a point, its README says so.
 - Keep `main` runnable. A change from outside comes as a pull request, and the maintainer decides what is merged.
 - Run `shellcheck` on changed scripts, and the first try of the proof that you changed.
 - Each push of a new or changed proof of a core also updates the main README, in the same push: the table of cores, and the numbers under "Cores in numbers". This holds for an interim result too. Its row says "interim, not a finished proof", and its page lists the known weak places first. Give measured numbers only. Count lines of RTL with `count-lines.py`, for the files that the proof reads.
+- Each push that changes the proof of a core, or something that it depends on, also updates the [scoreboard](README.md#scoreboard) in the main README, in the same push. A proof depends on the commit of the RTL, the Sail model and compiler, the tools, the shared scripts, the rules in this file, and the list of known errors.
+  - A step is "done" only if the page of the core or a log shows it. A test on older files, or one that left something out, is "part".
+  - After a change of a proof file or of a dependency, "Complete run" is open again until the run has passed with the new files. Other steps that the change touches go back to "part".
+  - A new rule in this file sets its step back for every core that does not meet it yet.
+  - A core is "complete" only when every step in its row is done.
+  - A known error that is found, reported or fixed changes the number and its note, with the links.
 - Workflows start by hand only, because a complete run takes hours.
