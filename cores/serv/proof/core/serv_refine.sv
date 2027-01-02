@@ -63,7 +63,7 @@ module serv_refine import serv_priv_pkg::*; (
   logic              Undefined, UndefinedQ;                  // a step that serv_priv.sv does not cover has begun
 
   logic [31:0] SInstr, ExecNextPC, NextPC, ExecVal, MemAdr, StoreData, CsrVal, CsrNew, Rs1V, Rs2V, Word;
-  logic        Comp, Illegal, Sys, Csr, Fence, FenceI, Jump, Branch, Taken, RdWrite, Load, Store, MulDiv, Misaligned, Trap, Mret, Covered, TakeInt;
+  logic        Comp, Illegal, Sys, Csr, Fence, FenceI, Jump, Branch, Taken, RdWrite, Load, Store, MulDiv, Misaligned, Trap, Mret, Covered, Alias, TakeInt;
   logic [4:0]  Rd;
   logic [2:0]  MulDivOp;
   logic [3:0]  Strb;
@@ -75,13 +75,13 @@ module serv_refine import serv_priv_pkg::*; (
     .Instr(SInstr), .Compressed(Comp), .Illegal, .Sys, .Csr, .Fence, .FenceI, .NextPC(ExecNextPC), .Jump, .Branch, .Taken,
     .RdWrite, .Rd, .RdVal(ExecVal), .Load, .Store, .MulDiv, .MulDivOp, .MemAdr, .Misaligned, .Strb, .StoreData);
   serv_priv priv(.S, .PC(SpecPC), .Instr(SInstr), .Rs1Val(Rs1V), .Illegal, .Sys, .Csr, .Store, .Misaligned, .MemAdr, .ExecNextPC, .IntTval(32'd0), .TakeInt,
-    .N, .NextPC, .Trap, .Mret, .CsrVal, .CsrNew, .Covered);
+    .N, .NextPC, .Trap, .Mret, .CsrVal, .CsrNew, .Covered, .Alias);
 
   // what the instruction has to do, computed in RD1
   typedef struct packed {
     logic [31:0] I, A, B, Val, Adr, Word, Data, NextPC, CsrNew;
     logic [3:0]  Strb;
-    logic        Comp, Int, Trap, Mis, Mret, Csr, Load, Store, Fence, MulDiv, Jump, Branch, Taken, RdWrite;
+    logic        Comp, Int, Trap, Mis, Mret, Csr, Load, Store, Fence, MulDiv, Jump, Branch, Taken, RdWrite, Alias;
     logic [4:0]  Rd;
     csrs_t       N;
   } rec_t;
@@ -91,7 +91,7 @@ module serv_refine import serv_priv_pkg::*; (
     if (Ph == RD1)
       E <= '{I: SInstr, A: Rs1V, B: Rs2V, Val: Csr ? CsrVal : ExecVal, Adr: MemAdr, Word: MulDiv ? AnyRes : Word, Data: StoreData, NextPC: NextPC, CsrNew: CsrNew,
              Strb: Strb, Comp: Comp, Int: TakeInt, Trap: Trap, Mis: Misaligned & ~TakeInt, Mret: Mret & ~TakeInt, Csr: Csr & ~TakeInt, Load: Load, Store: Store,
-             Fence: Fence, MulDiv: MulDiv, Jump: Jump, Branch: Branch, Taken: Taken, RdWrite: RdWrite & ~Trap, Rd: Rd, N: N};
+             Fence: Fence, MulDiv: MulDiv, Jump: Jump, Branch: Branch, Taken: Taken, RdWrite: RdWrite & ~Trap, Alias: Alias, Rd: Rd, N: N};
     if (Ph == PASS2) IntTval[K] <= dut.wdata0;
   end
   csrs_t NewCSR;

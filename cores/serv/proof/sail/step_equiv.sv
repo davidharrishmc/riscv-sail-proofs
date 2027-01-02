@@ -40,7 +40,7 @@ module step_equiv (
   logic [2:0]        MulDivOp;
   logic [3:0]        Strb;
   logic [31:0]       StoreData;
-  logic              Trap, Mret, Covered, TakeInt, SailWrite, CauseLegal;
+  logic              Trap, Mret, Covered, Alias, TakeInt, SailWrite, CauseLegal;
   logic [11:0]       Adr;
 
   `include "sail_state.svh"
@@ -101,7 +101,7 @@ module step_equiv (
     fetch_size:  assume (in_w_rvc == (Word[1:0] != 2'b11));
     // Other instructions only retire here, with the next PC that jump_equiv.sv, arith_equiv.sv and access_equiv.sv compare, or trap as in access_equiv.sv
     other:       assume (in_w_other == (~Illegal & ~Sys & ~Csr) & in_w_next == ExecNextPC & in_w_trap == Misaligned & in_w_store == Store & in_w_adr == MemAdr);
-    covered:     assume (Covered);                         // at any other step the claim of ../core ends
+    covered:     assume (Covered & ~Alias);                // at a step that is not covered the claim of ../core ends, and one with Alias is not that of Sail
   end
 
   // The state before the step.  The assertions below show that the step keeps this, so only the first state is assumed.
@@ -109,7 +109,7 @@ module step_equiv (
 
   // The timer interrupt as Sail samples it, at the start of the step
   assign TakeInt = in_mtimecmp <= in_mtime & S.MIE & S.MTIE;
-  serv_priv priv(.S, .PC, .Instr, .Rs1Val, .Illegal, .Sys, .Csr, .Store, .Misaligned, .MemAdr, .ExecNextPC, .IntTval, .TakeInt, .N, .NextPC, .Trap, .Mret, .CsrVal, .CsrNew, .Covered);
+  serv_priv priv(.S, .PC, .Instr, .Rs1Val, .Illegal, .Sys, .Csr, .Store, .Misaligned, .MemAdr, .ExecNextPC, .IntTval, .TakeInt, .N, .NextPC, .Trap, .Mret, .CsrVal, .CsrNew, .Covered, .Alias);
 
   // The differences that README.md lists.  Sail's old and new value of the CSR:
   assign SailOld = Adr == 12'h300 ? CsrVal | {24'b0, S.MPIE, 7'b0} :      // SERV reads MPIE as 0
@@ -152,6 +152,7 @@ module step_equiv (
     fixed:       assert (sail_fixed);                     // mhartid, any value, and the registers that wrap.py takes from the configuration
     cov_other:   cover (in_w_other & ~Trap & NextPC[1:0] == 2'b10 & Raw[1:0] == 2'b01);
     cov_int:     cover (in_w_other & TakeInt & IntTval != 0);
+    cov_alint:   cover (TakeInt & Csr & Adr == 12'h301);              // an interrupt on an instruction for a CSR that SERV does not have
     cov_wfi:     cover (TakeInt & Instr == 32'h10500073);
     cov_mis:     cover (in_w_other & Misaligned & ~TakeInt & Store & SOut.Tval[1:0] == 2'b11 & Raw[1:0] == 2'b11);
     cov_csr:     cover (SailWrite & Adr == 12'h300 & N.MIE != S.MIE & E.MPIE != N.MPIE);

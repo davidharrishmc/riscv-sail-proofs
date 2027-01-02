@@ -9,7 +9,8 @@ module.json holds the ports of the module as ports() of checks.sh writes them.  
 output that the RTL ties to a constant is still a wire, and so is each bit that a claim compares with a constant.
 The list has "design ||| port ||| in or out ||| claims and assumptions ||| what is not claimed" on each line; "-" stands for none, or for nothing that is left out.
 A line without claims is a gap, and the run prints it.  A claim reads a bit if its value depends on it in the same cycle, or through one register.
-This follows single bits through wires, registers, multiplexers and bitwise logic.  Any other cell counts as a whole.
+This follows single bits through wires, registers, multiplexers and bitwise logic, and through sums and differences, where a bit depends on those below it too.
+Any other cell, such as a shift, counts as a whole.
 "name[7:0]" in the list means that the claim reads only these bits.  Together the named ones have to read every bit.
 """
 
@@ -24,7 +25,7 @@ ports_file, design, top, instance, name, list_file = sys.argv[1:]
 ports = {port: "in" if info["direction"] == "input" else "out" for port, info in module["ports"].items()}
 flat = json.loads(pathlib.Path(design).read_text())["modules"][top]
 nets = {net: info["bits"] for net, info in flat["netnames"].items()}
-BITWISE = {"$buf": "A", "$not": "A", "$and": "AB", "$or": "AB", "$xor": "AB", "$mux": "AB", "$dff": "D"}
+BITWISE = {"$buf": "A", "$not": "A", "$and": "AB", "$or": "AB", "$xor": "AB", "$mux": "AB", "$bwmux": "ABS", "$dff": "D"}
 driver, checks = {}, {}                                      # bit: the bits that it depends on, and whether through a register.  name of a check: its inputs
 for label, cell in flat["cells"].items():
     wires, directions = cell["connections"], cell["port_directions"]
@@ -38,6 +39,10 @@ for label, cell in flat["cells"].items():
             sources = inputs
             if cell["type"] in BITWISE:
                 sources = [wires[side][min(position, len(wires[side]) - 1)] for side in BITWISE[cell["type"]]] + (wires["S"] if cell["type"] == "$mux" else [])
+            elif cell["type"] == "$pmux":                     # B holds one choice after the other, each as wide as A
+                sources = [wires["A"][position], *wires["B"][position :: len(bits)], *wires["S"]]
+            elif cell["type"] in ("$add", "$sub"):
+                sources = wires["A"][: position + 1] + wires["B"][: position + 1]
             driver[bit] = (sources, register, cell["type"])
 outputs = {bit for port, direction in ports.items() if direction == "out" for bit in nets[f"{instance}.{port}"]}
 

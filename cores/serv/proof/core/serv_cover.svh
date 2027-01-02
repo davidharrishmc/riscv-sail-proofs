@@ -13,6 +13,8 @@
       if (ibus_cyc & ~ibus_ack & Tail == 2'd2) WaitI <= 1'b1;
       if (dbus_cyc & ~dbus_ack) WaitD <= 1'b1;
     end
+  logic       AfterAlias;                                    // the instruction before was for a CSR that SERV does not have
+  always_ff @(posedge clk) if (rst) AfterAlias <= 1'b0; else if (Done) AfterAlias <= E.Alias;
   logic       LoadWord;
   assign LoadWord = E.Load & ~E.Trap & F3 == 3'b010 & E.RdWrite;
   always_comb if (Live & Done) begin
@@ -36,6 +38,14 @@
     cov_ebreak: cover (E.Trap & ~E.Int & ~E.Mis & E.I[20] & E.Comp);
     cov_mis:    cover (E.Mis & E.Store);
     cov_csri:   cover (E.Csr & F3[2] & CsrFile & E.RdWrite & E.CsrNew != E.Val);
+    // instructions for CSRs that SERV does not have
+    cov_altvec: cover (E.Alias & CA == 12'h301 & E.N.Tvec != S.Tvec & E.RdWrite);                    // misa
+    cov_alscr:  cover (E.Alias & RScratch & E.N.Scratch != S.Scratch);
+    cov_alrf:   cover (E.Alias & REPC & E.N.EPC != S.EPC & E.RdWrite);
+    cov_altwo:  cover (E.Alias & CA == 12'hF12 & E.I[19:15] == 0 & ~S.MIE & E.N.MIE);                // a read of marchid sets MIE
+    cov_almie:  cover (E.Alias & CA == 12'hF14 & E.I[19:15] == 0 & S.MTIE & ~E.N.MTIE);              // a read of mhartid clears MTIE
+    cov_alnext: cover (AfterAlias & E.RdWrite);                                                      // the claim goes on
+    cov_alint:  cover (E.Int & Op == 5'b11100 & F3 != 0 & CA == 12'h301);
     // interrupts on each kind of instruction
     cov_irq:    cover (E.Int & E.Load & Count == 3'd1);
     cov_irqsw:  cover (E.Int & E.Store & ~E.Comp);

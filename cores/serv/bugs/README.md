@@ -20,7 +20,7 @@ The numbers are those in `../proof`. Below them are two observations that are no
 | 7 | FENCE reads the data bus at an address from a register. FENCE.I reads too, and traps if fields that are to be ignored make the address odd. | No access and no trap. | The read is allowed, and has no effect on the registers. Only FENCE.I with all other fields 0 is covered. |
 | 8 | Smaller differences in CSRs, below. | | Listed as differences from Sail. |
 | 9 | If the instruction memory answers in the cycle of the request, a CSR write before it loses its top two bits. | It writes all 32. | Assumption `env_iack`. The documentation of SERV that was read does not exclude such a memory. |
-| 10 | If an interrupt is taken instead of an instruction that writes `mie`, the write still takes effect. | The interrupted instruction changes nothing. | Interrupts on accesses to `mie` are not covered. |
+| 10 | If an interrupt is taken instead of an instruction that writes `mie`, the write still takes effect. | The interrupted instruction changes nothing. | Interrupts on accesses to `mie`, and to a CSR that SERV takes for it, are not covered. |
 
 Number 10 in detail. All of this was simulated on the unmodified RTL, with MTIE = 1 before, and the interrupt on the instruction. With NOP and with `csrw mscratch, x0` instead of it MTIE stays 1.
 
@@ -39,7 +39,7 @@ Simulated on the unmodified RTL, with C.J in the last halfword (`last16` in `rtl
 It is not counted as an error, because the ISA allows extra fetches from memory where a read has no side effect. It is worth knowing for two reasons: a core can hang at the end of its memory, and the map of a system has to keep the next word free of devices. We have not reported it, and nobody has searched the tracker for it.
 
 **Observation B.** An instruction for a CSR that SERV does not have reads and changes another CSR. SERV looks only at bits 6, 2, 1 and 0 of the address. A read and a write of each of the 4,096 addresses in simulation showed the same for all addresses that agree in these bits. (`rtl/run.sh` has only the 19 below.) SERV's author knows and accepts this, to save area ([comment](https://github.com/olofk/serv/issues/133#issuecomment-2306928806)). So it is not counted as an error here.
-It is still against the ISA for `misa`, `mvendorid`, `marchid`, `mimpid`, `mhartid`, `mip`, `mcycle`, `minstret` and others, which must be readable in every implementation. Zero would be allowed for most of them. That `misa` reaches `mtvec` is not reported or documented, as far as the agent that searched the tracker found. The statement ends at each such instruction, so the proof says nothing about what follows.
+It is still against the ISA for `misa`, `mvendorid`, `marchid`, `mimpid`, `mhartid`, `mip`, `mcycle`, `minstret` and others, which must be readable in every implementation. Zero would be allowed for most of them. That `misa` reaches `mtvec` is not reported or documented, as far as the agent that searched the tracker found. The statement says what each such instruction does in SERV, and goes on after it. But these steps are proved against our description only, and not against Sail ([details](../README.md#csrs-that-serv-does-not-have)).
 
 Simulated on the unmodified RTL, each with a read and a write, and with `mscratch` as the control (`rtl/run.sh`):
 

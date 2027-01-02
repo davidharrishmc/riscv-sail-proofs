@@ -8,10 +8,14 @@ Usage: chosen.py <output directory> [jobs] [number...]
 The places are in the design that Yosys elaborates from the RTL.  Each cell in it has the lines of the source that it comes from.  The program takes COUNT
 different source texts at random, with a fixed seed, then one cell of each, one of its ports, one bit and one kind of error: the bit is inverted, always 0,
 always 1, or inverted when another bit of the port is 1.  COUNT and SEED were fixed before the first run.
-Then the induction of ../proof/core has to fail for the changed design.  chosen.txt lists every error for which it does not fail, with the reason, and this program
-proves for each of them again that it is harmless.  The next value of every register and every output have to be the same function of registers and inputs as before:
+Then the induction of ../proof/core has to fail for the changed design.  That alone does not show that a program goes wrong.  So the random programs of run.py run
+on it from reset, with the theorem beside them, until a claim (thm_*) fails.
+chosen.txt lists every error for which the induction does not fail, or only because of a helper invariant, with the reason, and this program
+proves for each of them again that it is harmless.  Most of these proofs compare the logic.  The next value of every register and every output have to be the same function of registers and inputs as before:
   same                       always
   same unless <condition>    in every state in which the condition does not hold for the instruction that the decoder holds
+Or the whole theorem holds for the changed design, if one helper invariant says something else:
+  theorem with <invariant> [and <invariant>...]   the induction passes with these texts of invariants (inv_*, in serv_inv.svh).  No claim and no assumption changes
 Each condition is a list of fields of the instruction with their values, such as "op[6]=1 funct3!=0".  Another proof shows that every word for which it holds is in row 1 of
 the table of steps that are not covered (../proof/core/serv_rows.sv), interrupted or not.  That the registers of the decoder hold the fields of the instruction is the invariant
 inv_dec of ../proof/core.  The SAT solver of Yosys does these proofs.
@@ -32,6 +36,12 @@ import sys
 here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here / "../proof/core"))
 import sim  # noqa: E402
+
+_arguments, sys.argv = sys.argv, ["run.py", sys.argv[1]]
+sys.path.insert(0, str(here))
+import run as planted  # noqa: E402
+
+sys.argv = _arguments
 
 COUNT, SEED = 100, 1
 out = pathlib.Path(sys.argv[1]).resolve()
@@ -188,12 +198,36 @@ def harmless(number: int, command: str, how: str) -> tuple[bool, str]:
     return True, f"the logic is the {how}, and no step with such a word is covered"
 
 
-def run(number: int, command: str) -> str:
+def theorem(number: int, listed: str, how: str) -> tuple[bool, str]:
+    """Prove the whole theorem for an error with another text of helper invariants."""
+    texts = [re.fullmatch(r"(inv_\w+:) assert \([^;]*\);", text) for text in how.removeprefix("theorem with ").split(" and ")]
+    if not all(texts):
+        sys.exit(f"FAIL chosen.txt: {how}")
+    core = out / f"{number}-theorem-core"
+    sim.copy(core)
+    file = core / "core/serv_inv.svh"
+    lines = file.read_text().splitlines()
+    for match in filter(None, texts):
+        found = [at for at, line in enumerate(lines) if match[1] in line]
+        if len(found) != 1 or not lines[found[0]].endswith(");"):
+            return False, f"ERROR: {match[1]} is not on one line"
+        lines[found[0]] = lines[found[0]].split(match[1])[0] + match[0]
+    file.write_text("\n".join(lines) + "\n")
+    if error := sim.build(core, RTL):
+        return False, error
+    text, command = choose(places(core))[number - 1]  # the names of the cells can differ from those of the first build
+    if text != listed:
+        return False, f"ERROR: another place: {text}"
+    proof = run(number, command, core, out / f"{number}-theorem")
+    return proof == "passes", f"with other texts of helper invariants the induction {proof}"
+
+
+def run(number: int, command: str, core: pathlib.Path = out / "core", work: pathlib.Path | None = None) -> str:
     """Build the changed design and return what the induction says."""
-    work = out / str(number)
+    work = work or out / str(number)
     work.mkdir(parents=True, exist_ok=True)
-    script = (out / "core/build2.ys").read_text().replace(str(out / "core") + "/refine", f"{work}/refine").replace(str(out / "core") + "/theorem", f"{work}/theorem")
-    read = f"read_rtlil {out}/core/elaborated.il\n"
+    script = (core / "build2.ys").read_text().replace(f"{core}/refine", f"{work}/refine").replace(f"{core}/theorem", f"{work}/theorem")
+    read = f"read_rtlil {core}/elaborated.il\n"
     if script.count(read) != 1:
         return "ERROR: build2.ys"
     (work / "build.ys").write_text(script.replace(read, read + command + "\n"))
@@ -212,6 +246,17 @@ def run(number: int, command: str) -> str:
     return "passes"
 
 
+def harm(number: int) -> str:
+    """Return the claim that fails in a random program on the changed design, or nothing."""
+    work, last = out / str(number), "nothing"
+    for seed, words, bench in planted.runs():
+        failed, _ = sim.simulate(work / f"run{seed}", work, bench, planted.SIGNALS, 52 * len(words), number != 0)
+        last = last if failed == "nothing" else f"{failed} in run {seed}"
+        if failed.startswith(("thm_", "ERROR")):
+            break
+    return last
+
+
 def main() -> None:
     jobs = int(sys.argv[2]) if len(sys.argv) > 2 else 2
     sim.copy(out / "core")
@@ -226,7 +271,8 @@ def main() -> None:
     for line in (here / "chosen.txt").read_text().splitlines():
         if line and not line.startswith("#"):
             number, text, how, reason = line.split(" ||| ")
-            parse(how)
+            if not how.startswith("theorem with "):
+                parse(how)
             if not 1 <= int(number) <= COUNT:
                 sys.exit(f"FAIL chosen.txt: {line}")
             known[int(number)] = (text, how, reason)
@@ -237,11 +283,16 @@ def main() -> None:
         text, command = errors[number - 1] if number else ("the unchanged design", "")
         proof = run(number, command)
         if number == 0:
-            return proof == "passes", proof, f"control, {text}: the induction {proof}"
+            shown = harm(0)
+            return proof == "passes" and shown == "nothing", proof, f"control, {text}: the induction {proof}, and in the random programs {shown} fails"
         if number not in known:
-            return proof.startswith("fails"), proof, f"{number}, {text}: the induction {proof}"
+            shown = harm(number)
+            return proof.startswith("fails") and shown.startswith("thm_"), proof, f"{number}, {text}: the induction {proof}; from reset {shown} fails"
         listed, how, reason = known[number]
-        shown, result = harmless(number, command, how) if proof == "passes" else (False, "not expected")
+        if how.startswith("theorem with "):
+            shown, result = theorem(number, listed, how) if proof.startswith("fails at inv_") else (False, "not expected")
+        else:
+            shown, result = harmless(number, command, how) if proof == "passes" else (False, "not expected")
         return shown and listed == text, proof, f"{number}, {text}: the induction {proof}; {result}. {reason}"
 
     good, first = True, 0

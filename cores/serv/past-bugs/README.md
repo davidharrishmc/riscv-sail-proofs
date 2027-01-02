@@ -2,7 +2,8 @@
 
 **Question.** If a real bug that SERV once had were still in `f200eb2`, would the proof notice it?
 
-**Answer.** 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed. The miss: an access to `misa` also changes `mstatus` (R39). The statement ends at an instruction for `misa`, until the next reset, so the proof says nothing about it.
+**Answer.** 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed. The miss: an access to `misa` also changes `mstatus` (R39). The statement ended at an instruction for `misa`, until the next reset, so the proof said nothing about it.
+**This is the result of the test, with the proof of commit `c4609dc`.** The proof was changed since, also because of this result. So a run with the present files is no longer a blind test for what was changed: 37 are caught from reset, 35 by a random program and 2 by the program for the bug (R02 and R27). R26 and R30 are still shown by the induction only, and none is missed. `results.tsv` and the tables below are those of the test.
 For the other 38 the proof fails, and it passes on the unchanged RTL.
 
 | Result | Rows | Which |
@@ -24,7 +25,9 @@ For the other 38 the proof fails, and it passes on the unchanged RTL.
 | unchanged RTL | 0x1800, in 4 of 4 runs |
 | with the old error | 0x1808, in 4 of 4 runs: interrupts are now enabled |
 
-The README of the proof says that CSRs other than `mstatus`, `mie`, `mtvec`, `mscratch`, `mepc`, `mcause` and `mtval` are not covered. So this is a gap of the statement, and it was predicted. Nothing was changed in the proof to catch it.
+At the time of the test, the README of the proof said that CSRs other than `mstatus`, `mie`, `mtvec`, `mscratch`, `mepc`, `mcause` and `mtval` were not covered. So this was a gap of the statement, and it was predicted.
+
+**After the test** the statement was widened. It now says what SERV does at an instruction for `misa` or any other CSR that it does not have, and goes on after it. With this old error `thm_csrs` now fails in a random program from reset, and the induction fails. The author of the proof knew this bug by then, so this does not count as caught in the test.
 
 ## The four that only the induction showed
 
@@ -35,12 +38,12 @@ A failed induction does not show that a program goes wrong. So these four do not
   In a [later search](#later-search) with more resets, a claim of the theorem fails for both.
   Whether a random program meets such a cycle is a matter of chance.
 - **R30, `bufreg_early`, does harm only from an unusual power-up state; otherwise it is harmless.** The shift register moves too early, but normally the first stage loads it again. Only `inv_qcy` fails, which describes that register, and the program of `sim.py` gave no wrong result.
-  - *Harm.* After the test a solver found a run from power-up in which `thm_reg` fails: one cycle of reset, and then `srli x5, x0, 0` gives 1. At power-up it needs the carry bit `c_r` at 1, a right shift in the decoder, and a register memory that gives ones while it is not read. The statement allows any state at power-up, so this run is inside it. The unchanged RTL passes the same search, over 84 cycles.
-  - *Otherwise harmless.* This is proved with one more invariant, and with the assumption that `c_r` is 0 in reset while `opcode[2]` is 1.
+  - *Harm.* After the test a solver found a run from power-up in which `thm_reg` fails: one cycle of reset, and then `srli x5, x0, 0` gives 1. At power-up it needs the carry bit `c_r` at 1, a right shift in the decoder, and a register memory that gives ones while it is not read. The statement allows any state at power-up, so this run is inside it. [only_induction.py](only_induction.py) simulates it: `thm_reg` fails. With the carry bit at 0 nothing fails, and nothing does on the unchanged RTL.
+  - *Otherwise harmless.* The same script proves it, with one more invariant, and with the assumption that `c_r` is 0 in reset while `opcode[2]` is 1. Without either of the two the induction fails.
 - **R26, `reset_misalign`, is harmless.** The flag that reset leaves at 1 is cleared by the next fetch, before anything uses it. A reset in each of 673 cycles gave no difference. Only `inv_msync` fails, a helper that says the flag is 0 after reset.
-  After the test this was shown by the first cycle and the induction, with `inv_msync` relaxed before the first instruction. It holds if a stale flag and a stale MRET are not both there during reset. That exception is only argued, and not proved.
+  After the test this was proved: the whole theorem holds for the patched RTL, by the first cycle and the induction. `only_induction.py` does it. Two helpers differ from the proof of the unchanged RTL. `inv_msync` says nothing before the first instruction. And if a stale flag and a stale MRET are both there in reset, the core starts with MIE = 0, so the machine of the proof starts with that value too. Any value of MIE is allowed after reset, so no claim is weaker. An earlier version of this page had only an argument for that case.
 
-What was shown after the test for R30 and R26 is not part of `run.sh` or of the complete run. `results.tsv` keeps the remarks of the test, which call both harmless.
+So for each of the four there is now a simulation of the harm or a proof that it is harmless, and for R30 both. What was shown after the test for R30 and R26 is in `only_induction.py`, and not part of `run.sh` or of the complete run. `results.tsv` keeps the remarks of the test, which call both harmless.
 
 **R28, `reset_irq`, counts as caught but is harmless too.** `thm_csrs` fails because the machine of the proof starts with a value of `mcause` that assumes the flag is 0. After a reset `mcause` may have any value here. A reset in each of 783 cycles gave no difference.
 
@@ -154,6 +157,7 @@ Install the tools and fetch the RTL first, as [the README of the proof](../READM
 ./run.sh ~/past load_lane          # one bug
 ./run.sh ~/past                    # the unchanged RTL and all 39, one after the other
 ./later.py ~/past-later            # the later search
+./only_induction.py ~/past-only    # what R26 and R30 do
 sim/sim.py ~/past-sim              # the simulations
 ```
 

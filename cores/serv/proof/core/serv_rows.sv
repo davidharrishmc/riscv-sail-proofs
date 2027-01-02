@@ -31,7 +31,11 @@ module serv_rows (
             3'b010, 3'b011: {Row5, Row6} = {~TakeInt & ~(Instr[11:7] == 0 & Instr[19:15] != 0 & Rs1Val[7]), TakeInt};   // CSRRS, CSRRC
             default:        {Row5, Row6} = {~TakeInt, TakeInt};                              // CSRRSI, CSRRCI: the mask has 5 bits
           endcase
-          default: Row1 = 1'b1;
+          // CSRs that SERV does not have: bits 6, 2, 1 and 0 of the address pick the one that it takes
+          default: casez ({Instr[26], Instr[22:20]})
+            4'b0??1, 4'b1??0: ;                                                              // mtvec, mscratch, mcause
+            default: Row6 = TakeInt;                                                         // mstatus, mie, mepc, mtval, also together with mcause
+          endcase
         endcase
       default: ;
     endcase

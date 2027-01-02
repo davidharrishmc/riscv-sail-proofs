@@ -56,5 +56,6 @@ csr_imm|step|serv_priv.sv|s/Instr\[14\] \? \{27'b0, Instr\[19:15\]\} : Rs1Val/In
 mtie_bit|step|serv_priv.sv|s/N.MTIE    = CsrNew\[7\]/N.MTIE    = CsrNew[3]/
 epc_align|step|serv_priv.sv|s/N.EPC     = CsrNew;/N.EPC     = {CsrNew[31:2], 2'b0};/
 tval_adr|chain|serv_priv.sv|s/12'h343: CsrVal/12'h345: CsrVal/
+alias_all|chain|serv_priv.sv|s/Alias = Csr & ~Exists/Alias = Csr/
 LIST
 core=$clean

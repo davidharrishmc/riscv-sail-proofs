@@ -8,7 +8,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 out=$1; limit=$2; depth=${3:-112}
-keep='select -assert-min 42 t:$cover'
+keep='select -assert-min 49 t:$cover'
 if [ $# -gt 4 ]; then
   names=("${@:5}")
   keep="select -set keep ${names[*]/#/*/} %% t:\$cover %i; select -assert-count ${#names[@]} @keep; delete t:\$cover @keep %d"

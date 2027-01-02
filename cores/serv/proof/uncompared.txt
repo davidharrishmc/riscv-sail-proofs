@@ -3,7 +3,7 @@
 jump .* Silent arith, access, step or ../units compares this word
 arith .* Silent jump, access, step or ../units compares this word
 arith x\d+ MulDiv ../units/mdu_sail.sv compares what the M instructions write
-chain sail_return Silent the statement of ../core covers no access to this CSR
+chain sail_return Silent SERV does not have this CSR, and an access to it is not compared with Sail
 access(_flat)? stdout always text for the user of the simulator
 access(_flat)? .* Silent the access is to a device of Sail: "Memory maps" in ../README.md
 access(_flat)? w_(base|data) always the memory before the access; w_strb and w_write have what it writes

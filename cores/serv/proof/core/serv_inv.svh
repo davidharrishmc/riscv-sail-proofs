@@ -50,6 +50,15 @@
   // the class of the instruction agrees with its bits
   logic IsFenceI;
   assign IsFenceI = E.I == 32'h0000100F;
+  // the CSRs that the decoder picks, by bits 6, 2, 1 and 0 of the address, for those that SERV has and for all others
+  logic RStatus, RMie, RTvec, RScratch, REPC, RCause, RTval;
+  assign RTvec    = E.I[20] & ~E.I[26];
+  assign REPC     = E.I[20] & E.I[26] & ~E.I[21];
+  assign RTval    = E.I[20] & E.I[26] & E.I[21];
+  assign RScratch = ~E.I[20] & E.I[26] & ~E.I[21];
+  assign RCause   = ~E.I[20] & E.I[21];
+  assign RStatus  = ~E.I[20] & ~E.I[26] & ~E.I[22];
+  assign RMie     = ~E.I[20] & ~E.I[26] & E.I[22];
   always_comb if (Live & Ph != RD1 & ~Boot) begin
     inv_class: assert (E.I[1:0] == 2'b11 & E.Load == (Op == 5'b00000) & E.Store == (Op == 5'b01000) & E.Branch == (Op == 5'b11000) & E.Jump == (Op inside {5'b11001, 5'b11011}) &
                        E.Fence == (Op == 5'b00011) & E.MulDiv == (Op == 5'b01100 & E.I[25]) & (~E.Fence | F3 == 0 | IsFenceI));
@@ -60,8 +69,7 @@
     inv_f3:    assert ((~E.Branch | F3[2:1] != 2'b01) & (~E.Load | ~(F3 inside {3'b011, 3'b110, 3'b111})) & (~E.Store | F3 inside {3'b000, 3'b001, 3'b010}) &
                        (Op != 5'b11001 | F3 == 0) & (Op != 5'b11100 | (F3 == 0 ? E.Rd == 0 : F3[1:0] != 0)));
     inv_srl:   assert (~(IsShift & ~IsRight) | ~E.I[30]);
-    inv_cov:   assert (~(Op == 5'b11100) | ((F3 == 0 | E.I[31:20] inside {12'h300, 12'h304, 12'h305, 12'h340, 12'h341, 12'h342, 12'h343}) &
-                       (~E.Int | (F3 != 0 ? ~(E.I[31:20] inside {12'h300, 12'h304, 12'h341, 12'h343}) : (E.I[21:20] == 2'b01)))));
+    inv_cov:   assert (~(Op == 5'b11100) | ~E.Int | (F3 != 0 ? ~(RStatus | RMie | REPC | RTval) : E.I[21:20] == 2'b01));
   end
 
   ///////////////////////////////////////////
@@ -128,8 +136,8 @@
   logic [5:0]  Wreg0, Wreg1;
   logic [31:0] CsrOld, SB, WV0, WV1;
   logic [35:0][31:0] Old;
-  assign CsrFile = E.Csr & E.I[31:20] inside {12'h305, 12'h340, 12'h341, 12'h343};
-  assign CsrSel  = E.I[31:20] == 12'h305 ? 2'd1 : E.I[31:20] == 12'h341 ? 2'd2 : E.I[31:20] == 12'h343 ? 2'd3 : 2'd0;
+  assign CsrFile = E.Csr & (RTvec | RScratch | REPC | RTval);
+  assign CsrSel  = RTvec ? 2'd1 : REPC ? 2'd2 : RTval ? 2'd3 : 2'd0;
   assign Old     = {S.Tval, S.EPC, S.Tvec, S.Scratch, SpecRF, 32'b0};
   assign CsrOld  = CsrSel == 0 ? S.Scratch : CsrSel == 1 ? S.Tvec : CsrSel == 2 ? S.EPC : S.Tval;
   assign UseB    = Op inside {5'b01100, 5'b01000, 5'b11000} | CsrFile | E.Mret | (E.Trap & ~(E.Mis & Ph == PASS1));
@@ -353,28 +361,28 @@
   assign Opnd  = F3[2] ? {27'b0, E.I[19:15]} : E.A;
   always_comb begin
     CV = CsrFile ? CsrOld : 32'd0;
-    if (CA == 12'h300) CV = {19'b0, 2'b11, 7'b0, S.MIE, 3'b0};
-    if (CA == 12'h342) CV = {S.CauseInt, 27'b0, S.CauseCode};
+    if (RStatus) CV = {19'b0, 2'b11, 7'b0, S.MIE, 3'b0};
+    if (RCause)  CV = CV | {S.CauseInt, 27'b0, S.CauseCode};
     if (CA == 12'h304) CV = {24'b0, S.MTIE, 7'b0};
   end
   always_comb if (Live & ~Boot) begin
     inv_mpie: assert (CMpie == S.MPIE);
-    inv_mtie: assert (CMtie == (Ph == PASS2 & E.Csr & CA == 12'h304 & K > 5'd7 ? E.N.MTIE : S.MTIE));
-    inv_mie:  assert (CMie == (Ph inside {FETCH, RD1} ? S.MIE : E.Mret ? S.MPIE : Ph == PASS2 & E.Csr & CA == 12'h300 & K > 5'd3 ? E.N.MIE : S.MIE));
+    inv_mtie: assert (CMtie == (Ph == PASS2 & E.Csr & RMie & K > 5'd7 ? E.N.MTIE : S.MTIE));
+    inv_mie:  assert (CMie == (Ph inside {FETCH, RD1} ? S.MIE : E.Mret ? S.MPIE : Ph == PASS2 & E.Csr & RStatus & K > 5'd3 ? E.N.MIE : S.MIE));
     if (Ph == FETCH & E.Mret) inv_mret: assert (S.MIE == S.MPIE);
     if (Ph == FETCH & E.Trap) inv_tcause: assert (S.CauseInt == E.Int);
     inv_cint: assert (CInt == (E.Trap & (E.Mis ? Ph inside {TR2, PASS2} : Ph inside {RD2, PASS2}) ? E.Int : S.CauseInt));
-    if (~(Ph == PASS2 & Op == 5'b11100 & F3 != 0 & CA == 12'h342)) inv_code: assert (CCode == S.CauseCode);
-    if (Ph == PASS2 & E.Csr & CA == 12'h342) inv_code2: assert (CCode == (K < 5'd4 ? 4'({E.CsrNew[3:0], S.CauseCode} >> K) : E.CsrNew[3:0]));
+    if (~(Ph == PASS2 & Op == 5'b11100 & F3 != 0 & RCause)) inv_code: assert (CCode == S.CauseCode);
+    if (Ph == PASS2 & E.Csr & RCause) inv_code2: assert (CCode == (K < 5'd4 ? 4'({E.CsrNew[3:0], S.CauseCode} >> K) : E.CsrNew[3:0]));
     inv_irqr: assert (~dut.cpu.gen_csr.csr.timer_irq_r | (Ph == FETCH ? ~(S.MIE & S.MTIE) : dut.cpu.new_irq));
     if (~(Ph inside {FETCH, RD1})) begin
       if (E.Csr) begin
         inv_blind: assert (CA != 12'h304 | (E.Rd == 0 & (F3[1:0] == 2'b01 | Opnd[7])));
         inv_vcsr: assert (E.Val == CV & E.CsrNew == (F3[1:0] == 2'b01 ? Opnd : F3[1:0] == 2'b10 ? CV | Opnd : CV & ~Opnd));
         inv_vcsrn: assert ({E.N.MIE, E.N.MPIE, E.N.MTIE, E.N.CauseInt, E.N.CauseCode} ==
-          {CA == 12'h300 ? E.CsrNew[3] : S.MIE, S.MPIE, CA == 12'h304 ? E.CsrNew[7] : S.MTIE, CA == 12'h342 ? {E.CsrNew[31], E.CsrNew[3:0]} : {S.CauseInt, S.CauseCode}});
+          {RStatus ? E.CsrNew[3] : S.MIE, S.MPIE, RMie ? E.CsrNew[7] : S.MTIE, RCause ? {E.CsrNew[31], E.CsrNew[3:0]} : {S.CauseInt, S.CauseCode}});
         inv_vcsrf: assert ({E.N.Scratch, E.N.Tvec, E.N.EPC, E.N.Tval} ==
-          {CA == 12'h340 ? E.CsrNew : S.Scratch, CA == 12'h305 ? E.CsrNew : S.Tvec, CA == 12'h341 ? E.CsrNew : S.EPC, CA == 12'h343 ? E.CsrNew : S.Tval});
+          {RScratch ? E.CsrNew : S.Scratch, RTvec ? E.CsrNew : S.Tvec, REPC ? E.CsrNew : S.EPC, RTval ? E.CsrNew : S.Tval});
       end else if (E.Trap)
         inv_vtrap: assert ({E.N.MIE, E.N.MPIE, E.N.CauseInt, E.N.CauseCode} ==
           {1'b0, S.MIE, E.Int, E.Int ? 4'd7 : E.Mis ? {2'b01, E.Store, 1'b0} : E.I[20] ? 4'd3 : 4'd11});

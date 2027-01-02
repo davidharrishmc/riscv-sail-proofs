@@ -30,6 +30,7 @@ COVERED = (
     ("always_comb thm_live: assert (Live == (~rst & ~Ended));", ""),
 )
 ANYWORD = ("Covered = ~Illegal & (~Sys", "Covered = TakeInt | ~Illegal & (~Sys")  # an interrupt on a word that SERV does not know
+ALIAS = "(OnStatus | OnMie | OnEPC | OnTval)) Covered"  # an interrupt on a CSR that SERV does not have
 INT = "{12'h300, 12'h304, 12'h341, 12'h343}"
 
 
@@ -63,7 +64,10 @@ CASES = {
     "int_mie_write": (10, PRIV, INT, INT.replace("12'h304, ", ""), [*SETUP, 0x30401073], True),  # csrw mie, x0
     "int_ones": (2, PRIV, *ANYWORD, [*SETUP, 0xFFFFFFFF], True),
     "int_sret": (2, PRIV, *ANYWORD, [*SETUP, 0x10200073], True),
-    "int_cycle": (3, PRIV, *ANYWORD, [*SETUP, csrr(0xC00)], True),
+    "int_cycle": (3, PRIV, ALIAS, ALIAS.replace("OnStatus | ", ""), [*SETUP, csrr(0xC00)], True),
+    "int_mhartid": (10, PRIV, ALIAS, ALIAS.replace("OnMie | ", ""), [*SETUP, csrr(0xF14)], True),
+    "int_0x741": (2, PRIV, ALIAS, ALIAS.replace("OnEPC | ", ""), [*SETUP, csrr(0x741)], True),  # SERV takes it for mepc
+    "int_0x743": (2, PRIV, ALIAS, ALIAS.replace(" | OnTval", ""), [*SETUP, csrr(0x743)], True),  # and this for mtval
     "odd_fencei": (7, SPEC, "F3 == 3'b000 | Instr == 32'h0000100F;", "F3 == 3'b000 | F3 == 3'b001;", [li(1), 0x0002900F], False),  # rs1 = x5 = 1
     "wfi": (8, PRIV, "| (Wfi & TakeInt))", "| Wfi)", [0x10500073], False),
     "read_mie": (5, PRIV, "if (Csr & Adr == 12'h304 & ~BlindMie) Covered = 1'b0;", "", [li(0x80), csrw(0x304), csrr(0x304)], False),

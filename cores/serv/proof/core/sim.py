@@ -36,11 +36,18 @@ def copy(work: pathlib.Path) -> None:
 def simulate(work: pathlib.Path, theorem: pathlib.Path, bench: str, signals: list[str], cycles: int, stop: bool = False) -> tuple[str, str]:
     """Return the first claim or assumption that fails, or an error, or nothing, and the log.  stop: end the run there.  The model of the MDU returns what the bench gives to AnyRes."""
     work.mkdir(parents=True, exist_ok=True)
+    connect = "connect -set mdu.o_mdu_rd AnyRes"
+    if stop:  # an error can make the core stop for good, and then Yosys removes signals that the bench reads
+        wires = set(re.findall(r"^  wire .*\\(\S+)$", (theorem / "theorem.il").read_text(), re.M))
+        for signal in set(signals) - wires:
+            bench = re.sub(rf",\s*\.\\?{re.escape(signal)} ?\(\w+\)", "", bench)
+        signals = [signal for signal in signals if signal in wires]
+        connect = connect if "mdu.o_mdu_rd" in wires else ""
     (work / "bench.v").write_text(bench)
     (work / "sim.ys").write_text(f"""read_rtlil {theorem}/theorem.il
 expose {' '.join('w:' + s for s in signals)}
 delete t:$anyseq t:$anyconst
-connect -set mdu.o_mdu_rd AnyRes
+{connect}
 setundef -undriven -zero
 read_verilog {work}/bench.v
 hierarchy -check -top bench

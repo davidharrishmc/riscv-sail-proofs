@@ -1,6 +1,6 @@
 # Status of the SERV proof
 
-Interim. All steps of one complete run from a clean copy passed on 2027-01-02, with ten known errors of the RTL left out of the statement. It was made with the files of commit `6f14e6d`, and only texts were changed since. [README.md](README.md) has the statement, the numbers of the run, the two reviews and three later looks by AI agents, of which all but the first found the statement justified, and the [weak places](README.md#weaknesses). [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-02.
+Interim. All steps of one complete run from a clean copy passed on 2027-01-02, with ten known errors of the RTL left out of the statement. It was made with the files of commit `6f14e6d`. **The proof was changed after it, and the complete run of the present files is open.** So is a review of them. [Changes after run 6](#changes-after-run-6) says what changed and which checks passed. [README.md](README.md) has the statement, the numbers of the run, the two reviews and three later looks by AI agents, of which all but the first found the statement justified, and the [weak places](README.md#weaknesses). [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-02.
 
 ## The complete runs
 
@@ -16,6 +16,44 @@ All on the same Mac with `MUTANTS=1`. Runs 1 to 5 were made on 2027-01-01 with 2
 | 6 | 05:05 | **`ALL STEPS PASSED`** for commit `6f14e6d`, with the ten known errors: 291 `PASS`, 35 `CHECKED`, 220 `CAUGHT`, no `FAIL`. 8 of the chosen errors are `HARMLESS` | 10,465 s |
 
 Run 6 is the result. It was made from a new clone at commit `6f14e6d`, with the RTL fetched again, and its inputs have the sha256 `8c65d1df8f48eedd349819f72a0913f9c8c84a6ae6ef6a5a309f15ef2ae2a30c`. [README.md](README.md#running-it) has the times of the parts. Runs 4 and 5 were made from a new clone with the files of the proof copied to it, because they were not committed then. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`.
+
+## Changes after run 6
+
+**The statement is wider. Nothing that it said before was taken away.**
+
+- It goes on after an instruction for a CSR that SERV does not have, such as `misa`. `serv_priv.sv` says which CSRs of SERV it reads and writes, and Theorem 1 proves that. Theorem 2 leaves these steps out, because Sail does something else there ([README](README.md#csrs-that-serv-does-not-have)).
+- An interrupt on such an instruction is now covered, and compared with Sail, unless SERV takes the CSR for `mstatus`, `mie`, `mepc` or `mtval` (errors 2, 3 and 10).
+- That it is only wider was shown once with the SAT solver of Yosys, for the old and the new `serv_priv.sv` and `serv_rows.sv`: every step that was covered still is, with the same next state, and each new one is an instruction for such a CSR, interrupted or not. That test is not in the repository.
+- The assumption `covered` of `step_equiv.sv` says `Covered & ~Alias`, for the same steps as before and the newly covered interrupts. No other assumption was changed.
+
+**Scripts and tests.**
+
+- `from_rtl.py` keeps the condition of a block with a local declaration. This was a gap that the last look found. `ports.py` also follows single bits through sums and through choices of more than two. `lists_test.py` has a case for each, 21 in all. The old scripts miss these three cases.
+- `planted-bugs/run.py`: the random programs have every instruction of RV32IMC, instructions for CSRs that SERV does not have, all registers in two of the runs, and a store and a load at every offset. 15 more planted errors in the RTL need these, and 2 more in the statement.
+- `planted-bugs/chosen.py` also runs the random programs. For each of the 92 harmful errors a claim fails from reset.
+- **Two things that this showed.** Error 52 is no longer harmless, because the wider statement covers it. And error 78, which was among the 92 that the induction refuses, is harmless: the theorem is proved with other texts of eight helper invariants.
+- No program had shown errors 64 and 83. They need SB at an address of 1 modulo 4, and the programs had no such store with a value that shows them.
+- `past-bugs/only_induction.py` proves that the past bug R26 is harmless, with the case that was only argued. For R30 it simulates the harm from an unusual state at power-up, and proves that the bug is harmless otherwise.
+- `core/needed.py`: 3 more cases, for an interrupt on a CSR that SERV takes for `mie`, `mepc` or `mtval`.
+- 7 more covers in `proof/core` and 1 in the part `step`, and one more planted error in the specification.
+
+No new error of the RTL was found.
+
+These checks were run on 2027-01-02, each alone and with one solver at a time, on the same Mac:
+
+| Check | Result |
+|---|---|
+| `proof/core/check.sh` with `CERTIFY=1` | all steps pass: build, list of constraints, ports, values from the RTL, first cycle, induction, 49 of 49 covers. The first cycle and the induction have a certificate each |
+| `proof/core/needed.py` | 19 of 19 |
+| `proof/units/check.sh`, without planted errors, and `joint.py` | pass |
+| `proof/common/lists_test.py` | 21 of 21 wrong lists and sources refused, and the 3 unchanged lists pass |
+| `proof/sail/check.sh` for `step` and `chain` | both pass, with covers, completeness and a certificate each. Their 16 planted errors are caught |
+| `planted-bugs/run.py` | 63 of 63 in the RTL and 21 of 21 in the statement caught, and the control passes |
+| `planted-bugs/chosen.py` | 92 of 100 make a claim fail from reset, 8 are harmless, and the controls pass |
+| `past-bugs/run.sh`, all 39 bugs | 35 caught by a random program, 2 by the program for the bug, 2 by the induction only (R26 and R30), none missed. The unchanged RTL passes |
+| `past-bugs/only_induction.py` | all 11 cases as expected |
+
+**Not run with these files:** the complete run, the other parts of `proof/sail`, and `proof/units/sail.sh`. What those parts read of the one-step description is `serv_spec.sv`, which did not change.
 
 ## Changes after run 5
 
@@ -95,17 +133,9 @@ Two tests are not part of the run. `bugs/rtl/run.sh` showed all of its 83 cases 
 
 ## Open
 
-- A simulation of the harm of the 92 chosen errors that only the induction refused, or a proof that they are harmless. [AGENTS.md](../../AGENTS.md) asks for it.
-- The gap in `from_rtl.py`, and the compressed instructions that the random programs do not have: see [Weaknesses](README.md#weaknesses).
-- A proof for the case of R26 that is only argued.
+- The complete run of the present files, and a review of the [changes after run 6](#changes-after-run-6).
 - The answers to the reported errors. Of the ten, 5 are reported by us (2, 3, 7, 9 and, since 2027-01-01, [10](https://github.com/olofk/serv/issues/190)), 3 by others (1, 4, 5), and 2 are not reported (6, 8).
 - A run on Linux.
-- To go on past an instruction for a CSR that SERV does not have. Then the past bug that was missed would be caught, and an error in what comes after such an instruction too. The one-step description would have to say what SERV really does there, and Theorem 1 would prove it. It is not much, because only bits 6, 2, 1 and 0 of the address count:
-  - Bit 0 is 1: `mtvec` if bit 6 is 0, and else `mepc` or `mtval`, by bit 1. Bit 0 is 0, bit 6 is 1 and bit 1 is 0: `mscratch`.
-  - Bits 6, 2 and 0 are 0: `mstatus`. Bits 6 and 0 are 0 and bit 2 is 1: `mie`. Bit 1 is 1 and bit 0 is 0: `mcause`, also together with one of these two.
-  - A read gives the OR of the CSRs that are reached, and a write changes all of them. `mie` reads 0 (error 5).
-  - Sail does something else, or raises an exception. So Theorem 2 would leave these steps out, and each would be a listed difference after which the comparison goes on from the state of SERV. The README would have to say that such a step is proved against our description only, and not against Sail. Interrupts on these instructions would stay excluded where errors 2, 3 and 10 reach them.
-  - Needed: the description in `serv_priv.sv`, the rows of `serv_rows.sv`, covers and planted errors for the new steps, a reason in Theorem 2, and a review.
 - A sample test of the exported Sail against the stock simulator, with this `sail.json`.
 - Time to write and tokens are not measured. The author cannot see the number of tokens.
 

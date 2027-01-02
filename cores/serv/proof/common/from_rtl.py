@@ -19,6 +19,7 @@ import sys
 
 core = pathlib.Path(sys.argv[1])
 ITEM = re.compile(r"(?m)^(?=\s*(?:assign|always\w*|logic|generate|for\s*\(genvar|\w+\s+\w+\s*\(\s*\.))")      # where a declaration, an assignment, a block or an instance begins
+BLOCK = {"begin": 1, "end": -1, "function": 1, "endfunction": -1, "task": 1, "endtask": -1}
 SIGNAL = r"\bdut\.[A-Za-z_][\w.]*"
 
 
@@ -34,12 +35,21 @@ def read(path: pathlib.Path) -> str:
     return text
 
 
+def items(text: str) -> list[str]:
+    """Return the assignments, blocks and instances of a file.  A block with everything in it is one item, so that its condition stays with declarations inside."""
+    found, depth = [""], 0
+    for piece in ITEM.split(text):
+        found[-1 if depth else len(found) :] = [(found[-1] if depth else "") + piece]
+        depth += sum(BLOCK[word] for word in re.findall(rf"\b({'|'.join(BLOCK)})\b", piece))
+    return found
+
+
 problems = [f"{path.name} reads the RTL" for path in sorted(core.glob("*.sv")) if path.name != "serv_refine.sv" and re.search(SIGNAL, read(path))]
 text = read(core / "serv_refine.sv")
 includes = [read(core / name) for name in re.findall(r'`include\s+"([^"]+)"', text)]
 behind: dict[str, set[str]] = {}                              # name in an included file: what it depends on, signals of the RTL and other names
 assumed: set[str] = set()                                    # what the assumptions there read
-for item in (item for include in includes for item in ITEM.split(include)):
+for item in (item for include in includes for item in items(include)):
     signals, plain = set(re.findall(SIGNAL, item)), re.sub(SIGNAL, "", item)
     names = set(re.findall(r"(?<![\w.'`])[A-Za-z_]\w*", plain))
     given = set(re.findall(r"([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*<?=(?!=)", plain))

@@ -9,6 +9,7 @@ Random instructions run on the changed RTL with the theorem beside it, in the si
 assumption (env_*).  The control is the unchanged RTL with the same instructions, bus delays and interrupts: nothing may fail, and the log
 has to show that it takes interrupts, traps and returns.  Each run follows one word of memory: that at 0x7fc for loads and stores, and in a short run that at 4, which the program fetches.
 A reset lasts 1 to 4 cycles, the interrupt line can change in any cycle, and the MDU returns any of a few values.  Two more runs have a reset about every 64 cycles.  The other runs have one about every 1,024 cycles.
+In the last two runs the instructions use all registers.  The programs have every instruction of RV32IMC, and instructions for CSRs that SERV does not have.
 Then the induction of ../proof/core has to fail for the changed RTL too, and to pass for the control.
 The changes of the statement leave out more steps or more runs than the README says.  For them, either the induction has to fail, or the comparison of the
 assumptions with ../proof/assumptions.txt, or a cover that the unchanged statement reaches must become unreachable within DEPTH cycles.  The control passes all three.
@@ -37,9 +38,11 @@ jobs = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 RTL = (here / "../rtl/serv/rtl").resolve()
 SEEDS = (1, 2, 3)  # of the programs
 RESETS = (4, 5)  # two runs more, with a reset about every 64 cycles
+WIDE = (6, 7)  # two more, in which the instructions use all registers and not only a few
 # name: file, text, its replacement, what goes wrong
 BUGS = {
     "slt_sign": ("serv_alu.v", "i_op_b[B]  & i_cmp_sig", "i_op_b[B]", "SLTU, BLTU and BGEU take the second operand as signed"),
+    "sb_offset1": ("serv_bufreg2.v", "       (!i_bytecnt[1] & !i_lsb[0])     |\n       (!i_bytecnt[0] & !i_lsb[1]);", "       (!i_bytecnt[1] & !i_lsb[0]);", "SB at a byte address of 1 modulo 4 stores another byte of the register"),
     "sub_carry": ("serv_alu.v", "i_en ? add_cy : i_sub", "i_en ? add_cy : 1'b0", "SUB is one too small"),
     "eq_start": ("serv_alu.v", "(cmp_r | i_cnt0)", "(cmp_r)", "BEQ and BNE depend on an earlier comparison"),
     "srl_sign": ("serv_bufreg.v", "data[31] & i_sh_signed", "data[31]", "SRL shifts in the sign"),
@@ -86,6 +89,20 @@ BUGS = {
     "ext_valid": ("serv_state.v", "MDU & !o_cnt_en & init_done & i_mdu_op", "MDU & !o_cnt_en & init_done", "the MDU gets a request for loads, stores, shifts and branches too"),
     "ext_ready": ("serv_top.v", ".i_mdu_ready    (i_ext_ready)", ".i_mdu_ready    (i_dbus_ack)", "the core does not see the answer of the MDU"),
     "ext_rd": ("serv_top.v", "i_ext_ready ? i_ext_rd:i_dbus_rdt", "i_ext_ready ? {i_ext_rd[30:0], i_ext_rd[31]}:i_dbus_rdt", "the result of the MDU arrives rotated by one bit"),
+    "c_jal": ("serv_compdec.v", "4'b0, ~i_instr[15], {OPCODE_JAL}", "5'b0, {OPCODE_JAL}", "C.JAL does not write x1"),
+    "c_andi": ("serv_compdec.v", "{{6 {i_instr[12]}}, i_instr[12], i_instr[6:2], 2'b01", "{7'b0, i_instr[6:2], 2'b01", "C.ANDI does not extend the sign"),
+    "c_jalr": ("serv_compdec.v", "3'b000, 5'b00001, {OPCODE_JALR}", "3'b000, 5'b00101, {OPCODE_JALR}", "C.JALR writes x5 and not x1"),
+    "c_jr": ("serv_compdec.v", "3'b0, 5'b0, {OPCODE_JALR}", "3'b0, 5'b1, {OPCODE_JALR}", "C.JR writes x1"),
+    "c_lui": ("serv_compdec.v", "{{15 {i_instr[12]}}, i_instr[6:2], i_instr[11:7]", "{15'b0, i_instr[6:2], i_instr[11:7]", "C.LUI does not extend the sign"),
+    "c_mv": ("serv_compdec.v", "{7'b0, i_instr[6:2], 5'b0, 3'b0, i_instr[11:7], {OPCODE_OP}}", "{7'b0, i_instr[6:2], i_instr[11:7], 3'b0, i_instr[11:7], {OPCODE_OP}}", "C.MV adds"),
+    "c_xor": ("serv_compdec.v", "3'b100,\n", "3'b110,\n", "C.XOR does OR"),
+    "c_or": ("serv_compdec.v", "3'b110,\n", "3'b111,\n", "C.OR does AND"),
+    "c_and": ("serv_compdec.v", "3'b111,\n", "3'b110,\n", "C.AND does OR"),
+    "c_ebreak": ("serv_compdec.v", "32'h00_10_00_73", "32'h00_00_00_73", "C.EBREAK does ECALL"),
+    "alias_cause": ("serv_decode.v", "csr_op         &  op21 & !op20", "csr_op & op26 &  op21 & !op20", "minstret is taken for mstatus only, and not for mcause too"),
+    "alias_mie": ("serv_decode.v", "csr_op & !op26 &  op22 & !op20", "csr_op & !op26 &  op22 & !op21 & !op20", "mcounteren is taken for mcause only, and not for mie too"),
+    "alias_mip": ("serv_decode.v", "csr_op & !op26 &  op22 & !op20", "csr_op &  op22 & !op20", "mip is taken for mie too, and not for mscratch only"),
+    "alias_tvec": ("serv_decode.v", "{op26 & op20, !op26 | op21}", "{op26 & op20, !op26 ^ op21}", "mideleg is taken for mscratch, and not for mtvec"),
     "ram_read": ("serv_rf_ram_if.v", "rtrig1 ? i_rdata[B:0] : rdata1[B:0]", "i_rdata[B:0]", "odd bits of the second operand are wrong"),
 }
 CORE = here / "../proof/core"
@@ -94,7 +111,9 @@ DEPTH = 80  # cycles for the covers of STATEMENT
 # the comparison of the connections of the MDU (joint, ../proof/units/joint.py) or the build
 STATEMENT = {
     "no_int_m": ("serv_priv.sv", "if (Ecall | Mret | (Csr", "if (Ecall | Mret | (Instr[6:0] == 7'h33 & Instr[25]) | (Csr", "induction", "no claim for an interrupt on an M instruction"),
-    "no_csr_imm": ("serv_priv.sv", "(~Csr | Exists)", "(~Csr | (Exists & ~Instr[14]))", "induction", "no claim for CSRRWI, CSRRSI and CSRRCI"),
+    "no_csr_imm": ("serv_priv.sv", "Covered = ~Illegal &", "Covered = ~Illegal & ~(Csr & Instr[14]) &", "induction", "no claim for CSRRWI, CSRRSI and CSRRCI"),
+    "no_alias": ("serv_rows.sv", "4'b0??1, 4'b1??0: ;", "4'b0??1, 4'b1??0: Row1 = 1'b1;", "induction", "the claim ends at an instruction for misa"),
+    "alias_or": ("serv_priv.sv", "CsrVal = CsrVal | {S.CauseInt", "CsrVal = {S.CauseInt", "induction", "a read of minstret gives mcause only"),
     "no_comp": ("serv_refine.sv", "(Ph == RD1 & ~Covered)", "(Ph == RD1 & (~Covered | Comp))", "induction", "no claim for 16-bit instructions"),
     "more_assumed": ("serv_refine.sv", "assume (~rst | ~mdu.div_ready)", "assume (~(rst | timer_irq) | ~mdu.div_ready)", "list", "an assumption holds in more cycles"),
     "one_more": ("serv_refine.sv", "assign PC4  = SpecPC + 32'd4;", "assign PC4  = SpecPC + 32'd4;\n  always_comb if (timer_irq) env_more: assume (~dbus_ack);", "list", "one more assumption"),
@@ -118,8 +137,10 @@ STATEMENT = {
 def program(seed: int) -> list[int]:
     """Return instructions, each legal: every kind at least once, in random order, with the sequences that an interrupt, a trap and a return need."""
     r = random.Random(seed)
-    reg = lambda: r.choice([0, 1, 5, 6, 8, 9])
-    some = lambda: r.choice([1, 5, 6, 8, 9])
+    wide = seed in WIDE
+    reg = lambda: r.randrange(32) if wide and r.randrange(2) else r.choice([0, 1, 5, 6, 8, 9])
+    some = lambda: r.randrange(1, 32) if wide and r.randrange(2) else r.choice([1, 5, 6, 8, 9])
+    three = lambda: r.randrange(8) if wide else r.randrange(2)  # a register in three bits, x8 to x15
     deck: list[list[int]] = []
 
     def i_type(op: int, f3: int, imm: int, rs1: int, rd: int) -> int:
@@ -157,18 +178,28 @@ def program(seed: int) -> list[int]:
         deck.append([i_type(0x73, r.choice([1, 5]), csr, some(), reg())])
         deck.append([i_type(0x73, r.choice([2, 6]), csr, some(), some())])
         deck.append([i_type(0x73, 3, csr, some(), some())])
+    for csr in (0x301, 0x302, 0x303, 0x306, 0x310, 0x344, 0xB00, 0xB02, 0xC02, 0xF11, 0xF12, 0xF14, *(r.getrandbits(12) for _ in range(12))):  # CSRs that SERV does not have, and any
+        deck.append([i_type(0x73, r.choice([1, 2, 3, 5, 6, 7]), csr, reg(), reg())])
+    deck += [[0x34202073 | some() << 7], [0x30002073 | some() << 7], [r.getrandbits(17) << 15 | some() << 7 | 0xF]]  # csrr of mcause and mstatus, and FENCE with any fields
     for _ in range(12):  # enable the interrupt: li x5, 0x80; csrw mie, x5; csrsi mstatus, 8
         deck.append([0x08000293, 0x30429073, 0x30046073])
     for _ in range(7):  # li x5, 0x100; csrw mepc, x5; csrci or csrsi mstatus, 8; MRET
         deck.append([0x10000293, 0x34129073, r.choice([0x30047073, 0x30046073]), 0x30200073])
     for _ in range(4):  # C.ADDI, C.LI, C.SUB, C.ADD, C.SLLI, C.ADDI4SPN, C.J, C.BEQZ, C.LW, C.SW
-        rc, rp = some() << 7, r.randrange(2)
+        rc, rp = some() << 7, three()
         deck += [[c] for c in (0x8401 | rp << 7 | r.randrange(1, 32) << 2, 0x8001 | rp << 7 | r.randrange(1, 32) << 2)]  # C.SRAI, C.SRLI
         deck += [[0xC002 | r.randrange(16) << 9 | r.choice([1, 2]) << 7 | some() << 2], [0x4002 | r.randrange(8) << 4 | r.randrange(4) << 2 | rc]]  # C.SWSP, C.LWSP
         deck += [[c] for c in (rc | 0x0011, rc | 0x507D, 0x8C05 | rp << 2, rc | 0x9016, rc | 0x000E, 0x0044 | rp << 2, 0xB7FD, 0xC011, 0x4000 | rp << 2, 0xC000 | rp << 2)]
         for _ in range(3):  # C.ADDI16SP with any offset but 0, and C.BNEZ and C.BEQZ with any
             deck.append([0x6101 | r.randrange(1, 32) << 2 | r.randrange(2) << 12])
             deck.append([r.choice([0xC001, 0xE001]) | r.getrandbits(5) << 2 | r.randrange(8) << 10 | rp << 7])
+        deck += [[op | three() << 2 | rp << 7] for op in (0x8C21, 0x8C41, 0x8C61)]  # C.XOR, C.OR, C.AND
+        deck += [[0x8801 | r.getrandbits(5) << 2 | r.randrange(2) << 12 | rp << 7], [0x2001 | r.getrandbits(11) << 2], [0x8002 | some() << 2 | rc]]  # C.ANDI, C.JAL, C.MV
+        deck += [[0x8002 | rc], [0x9002 | rc], [0x9002], [0x6001 | r.randrange(1, 32) << 2 | r.randrange(2) << 12 | r.choice([1, *range(3, 32)]) << 7]]  # C.JR, C.JALR, C.EBREAK, C.LUI
+    for f3, op, offsets in ((0, 0x23, range(4)), (1, 0x23, (0, 2)), (0, 0x03, range(4)), (4, 0x03, range(4)), (1, 0x03, (0, 2)), (5, 0x03, (0, 2))):  # stores and loads at every offset
+        for offset in offsets:
+            value = [r.getrandbits(20) << 12 | 6 << 7 | 0x37, i_type(0x13, 0, r.getrandbits(12), 6, 6)]  # li x6, any value
+            deck.append([*value, s_type(op, f3, 0x7FC + offset, 0, 6) if op == 0x23 else i_type(op, f3, 0x7FC + offset, 0, some())])
     r.shuffle(deck)
     # the first two: C.LI x8, 1 and LUI x9 across the words at 0 and 4, for the run that follows the word at 4
     return [0x4405, 0x123454B7, *(word for words in deck for word in words)]
@@ -213,6 +244,8 @@ BENCH = """module bench(input clk);
     if (Done & trap & ~int) $display("EVENT exception");
     if (Done & mret & ~trap) $display("EVENT return");
     if (Done & SpecPC[1]) $display("EVENT half");
+    if (Done & ~int & ins[6:0] == 7'h73 & ins[14:12] != 0 & ins[31:20] != 12'h300 & ins[31:20] != 12'h304 & ins[31:20] != 12'h305 & (ins[31:20] < 12'h340 | ins[31:20] > 12'h343))
+      $display("EVENT alias");                                                                 // an instruction for a CSR that SERV does not have
     if (start) $display("EVENT reset");
     if (Done) $display("EVENT done");
   end
@@ -227,7 +260,7 @@ BENCH = """module bench(input clk);
 endmodule
 """
 SIGNALS = "ibus_cyc ibus_adr dbus_cyc dbus_we dbus_adr dbus_dat dbus_sel SpecPC Done Undefined dut.cpu.new_irq dut.cpu.trap dut.cpu.mret mdu.div_ready".split()
-WANTED = {"done": 500, "interrupt": 10, "exception": 30, "return": 10, "half": 100, "cut": 5, "reset": 100}  # cut: a reset while a load or store waits
+WANTED = {"done": 500, "interrupt": 10, "exception": 30, "return": 10, "half": 100, "alias": 50, "cut": 5, "reset": 100}  # cut: a reset while a load or store waits
 
 
 def bench(words: list[int], often: bool = False, short: bool = False) -> str:
@@ -239,7 +272,7 @@ def bench(words: list[int], often: bool = False, short: bool = False) -> str:
 
 def runs() -> list[tuple[int, list[int], str]]:
     """Return the number, the instructions and the bench of each run.  0 is the short run that follows the word at 4."""
-    return [(0, program(1)[:12], bench(program(1)[:12], short=True))] + [(seed, program(seed)[:999], bench(program(seed)[:999], often=seed in RESETS)) for seed in (*SEEDS, *RESETS)]
+    return [(0, program(1)[:12], bench(program(1)[:12], short=True))] + [(seed, program(seed)[:999], bench(program(seed)[:999], often=seed in RESETS)) for seed in (*SEEDS, *RESETS, *WIDE)]
 
 
 def induction(work: pathlib.Path) -> str:
