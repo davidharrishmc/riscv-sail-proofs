@@ -42,17 +42,18 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 State of 2027-01-01. A core is **complete** only when every step in its row is done; until then it says "not complete". No core is complete yet.
 This does not contradict the word *passes* in the table above, which is only about one run of the proof. The steps here also ask how well the proof itself was tested and reviewed.
 *Part* means that something is missing or out of date, and *open* that there is no result yet.
+*Known bugs* counts the known errors of the RTL in the proved configuration. The notes name each one, with links to its issue and to a proposed fix.
 
-| Core | Theorem 1 (RTL) | Theorem 2 (Sail) | Certified <sup>s1</sup> | Joints, lists <sup>s2</sup> | Planted bugs <sup>s3</sup> | Past bugs <sup>s4</sup> | Review <sup>s5</sup> | Complete run <sup>s6</sup> | Known RTL errors | Status |
+| Core | Known bugs | Theorem 1 (RTL) | Theorem 2 (Sail) | Certified <sup>s1</sup> | Joints, lists <sup>s2</sup> | Planted bugs <sup>s3</sup> | Past bugs <sup>s4</sup> | Review <sup>s5</sup> | Complete run <sup>s6</sup> | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| [CV32E40P](cores/cv32e40p-v1/README.md) | done | done | done | part: no lists | part: no places chosen by a program | done: 47 of 47 caught | open | part: before the move to `cores/` | none | not complete |
-| [CV32E20](cores/cv32e20/README.md) | done | done | done | part: no list of inputs or of values from the RTL | part: no places chosen by a program | part: 18 of 19 caught | open | part: before the move to `cores/` | none | not complete |
-| [Wally rv32e](cores/cvw-rv32/README.md) | done | done | done | part: no lists | part: no places chosen by a program | part: an early version, 7 of 7 caught | open | done | none | not complete |
-| [Wally rv32imc](cores/cvw-rv32/README.md) | done | done | part: 4 lemmas rest on one solver | part: no lists | part: no places chosen by a program | part: not blind, older version | open | done | none in this configuration <sup>s7</sup> | not complete |
-| [Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md), interim | part: weak places | part: weak places | part: 6 lemmas rest on one solver | part: some joints unchecked, no lists | part: 2 of 90 shown by the induction only | open | open | part: passed, but a corrected proof will replace it | **5** <sup>s8</sup> | not complete |
-| [SERV](https://github.com/olofk/serv), in work, not in this repository yet | done | part: run before the last changes | part: run before the last changes | part: changes after the review | part: to be run again | part: 38 of 39 caught, a harmful one missed | part: last findings in work | open | **10** <sup>s9</sup> | not complete |
-| [Hazard3](https://github.com/Wren6991/Hazard3), in work, not in this repository yet | done | part: run before the last changes | part: Theorem 1 only | done | part: running | open | open | open | **10** <sup>s10</sup> | not complete |
-| [Ibex](https://github.com/lowRISC/ibex), parked: a plan, no proof | open | open | open | open | open | open | open | open | not looked at | not started |
+| [CV32E40P](cores/cv32e40p-v1/README.md) | 0 | done | done | done | part: no lists | part: no places chosen by a program | done: 47 of 47 caught | open | part: before the move to `cores/` | not complete |
+| [CV32E20](cores/cv32e20/README.md) | 0 | done | done | done | part: no list of inputs or of values from the RTL | part: no places chosen by a program | part: 18 of 19 caught | open | part: before the move to `cores/` | not complete |
+| [Wally rv32e](cores/cvw-rv32/README.md) | 0 | done | done | done | part: no lists | part: no places chosen by a program | part: an early version, 7 of 7 caught | open | done | not complete |
+| [Wally rv32imc](cores/cvw-rv32/README.md) | 0 <sup>s7</sup> | done | done | part: 4 lemmas rest on one solver | part: no lists | part: no places chosen by a program | part: not blind, older version | open | done | not complete |
+| [Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md), interim | **5** <sup>s8</sup> | part: weak places | part: weak places | part: 6 lemmas rest on one solver | part: some joints unchecked, no lists | part: 2 of 90 shown by the induction only | open | open | part: passed, but a corrected proof will replace it | not complete |
+| [SERV](https://github.com/olofk/serv), in work, not in this repository yet | **10** <sup>s9</sup> | done | part: run before the last changes | part: run before the last changes | part: changes after the review | part: to be run again | part: 38 of 39 caught, a harmful one missed | part: last findings in work | open | not complete |
+| [Hazard3](https://github.com/Wren6991/Hazard3), in work, not in this repository yet | **10** <sup>s10</sup> | done | part: run before the last changes | part: Theorem 1 only | done | part: running | open | open | open | not complete |
+| [Ibex](https://github.com/lowRISC/ibex), parked: a plan, no proof | not looked at | open | open | open | open | open | open | open | open | not started |
 
 <sup>s1</sup> Every step that needs a solver has a certificate that a verified checker accepted, or the same answer from two solvers.<br>
 <sup>s2</sup> A table of the places where the parts of the proof have to fit; lists of all inputs and outputs with the claims about them, which the run compares with the RTL; and a list of the values that the description takes from the RTL.<br>
