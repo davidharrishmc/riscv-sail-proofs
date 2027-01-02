@@ -21,7 +21,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 
 | Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Not covered <sup>f</sup> |
 |---|---|---|---|---|---|---|---|
-| [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP |
+| [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP; platform interrupts 16-31 are not compared with Sail |
 | [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, non-maskable interrupt, values of event counters; fast interrupts are not compared with Sail |
 | [Wally rv32e](cores/cvw-rv32/README.md) | 2,200 | 5 stages, in order | RV32E | M | no caches, MMU or PMP; one AHB bus | passes, no RTL error found | exceptions, misaligned accesses, bus errors |
 | [Wally rv32imc](cores/cvw-rv32/README.md) | 4,200 | 5 stages, in order | RV32IMC, Zicsr, Zicntr, Zihpm | MU | no caches, MMU or PMP; local instruction and data memories, one AHB bus | passes, no RTL error found | bus errors, debug, fetching stored code |
@@ -31,7 +31,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
 <sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more. Modes are M, MU, MSU, or MHSU with the hypervisor extension.<br>
 <sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
-<sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.<br>
+<sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer. Sail is the official model, but scripts replace parts of its text for the proof, such as the memory, and repair its export to SystemVerilog. For CV32E20 they also replace its functions for devices, to compare bus errors.<br>
 <sup>f</sup> Only the largest gaps. The README of the core has the full list.
 
 **About the interim result for Wally rv64gc.** All steps of its run on 2026-12-28 passed, but we have since found places where that proof claims too little or where nobody checked that its parts fit.
@@ -370,7 +370,7 @@ Notable:
 | Disk | 3.5 GB of output |
 | Steps <sup>7</sup> | 272 passed, 37 of them also with a certificate |
 | Planted bugs in the RTL <sup>8</sup> | 66 of 66 caught, all with a run from reset |
-| Past bugs put back into the RTL | 18 of 19 caught, all with a run from reset; the other one is outside the statement ([details](cores/cv32e20/README.md#past-bugs)) |
+| Past bugs put back into the RTL | 18 of 19 caught, all with a run from reset. One is missed: the statement is too weak for the output `core_sleep_o`: it allows 1 before the core has started ([details](cores/cv32e20/README.md#past-bugs)) |
 | Errors found in the RTL | none |
 
 ### CORE-V Wally rv32e
@@ -478,7 +478,7 @@ What counts is that the solvers check the output:
 - [Kami](https://adam.chlipala.net/papers/KamiICFP17/) proved RISC-V processors in the Coq proof assistant (2017). They were written in its own language for that purpose.
 - [ISA-Formal](https://alastairreid.github.io/papers/CAV_16) at Arm translated the official Arm specification to Verilog, and checked eight processors with commercial model checkers (2016).
 - The [proof of CHERIoT-Ibex](https://arxiv.org/abs/2502.04738) translated a Sail model to SystemVerilog, and proved the core for runs of any length with a commercial tool (2025).
-  It is the closest to the proofs here. [Ibex](https://github.com/lowRISC/ibex/tree/master/dv/formal) has a similar proof.
+  It is the closest to the proofs here. [Ibex](https://github.com/lowRISC/ibex/tree/master/dv/formal) has a similar proof, and [a page](cores/cv32e20/comparison-with-ibex.md) compares it with that of CV32E20.
 - [ACL2](https://www.cs.utexas.edu/~moore/acl2/) is a theorem prover, not an AI. It has long been used for floating-point hardware, where solvers alone often get stuck.
   The [interim result for the Wally rv64gc core](cores/cvw-rv64gc-interim-2026-12-28/README.md) uses it for the FPU. Of the finished proofs here, only the [proofs of FPUs](#floating-point-units-fpus) use it.
 

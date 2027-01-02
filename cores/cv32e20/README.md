@@ -1,7 +1,8 @@
 # CV32E20 (cve2) does what the Sail RISC-V model says
 
 **Result.** The complete check passed on ARM Linux, with the proof files of commit `d8b9430` (2027-01-01): 272 steps passed, 37 proofs were accepted by a verified checker, and nothing failed.
-It proves that the RTL of `cve2_top` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing, bus errors, and interrupts at any time.
+It proves that the RTL of `cve2_top` runs programs of any length as the Sail RISC-V model 0.17.1 does, with any bus timing, bus errors, and interrupts at any time. Fast interrupts are not compared with Sail, which has none, but with our own description.
+The files of the model are the official ones, unchanged. Scripts replace parts of their text for the proof, such as the memory and the functions for devices, and repair the export to SystemVerilog.
 No error of the RTL was found.
 
 - **RTL.** Commit `48e6c278868278fe24e8f7d7bfd7a1dff4d10e8e` of [CV32E20](https://github.com/openhwfoundation/cve2), unchanged. The repository has no release, so this is the state of its branch `main` on 2026-12-07 (UTC).
@@ -9,6 +10,7 @@ No error of the RTL was found.
 - **Configuration.** RV32IMC, machine mode, no PMP, no B extension. These are the default parameters of `cve2_top`: `RV32E` and `XInterface` are 0, `RV32M` is `RV32MFast`, `MHPMCounterNum` is 10 and `MHPMCounterWidth` is 40.
 - **Limits.** Debug mode, the non-maskable interrupt and the values of the performance counters 3-31 are not covered. Fast interrupts are not compared with Sail. "What is not covered" has the full list.
 - **Author.** An AI (Claude) wrote this proof under the direction of a human. No outside expert has reviewed it yet.
+- **Credit.** CV32E20 comes from lowRISC's Ibex, which has its own [formal proof against Sail](https://github.com/lowRISC/ibex/tree/35c95d7a1324/dv/formal). The author of this proof studied it first and borrowed a few invariants. [A comparison of the two proofs](comparison-with-ibex.md) says what each one covers.
 
 ## What was compared
 
@@ -47,7 +49,7 @@ These are the claims of Theorem 1:
 | Between two steps of the machine at most 52 cycles pass that are not a wait for the environment | `thm_progress` |
 | At most one branch of each unique case matches | `thm_unique_*`, `assertpmux`, `unique.txt` |
 | MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU give the result of `units/mdu_result.sv` for all operands, a multiplication after 3 or 4 cycles and a division after at most 37 | `units/md_equiv.sv` |
-| The latch-based `cve2_clock_gate` in front of a flop does what an enable on the flop does | `units/gate_equiv.sv` |
+| The latch-based `cve2_clock_gate` in front of a flop does what an enable on the flop does. This is an induction over 4 time steps, which are shorter than a clock cycle; all other inductions here are over one step | `units/gate_equiv.sv` |
 
 ## Running it
 
@@ -228,7 +230,7 @@ Why the two proofs do not lean on each other in a circle: take a run of the real
 - **Some joints and arguments are checked only by reading.** The table above lists them.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
-- **Newer rules of `AGENTS.md` are not met yet.** There is a list of the outputs with the claims about each, but none of the inputs, no list of the values that the description takes from the RTL, and no planted bugs at places that a program chose.
+- **Newer rules of `AGENTS.md` are not met yet.** The run compares a list of the outputs, with the claims about each, with the ports of the core. For the inputs there is only the table above, which no script compares. There is no list of the values that the description takes from the RTL, and no planted bugs at places that a program chose.
 
 ## Times
 
@@ -272,7 +274,7 @@ Whoever wrote the proof did not look at the issues and the history of the core.
 | caught from reset | 9 | 9 |
 | missed | 1 | 0 |
 
-- **The miss** is [cve2 issue 121](https://github.com/openhwfoundation/cve2/issues/121): `core_sleep_o` is 1 before the core has started. The statement does not exclude that, and the miss was predicted. No instruction gives another result.
+- **The miss** is [cve2 issue 121](https://github.com/openhwfoundation/cve2/issues/121). The statement is too weak for the output `core_sleep_o`: it allows 1 before the core has started. The miss was predicted. No instruction gives another result.
 - 6 of the 19 are simple decoding bugs, which one instruction shows. Two others are nearly the same as planted bugs, so they say little.
 - The test has one bug of the pipeline and one of the bus, and none about a hang, a lost instruction or forwarding. It has none in the multiplier, the divider or the clock gate. Most of the hard bugs in the history need the writeback stage, debug mode, PMP or the instruction cache.
 - The author of the proof had read lowRISC's formal proof of Ibex, which can hint at old bugs. Author and tester were two instances of the same AI.
