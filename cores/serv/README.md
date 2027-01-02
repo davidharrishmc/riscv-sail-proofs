@@ -1,6 +1,6 @@
 # SERV does what the Sail RISC-V model says, except for ten known errors
 
-**Result: interim.** On 2027-01-01 all steps of one complete run from a clean copy passed, with ten known errors of the RTL left out of the statement. Two reviews by AI agents led to changes before that run. A third look after it, and a fourth and a last one at later changes, found the statement justified, as [Review](#review) says. **After that run the proof was changed, so that result is out of date and the complete check has to run again.** The statement got two more claims, one assumption moved to another place, and there are new checks and planted errors; [STATUS.md](STATUS.md#changes-after-run-5) lists the changes, the checks that were run since, the runs, and what is open. The RTL is the same.
+**Result: interim.** On 2027-01-02 all steps of one complete run from a clean copy passed, with ten known errors of the RTL left out of the statement. The run was made with the files of commit `6f14e6d`, and only texts were changed since. AI agents reviewed the proof twice and looked at later changes three more times, the last time at these files. The first review found that the statement was not justified as written, and it was corrected. The second and the later looks found it justified, as [Review](#review) says. But the proof is not finished: [Weaknesses](#weaknesses) lists its weak places, and [STATUS.md](STATUS.md) the runs and what is open.
 This is **not a clean pass**. The proof found errors in the unmodified RTL, in privileged operations and in the handling of FENCE. The statement leaves out what they touch.
 
 **Known errors of this RTL: ten.** At the end of each run `check.sh` prints this list, from `bugs/known-errors.txt`. [bugs/README.md](bugs/README.md) has the details and the reproducers. The run also prints two observations that are not counted as errors:
@@ -34,44 +34,34 @@ This is **not a clean pass**. The proof found errors in the unmodified RTL, in p
 MUTANTS=1 ./check.sh ~/riscv-sail-tools/sail-riscv <output directory> [jobs]
 ```
 
-The measured run was `check.sh` with `MUTANTS=1` and 2 jobs, on 2027-01-01 on a busy Mac (Apple M4 Pro, 48 GB, macOS 27.3.1):
+The measured run was `check.sh` with `MUTANTS=1` and 1 job. It began on 2027-01-02 at 05:05 UTC, on a Mac (Apple M4 Pro, 48 GB, macOS 27.3.1):
 
 | | |
 |---|---|
 | Result | `ALL STEPS PASSED`, after the list of the ten known errors |
-| Inputs | sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`, which the run prints for the scripts, the proof, the RTL and the Sail model. These are the files before the [later changes](STATUS.md#changes-after-run-5) |
-| Steps | 283 lines `PASS`; 35 certificates that `cake_lpr` accepted (lines `CHECKED`) |
-| Planted errors | 87 of 87 caught: 34 in the RTL of SERV, 10 in the statement, 33 in the specification, 6 in the MDU, and 4 in the expansion and the M results |
-| Time | 7,052 s, which is 1 h 58 min |
-| CPU time | 12,754 s user and 2,186 s system, together 4.2 core-hours |
-| Largest process | 11.9 GB. The log does not say which part needs it |
+| Files | Commit `6f14e6d`, unchanged. The run prints sha256 `8c65d1df8f48eedd349819f72a0913f9c8c84a6ae6ef6a5a309f15ef2ae2a30c` for the scripts, the proof, the RTL and the Sail model. The files that it reads are still the same |
+| Steps | 291 lines `PASS`; 35 certificates that `cake_lpr` accepted (lines `CHECKED`); no `FAIL`, `MISSED` or `UNKNOWN` |
+| Planted errors that the author chose | 110 of 110 caught: 48 in the RTL of SERV, 19 in the statement, 33 in the specification, 6 in the MDU, and 4 in the expansion and the M results |
+| Errors at [places that a program chose](#errors-at-places-that-a-program-chose) | The induction refuses 92 of 100, and 8 are harmless. No simulation shows the harm of the 92 yet |
+| Wrong lists of ports and of values from the RTL, and wrong sources | 18 of 18 refused. With them the log has 220 lines `CAUGHT` |
+| Time | 10,465 s, which is 2 h 54 min |
+| CPU time | 11,453 s user and 1,939 s system, together 3.7 core-hours |
+| Largest process | 11.3 GB. The log does not say which part needs it |
 
 | Part | Time |
 |---|---|
-| `core` | 607 s, of which 526 s for the covers |
-| `needed`, tests that each exclusion is necessary | 146 s |
-| `units` and `joint`, with the 6 planted errors in the MDU | 51 s |
-| `unit-sail`, with its 4 planted errors | 905 s |
-| `sail`, with the 33 planted errors in the specification | 4,075 s |
-| `solver-files` | 66 s |
-| `planted`, the 34 planted errors in the RTL and 10 in the statement | 1,199 s |
+| `core` | 477 s, of which 417 s for the covers |
+| `needed`, tests that each exclusion is necessary | 211 s |
+| `units` and `joint`, with the 6 planted errors in the MDU | 53 s |
+| `lists`, the wrong lists and sources | 43 s |
+| `unit-sail`, with its 4 planted errors | 1,469 s |
+| `sail`, with the 33 planted errors in the specification | 4,452 s |
+| `solver-files` | 51 s |
+| `planted`, the 48 planted errors in the RTL and 19 in the statement | 2,045 s |
+| `chosen`, the 100 errors at places that a program chose | 1,662 s |
 
-The clean copy was a new clone to which the files of the proof were copied, because they were not committed then. The RTL was fetched again. The run was made on this one machine, and nobody has made it on Linux.
+The clean copy was a new clone at this commit, and the RTL was fetched again. The run was made on this one machine, and nobody has made it on Linux.
 The author cannot see how many tokens the work used.
-
-<!-- PLACE FOR THE COMPLETE RUN OF COMMIT 6f14e6d: fill in this table, and then correct the texts that say "out of date" -->
-**The complete run of commit `6f14e6d` has not ended yet.** So none of its numbers is here, and it is not a result.
-
-| | |
-|---|---|
-| Commit | `6f14e6d` |
-| Result | to come |
-| Steps | to come |
-| Certificates | to come |
-| Planted errors caught | to come |
-| Time, for all and for each part | to come |
-| CPU time | to come |
-| Largest process | to come |
 
 ## The statement
 
@@ -320,7 +310,7 @@ It looked at the corrections. Its judgement was that the statement is justified,
 
 ### Third look
 
-The agent of the second review looked at the changes made after it, and at the result of the complete run. Its judgement is that the statement is justified, without conditions. It found no error in the theorem, in the statement or in the result of the run. It saw the files before the [last changes](STATUS.md#changes-after-run-5). It tested these again:
+The agent of the second review looked at the changes made after it, and at the result of run 5 in [STATUS.md](STATUS.md#the-complete-runs). Its judgement is that the statement is justified, without conditions. It found no error in the theorem, in the statement or in the result of the run. It saw the files before the [changes after that run](STATUS.md#changes-after-run-5). It tested these again:
 
 | Test | Result |
 |---|---|
@@ -359,6 +349,7 @@ In neither look did it run the complete check, the certificates of Theorem 1, `p
 
 ### What the reviews did not check
 
+- No reviewer has seen the result of the [complete run](#running-it) of `6f14e6d`, which ended after the last look.
 - No reviewer made the complete run or the certificates of Theorem 1 and of the comparison with Sail.
 - Of the comparison with Sail the reviewers ran only the part `step`, in the second review with exports of Sail from an earlier run. They did not run the other parts of `proof/sail` or the classes of `proof/units/sail.sh`.
 - In the second review `planted-bugs/run.py` was run only for its control, on a changed copy, and `proof/sail/mutants.sh`, `proof/units/mutants.sh` and `proof/units/sail.sh` not at all. The reviewer planted errors of its own instead. It did run `bugs/rtl/run.sh`, and saw all 37 cases.
@@ -369,10 +360,10 @@ In neither look did it run the complete check, the certificates of Theorem 1, `p
 ## Weaknesses
 
 - **Review.** By AI agents only. [Review](#what-the-reviews-did-not-check) says what they left out.
-- **Out of date.** The complete run has passed once, from a clean copy on one Mac, before the [last changes](STATUS.md#changes-after-run-5). It has not run with the files as they are now, or on Linux.
+- **One run, one machine.** The complete run of the present files has passed once, from a clean copy on one Mac. Nobody has made it on Linux.
 - **Not reviewed.** After the [last look](#last-look) only texts were changed, and no reviewer has read these.
 - **Chosen errors.** The induction refuses 92 of the [100](#errors-at-places-that-a-program-chose), but no simulation shows their harm yet.
-- **The list of values from the RTL.** `from_rtl.py` can lose the condition of a block in an included file, if the block has a local declaration on a line of its own. Then it can miss a signal in that condition. No present file has such a block.
+- **The list of values from the RTL.** `from_rtl.py` can lose the condition of a block in an included file, if the block has a local declaration on a line of its own. Then it can miss a signal in that condition. The only such block in the present files is a loop over constants (`file` in `serv_inv.svh`), which has no signal there.
 - **The list of ports.** `ports.py` takes some cells as a whole, as [Inputs and outputs](#inputs-and-outputs) says. Behind them it can miss that a claim no longer reads a bit.
 - **Random programs.** They have no C.JAL, C.ANDI, C.JALR, C.JR, C.LUI, C.MV, C.XOR, C.OR, C.AND and C.EBREAK. Theorem 1 covers these, but the tests in simulation do not.
 - **Joints.** Where the table above says "reader only", the reader was the author, an AI.

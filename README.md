@@ -26,7 +26,7 @@ It says nothing about other versions or configurations, synthesis or physical ti
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP; platform interrupts 16-31 are not compared with Sail |
 | [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, non-maskable interrupt, values of event counters; fast interrupts are not compared with Sail |
-| [SERV](cores/serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; the proof was changed after it, so that result is out of date and the run has to be made again; reviewed by AI agents only | illegal instructions, WFI, most CSRs, bus errors |
+| [SERV](cores/serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; it has known weak places; reviewed by AI agents only | illegal instructions, WFI, most CSRs, bus errors |
 
 <sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
 <sup>b</sup> Stages as the documentation of the core counts them.<br>
@@ -40,7 +40,7 @@ Its page lists them first. Do not cite it as a verification of the core. A corre
 
 ### Scoreboard
 
-State of 2027-01-01. *Done* says "**yes**" only when every step in the row is done; until then it says "no". No core is complete yet.
+State of 2027-01-02. *Done* says "**yes**" only when every step in the row is done; until then it says "no". No core is complete yet.
 This does not contradict the word *passes* in the table above, which is only about one run of the proof. The steps here also ask how well the proof itself was tested and reviewed.
 ✅ done. 🟡 part: something is missing or out of date. ⬜ open: no result yet.
 *Bugs* counts the known errors of the RTL in the proved configuration. The notes name each one, with links to its issue and to a proposed fix.
@@ -53,7 +53,7 @@ This does not contradict the word *passes* in the table above, which is only abo
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ⬜ | ✅ | no |
 | [CV32E20](cores/cv32e20/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
 | [CV32A60X](https://github.com/openhwfoundation/cva6/tree/cv32a60x-v6.0.0) | **5** <sup>s3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
-| [SERV](cores/serv/README.md) | **10** <sup>s4</sup> | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | no |
+| [SERV](cores/serv/README.md) | **10** <sup>s4</sup> | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | no |
 | [Hazard3](https://github.com/Wren6991/Hazard3) | **10** <sup>s5</sup> | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | no |
 | [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s6</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | ⬜ | no |
 
@@ -65,7 +65,7 @@ What is behind the symbols:
 - **CV32E40P**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: 47 of 47 caught; *Run*: [passed on ARM Linux](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53241740657); open: *Check*.
 - **CV32E20**: *Joints*: no list of inputs or of values from the RTL; *Plant*: no places chosen by a program; *Past*: 18 of 19 caught; *Run*: [passed on ARM Linux](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53241737298); open: *Check*.
 - **CV32A60X** (in work, not in this repository yet; release `cv32a60x-v6.0.0` of CVA6): *T1*, *T2*: passed part by part, not yet with final files, and *T1* leaves out the situations of errors 1 and 2 below; *Cert.*: some are running again; *Joints*: no list of inputs; *Plant*: no places chosen by a program; *Check*: before the comparison with Sail was added; open: *Past*, *Run*.
-- **SERV** (interim): *T2*: run before the last changes; *Cert.*: run before the last changes; *Joints*: a known gap in the script for values from the RTL; *Plant*: 92 of the 100 errors at places that a program chose are refused by the induction, but no simulation shows their harm yet; *Past*: 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed; *Check*: the last look found the statement justified, and its findings in the scripts are open; open: *Run*.
+- **SERV** (interim): *Joints*: the script for values from the RTL has a blind spot, which [its page](cores/serv/README.md#weaknesses) names, and which hides nothing in the present files; *Plant*: 92 of the 100 errors at places that a program chose are refused by the induction, but no simulation shows their harm yet; *Past*: 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed; *Check*: the last look was at the files of the run and found the statement justified, but what it found in two scripts is only named, not corrected; *Run*: passed on a Mac.
 - **Hazard3** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: Theorem 1 only; *Plant*: running; open: *Past*, *Check*, *Run*.
 - **PicoRV32** (in work, not in this repository yet): *T1*, *T2*, *Cert.*: one complete run passed, before the last changes of the files; *Joints*: lists written, not yet run with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), places chosen by a program are running; open: *Past*, *Check*, *Run*.
 
@@ -75,7 +75,7 @@ What is behind the symbols:
 *Plant*, planted bugs: errors made on purpose are caught, or shown to be harmless. They include wrong connections of each unit that a model replaces, and places that a program chose. If only the induction fails for a bug, and no run from reset, a simulation has to show its harm, or a proof that it is harmless. The same holds for past bugs.<br>
 *Past*, past bugs: all suitable old bugs from the history of the design's repository are put back, one at a time, to test the proof. A bug is suitable if it concerns what the proof claims, can give a wrong result, and still has a place in the proved version; the page of the core counts those left out, with the reasons. Another AI agent than the author of the proof does this. The author, also an AI agent, was not shown the bugs and did not look them up, but the AI model may have seen some of them in its training, because they are public. Every harmful one has to be caught. The author of CV32E40P's proof had seen titles of commits and pull requests, but none about a bug of the test. The miss of CV32E20 is a statement that is too weak for one output. The harmful miss of SERV is an old bug of the CSR `misa`: the proof claims nothing after an instruction for it.<br>
 *Check*, an independent review: done by an AI agent that did not write the proof, and that planted bugs of its own. No outside expert has reviewed any proof here.<br>
-*Run*: One run of everything passed with exactly the files that are here now. Since the runs of CV32E40P and CV32E20, only texts and a comment in `install-tools.sh` changed. A run of CV32E40P on macOS ended with a failure on 2027-01-01: a script compared names that Sail had numbered differently. The correction is being tested.<br>
+*Run*: One run of everything passed with exactly the files that are here now. Since the runs of CV32E40P, CV32E20 and SERV, only texts and a comment in `install-tools.sh` changed. A run of CV32E40P on macOS ended with a failure on 2027-01-01: a script compared names that Sail had numbered differently. The correction is being tested.<br>
 <sup>s1</sup> One error needs a parameter that this configuration does not set, `EXTERNAL_STALL_SUPPORTED`: issue [2213](https://github.com/openhwfoundation/cvw/issues/2213), proposed fix [2214](https://github.com/openhwfoundation/cvw/pull/2214).<br>
 <sup>s2</sup> The first three need `ExternalStall`. An interrupt that goes away can lose an instruction: issue [2213](https://github.com/openhwfoundation/cvw/issues/2213), fix [2214](https://github.com/openhwfoundation/cvw/pull/2214). A store that crosses a cache line and traps can overwrite another line: [2235](https://github.com/openhwfoundation/cvw/issues/2235), fix [2251](https://github.com/openhwfoundation/cvw/pull/2251). A page fault of a load or store can be lost: [2254](https://github.com/openhwfoundation/cvw/issues/2254), fix [2251](https://github.com/openhwfoundation/cvw/pull/2251). After SINVAL.VMA with an ASID, a fetch can go on during its own page-table walk: [2253](https://github.com/openhwfoundation/cvw/issues/2253), fix [2255](https://github.com/openhwfoundation/cvw/pull/2255). A TLB entry of one paging mode can translate an address in another: [2231](https://github.com/openhwfoundation/cvw/issues/2231), fix [2273](https://github.com/openhwfoundation/cvw/pull/2273). The fixes are proposed; none was merged on 2027-01-01.<br>
 <sup>s3</sup> In the release that the proof is about; newer versions of CVA6 were not checked. (1) If the answer of a fetch comes late while the full instruction queue asks for a fetch again, the core can execute wrong instructions. This needs compressed instructions: no report found. (2) A return to address 0 with an empty return address stack goes on behind the return: issue [3023](https://github.com/openhwfoundation/cva6/issues/3023), closed. (3) After a write to `mie`, the next instructions still use the old value for interrupts: issue [3175](https://github.com/openhwfoundation/cva6/issues/3175), fixed later in [3807](https://github.com/openhwfoundation/cva6/pull/3807). (4) After WFI, the core executes instructions before it takes the interrupt: issue [3709](https://github.com/openhwfoundation/cva6/issues/3709), closed. (5) Two request outputs that this configuration does not use are not driven; the cache of CVA6 does not read them here: proposed fix for one of them [3914](https://github.com/openhwfoundation/cva6/pull/3914).<br>
@@ -92,7 +92,7 @@ What is behind the symbols:
 | [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md), interim | not measured; 9 h 20 min of wall time with 4 jobs | not measured; plan 12 GB for each job | about 69 hours, by seven AI agents, up to six at a time | 6.0 million | 60 million new, 1,220 million read again |
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 1.8 core-hours | 10.0 GB | about 14 hours | 0.59 million | 3.1 million new, 137 million read again |
 | [CV32E20](cores/cv32e20/README.md) | 1.4 core-hours | 7.8 GB | about 24 hours | 0.62 million | 13.1 million new, 131 million read again |
-| [SERV](cores/serv/README.md), interim | 4.2 core-hours, with planted errors | 11.9 GB | not measured | not measured | not measured |
+| [SERV](cores/serv/README.md), interim | 3.7 core-hours, with planted errors | 11.3 GB | not measured | not measured | not measured |
 
 <sup>g</sup> Of one complete run, with certificates and without planted bugs, except where the table says so. Those of Wally shared a busy server, which makes the CPU time somewhat higher: two runs of `rv32imc` took 4.0 and 4.6 core-hours.<br>
 <sup>h</sup> From the first file to the complete run that passed, with the failed attempts and the waiting for solvers.<br>
@@ -454,9 +454,7 @@ The small numbers refer to these definitions:
 
 ### SERV, interim
 
-**This is not a finished proof, and the core has ten known errors.** All steps of one complete run from a clean copy passed on 2027-01-01, with these errors left out of the statement. [Its page](cores/serv/README.md) lists them, and what the statement leaves out because of them. Two reviews by AI agents came before that run, and a third look after it found the statement justified. After that the proof was changed, so the result is out of date and the complete check has to run again. A fourth and a last look at these changes found the statement justified too. After the last one only texts were changed.
-
-<!-- PLACE FOR THE COMPLETE RUN OF COMMIT 6f14e6d: steps, certificates, caught, times, memory. Also in the two tables at the top, and in the paragraph above -->
+**This is not a finished proof, and the core has ten known errors.** All steps of one complete run from a clean copy passed on 2027-01-02, with these errors left out of the statement. [Its page](cores/serv/README.md) lists them, what the statement leaves out because of them, and the weak places of the proof. AI agents reviewed it twice and looked at later changes three more times, the last time at the files of this run. The first review found that the statement was not justified as written, and it was corrected. The second review and the later looks found it justified. After that only texts were changed.
 
 | | |
 |---|---|
@@ -466,13 +464,13 @@ The small numbers refer to these definitions:
 | Proved configuration | RV32IMC, Zicsr, Zifencei, machine mode |
 | Size of the RTL <sup>1</sup> | 2,250 lines in 17 files |
 | Size of the proof <sup>2</sup> | 4,420 lines, of which the one-step description has 300 and the claims and invariants of Theorem 1 have 700; 7 more files are links to those of CV32E40P |
-| Time to check <sup>5</sup> | 1 h 58 min with 2 jobs, 4.2 h of CPU time, on a busy Mac on 2027-01-01. Unlike for the other cores this includes the planted errors |
-| – Theorem 1 | 13 min: core 607 s, tests that the exclusions are needed 146 s, multiplier and divider 51 s |
-| – Theorem 2 | 1 h 23 min: integer and system instructions, traps, memory 4,075 s, with the planted errors in the specification; compressed instructions, multiply and divide 905 s |
-| – planted errors in the RTL and the statement, audits | 21 min |
-| Largest process <sup>6</sup> | 11.9 GB |
-| Steps <sup>7</sup> | 283 passed, and 35 certificates |
-| Planted bugs <sup>8</sup> | In the last complete run 87 of 87 caught: 34 in the RTL of SERV, 10 in the statement, 33 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail. Added after it: 14 in the RTL and 9 wrong connections of the multiplier and divider, all caught; and 100 at places in the RTL that a program chose, of which the induction refuses 92, and 8 change nothing that the statement is about. No simulation shows the harm of the 92 yet |
+| Time to check <sup>5</sup> | 2 h 54 min with 1 job, 3.7 h of CPU time, on a Mac. Unlike for the other cores this includes the planted errors |
+| – Theorem 1 | 12 min: core 477 s, tests that the exclusions are needed 211 s, multiplier and divider 52 s |
+| – Theorem 2 | 1 h 39 min: integer and system instructions, traps, memory 4,452 s, with the planted errors in the specification; compressed instructions, multiply and divide 1,469 s |
+| – planted errors in the RTL and the statement, audits | 1 h 03 min |
+| Largest process <sup>6</sup> | 11.3 GB |
+| Steps <sup>7</sup> | 291 passed, and 35 certificates |
+| Planted bugs <sup>8</sup> | 110 of 110 that the author chose are caught: 48 in the RTL of SERV, 19 in the statement, 33 in the specification, and 10 in the multiplier, the divider and the comparison of the units with Sail. Of 100 at places in the RTL that a program chose, the induction refuses 92, and 8 change nothing that the statement is about. No simulation shows the harm of the 92 yet |
 | Past bugs put back into the RTL | 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed: the statement ends at an instruction for `misa` ([details](cores/serv/README.md#past-bugs)) |
 | Time to write, tokens | not measured |
 | Errors in this RTL that the statement leaves out | 10: 5 reported by us, 3 by others, 2 not reported |

@@ -1,10 +1,10 @@
 # Status of the SERV proof
 
-Interim. All steps of one complete run from a clean copy passed on 2027-01-01, with ten known errors of the RTL left out of the statement. [README.md](README.md) has the statement, the numbers of the run, the two reviews by AI agents that came before it, and the third, the fourth and the last look after it, which found the statement justified. After that run the proof was changed, so **its result is out of date, and the complete check has to run again**. [Below](#changes-after-run-5) is what changed, and what was run since. [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-01.
+Interim. All steps of one complete run from a clean copy passed on 2027-01-02, with ten known errors of the RTL left out of the statement. It was made with the files of commit `6f14e6d`, and only texts were changed since. [README.md](README.md) has the statement, the numbers of the run, the two reviews and three later looks by AI agents, of which all but the first found the statement justified, and the [weak places](README.md#weaknesses). [bugs/README.md](bugs/README.md) has the errors. Last change: 2027-01-02.
 
 ## The complete runs
 
-All on the same Mac on 2027-01-01, with `MUTANTS=1` and 2 jobs. Runs 1, 2 and 4 failed because of errors in our own scripts, and not because of the RTL.
+All on the same Mac with `MUTANTS=1`. Runs 1 to 5 were made on 2027-01-01 with 2 jobs, run 6 on 2027-01-02 with 1 job. Runs 1, 2 and 4 failed because of errors in our own scripts, and not because of the RTL.
 
 | Run | Start (UTC) | Result | Wall time |
 |---|---|---|---|
@@ -13,11 +13,13 @@ All on the same Mac on 2027-01-01, with `MUTANTS=1` and 2 jobs. Runs 1, 2 and 4 
 | 3 | 15:09 | `ALL STEPS PASSED`, with the nine errors known then: 268 `PASS`, 35 `CHECKED`, 57 `CAUGHT`. The first review looked at these files, and they were changed after it. | 9,410 s |
 | 4 | 19:16 | Failed: the part `sail`, although no step printed `FAIL` (283 `PASS`, 35 `CHECKED`, 82 `CAUGHT`). `proof/sail/check.sh` had lost the exit status of one of its parallel jobs, and counted that as a failure. Now each part writes its name to a file when it passes, and a part that is not there has failed. This was tested with a part that fails and one that is killed. The files were those between the two reviews. | 8,047 s |
 | 5 | 21:30 | **`ALL STEPS PASSED`**, with the ten known errors: 283 `PASS`, 35 `CHECKED`, 87 `CAUGHT`, no `FAIL` | 7,052 s |
-| 6 | to come | Commit `6f14e6d`, from a clean copy. It has not ended yet, so it is not a result <!-- PLACE FOR THE NUMBERS OF THE COMPLETE RUN OF COMMIT 6f14e6d: start, result, PASS, CHECKED, CAUGHT, time --> | to come |
+| 6 | 05:05 | **`ALL STEPS PASSED`** for commit `6f14e6d`, with the ten known errors: 291 `PASS`, 35 `CHECKED`, 220 `CAUGHT`, no `FAIL`. 8 of the chosen errors are `HARMLESS` | 10,465 s |
 
-Run 5 is the last result. Runs 4 and 5 were made from a clean copy: a new clone, with the files of the proof copied to it, because they were not committed then, and the RTL fetched again. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`. [README.md](README.md) has the times of the parts.
+Run 6 is the result. It was made from a new clone at commit `6f14e6d`, with the RTL fetched again, and its inputs have the sha256 `8c65d1df8f48eedd349819f72a0913f9c8c84a6ae6ef6a5a309f15ef2ae2a30c`. [README.md](README.md#running-it) has the times of the parts. Runs 4 and 5 were made from a new clone with the files of the proof copied to it, because they were not committed then. The inputs of run 5 have the sha256 `b3eef76935b96da32596e9cf7b07491e3efd87b17174a2ee1c2c79c082f5d168`.
 
 ## Changes after run 5
+
+Run 6 has all of these, except for the texts after the last look.
 
 The files were moved to `cores/serv`, and the files that SERV takes from `cv32e40p-v1` were only moved too, without a change. The RTL is the same.
 
@@ -54,9 +56,9 @@ They were tested with stand-ins for the parts, and with two real parts, `enabled
 
 **After the last look**, at commit `6f14e6d`, only texts were changed: what the last two looks found and ran, the weak places, and what was shown since about the past bugs R26 and R30.
 
-### What was run since
+### Single checks before run 6
 
-Each of these alone, on the same busy Mac on 2027-01-01, with the files as they are now:
+Each of these alone, on the same busy Mac on 2027-01-01, with the files that run 6 used later:
 
 | Check | Result |
 |---|---|
@@ -70,9 +72,9 @@ Each of these alone, on the same busy Mac on 2027-01-01, with the files as they 
 | `past-bugs/run.sh` for 5 of the 39 bugs and the unchanged RTL | R01 and R07 are caught as in the test, R13 and R15 now by a random program, R39 is missed again, and the unchanged RTL passes |
 | `bugs/rtl/run.sh` | all 83 cases as `bugs/README.md` says |
 
-Not run since these changes: the other parts of `proof/sail` and its planted errors, `proof/units/sail.sh`, the certificates of Theorem 1, and `check.sh` as a whole. None of the files of the first two was changed after the correction of `proof/sail/check.sh`.
+Run 6 then ran everything from the commit, except for the last two rows, which are not part of `check.sh`.
 
-## State of each part in run 5
+## State of each part in run 6
 
 | Part | State |
 |---|---|
@@ -83,15 +85,16 @@ Not run since these changes: the other parts of `proof/sail` and its planted err
 | Theorem 2, Sail (`proof/sail`) | Every part passes, with the claim for every register of Sail. 11 have a certificate. `reset` is a run of Sail itself, and `map` compares exports. |
 | Expansion of compressed instructions and M results against Sail (`proof/units/sail.sh`) | 20 of 20 classes pass: 18 with a certificate, `mul` and `div` with two solvers. 4 of 4 planted errors caught. |
 | Planted errors in the specification (`proof/sail/mutants.sh`) | 33 of 33 caught. |
-| Planted errors in the RTL (`planted-bugs/run.py`) | 34 of 34: a claim fails in simulation, and the induction fails. The control passes both. |
-| Changes of the statement (`planted-bugs/run.py`) | 10 of 10 caught. |
-| Known errors of the RTL (`../../known-errors.py`) | Ten, and one observation, printed at the end of the run. There are two observations now. The script refuses a list that is missing, empty, malformed, or other than `bugs/README.md`. |
+| Planted errors in the RTL (`planted-bugs/run.py`) | 48 of 48: a claim fails in simulation, and the induction fails. The control passes both. |
+| Changes of the statement (`planted-bugs/run.py`) | 19 of 19 caught. |
+| Errors at places that a program chose (`planted-bugs/chosen.py`) | The induction refuses 92 of 100, and 8 are harmless. No simulation shows the harm of the 92 yet. |
+| Lists of ports and of values from the RTL (`lists_test.py`) | 18 of 18 wrong lists and sources refused. |
+| Known errors of the RTL (`../../known-errors.py`) | Ten, and two observations, printed at the end of the run. The script refuses a list that is missing, empty, malformed, or other than `bugs/README.md`. |
 
-Two tests are not part of the run. `bugs/rtl/run.sh` showed all of its 37 cases at that time as `bugs/README.md` says, after the first review and again in the second. And if bit 31 of the results of the MDU is always 0 in the statement, `cov_res1` cannot be reached.
+Two tests are not part of the run. `bugs/rtl/run.sh` showed all of its 83 cases as `bugs/README.md` says, before run 6. And if bit 31 of the results of the MDU is always 0 in the statement, `cov_res1` cannot be reached.
 
 ## Open
 
-- The complete run from a commit, with the files as they are now.
 - A simulation of the harm of the 92 chosen errors that only the induction refused, or a proof that they are harmless. [AGENTS.md](../../AGENTS.md) asks for it.
 - The gap in `from_rtl.py`, and the compressed instructions that the random programs do not have: see [Weaknesses](README.md#weaknesses).
 - A proof for the case of R26 that is only argued.
