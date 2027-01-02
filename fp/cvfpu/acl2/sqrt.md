@@ -1,6 +1,6 @@
 # The square root of CVFPU
 
-**Result.** Proved for all operands and all five rounding modes, in half, single and double precision: the root, the five flags, and that the result appears within 6 to 19 cycles. No error was found in the RTL in this configuration. RESULT_BUGS
+**Result.** Proved for all operands and all five rounding modes, in half, single and double precision: the root, the five flags, and that the result appears within 6 to 19 cycles. No error was found in the RTL in this configuration. All 14 planted bugs were caught.
 
 - **RTL.** The same unit as for the [division](divide.md), `fpnew_divsqrt_th_64_multi` with `ct_vfdsu` of T-Head's OpenC910, from the same commit, in the same configuration, with the same wrapper `div_top.sv`. That page also describes [a known error](divide.md#a-known-error-in-a-configuration-that-is-not-covered) of a configuration that is not covered.
 - **Author.** An AI (Claude) wrote this proof under the direction of a human. No outside expert has reviewed it yet.
@@ -62,15 +62,15 @@ The [assumptions](divide.md#assumptions) are those of the division, and [the sam
 The tools are installed as for the [simple operations](README.md#running-it).
 
 ```bash
-acl2/check-fpu.py cvfpu sqrt ~/riscv-sail-tools ~/sqrt-try 4        # TIME_PROOF
-BUGS=1 acl2/check-fpu.py cvfpu sqrt ~/riscv-sail-tools ~/sqrt-out 4 # TIME_BUGS
+acl2/check-fpu.py cvfpu sqrt ~/riscv-sail-tools ~/sqrt-try 4        # 15 min, 33 min of CPU time, largest process 8.0 GB
+BUGS=1 acl2/check-fpu.py cvfpu sqrt ~/riscv-sail-tools ~/sqrt-out 4 # with the planted bugs: 3 h, 5.3 h of CPU time, largest process 8.1 GB
 ```
 
 ## Planted bugs
 
 14 errors were put into the RTL, one at a time; [sqrt-bugs.txt](sqrt/sqrt-bugs.txt) lists them. What counts as caught is described for the [division](divide.md#planted-bugs). Each change was also simulated, and each gave wrong results at the outputs, from 19 to 29,453 of 60,000 square roots. Two other changes gave none and were replaced. The control is a copy without a change, which has to pass.
 
-RESULT_BUGS2
+**All 14 were caught.** After the run with the planted bugs, a comment in `sqpost-base.lisp` was corrected. All books were then built again with the final files and passed; the planted bugs were not repeated.
 
 ## What you have to trust
 
@@ -78,4 +78,5 @@ It is the same as for the [division](divide.md#what-you-have-to-trust).
 
 ## Review
 
-RESULT_REVIEW
+Another AI agent, which had not seen the work on this proof, reviewed the first version on 2027-01-01. It found no theorem that is false or empty. It found two wrong statements on this page, about roots near 2 and about the numbers for the operation and the format, and several that were unclear. All of this is corrected.
+It also simulated the unit and compared it with a model of its own: 21.1 million square roots, each after a reset, all operands of half precision in all five rounding modes, and 14 million more without a reset in between, without a difference. It simulated the 14 planted bugs too, and each gave wrong results. That simulation is not part of this repository.
