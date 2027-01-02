@@ -6,7 +6,7 @@
 set -euo pipefail
 out=$(realpath -m "$1")
 here=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$here/../../.." && pwd)
+root=$(cd "$here/../../cvw-common" && pwd)
 . "$here/lib.sh"
 srcs=$(realpath "${2:-$root/src}")
 export out here root srcs limit

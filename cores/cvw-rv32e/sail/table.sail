@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-// Which extensions rv32e.json enables: none.  Not trusted: ../../rv32imc/sail/enabled_equiv.sv proves it equal to the official
+// Which extensions rv32e.json enables: none.  Not trusted: ../../cvw-rv32imc/sail/enabled_equiv.sv proves it equal to the official
 // function in every state.
 function currentlyEnabled(ext : extension) -> bool =
   match ext {

@@ -4,7 +4,7 @@
 
 Usage: extract.py <sail-riscv checkout> <output directory> <class>
 
-This follows ../../../rv32e/sail/extract.py, whose drop function it copies.  It writes the model files to compile, their
+This follows ../../../cvw-rv32e/sail/extract.py, whose drop function it copies.  It writes the model files to compile, their
 list in wally.files, and the configuration in rv32imc.json: config/rv32imc/act/sail.json, as ../../sail/config.py prepares it.
 currentlyEnabled is replaced by ../../sail/table.sail, which ../../sail/enabled_equiv.sv proves equal to it.  The official function
 calls itself, and yosys-slang takes exponential time and memory to read that.
@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 here = pathlib.Path(__file__).resolve().parent
-rv32e = here / "../../../rv32e/sail"
+rv32e = here / "../../../cvw-rv32e/sail"
 
 # Class: compressed instructions, 32-bit instructions, and the operations of RTYPE or RTYPEW to keep.
 # ITYPE is in the classes where the RTL turns a hint into addi x0, x0, 0.
@@ -160,5 +160,5 @@ for path in out.rglob("*.sail"):
     path.write_text(new)
 insts_file = out / "wally/insts.sail"
 insts_file.write_text((here / "../../sail/table.sail").read_text() + "\n" + insts_file.read_text())
-sail_json = here / "../../../../config/rv32imc/act/sail.json"
+sail_json = here / "../../../cvw-common/config/rv32imc/act/sail.json"
 subprocess.run([sys.executable, here / "../../sail/config.py", sail_json, out / "rv32imc.json"], check=True, stdout=subprocess.DEVNULL)

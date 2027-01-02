@@ -8,7 +8,7 @@ out=$(realpath -m "$1")
 model=$(realpath "$2")
 jobs=${3:-5}
 here=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$here/../../.." && pwd)
+root=$(cd "$here/../../cvw-common" && pwd)
 . "$here/lib.sh"
 srcs=$(realpath "${4:-$root/src}")
 export out model here root srcs limit EXPORT="${EXPORT:-}"

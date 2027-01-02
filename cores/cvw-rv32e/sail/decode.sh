@@ -6,8 +6,8 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail
 own=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$own/../../.." && pwd)
-here=$own/../../rv32imc/sail          # its scripts export the decoder of the whole model
+root=$(cd "$own/../../cvw-common" && pwd)
+here=$own/../../cvw-rv32imc/sail          # its scripts export the decoder of the whole model
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
 model=$(cd "$2/model" && pwd)

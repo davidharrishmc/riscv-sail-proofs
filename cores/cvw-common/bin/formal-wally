@@ -5,9 +5,9 @@
 # David_Harris@hmc.edu 25 December 2026
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 #
-# Run the formal proofs in formal/<config>/check.sh and write a Markdown report.
-# First install the tools with ../../install-tools.sh and get the RTL with fetch-rtl.sh.  formal/README.md describes the proofs and the
-# check.sh contract.  It checks src and config next to formal, and reports which commit of cvw they are and whether it is the pinned one.
+# Run the formal proofs in cores/cvw-<config>/check.sh and write a Markdown report.
+# First install the tools with ../../install-tools.sh and get the RTL with fetch-rtl.sh.  README.md next to that script describes the
+# check.sh contract.  formal-wally checks src and config there, and reports which commit of cvw they are and whether it is the pinned one.
 # The last line is ALL STEPS PASSED, and the exit code is 0, only if every step passed.
 #
 ##################################
@@ -28,6 +28,10 @@ GREEN = "\033[0;32m"
 NC = "\033[0m"  # No Color
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# The directory with cvw-common, which is ROOT, and a directory cvw-<config> for each configuration
+CORES = ROOT.parent
+CONFIGS = sorted(path.parent.name.removeprefix("cvw-") for path in CORES.glob("cvw-*/check.sh"))
 
 # The git directory of src and config, which fetch-rtl.sh writes, and the commit of cvw that the proofs are for
 RTL_GIT = ROOT / "cvw.git"
@@ -83,12 +87,13 @@ def source_state() -> tuple[list[str], bool]:
     commit = git(ROOT, *rtl, "rev-parse", "HEAD") if RTL_GIT.is_dir() else None
     changes = git(ROOT, *rtl, "status", "--porcelain", "--ignored", "--", "src", "config") if commit else None
     pinned = commit == PINNED and changes == ""
+    proofs = ["cvw-common", *(f"cvw-{config}" for config in CONFIGS)]
     lines = [
         f"- RTL: {'the pinned commit' if pinned else f'**NOT the unchanged pinned commit** {PINNED}, which the README files are about'}",
         f"- RTL commit of cvw: {commit or 'UNKNOWN'}",
         *difference("src and config", changes),
         f"- Commit of the proofs: {git(ROOT, 'rev-parse', 'HEAD') or 'UNKNOWN'}",
-        *difference("formal, bin and the scripts next to them", git(ROOT, "status", "--porcelain", "--", "formal", "bin", "cvw-commit", "cvw-base", "fetch-rtl.sh", "identify.sh")),
+        *difference(" and ".join(proofs), git(CORES, "status", "--porcelain", "--", *proofs)),
     ]
     return lines, pinned
 
@@ -98,7 +103,7 @@ class Check:
 
     def __init__(self, config: str, env: dict[str, str]):
         self.config = config
-        self.script = ROOT / "formal" / config / "check.sh"
+        self.script = CORES / f"cvw-{config}" / "check.sh"
         self.out = self.script.parent / "work"
         self.results: dict[str, tuple[str, str]] = {}  # step: (PASS, CHECKED or FAIL, reason)
         self.assumptions: list[str] = []
@@ -158,7 +163,7 @@ class Check:
             f"## {self.config}: {'FAIL' if self.failures() else 'PASS'}",
             "",
             f"{passed} of {len(self.results)} steps passed in {self.seconds:.0f} seconds.",
-            f"`formal/{self.config}/README.md` says what is proved, what must be trusted and what is not covered.",
+            f"`cores/cvw-{self.config}/README.md` says what is proved, what must be trusted and what is not covered.",
             "",
             "| Step | Result |",
             "|---|---|",
@@ -172,19 +177,18 @@ class Check:
 
 
 def main():
-    available = sorted(path.parent.name for path in (ROOT / "formal").glob("*/check.sh"))
     parser = argparse.ArgumentParser(description="Run the formal proofs and write a report")
-    parser.add_argument("configs", nargs="*", metavar="config", help=f"Configurations to check (default: all of {' '.join(available)})")
+    parser.add_argument("configs", nargs="*", metavar="config", help=f"Configurations to check (default: all of {' '.join(CONFIGS)})")
     parser.add_argument("--tools", type=Path, default=os.getenv("FORMAL_TOOLS"), help="Prefix given to install-tools.sh (default: $FORMAL_TOOLS)")
     parser.add_argument("-j", "--jobs", type=int, default=min(10, os.cpu_count() or 1), help="Number of parallel jobs (default: %(default)s)")
-    parser.add_argument("--report", type=Path, default=ROOT / "formal/work/report.md", help="Report file (default: %(default)s)")
+    parser.add_argument("--report", type=Path, default=ROOT / "work/report.md", help="Report file (default: %(default)s)")
     args = parser.parse_args()
 
-    configs = list(dict.fromkeys(args.configs)) or available
-    if unknown := [config for config in configs if config not in available]:
-        sys.exit(f"{RED}Error: no formal/<config>/check.sh for {' '.join(unknown)}{NC}")
+    configs = list(dict.fromkeys(args.configs)) or CONFIGS
+    if unknown := [config for config in configs if config not in CONFIGS]:
+        sys.exit(f"{RED}Error: no cores/cvw-<config>/check.sh for {' '.join(unknown)}{NC}")
     if not configs:
-        sys.exit(f"{RED}Error: there is no formal/<config>/check.sh{NC}")
+        sys.exit(f"{RED}Error: there is no cores/cvw-<config>/check.sh{NC}")
     if args.tools is None:
         sys.exit(f"{RED}Error: give the tools prefix with --tools or FORMAL_TOOLS. ../../install-tools.sh installs the tools.{NC}")
     if missing_rtl := [name for name in ("src", "config") if not (ROOT / name).is_dir()]:

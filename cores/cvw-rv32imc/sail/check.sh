@@ -8,16 +8,16 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-. "$here/../../common/clean_env.sh" ONLY REUSE MUTANTS LIMIT
+. "$here/../../cvw-common/clean_env.sh" ONLY REUSE MUTANTS LIMIT
 export PYTHONDONTWRITEBYTECODE=1
-root=$(cd "$here/../../.." && pwd)
+root=$(cd "$here/../../cvw-common" && pwd)
 model=$(cd "$1" && pwd)
 mkdir -p "$2"
 out=$(cd "$2" && pwd)
 jobs=${3:-4}
 failed=0
 . "$here/lib.sh"
-. "$here/../../common/sby.sh"
+. "$here/../../cvw-common/sby.sh"
 declare -A text=(
   [decode]="which of all 2^32 words are legal, and the M, CSR, load and store classes"
   [enabled]="table.sail, which extensions are enabled"

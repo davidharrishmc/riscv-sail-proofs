@@ -4,10 +4,10 @@
 
 Usage: wrap.py <generated wallyspec.sv> <directory> <Sail SystemVerilog library> [plain]
 
-plain leaves out the claims of ../../common/sail_laws.py, for a proof that has them in a step of its own.  Then there is no laws.ys, and
+plain leaves out the claims of ../../cvw-common/sail_laws.py, for a proof that has them in a step of its own.  Then there is no laws.ys, and
 sail.sby here, which needs it, stops.
 
-Makes the repairs that ../../common/sail_sv.py explains, and then more changes:
+Makes the repairs that ../../cvw-common/sail_sv.py explains, and then more changes:
   - every register starts with an arbitrary value instead of Sail's initial one, which reset code overwrites later, except
     the few that only the configuration sets
   - a function that returns an undefined value of an enumeration has no driver, so the value is arbitrary
@@ -26,7 +26,7 @@ import re
 import subprocess
 import sys
 
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "common"))
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "cvw-common"))
 from sail_sv import claims, repair
 
 out = pathlib.Path(sys.argv[2])

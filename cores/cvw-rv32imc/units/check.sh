@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-. "$here/../../common/clean_env.sh" LIMIT
+. "$here/../../cvw-common/clean_env.sh" LIMIT
 export PYTHONDONTWRITEBYTECODE=1
 model=$(realpath "$1")
 out=$(realpath -m "$2")
@@ -17,7 +17,7 @@ failed=0
 "$here/mdu.sh" "$out/mdu" || failed=1
 echo "== The official Sail model: compressed instructions, MUL, DIV and REM"
 "$here/sail.sh" "$out/sail" "$model" "$JOBS" || failed=1
-. "$here/../../common/sby.sh"
+. "$here/../../cvw-common/sby.sh"
 netlist_check "netlist checks of the units" "$out/netlists.log" "$out"/{mdu,sail} -- --starts "$here/starts.txt"
 pairs=()
 for dir in "$out"/sail/sail_*; do pairs+=("$dir/registers.json" "$dir/wallyspec.sv"); done

@@ -58,7 +58,7 @@ plugin -i slang
 --pycode-begin--
 import os
 here = os.getcwd()
-root = os.path.dirname(os.path.dirname(here))
+root = os.path.dirname(here) + "/cvw-common"
 src = os.path.abspath(os.environ.get("SRC", root + "/src"))
 out = os.path.abspath(os.environ.get("OUT", "work"))
 lib = out + "/sail/lib"                            # sail.sh links the SystemVerilog library of Sail here
@@ -111,7 +111,7 @@ elif part in ("enabled", "decode"):
     dir = f"{out}/decode/{part}"
     tops = open(dir + "/tops").read().strip() if os.path.exists(dir + "/tops") else ""
     top = "enabled_equiv" if part == "enabled" else "rv32e_decode_equiv"
-    # ../rv32imc/sail/wrap.py explains __box.  opt runs on each module once, before the copies.
+    # ../cvw-rv32imc/sail/wrap.py explains __box.  opt runs on each module once, before the copies.
     # An input that is added to rv32e_spec must not stay unconnected.
     output(f"""read_slang --top {top} -Werror=unconnected-input-port {tops} -I {dir} -I {root}/config/rv32e -I {root}/config/shared -I {lib} {src}/cvw.sv {here}/rv32e_spec.sv {dir}/unit.sv
 delete =A:blackbox

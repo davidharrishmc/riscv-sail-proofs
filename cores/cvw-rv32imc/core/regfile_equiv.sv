@@ -1,7 +1,7 @@
 ///////////////////////////////////////////
 // regfile_equiv.sv
 //
-// Purpose: Proves that the 32-entry src/ieu/regfile.sv, latch or flop version, matches rv32e/regfile_model.sv
+// Purpose: Proves that the 32-entry src/ieu/regfile.sv, latch or flop version, matches cvw-rv32e/regfile_model.sv
 //
 // A component of the CORE-V-WALLY configurable RISC-V project.
 // https://github.com/openhwgroup/cvw

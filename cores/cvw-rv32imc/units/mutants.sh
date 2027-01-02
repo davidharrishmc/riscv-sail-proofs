@@ -9,7 +9,7 @@ export EXPORT=$(realpath "$2")
 shift 2
 only=" $* "
 here=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$here/../../.." && pwd)
+root=$(cd "$here/../../cvw-common" && pwd)
 export LIMIT=${LIMIT:-200}
 bad=0
 

@@ -2,11 +2,11 @@
 # check.sh: run the three parts of the rv32imc proof from source, and print what they assume
 # usage: check.sh --steps | check.sh <sail-riscv 0.17.1 checkout> <output directory> <jobs>
 # MUTANTS=1    also check that changes to the specification and to the RTL are caught, which takes hours
-# Follows the contract in formal/README.md.  README.md says what the three parts prove together.
+# Follows the contract in ../cvw-common/README.md.  README.md says what the three parts prove together.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-. "$here/../common/clean_env.sh" MUTANTS
+. "$here/../cvw-common/clean_env.sh" MUTANTS
 case ${MUTANTS:-0} in 0 | 1) ;; *) echo "check.sh: MUTANTS is 0 or 1"; exit 1 ;; esac
 if [ "${1:-}" = --steps ]; then cat "$here/steps.txt"; exit; fi
 
@@ -30,7 +30,7 @@ part() { # name, command
   echo "######## $name took $((SECONDS - start)) s"
 }
 inputs() ( # the checksum of each file
-  cd "$here/../.." && find src config/rv32imc config/shared formal -type f -not -path '*/work/*' -not -name '*.md' -print0 | sort -z | xargs -0 sha256sum
+  cd "$here/.." && find cvw-common/{src,config/rv32imc,config/shared,joints} cvw-common/*.{py,sh} cvw-rv32e cvw-rv32imc -type f -not -path '*/work/*' -not -name '*.md' -print0 | sort -z | xargs -0 sha256sum
   cd "$sail/model" && find . -name '*.sail*' -type f -print0 | sort -z | xargs -0 sha256sum
 )
 
@@ -43,7 +43,7 @@ inputs > "$out/inputs.after"
 if [ -s "$out/inputs.before" ] && diff "$out/inputs.before" "$out/inputs.after"; then echo "PASS inputs did not change during the run"; else echo "FAIL inputs did not change during the run: they did"; failed=1; fi
 
 echo "== Assumptions in the elaborated designs"
-"$here/../common/assumptions.py" "$here/assumptions.txt" "$out" > "$out/assumptions.log"
+"$here/../cvw-common/assumptions.py" "$here/assumptions.txt" "$out" > "$out/assumptions.log"
 if [ $? = 0 ]; then echo "PASS assumptions"; else echo "FAIL assumptions: see $out/assumptions.log"; failed=1; fi
 grep -E '^(ASSUME|unexpected|.*Error)' "$out/assumptions.log"
 echo "== Everything else that is trusted is listed in README.md"

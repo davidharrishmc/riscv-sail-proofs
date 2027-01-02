@@ -2,13 +2,13 @@
 # check.sh: check every part of the rv32e proof from source, and print what it assumes
 # usage: check.sh --steps | check.sh <sail-riscv checkout> <output directory> <jobs>
 # MUTANTS=1    also run mutants.sh, which shows that changes to the RTL are caught
-# Follows the contract in formal/README.md.
+# Follows the contract in ../cvw-common/README.md.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-. "$here/../common/clean_env.sh" MUTANTS
+. "$here/../cvw-common/clean_env.sh" MUTANTS
 case ${MUTANTS:-0} in 0 | 1) ;; *) echo "check.sh: MUTANTS is 0 or 1"; exit 1 ;; esac
-certify=$here/../common/certify.sh
+certify=$here/../cvw-common/certify.sh
 read -ra classes <<< "$(python3 "$here/sail/extract.py" --classes)"
 
 stall="with EXTERNAL_STALL_SUPPORTED = 1"    # in the core_extstall steps.  The others that have the core use config.vh, where it is 0
@@ -48,16 +48,16 @@ step() { # name, log file, command
   if "$@" > "$log" 2>&1; then echo "PASS $name"; else echo "FAIL $name: see $log"; failed=1; fi
 }
 
-. ../common/sby.sh
+. ../cvw-common/sby.sh
 solve() { sby_solve "$here/rv32e.sby" "$out" "$jobs" "$@"; }
 
 # rv32e.sby has the steps that need a solver.  The export of the whole decoder takes longest, so it runs beside the others.
 echo "== The RTL refines rv32e_spec"
 if [ "$jobs" -gt 1 ]; then sail/decode.sh "$out/decode" "$model" > "$out/decode.log" 2>&1 & jobs=$((jobs - 1)); else sail/decode.sh "$out/decode" "$model" > "$out/decode.log" 2>&1 || failed=1; fi
-netlist "core netlist" ./joints.sh ../../src "$out/net_core"
-netlist "core_extstall netlist $stall" ./joints.sh ../../src "$out/net_extstall" -DEXTSTALL
+netlist "core netlist" ./joints.sh ../cvw-common/src "$out/net_core"
+netlist "core_extstall netlist $stall" ./joints.sh ../cvw-common/src "$out/net_extstall" -DEXTSTALL
 solve core{,_cover} core_extstall{,_cover} joint_{core,extstall}_regfile unused_regfile
-JOBS=$jobs netlist_check "netlist checks" "$out/netlists.log" "$out"/sby_{core,joint}* -- --also ../common/joints/starts.txt
+JOBS=$jobs netlist_check "netlist checks" "$out/netlists.log" "$out"/sby_{core,joint}* -- --also ../cvw-common/joints/starts.txt
 sby_half "core induction" "$out/sby_core" induction
 sby_half "core first cycle" "$out/sby_core" basecase
 sby_pass "core covers" "$out/sby_core_cover"
@@ -91,22 +91,22 @@ for part in enabled decode; do
   sby_pass "sail $part covers" "$out/sby_${part}_cover"
 done
 # sail_equiv.sv compares every result: sail/wrap.py puts those without a port into Same
-../rv32imc/sail/complete.sh "sail enabled complete" "$out/sby_enabled/src/modules.il" "$out/decode/enabled/complete" enabled_equiv enabled || failed=1
-../rv32imc/sail/complete.sh "sail decode complete" "$out/sby_decode/src/modules.il" "$out/decode/decode/complete" rv32e_decode_equiv decode || failed=1
+../cvw-rv32imc/sail/complete.sh "sail enabled complete" "$out/sby_enabled/src/modules.il" "$out/decode/enabled/complete" enabled_equiv enabled || failed=1
+../cvw-rv32imc/sail/complete.sh "sail decode complete" "$out/sby_decode/src/modules.il" "$out/decode/decode/complete" rv32e_decode_equiv decode || failed=1
 
 echo "== Second solver, with proofs checked by cake_lpr, of the models that sby solved"
 { printf '%s\n' "core refine 1" "core_extstall core_extstall 1" "joint_core_regfile joint_regfile 3" "joint_extstall_regfile joint_extstall_regfile 3" "unused_regfile unused_regfile 2"; for class in "${classes[@]}"; do echo "sail_$class sail_$class 1"; done; } |
   xargs -P "$jobs" -L1 sh -c '"$0" "$1/sby_$2/model/design_prep.il" "$4" "$1/cert/$3"' "$certify" "$out" || failed=1
 
 (
-  here=../rv32imc/sail out=$out/decode root=
-  . ../rv32imc/sail/lib.sh
+  here=../cvw-rv32imc/sail out=$out/decode root=
+  . ../cvw-rv32imc/sail/lib.sh
   for part in enabled decode; do certificate $part "${out%/decode}/sby_$part/model/design_prep.il"; done
   exit $failed
 ) || failed=1
 
 echo "== Assumptions in the elaborated designs"
-step "assumptions" "$out/assumptions.log" ../common/assumptions.py assumptions.txt "$out"
+step "assumptions" "$out/assumptions.log" ../cvw-common/assumptions.py assumptions.txt "$out"
 grep -E '^(ASSUME|unexpected|.*Error)' "$out/assumptions.log" || true
 
 if [ "${MUTANTS:-0}" = 1 ]; then echo "== Mutants"; ./mutants.sh "$out/mutants" || failed=1; fi

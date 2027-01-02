@@ -9,7 +9,7 @@ It looks at every *.il file under the output directory, or only at the ones name
 assumptions.txt.  The first match counts, and the indented lines below it are the assumptions as <file>: <source lines>:
 
     refine.il
-      formal/rv32e/rv32e_refine.sv: always_comb if (~Started) start_in_reset: assume (reset);
+      cvw-rv32e/rv32e_refine.sv: always_comb if (~Started) start_in_reset: assume (reset);
 
 A changed condition on that line fails too.  "steps <pattern>" is for designs that prove some assertions and assume others.
 There, an assumption can also be an assertion that another step proves, as long as no step depends on itself.
@@ -29,7 +29,7 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 # Cells that chformal -lower turns into others, or that restrict which runs count.  None may be left.
 FORBIDDEN = ("$check", "$fair", "$live", "$equiv")
 failed = False

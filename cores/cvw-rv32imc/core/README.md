@@ -56,7 +56,7 @@ The covers and all searches from reset run on the core with the models, which ca
 | The core refines `rv32imc_spec` and `rv32imc_priv` | `rv32imc_refine.sv` | One-step induction |
 | The same with `EXTERNAL_STALL_SUPPORTED` = 1, up to the known problem | `rv32imc_refine.sv` with `EXTSTALL` | One-step induction |
 | `rv32imc_spec` agrees with `rv32e_spec` where that is defined | `spec_equiv.sv` | One combinational check |
-| The register file, the data memory, the two banks of the instruction memory, the multiplier and the divider can do nothing that their models exclude | `joints.sh`, `joints.txt`, `mem_joint.sv`, `mdu_joint.sv`, `../../rv32e/regfile_joint.sv` | One-step to three-step induction, for each block |
+| The register file, the data memory, the two banks of the instruction memory, the multiplier and the divider can do nothing that their models exclude | `joints.sh`, `joints.txt`, `mem_joint.sv`, `mdu_joint.sv`, `../../cvw-rv32e/regfile_joint.sv` | One-step to three-step induction, for each block |
 | An extra step for a register file with flip-flops, which this configuration does not use | `regfile_equiv.sv` | Two-step induction |
 
 ### Models inside the core
@@ -70,7 +70,7 @@ In the proof of the core, small models take the place of six blocks. A mistake i
 
 The register file writes in the middle of the cycle, so its proof has two steps for each clock cycle, and its inputs change only at the rising edge.
 The memories in the RTL are `bit` arrays, which SystemVerilog fills with zeros. `joints.sh` makes them `logic` in a copy, so that the proof holds for any contents. This is the only change to the RTL.
-`check_netlist.py` looks at the netlists that the solver gets. It refuses a memory whose address can name rows that the RTL does not have, an undefined value, and a start value that is not in a list with its reason: `../../common/joints/starts.txt`, `search_starts.txt` for the searches from reset only, and `../units/starts.txt`. The `netlist checks` run it on every netlist that a solver gets in `core`, `units` and `sail`, also in the comparisons with Sail, where no start value is allowed.
+`check_netlist.py` looks at the netlists that the solver gets. It refuses a memory whose address can name rows that the RTL does not have, an undefined value, and a start value that is not in a list with its reason: `../../cvw-common/joints/starts.txt`, `search_starts.txt` for the searches from reset only, and `../units/starts.txt`. The `netlist checks` run it on every netlist that a solver gets in `core`, `units` and `sail`, also in the comparisons with Sail, where no start value is allowed.
 
 ### Contracts of the multiplier and divider
 
@@ -115,8 +115,8 @@ It needs `EXTERNAL_STALL_SUPPORTED` = 1, so the core of `config.vh` does not hav
 - Nothing is claimed until reset has been high for two cycles in a row. After a one-cycle reset the core can run a wrong first instruction if a fetch was in its second half.
 - On paper: the proof tracks one arbitrary halfword of the IROM and one arbitrary word of the DTIM, so it holds for every one.
 - On paper: if a model can do everything that a block can do, and the rest of the core is the same, then what holds for the core with the model holds for the RTL.
-- The scripts in `../../common/joints` are trusted to cut out a block as it is and to compare two netlists. They do not have to be trusted for the models, for the values that they connect, or for putting the models in.
-- Trusted tools: yosys-slang and Yosys translate the RTL. `../../common/certify.sh` repeats the proofs of the core, the register file, the multiplier, the divider and `spec_equiv.sv` with CaDiCaL and checks its certificates with the verified checker `cake_lpr`, so no solver has to be trusted there. The memories are too large for that, so Bitwuzla, Yices and z3 each prove them. The covers rest on Bitwuzla.
+- The scripts in `../../cvw-common/joints` are trusted to cut out a block as it is and to compare two netlists. They do not have to be trusted for the models, for the values that they connect, or for putting the models in.
+- Trusted tools: yosys-slang and Yosys translate the RTL. `../../cvw-common/certify.sh` repeats the proofs of the core, the register file, the multiplier, the divider and `spec_equiv.sv` with CaDiCaL and checks its certificates with the verified checker `cake_lpr`, so no solver has to be trusted there. The memories are too large for that, so Bitwuzla, Yices and z3 each prove them. The covers rest on Bitwuzla.
 
 ## Not covered
 
@@ -144,7 +144,7 @@ The core induction takes about one minute of solver time on an idle machine; the
 | RESET | A program from reset breaks a theorem | 39 |
 | INDUCTION | Only the induction fails | 2: `tw_never` and `wfi_timeout`. Both break the theorem on the 2^16-cycle limit, which no search from reset can reach |
 | JOINT | A changed block does not do what its model does, in the proof of that block inside the core | 11, listed below |
-| ASSUMED | The change adds an `assume` to `hazard.sv`, which no program can show. `../../common/assumptions.py` sees it | 1: `assume_nostall` |
+| ASSUMED | The change adds an `assume` to `hazard.sv`, which no program can show. `../../cvw-common/assumptions.py` sees it | 1: `assume_nostall` |
 | MISSED | Everything passes | 1: `decomp_shared`, because the specification uses the same `decompress.sv`. `../units` catches it |
 
 All of them change the core of `config.vh`. Four put back a problem that this core no longer has:

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Harvey Mudd College & Oklahoma State University
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Nothing is assumed, and AnyRow of the model is free, so the claims hold for every row.  give_...: a value for each free signal of the model, see
-// ../../common/joints/give_values.py.  thm_ramsize and thm_romsize are a second guard: the proof here is for the size that the core asks for
+// ../../cvw-common/joints/give_values.py.  thm_ramsize and thm_romsize are a second guard: the proof here is for the size that the core asks for
 module ram_joint #(parameter DEPTH, WIDTH) (
   input logic clk, ce, we, input logic [$clog2(DEPTH)-1:0] addr, input logic [WIDTH-1:0] din, input logic [(WIDTH-1)/8:0] bwe, input logic [WIDTH-1:0] dout);
   logic [WIDTH-1:0] ModelOut;

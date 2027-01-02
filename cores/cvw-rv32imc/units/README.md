@@ -86,7 +86,7 @@ It prints PASS or FAIL for each step, and CHECKED for a certificate that `cake_l
 3. **The solvers.** Most steps are decided by two solvers, or by one and a certificate that `cake_lpr` checked. These rest on one:
    - `unique_result` and `width_`, by cvc5 with integer reasoning. The integer form of the first is also proved by z3.
    - `step1_quot` and `step2_rem` of `sdiv_lemma`, by Bitwuzla.
-4. **The Sail export**, as in `../../rv32e`, item 3, for the configuration `config/rv32imc/act/sail.json`. `../sail/table.sail` takes the place of the function that tells which extensions are enabled; the `enabled` part of `../sail` proves them equal. `sail/wrap.py` also replaces the 128-bit signed `/` and `%` in the generated SystemVerilog by `sail/sdiv.svh`. `sdiv_lemma.sv` proves that they are equal, and an assertion shows that the operands are in range.
+4. **The Sail export**, as in `../../cvw-rv32e`, item 3, for the configuration `config/rv32imc/act/sail.json`. `../sail/table.sail` takes the place of the function that tells which extensions are enabled; the `enabled` part of `../sail` proves them equal. `sail/wrap.py` also replaces the 128-bit signed `/` and `%` in the generated SystemVerilog by `sail/sdiv.svh`. `sdiv_lemma.sv` proves that they are equal, and an assertion shows that the operands are in range.
 5. **The Sail stand-ins.** `begin.sail` of rv32e, with `ExecuteAs` added, and `sail/step.sail`, a short step function that decodes a 16-bit or a 32-bit word.
 6. **Reading the Sail text.** Only the clauses of `zca_insts.sail` can match when Zca is the only compressed extension; the clauses in other files need Zcb, Zcf, Zcd, Zcmop, Zihintntl or Zicfiss. The `decode` part of `../sail` proves this (`kept`).
 7. **Three joins made on paper.**

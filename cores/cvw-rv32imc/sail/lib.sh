@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# lib.sh: steps shared by check.sh and ../../rv32e/sail/decode.sh.  Needs $here, which is this directory, $out and $root.
+# lib.sh: steps shared by check.sh and ../../cvw-rv32e/sail/decode.sh.  Needs $here, which is this directory, $out and $root.
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 limit="${LIMIT:-7200}"             # seconds for each command
 table="${table:-$here/table.sail}"
@@ -39,7 +39,7 @@ unit() {
 }
 
 # certificate <name> <design>: solve it again with CaDiCaL, and check that proof with the verified checker cake_lpr.
-# The steps are those of ../../common/certify.sh.  A design without state needs only its first formula: no assertion fails in one cycle.
+# The steps are those of ../../cvw-common/certify.sh.  A design without state needs only its first formula: no assertion fails in one cycle.
 certificate() {
   local cert=$out/$1/cert design=$2 status=0
   rm -f "$cert".*
@@ -54,7 +54,7 @@ opt_clean -purge
 write_aiger -ascii -symbols $cert.aag
 EOF
   timeout "$limit" yosys -q -s "$cert.ys" > "$cert.log" 2>&1 &&
-    python3 "$here/../../common/induct.py" "$cert.aag" 1 "$cert.cnf" "$cert.unused.cnf" >> "$cert.log" 2>&1 &&
+    python3 "$here/../../cvw-common/induct.py" "$cert.aag" 1 "$cert.cnf" "$cert.unused.cnf" >> "$cert.log" 2>&1 &&
     grep -q ', 0 state bits$' "$cert.log" || status=1
   rm -f "$cert.unused.cnf"
   if [ $status = 0 ]; then

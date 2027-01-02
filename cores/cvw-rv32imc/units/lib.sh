@@ -126,6 +126,6 @@ covers() {
 # certificate <name> <step>: solve the step again with CaDiCaL and check its proof with cake_lpr
 certificate() {
   local dir=$out/$1 cert="certificate $1 $2"
-  if timeout "$limit" "$here/../../common/certify.sh" "$dir/$2.il" 1 "$dir/$2.cert" > "$dir/$2.cert.log" 2>&1; then echo "CHECKED $cert"
+  if timeout "$limit" "$here/../../cvw-common/certify.sh" "$dir/$2.il" 1 "$dir/$2.cert" > "$dir/$2.cert.log" 2>&1; then echo "CHECKED $cert"
   else report 1 "$cert" "$dir/$2.cert.log"; fi
 }

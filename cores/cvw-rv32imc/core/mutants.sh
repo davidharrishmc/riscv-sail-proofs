@@ -7,11 +7,11 @@
 #   INDUCTION  only the induction fails.  That may start from a state that no program reaches; "helper" means that no theorem failed
 #   JOINT      the changed block does not behave like the model that takes its place, in the proof of that block inside the core
 #   MISSED     everything passes.  Exit code 1, except for the change that only ../units can see
-#   ASSUMED    the change adds an assumption to the RTL, which no program can show.  ../../common/assumptions.py sees it
+#   ASSUMED    the change adds an assumption to the RTL, which no program can show.  ../../cvw-common/assumptions.py sees it
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$here/../../.." && pwd)
+root=$(cd "$here/../../cvw-common" && pwd)
 work=$(mkdir -p "$1" && cd "$1" && pwd); shift
 only=" $* "
 fail=0 reset=0 induction=0 joint=0 missed=0
@@ -54,7 +54,7 @@ while IFS='|' read -r name file guide expr; do
   if [ "$guide" = ASSUME ]; then
     rm -rf "$d/src"
     mkdir "$d/listed" && mv "$d/core/search" "$d/listed/core"          # assumptions.txt has this netlist as core/sby_core*
-    if "$here/../../common/assumptions.py" "$here/../assumptions.txt" "$d/listed" "$d/listed/core/sby_core_theorem/model/design_prep.il" > "$d/assumptions.log"; then echo "MISSED $name"; missed=$((missed + 1)); fail=1
+    if "$here/../../cvw-common/assumptions.py" "$here/../assumptions.txt" "$d/listed" "$d/listed/core/sby_core_theorem/model/design_prep.il" > "$d/assumptions.log"; then echo "MISSED $name"; missed=$((missed + 1)); fail=1
     elif planted=$(grep -m1 -o "assume at .*/$file:[0-9]*" "$d/assumptions.log"); then echo "ASSUMED $name: $(sed 's/at .*src/at src/' <<< "$planted")"
     else echo "ERROR $name: refused for another reason, see $d/assumptions.log"; fail=1; fi
     continue

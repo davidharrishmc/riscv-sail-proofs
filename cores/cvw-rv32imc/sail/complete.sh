@@ -19,7 +19,7 @@ if grep -q counts_ "$dir/box.v"; then         # a case without a claim must not 
   grep -q "Status: PASSED" "$dir/complete.cover.log" || fail "$dir/complete.cover.log"
 fi
 # the same by induction over one step, with a certificate: the two steps may then start in any state
-timeout "$limit" "$here/../../common/certify.sh" "$dir/determined.il" 1 "$dir/cert" > "$dir/cert.log" 2>&1 || { echo "FAIL certificate $name: see $dir/cert.log"; exit 1; }
+timeout "$limit" "$here/../../cvw-common/certify.sh" "$dir/determined.il" 1 "$dir/cert" > "$dir/cert.log" 2>&1 || { echo "FAIL certificate $name: see $dir/cert.log"; exit 1; }
 [ "$(grep -c '^CHECKED' "$dir/cert.log")" = 2 ] || { echo "FAIL certificate $name: see $dir/cert.log"; exit 1; }
 rm -f "$dir"/cert.*.{cnf,check} "$dir"/cert.aag "$dir"/{modules,box,determined}.il "$dir"/{box.json,determined.smt2}
 echo "PASS $name"

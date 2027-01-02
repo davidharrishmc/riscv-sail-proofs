@@ -15,7 +15,7 @@ repair(text) makes these changes, and those of join below.  Those that name an i
     https://github.com/rems-project/sail/issues/1902, open; the same pull request probably fixes it, not tested
   - updating a slice of a vector whose width is computed keeps the width of the vector.  Sail gives the result the width of the
     slice, so a later sign extension would take the wrong bit.
-    No issue; ../../../cv32e40p-v1/bugs/sail-sv-slice-width shows it.  sail2 gives the right width
+    No issue; ../cv32e40p-v1/bugs/sail-sv-slice-width shows it.  sail2 gives the right width
   - a slice x[hi .. lo] whose bounds are computed gets the length hi - lo + 1.  Sail gives it the length 128.  Its bits are right,
     so this matters only where the length is read, as in a comparison with ones().  No issue yet
   - bit becomes logic.  A bit without a driver is 0, so every Boolean register would be false instead of arbitrary, and the
@@ -23,7 +23,7 @@ repair(text) makes these changes, and those of join below.  Those that name an i
     function that throws nothing, and means 0.
 
 join(text) then repairs what Sail loses where the paths of a function join, in the modules that sail_toplevel uses.
-https://github.com/rems-project/sail/issues/1913, open, and ../../../cv32e40p-v1/bugs/sail-sv-lost-exception shows it.  Sail connects the exception
+https://github.com/rems-project/sail/issues/1913, open, and ../cv32e40p-v1/bugs/sail-sv-lost-exception shows it.  Sail connects the exception
 output of some modules to an exception from the middle of the function, computes the others, and never reads them, so "no exception"
 could hold although Sail threw.  Each such module gets the OR of its own output and of every exception that nothing reads.  That can
 only report more exceptions than Sail throws, so a proof that there is none stays sound.  The same error can hit the other outputs:

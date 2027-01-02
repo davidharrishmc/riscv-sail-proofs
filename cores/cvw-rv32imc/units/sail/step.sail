@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Decode and execute one instruction, as the Sail step function does when there are no traps or interrupts.
-// Trusted, with ../../../rv32e/sail/begin.sail.  compressed selects the official 16-bit decoder; otherwise w is a
+// Trusted, with ../../../cvw-rv32e/sail/begin.sail.  compressed selects the official 16-bit decoder; otherwise w is a
 // 32-bit instruction that the RTL made from a 16-bit one, so the next instruction is 2 bytes on in both cases.
 
 mapping clause encdec = ILLEGAL(s) <-> s

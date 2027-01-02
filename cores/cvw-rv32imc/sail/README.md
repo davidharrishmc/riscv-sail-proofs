@@ -28,7 +28,7 @@ Every check is combinational, so one solver query covers every instruction word,
 
 An export gives each register of Sail a value before the step (`in_*`) and one after it (`out_*`). Two kinds of steps make sure that no register is left out:
 
-- `free registers of Sail` (`../../common/free_registers.py`) reads the netlists just after Sail is in them. Every bit of every register before the step has to be a free value of its own. Otherwise the claims would be about one value only.
+- `free registers of Sail` (`../../cvw-common/free_registers.py`) reads the netlists just after Sail is in them. Every bit of every register before the step has to be a free value of its own. Otherwise the claims would be about one value only.
 - `sail <part> complete` (`determined.py`) proves that the claims fix every result of Sail: if two runs from the same state both satisfy the claims, they give the same registers, the same return value and the same exception flag. Sail itself is not in this proof. A register that no claim compares gives a counterexample. `uncompared.txt` lists the exceptions, each with its reason and the cases in which it holds. Covers show that the cases are not all cases.
 
 `MUTANTS=1` takes away a claim or an exception in five places, and `complete` has to name the register. Each of these steps has a certificate.
@@ -84,8 +84,8 @@ Times in the complete run of 2027-01-01, on a shared machine with up to four par
 
 ## What you have to trust
 
-1. **Everything that `../../rv32e/README.md` lists for the tools**: yosys-slang, Yosys, and Sail 0.20.3's SystemVerilog backend with the corrections there.
-2. **For each part, `cake_lpr` and the translation to CNF** by Yosys and `../../common/induct.py`. The solvers need not be trusted, except Bitwuzla for the covers. `reset` is not a solver proof; see item 9.
+1. **Everything that `../../cvw-rv32e/README.md` lists for the tools**: yosys-slang, Yosys, and Sail 0.20.3's SystemVerilog backend with the corrections there.
+2. **For each part, `cake_lpr` and the translation to CNF** by Yosys and `../../cvw-common/induct.py`. The solvers need not be trusted, except Bitwuzla for the covers. `reset` is not a solver proof; see item 9.
 3. **Two of those corrections matter most here.** Without the truncation of sums, a fetch at 0x419FFFFC seems to be inside a memory region. Without arbitrary Booleans, a proof would silently skip compressed instructions and faults.
 4. **The changes in `wrap.py`:** registers start arbitrary instead of with Sail's initial value, except for seven that the configuration sets (the step `free registers of Sail` checks this in the netlists), global constants are computed by Yosys, and each module is read once and then connected.
 5. **The hand-written Sail:**

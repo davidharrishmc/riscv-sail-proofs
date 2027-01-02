@@ -4,12 +4,12 @@
 # Each has to break a theorem in a program that starts from reset, and the unchanged RTL must not break any in the first cycles.
 # The induction in check.sh is the real control: it shows that the unchanged RTL breaks none in any number of cycles.
 # A change of the kind JOINT is in the register file, and has to fail in the proof of that block inside the core.
-# A change of the kind ASSUME adds an assumption to the RTL instead.  No program can show that; ../common/assumptions.py has to.
+# A change of the kind ASSUME adds an assumption to the RTL instead.  No program can show that; ../cvw-common/assumptions.py has to.
 # Prints CAUGHT or FAIL for "mutant <name>".
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-src=$here/../../src
+src=$here/../cvw-common/src
 out=$(mkdir -p "$1" && cd "$1" && pwd); shift
 only=" $* "
 steps=17                              # cycles to search
@@ -32,7 +32,7 @@ while IFS='|' read -r name file kind change; do
   rm -rf "$d/src"
   if [ ! -f "$sby/model/design_prep.il" ]; then report 1 "$name: does not build, see $d/net_core.log and $d/sby.log"; continue; fi
   if [ "$kind" = ASSUME ]; then
-    if "$here/../common/assumptions.py" "$here/assumptions.txt" "$d" "$sby/model/design_prep.il" > "$d/assumptions.log"; then report 1 "$name: assumptions.py does not see it"
+    if "$here/../cvw-common/assumptions.py" "$here/assumptions.txt" "$d" "$sby/model/design_prep.il" > "$d/assumptions.log"; then report 1 "$name: assumptions.py does not see it"
     elif planted=$(grep -m1 -o "assume at .*/$file:[0-9]*" "$d/assumptions.log"); then report 0 "$name: $(sed 's/at .*src/at src/' <<< "$planted")"
     else report 1 "$name: refused for another reason, see $d/assumptions.log"; fi
     continue

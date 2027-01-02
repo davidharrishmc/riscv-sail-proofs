@@ -6,14 +6,14 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-. "$here/../../common/clean_env.sh" MUTANTS BMCTIME LIMIT
+. "$here/../../cvw-common/clean_env.sh" MUTANTS BMCTIME LIMIT
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
 export JOBS=${2:-4}
-certify=$here/../../common/certify.sh
+certify=$here/../../cvw-common/certify.sh
 cd "$here"
 failed=0
-. ../../common/sby.sh
+. ../../cvw-common/sby.sh
 certificate() { "$certify" "$out/sby_$1/model/design_prep.il" "${3:-1}" "$out/cert/$2" || failed=1; }    # of the model that sby solved
 
 covers=(alu branch muldiv bus tim trap int csr user fetch wfi misc div)
@@ -24,17 +24,17 @@ stall="with EXTERNAL_STALL_SUPPORTED = 1"
 
 echo "== The core with models in the place of its register file, memories, multiplier and divider"
 rm -rf "$out"/net_*
-netlist "core netlist" ./joints.sh ../../../src "$out/net_core"
-netlist "core_extstall netlist $stall" ./joints.sh ../../../src "$out/net_extstall" -DEXTSTALL
-netlist "core netlist, guided to CSRs" ./joints.sh ../../../src "$out/net_guided" -DGUIDE=1
-netlist "core netlist, guided to user mode" ./joints.sh ../../../src "$out/net_user" -DGUIDE=2
-netlist "core netlist, guided to the known problem $stall" ./joints.sh ../../../src "$out/net_strict" -DGUIDE=10 -DEXTSTALL -DSTRICT_INT
+netlist "core netlist" ./joints.sh ../../cvw-common/src "$out/net_core"
+netlist "core_extstall netlist $stall" ./joints.sh ../../cvw-common/src "$out/net_extstall" -DEXTSTALL
+netlist "core netlist, guided to CSRs" ./joints.sh ../../cvw-common/src "$out/net_guided" -DGUIDE=1
+netlist "core netlist, guided to user mode" ./joints.sh ../../cvw-common/src "$out/net_user" -DGUIDE=2
+netlist "core netlist, guided to the known problem $stall" ./joints.sh ../../cvw-common/src "$out/net_strict" -DGUIDE=10 -DEXTSTALL -DSTRICT_INT
 echo "== core.sby has a task for each step.  The results come when all are done"
 sby_solve "$here/core.sby" "$out" "$JOBS" core "${tasks[@]}" core_extstall{,_cover} STRICT_INT spec{,_cover} joint_{core,extstall}_{regfile,mul,div,{ram,rom0,rom1}_{bitwuzla,yices,z3}} unused_regfile
-netlist_check "netlist checks" "$out/netlists.log" "$out"/sby_{core,core_extstall,spec*,joint_*} -- --also ../../common/joints/starts.txt
-netlist_check "netlist checks of the searches from reset" "$out/netlists_searches.log" "$out"/sby_{cover_*,guided_*,user_*,core_extstall_cover,STRICT_INT} -- --starts search_starts.txt --also ../../common/joints/starts.txt
+netlist_check "netlist checks" "$out/netlists.log" "$out"/sby_{core,core_extstall,spec*,joint_*} -- --also ../../cvw-common/joints/starts.txt
+netlist_check "netlist checks of the searches from reset" "$out/netlists_searches.log" "$out"/sby_{cover_*,guided_*,user_*,core_extstall_cover,STRICT_INT} -- --starts search_starts.txt --also ../../cvw-common/joints/starts.txt
 
-echo "== Specification against rv32e_spec, which rv32e/check.sh proves equal to the Sail model"
+echo "== Specification against rv32e_spec, which cvw-rv32e/check.sh proves equal to the Sail model"
 sby_pass "specification against rv32e_spec proof" "$out/sby_spec"
 sby_pass "specification against rv32e_spec cover" "$out/sby_spec_cover"
 certificate spec spec

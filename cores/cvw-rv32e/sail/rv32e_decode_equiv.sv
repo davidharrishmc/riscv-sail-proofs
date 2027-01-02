@@ -12,7 +12,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 // Combinational: all 2^32 words, against every decode clause of the official model and not only those that extract.py copies.
-// ../../rv32imc/sail/decode.py makes the Sail side and clauses.svh.
+// ../../cvw-rv32imc/sail/decode.py makes the Sail side and clauses.svh.
 
 module rv32e_decode_equiv (
   input logic [31:0] Instr, PC, Rs1Val, Rs2Val, LoadWord

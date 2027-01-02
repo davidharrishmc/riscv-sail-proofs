@@ -4,7 +4,7 @@
 
 Usage: wrap.py <generated wallyspec.sv> <directory>
 
-Writes spec.sv, the generated file with the repairs that ../../common/sail_sv.py explains, and wrap.sv, whose module
+Writes spec.sv, the generated file with the repairs that ../../cvw-common/sail_sv.py explains, and wrap.sv, whose module
 sail_state gives sail_toplevel the same ports for every instruction class.
 
 Sail declares only the registers that the class touches.  A register it does not read is an arbitrary value here, and
@@ -17,7 +17,7 @@ import pathlib
 import re
 import sys
 
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "common"))
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / "cvw-common"))
 from sail_sv import claims, repair
 
 out = pathlib.Path(sys.argv[2])
