@@ -214,7 +214,8 @@ All runs are complete runs from a clean clone on 2027-01-01, at the lowest prior
 
 The full names are `1a13795d0574050e31ef9f2e83a1d89890be58a7`, `6e6c76c2115e4e343a0c971e7963cad0f81e34ee` and `a6617c1a82065931fb06dc98be91ae006e062c27`.
 In `1a13795` this directory was `cvw-rv32` at the top of the repository. It is `cores/cvw-rv32` in the other two and now. So the runs with planted bugs were made before this change of paths. From the new place, five planted bugs were run alone and caught: `quot_rem`, `mul_stall`, `c_lui_zero`, `load_byte` and `assume_nostall`.
-No file that a proof or a check reads differs between these three commits and the one that you read, except for paths, comments and printed text in `bin/formal-wally`, `identify.sh` and `fetch-rtl.sh`.
+No file that a proof or a check reads differs between these three commits and the one that you read, except for paths, comments and printed text in `bin/formal-wally`, `identify.sh` and `fetch-rtl.sh`, and for one repair that changes no claim and no proof.
+**The repair.** Python wrote a cache file (`__pycache__`) next to our scripts during the check of `rv32imc`. Its last test, that no input changed, then failed, although all steps of the proof passed. In the runs above the directory was read-only, and this hid the error. Two runs on GitHub on 2027-01-01 showed it. Now `formal/common/clean_env.sh` keeps Python from writing such files, and `check.sh` names each input that did change.
 
 `step` in `formal/rv32imc/sail` alone needs the 12.3 GB of memory. The output takes 1.5 GB for `rv32e` and 3.7 GB for `rv32imc`, and 11.8 GB for `rv32imc` with planted bugs.
 
