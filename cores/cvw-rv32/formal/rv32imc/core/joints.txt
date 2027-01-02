@@ -1,7 +1,0 @@
-# The blocks of the core that models replace.  ../../common/joints/joints.sh explains the format
-regfile phases dut.ieu.dp.regf joint rd1=Out1 rd2=Out2 : clk reset a1 a2 a3 we3 wd3
-ram arrays dut.lsu.dtim.dtim.ram joint dout=ModelOut : clk ce addr din we bwe
-rom0 arrays dut.ifu.irom.irom.banks.bank0 joint dout=ModelOut : clk ce addr
-rom1 arrays dut.ifu.irom.irom.banks.bank1 joint dout=ModelOut : clk ce addr
-mul registers dut.mdu.mdu.mul joint ProdM=ModelOut : clk reset StallM FlushM ForwardedSrcAE ForwardedSrcBE Funct3E
-div registers dut.mdu.mdu.div.div joint DivBusyE=DivBusyOut QuotM=model.QuotM RemM=model.RemM : clk reset StallM FlushE IntDivE DivSignedE W64E ForwardedSrcAE ForwardedSrcBE
