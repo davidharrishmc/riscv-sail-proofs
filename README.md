@@ -355,7 +355,7 @@ Sail has no peripherals, so the rules for them are our own reading of a manual. 
 A complete run takes 0.7 core-hours and at most 4.3 GB for one process.
 This is not a proof against Sail, and it does not say that a core drives its peripherals correctly. A sentence that all designs and we read wrongly in the same way would not be found.
 
-### Scoreboard for floating point, peripherals and simulators
+### Scoreboard for simulators, floating point and peripherals
 
 State of 2027-01-01, for proofs that are not about a core. *Compared with* takes the place of the two theorems. Only the proofs about simulators and about riscv-formal compare with Sail.
 *Claims*: every claim within the limits that the page states is proved. *Joints*: the links between the parts of the proof, and lists of the inputs and outputs with the claims about them.
@@ -364,6 +364,9 @@ The other steps and the symbols mean the same as in the [scoreboard](#scoreboard
 
 | Proof | Compared with | Bugs | Claims | Cert. | Joints | Plant | Past | Check | Run | Done |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| [Spike](https://github.com/riscv-software-src/riscv-isa-sim), a simulator: RV32IMAFDC in machine mode | Sail RISC-V model | 0 so far | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
+| [Whisper](https://github.com/tenstorrent/whisper), a simulator: RV32 in machine and user mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
+| [gem5](https://github.com/gem5/gem5), a simulator: RV32I and Zicsr in machine mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 | [CVFPU](fp/cvfpu/README.md): add, multiply, fused multiply-add, [divide](fp/cvfpu/acl2/divide.md), [conversions](fp/cvfpu/acl2/conversions.md), [simple operations](fp/cvfpu/acl2/README.md) | IEEE 754 rules in ACL2 | 0 <sup>u1</sup> | ✅ | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 | no |
 | [HardFloat fused multiply-add](fp/hardfloat/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | 🟡 | no |
 | [Our integer specification](fp/acl2) of add, multiply and fused multiply-add, which the FPU proofs use | IEEE 754 rules in ACL2 | – | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | 🟡 | no |
@@ -371,13 +374,12 @@ The other steps and the symbols mean the same as in the [scoreboard](#scoreboard
 | Our integer specification | [Flocq](https://flocq.gitlabpages.inria.fr/), a library for the prover Coq | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 | Our integer specification | floating-point theory of [SMT-LIB](https://smt-lib.org/theories-FloatingPoint.shtml) | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 | [Wally peripherals](cores/cvw-peripherals/README.md): SPI, UART, GPIO, PWM, PLIC | our reading of the manuals, also checked on designs of others | **2** <sup>u2</sup> | 🟡 | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | ✅ | no |
-| [Spike](https://github.com/riscv-software-src/riscv-isa-sim), a simulator: RV32IMAFDC in machine mode | Sail RISC-V model | 0 so far | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
-| [Whisper](https://github.com/tenstorrent/whisper), a simulator: RV32 in machine and user mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
-| [gem5](https://github.com/gem5/gem5), a simulator: RV32I and Zicsr in machine mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 | [riscv-formal](https://github.com/YosysHQ/riscv-formal), its models of 145 instructions for RV32 and RV64 | Sail RISC-V model | **5** <sup>u3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | no |
 
 What is behind the symbols:
 
+- **Spike** (in work, not in this repository yet; commit `7d673bdd` of Spike against commit `80e9be9c` of the Sail model): one step of each gives the same state, for each case of an instruction, by symbolic execution of the compiled C++. Floating-point arithmetic is assumed to be the same function in both, and the addresses of devices are left out. *Claims*: a first run of 1,811 cases and 28 programs is going, in which 825 jobs had ended without a failure when last counted; three cases for `LR.W` claim too much and are being replaced; the theorem for programs of any length is not written; *Cert.*: two solvers agree on each case that ended; *Joints*: the model of the system around the hart is being corrected; *Plant*: 275 errors that had no effect are not explained; *Check*: one review, and the repairs after it are not reviewed; open: *Past*, *Run*.
+- **Whisper**, **gem5**: planned, no proof yet.
 - **Both FPUs**: *Claims*: for the unit alone, without pipeline registers; *Plant*: all bugs of the author are caught, but no places were chosen by a program; *Check*: another AI agent reviewed each proof, but no bugs of its own are recorded; open: *Past*.
 - **CVFPU**: one proof for each group of operations; a step is done here only if it is done for all of them, and part if it is done or begun for some; *Claims*: divide for the first operation after a reset; *Joints*: divide has a table, the others have none, and there are no lists; *Plant*: 73 of 73 caught: 20 for add, multiply and fused multiply-add, in half precision only, 15 for divide, 21 for the conversions, 17 for the simple operations; *Run*: conversions and simple operations passed; add, multiply and fused multiply-add passed, but the link of their specification to IEEE 754 is from a separate, earlier run; divide passed before a small change of `install-tools.sh`, and is being repeated.
 - **HardFloat**: *Claims*: for operands that are NaN-boxed; *Joints*: no table, no lists; *Plant*: 19 of 19 caught, in half precision only; *Run*: as for the fused multiply-add of CVFPU.
@@ -385,8 +387,6 @@ What is behind the symbols:
 - **SoftFloat**: planned, no proof yet. Our rules in ACL2 were only tested against it, with 99,600 test cases of TestFloat and no disagreement.
 - **Flocq, SMT-LIB**: planned, no proof yet. Neither defines the exception flags, so the flags will rest on ACL2 alone.
 - **Wally peripherals**: *Claims*: SPI settings written during or between frames, the UART with its divisor, and the comparison with the UART of PULP are only simulated, and the proof of the registers and the receiver of Wally's own UART is not published yet; *Joints*: no table, no lists; *Plant*: no places chosen by a program, and in the comparison with the UART of PULP only 4 of 13 are seen; *Check*: before the last jobs for the SPI were added; open: *Past*.
-- **Spike** (in work, not in this repository yet; commit `7d673bdd` of Spike against commit `80e9be9c` of the Sail model): one step of each gives the same state, for each case of an instruction, by symbolic execution of the compiled C++. Floating-point arithmetic is assumed to be the same function in both, and the addresses of devices are left out. *Claims*: a first run of 1,811 cases and 28 programs is going, in which 825 jobs had ended without a failure when last counted; three cases for `LR.W` claim too much and are being replaced; the theorem for programs of any length is not written; *Cert.*: two solvers agree on each case that ended; *Joints*: the model of the system around the hart is being corrected; *Plant*: 275 errors that had no effect are not explained; *Check*: one review, and the repairs after it are not reviewed; open: *Past*, *Run*.
-- **Whisper**, **gem5**: planned, no proof yet.
 - **riscv-formal** (in work, not in this repository yet; commit `c992aa6` of riscv-formal against Sail 0.17.1): each model of an instruction is compared with Sail for every instruction word, PC, register value and memory content. *Claims*: done for ADD, LW and BEQ of RV32, in all settings of riscv-formal; 142 models are left. Two cases are left out: a misaligned LW across the end of the address space, where the ISA allows both results, and a PC that no core can have. *Cert.*, *Run*: passed for these three; *Joints*: the list that pairs the models with the instructions of Sail was written by hand, and no script checks it yet; *Plant*: 16 of 16 caught, but no places chosen by a program; open: *Past*, *Check*.
 
 <sup>u1</sup> Without double precision, a configuration that the proof does not cover, nearly all quotients are wrong: issue [184](https://github.com/openhwfoundation/cvfpu/issues/184), fix [185](https://github.com/openhwfoundation/cvfpu/pull/185), which is in CVFPU 1.0.0.<br>
