@@ -187,7 +187,7 @@ If a step fails there, the RTL can still be right: the invariants name internal 
 Until the pull request above is merged, main also has another memory map for the Sail side of `rv32imc` than the one that is proved here.
 Without an argument, `fetch-rtl.sh` goes back to the pinned commit. It replaces `src` and `config` only if they are unchanged.
 
-The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the first try or a complete check, for the pinned commit or for the newest main branch, when someone starts it by hand. So far only the first try has run there. It passed on x86-64 and on ARM Linux on 2027-01-01 ([log](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53180478755)).
+The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the first try or a complete check, for the pinned commit or for the newest main branch, when someone starts it by hand. The first try and both complete checks passed there, on x86-64 and on ARM Linux. [Times](#times) has the results.
 
 ## Weaknesses
 
@@ -197,7 +197,7 @@ The workflow [check-wally](../../.github/workflows/check-wally.yml) runs the fir
 - **Some steps have no certificate.** Four lemmas on division rest on one solver, and other steps of the multiplier, the divider and the memories on two or three that agree. The README of `rv32imc` lists them.
 - **Some arguments are on paper.** These are the rows with "reader only" above, and the two READMEs have more on them.
 - **The proof fits only this RTL.** After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
-- **Mostly x86-64 Linux.** The complete checks have run only there. On ARM Linux only the first try has run, and nothing on a Mac.
+- **Only Linux.** The complete checks have run on x86-64 and ARM Linux, those with planted bugs only on x86-64. Nothing of this has run on a Mac.
 
 ## Times
 
@@ -216,6 +216,15 @@ The full names are `1a13795d0574050e31ef9f2e83a1d89890be58a7`, `6e6c76c2115e4e34
 In `1a13795` this directory was `cvw-rv32` at the top of the repository. It is `cores/cvw-rv32` in the other two and now. So the runs with planted bugs were made before this change of paths. From the new place, five planted bugs were run alone and caught: `quot_rem`, `mul_stall`, `c_lui_zero`, `load_byte` and `assume_nostall`.
 No file that a proof or a check reads differs between these three commits and the one that you read, except for paths, comments and printed text in `bin/formal-wally`, `identify.sh` and `fetch-rtl.sh`, and for one repair that changes no claim and no proof.
 **The repair.** Python wrote a cache file (`__pycache__`) next to our scripts during the check of `rv32imc`. Its last test, that no input changed, then failed, although all steps of the proof passed. In the runs above the directory was read-only, and this hid the error. Two runs on GitHub on 2027-01-01 showed it. Now `formal/common/clean_env.sh` keeps Python from writing such files, and `check.sh` names each input that did change.
+
+With the repair, the complete checks without planted bugs ran on free GitHub runners with 2 jobs, in the night to 2027-01-02 UTC, at commit `1407bd1` (`1407bd138c0051cffa551d458d6c384efed0cce4`). All steps passed:
+
+| Check | Machine | Steps, all passed | CPU time | Largest process | Wall time | Log |
+|---|---|---|---|---|---|---|
+| `rv32e` | x86-64 | 81 | 0.50 core-hours | 4.2 GB | 23 min | [run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53227844495) |
+| `rv32e` | ARM | 81 | 0.61 core-hours | 4.2 GB | 28 min | the same |
+| `rv32imc` | x86-64 | 409 | 3.7 core-hours | 11.3 GB | 2 h 5 min | [run](https://github.com/davidharrishmc/riscv-sail-proofs/actions/runs/53227831316) |
+| `rv32imc` | ARM | 409 | 3.1 core-hours | 11.4 GB | 1 h 43 min | the same |
 
 `step` in `formal/rv32imc/sail` alone needs the 12.3 GB of memory. The output takes 1.5 GB for `rv32e` and 3.7 GB for `rv32imc`, and 11.8 GB for `rv32imc` with planted bugs.
 
