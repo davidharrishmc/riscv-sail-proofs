@@ -19,31 +19,37 @@ A proof in this section is about the RTL of one exact version of one core, in on
 It says: for programs of any length, the core does what the Sail model says, under the assumptions and within the limits that the README of the core lists.
 It says nothing about other versions or configurations, synthesis or physical timing.
 
-| Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Result <sup>e</sup> | Not covered <sup>f</sup> |
-|---|---|---|---|---|---|---|---|
-| [Wally rv32e](cores/cvw-rv32e/README.md) | 2,200 | 5 stages, in order | RV32E | M | no caches, MMU or PMP; one AHB bus | passes, no RTL error found | exceptions, misaligned accesses, bus errors |
-| [Wally rv32imc](cores/cvw-rv32imc/README.md) | 4,200 | 5 stages, in order | RV32IMC, Zicsr, Zicntr, Zihpm | MU | no caches, MMU or PMP; local instruction and data memories, one AHB bus | passes, no RTL error found | bus errors, debug, fetching stored code |
-| [CORE-V Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md) | 11,300 | 5 stages, in order | RV64GC, Zfh, Zfa, Zcb, B, Zicond, Zk*, Zicbom, Zicboz, Zicbop, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs for Sv39 to Sv57, PMP; one AHB bus | **interim, not a finished proof**: all steps of one run passed, but it has known weak places; the RTL has known errors | parts of divide, peripherals, bus errors, debug |
-| [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, bus errors, FPU, PULP; platform interrupts 16-31 are not compared with Sail |
-| [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages, in order | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | no caches, MMU or PMP; two OBI buses | passes, no RTL error found | debug, non-maskable interrupt, values of event counters; fast interrupts are not compared with Sail |
-| [SERV](cores/serv/README.md) | 2,250 | bit-serial, one instruction at a time | RV32IMC, Zicsr, Zifencei | M | no caches, MMU or PMP; two Wishbone buses | **interim, not a finished proof**: all steps of one complete run from a clean copy passed, with ten known RTL errors left out of the statement; it has known weak places; reviewed by AI agents only | illegal instructions, WFI, most CSRs, bus errors |
+| Core | Lines of RTL <sup>a</sup> | Pipeline <sup>b</sup> | Extensions <sup>c</sup> | Modes <sup>c</sup> | Memory system <sup>d</sup> | Not covered <sup>e</sup> |
+|---|---:|---|---|---|---|---|
+| [Wally rv32e](cores/cvw-rv32e/README.md) | 2,200 | 5 stages | RV32E | M | AHB | exceptions, misaligned accesses, bus errors |
+| [Wally rv32imc](cores/cvw-rv32imc/README.md) | 4,200 | 5 stages | RV32IMC, Zicsr, Zicntr, Zihpm | MU | local memories, AHB | bus errors, debug, fetching stored code |
+| [Wally rv64gc](cores/cvw-rv64gc-interim-2026-12-28/README.md), interim | 11,300 | 5 stages | RV64GC, B, Zfh, Zfa, Zcb, Zicond, Zk*, Zicbo*, Sstc, Svadu, Svinval, Svnapot, Svpbmt | MSU | caches, TLBs (Sv39 to Sv57), PMP, AHB | parts of divide, peripherals, bus errors, debug |
+| [CV32E40P](cores/cv32e40p-v1/README.md) | 10,300 | 4 stages | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | 2 OBI | debug, bus errors, FPU, PULP; interrupts 16-31 not against Sail |
+| [CV32E20](cores/cv32e20/README.md) | 7,700 | 2 stages | RV32IMC, Zicsr, Zifencei, Zicntr, Zihpm | M | 2 OBI | debug, NMI, event counter values; fast interrupts not against Sail |
+| [CV32A60X](https://github.com/openhwfoundation/cva6/tree/cv32a60x-v6.0.0), in work | 20,500 | 6 stages | RV32IMC, B, Zbc, Zcb, Zicsr | M | 3 OBI; its caches are outside the proof | two fetch errors, coprocessor, caches, self-modifying code |
+| [SERV](cores/serv/README.md), interim | 2,250 | bit-serial | RV32IMC, Zicsr, Zifencei | M | 2 Wishbone | illegal instructions, WFI, most CSRs, bus errors |
+| [Hazard3](https://github.com/Wren6991/Hazard3), in work | open | 3 stages | open | open | open | open |
+| [PicoRV32](https://github.com/YosysHQ/picorv32), in work | 2,700 | not pipelined | RV32IMC, Zicntr | M, no trap CSRs | AXI4-Lite | interrupts, anything after a trap, bus errors, coprocessor |
 
-<sup>a</sup> Lines in the files that the proof reads, without comments and blank lines (`count-lines.py`). Code in these files that the proved configuration switches off is counted too.<br>
-<sup>b</sup> Stages as the documentation of the core counts them.<br>
-<sup>c</sup> What is switched on in the proved configuration. The list is that of the Sail configuration of the core (`sail.json`). The core may support more. Modes are M, MU, MSU, or MHSU with the hypervisor extension.<br>
-<sup>d</sup> What is inside the core in the proved configuration. The memory outside may answer with any delay.<br>
-<sup>e</sup> *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer. Sail is the official model, but scripts replace parts of its text for the proof, such as the memory, and repair its export to SystemVerilog. For CV32E20 they also replace its functions for devices, to compare bus errors. It does not mean that the core is free of errors: a statement leaves out what the known errors touch.<br>
-<sup>f</sup> Only the largest gaps. The README of the core has the full list.
+*Interim*: published, but not a finished proof. *In work*: not in this repository yet, so its row can change. *Open*: to be filled in.
 
-**About the interim result for Wally rv64gc.** All steps of its run on 2026-12-28 passed, but we have since found places where that proof claims too little or where nobody checked that its parts fit.
-Its page lists them first. Do not cite it as a verification of the core. A corrected proof will replace it.
+<sup>a</sup> In the files that the proof reads, without comments and blank lines (`count-lines.py`), and with code that the configuration switches off.<br>
+<sup>b</sup> As the documentation of the core counts them. All of these cores issue in order.<br>
+<sup>c</sup> In the proved configuration; the core may support more.<br>
+<sup>d</sup> No caches, MMU or PMP unless named. The memory outside may answer with any delay.<br>
+<sup>e</sup> Only the largest gaps. The README of the core has the full list.
+
+Sail is the official model, but for the proofs, scripts replace parts of its text, such as the memory, and repair its export to SystemVerilog. The README of each core has the details.
+
+**Wally rv64gc, interim.** All steps of its run on 2026-12-28 passed, but that proof has known weak places, which its page lists first.
+Do not cite it as a verification of the core. A corrected proof will replace it.
 
 ### Scoreboard
 
 State of 2027-01-02. *Done* says "**yes**" only when every step in the row is done; until then it says "no". No core is complete yet.
-This does not contradict the word *passes* in the table above, which is only about one run of the proof. The steps here also ask how well the proof itself was tested and reviewed.
+The steps also ask how well the proof itself was tested and reviewed, not only whether one run of it passed.
 ✅ done. 🟡 part: something is missing or out of date. ⬜ open: no result yet.
-*Bugs* counts the known errors of the RTL in the proved configuration. The notes name each one, with links to its issue and to a proposed fix.
+*Bugs* counts the known errors of the RTL in the proved configuration. The notes name each one, with links to its issue and to a proposed fix. The statement of a proof leaves out what these errors touch.
 
 | Core | Bugs | T1 | T2 | Cert. | Joints | Plant | Past | Check | Run | Done |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -300,7 +306,7 @@ So riscv-formal is much easier to use on a new or changed core. A proof of a cor
 
 A proof in this section is about the RTL of one operation of an FPU, for all operands and all rounding modes. The FPU stands alone, outside of a core.
 
-| FPU | Lines of RTL <sup>a</sup> | Operation | Formats | Reference | Result <sup>e</sup> | Not covered <sup>f</sup> |
+| FPU | Lines of RTL <sup>a</sup> | Operation | Formats | Reference | Result | Not covered <sup>e</sup> |
 |---|---|---|---|---|---|---|
 | [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | add, subtract, multiply, fused multiply-add: 7 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers |
 | [CVFPU](fp/cvfpu/acl2/README.md) (FPnew) | 672 | compare, minimum, maximum, sign injection, classify: 9 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, moves, Zfa |
@@ -309,7 +315,7 @@ A proof in this section is about the RTL of one operation of an FPU, for all ope
 | [CVFPU](fp/cvfpu/acl2/sqrt.md) (FPnew), the same unit | 6560 | square root: 3 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | as for divide |
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 830 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | operands that are not NaN-boxed, add, subtract and multiply, all other operations; the version in Chisel |
 
-The letters refer to the notes at the table of cores.
+The letters refer to the notes at the table of cores. *Passes* means that one run of all parts of the proof ended without a failure, a timeout or an unknown answer.
 
 **What the proofs cost**, to check and to write:
 
