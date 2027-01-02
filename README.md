@@ -353,6 +353,35 @@ Sail has no peripherals, so the rules for them are our own reading of a manual. 
 A complete run takes 0.7 core-hours and at most 4.3 GB for one process.
 This is not a proof against Sail, and it does not say that a core drives its peripherals correctly. A sentence that all designs and we read wrongly in the same way would not be found.
 
+### Scoreboard for units and peripherals
+
+State of 2027-01-01, for proofs that are not about a core. They do not compare with Sail, so *Compared with* takes the place of the two theorems.
+*Claims*: every claim within the limits that the page states is proved. *Joints*: the links between the parts of the proof, and lists of the inputs and outputs with the claims about them.
+The other steps and the symbols mean the same as in the [scoreboard](#scoreboard) for cores, and the same rules for updates apply.
+*Bugs* counts the known errors of the RTL in the proved configuration. A 0 means that the proof found none; the issue trackers were not searched.
+
+| Proof | Compared with | Bugs | Claims | Cert. | Joints | Plant | Past | Check | Run | Done |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| [CVFPU add, multiply, fused multiply-add](fp/cvfpu/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | 🟡 | no |
+| [CVFPU simple operations](fp/cvfpu/acl2/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | ✅ | no |
+| [CVFPU conversions](fp/cvfpu/acl2/conversions.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | ✅ | no |
+| [CVFPU divide](fp/cvfpu/acl2/divide.md) | IEEE 754 rules in ACL2 | 0 <sup>u1</sup> | ✅ | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 | no |
+| [HardFloat fused multiply-add](fp/hardfloat/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | 🟡 | no |
+| [Wally peripherals](cores/cvw-peripherals/README.md): SPI, UART, GPIO, PWM, PLIC | our reading of the manuals, also checked on designs of others | **2** <sup>u2</sup> | 🟡 | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | ✅ | no |
+
+What is behind the symbols:
+
+- **All five FPU rows**: *Claims*: for the unit alone, without pipeline registers; *Plant*: all bugs of the author are caught, but no places were chosen by a program; *Check*: another AI agent reviewed each one, but no bugs of its own are recorded; open: *Past*.
+- **CVFPU add, multiply, fused multiply-add**: *Joints*: no table, no lists; *Plant*: 20 of 20 caught, in half precision only; *Run*: all formats passed, but the link of the specification to IEEE 754 is from a separate, earlier run.
+- **CVFPU simple operations**: *Joints*: no table, no lists; *Plant*: 17 of 17 caught.
+- **CVFPU conversions**: *Joints*: no table, no lists; *Plant*: 21 of 21 caught.
+- **CVFPU divide**: *Claims*: for the first operation after a reset; *Joints*: no lists; *Plant*: 15 of 15 caught; *Run*: passed before a small change of `install-tools.sh`, and is being repeated.
+- **HardFloat**: *Claims*: for operands that are NaN-boxed; *Joints*: no table, no lists; *Plant*: 19 of 19 caught, in half precision only; *Run*: as for the fused multiply-add of CVFPU.
+- **Wally peripherals**: *Claims*: SPI settings written during or between frames, the UART with its divisor, and the comparison with the UART of PULP are only simulated, and the proof of the registers and the receiver of Wally's own UART is not published yet; *Joints*: no table, no lists; *Plant*: no places chosen by a program, and in the comparison with the UART of PULP only 4 of 13 are seen; *Check*: before the last jobs for the SPI were added; open: *Past*.
+
+<sup>u1</sup> Without double precision, a configuration that the proof does not cover, nearly all quotients are wrong: issue [184](https://github.com/openhwfoundation/cvfpu/issues/184), fix [185](https://github.com/openhwfoundation/cvfpu/pull/185), which is in CVFPU 1.0.0.<br>
+<sup>u2</sup> Both are about SPI settings that are written while bytes are still being sent. Chip select moves too early: issue [2271](https://github.com/openhwfoundation/cvw/issues/2271). The first received bit of a byte can be wrong: no issue. Proposed fix for both: [2272](https://github.com/openhwfoundation/cvw/pull/2272), not merged on 2027-01-01.
+
 ## Cores in numbers
 
 The small numbers refer to these definitions:
