@@ -253,9 +253,10 @@ A proof in this section is about the RTL of one operation of an FPU, for all ope
 
 | FPU | Lines of RTL <sup>a</sup> | Operation | Formats | Reference | Result <sup>e</sup> | Not covered <sup>f</sup> |
 |---|---|---|---|---|---|---|
-| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | add, subtract, multiply, fused multiply-add: 7 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, divide, square root |
+| [CVFPU](fp/cvfpu/README.md) (FPnew) | 955 | add, subtract, multiply, fused multiply-add: 7 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, square root |
 | [CVFPU](fp/cvfpu/acl2/README.md) (FPnew) | 672 | compare, minimum, maximum, sign injection, classify: 9 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, moves, Zfa |
 | [CVFPU](fp/cvfpu/acl2/conversions.md) (FPnew) | 1080 | conversions between formats and with integers: 30 instructions | half, single, double, 32-bit and 64-bit integers | IEEE 754 rules in ACL2 | passes, no RTL error found | pipeline registers, Zfa |
+| [CVFPU](fp/cvfpu/acl2/divide.md) (FPnew), unit of T-Head's OpenC910 | 6560 | divide: 3 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | square root, a second operation after the first, stall and flush, pipeline registers, the unit without half precision |
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 830 | fused multiply-add, 4 instructions | half, single, double | IEEE 754 rules in ACL2 | passes, no RTL error found | operands that are not NaN-boxed, add, subtract and multiply, all other operations; the version in Chisel |
 
 The letters refer to the notes at the table of cores.
@@ -268,9 +269,10 @@ The letters refer to the notes at the table of cores.
 | [HardFloat](fp/hardfloat/README.md) Release 1 | 3.5 core-hours | 4.2 GB | as above | as above | as above |
 | [CVFPU](fp/cvfpu/acl2/README.md), simple operations | 0.1 core-hours | 3.4 GB | about 25 min | 0.04 million | 0.1 million new, 4 million read again |
 | [CVFPU](fp/cvfpu/acl2/conversions.md), conversions | 0.2 core-hours | 3.4 GB | about 9 h, with add and multiply | 0.09 million, with add and multiply | 0.3 million new, 20 million read again, with add and multiply |
+| [CVFPU](fp/cvfpu/acl2/divide.md), divide | 0.6 core-hours | 5.7 GB | about 5 h, of which 3 h are the run with the planted bugs | 0.37 million | 1.5 million new, 59 million read again |
 | [Link to IEEE 754](fp/acl2), once for all FPUs | 0.9 core-hours | 17.7 GB | not measured | not measured | not measured |
 
-<sup>j</sup> From the logs: 243 calls of the AI model for the fused multiply-add, and 80 for add, multiply and the conversions, among which there is some other small work. Not counted: the specification, most of the lemmas and the link to IEEE 754, which come from the proof of the FPU of Wally.
+<sup>j</sup> From the logs: 243 calls of the AI model for the fused multiply-add, and 80 for add, multiply and the conversions, among which there is some other small work. For the division there were 251, with the end of the work on the conversions and the independent review. Not counted: the specification, most of the lemmas and the link to IEEE 754, which come from the proof of the FPU of Wally.
 
 ![Four proofs: the core against Sail, the FPU in the pipeline against the FPU alone, the FPU against an integer specification, and that specification against IEEE 754](figures/floating-point.svg)
 
