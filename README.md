@@ -373,7 +373,7 @@ The other steps and the symbols mean the same as in the [scoreboard](#scoreboard
 | [Wally peripherals](cores/cvw-peripherals/README.md): SPI, UART, GPIO, PWM, PLIC | our reading of the manuals, also checked on designs of others | **2** <sup>u2</sup> | 🟡 | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | ✅ | no |
 | [Spike](https://github.com/riscv-software-src/riscv-isa-sim), a simulator: RV32IMAFDC in machine mode | Sail RISC-V model | 0 so far | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
 | [Whisper](https://github.com/tenstorrent/whisper), a simulator: RV32 in machine and user mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
-| [gem5](https://github.com/gem5/gem5), a simulator: RISC-V, configuration not chosen yet | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
+| [gem5](https://github.com/gem5/gem5), a simulator: RV32I and Zicsr in machine mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 | [riscv-formal](https://github.com/YosysHQ/riscv-formal), its models of 145 instructions for RV32 and RV64 | Sail RISC-V model | **5** <sup>u3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | no |
 
 What is behind the symbols:
