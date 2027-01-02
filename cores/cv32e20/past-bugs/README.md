@@ -3,7 +3,7 @@
 **Question.** If a real bug that this core once had were still in the proved version, would the proof notice it?
 
 **Answer.** We could put 19 past bugs back. The proof fails for 18 of them, each time in a run from reset, and passes on the unchanged RTL.
-It misses one: `core_sleep_o` is 1 before the core has started (A09). The statement does not exclude that, see below.
+It misses one, A09. The statement is too weak for the output `core_sleep_o`: it allows 1 before the core has started.
 
 **What the test does not show.** It has one bug of the pipeline, one of the bus and two about interrupts and sleep. It has none about a hang, a lost instruction or wrong forwarding, and none in the multiplier, the divider or the clock gate.
 Most of the hard bugs in the history belong to the writeback stage, debug mode, PMP or the instruction cache. CV32E20 no longer has these, or the statement leaves them out.
@@ -63,7 +63,7 @@ An AI (Claude) did all of this. It was another instance than the one that wrote 
 ### The miss: A09
 
 Before the core sees `fetch_enable_i`, the old RTL signals sleep although it has not started. In simulation `core_sleep_o` is 1 during reset and for one cycle after it, and the clock then runs until `fetch_enable_i` comes. From the first fetch on, all outputs are the same as those of the unchanged core.
-The proof passes with this change, because its claim about the output is: when `core_sleep_o` is 1, the core is in WFI or has not started yet. The manual of the core calls the signal "Core in WFI with no outstanding data", so the statement is weaker here. No instruction gives another result.
+The proof passes with this change, because its claim about the output is: when `core_sleep_o` is 1, the core is in WFI or has not started yet. The manual of the core calls the signal "Core in WFI with no outstanding data". The statement is too weak for the output `core_sleep_o`: it allows 1 before the core has started. No instruction gives another result.
 
 ## Later fixes in Ibex
 

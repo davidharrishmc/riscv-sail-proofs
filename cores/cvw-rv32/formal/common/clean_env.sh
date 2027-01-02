@@ -11,3 +11,4 @@ for name in $(compgen -e); do
 done
 for name in $(compgen -A function); do unset -f "$name"; done
 unset name
+export PYTHONDONTWRITEBYTECODE=1    # no __pycache__ next to the scripts, because check.sh tests that its inputs stay the same

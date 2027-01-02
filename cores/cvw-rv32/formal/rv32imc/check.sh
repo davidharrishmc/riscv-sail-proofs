@@ -29,17 +29,18 @@ part() { # name, command
   "$@" || { echo "The part $name failed"; failed=1; }
   echo "######## $name took $((SECONDS - start)) s"
 }
-inputs() {
-  (cd "$here/../.." && find src config/rv32imc config/shared formal -type f -not -path '*/work/*' -not -name '*.md' -print0 | sort -z | xargs -0 sha256sum
-   cd "$sail/model" && find . -name '*.sail*' -type f -print0 | sort -z | xargs -0 sha256sum) | sha256sum
-}
+inputs() ( # the checksum of each file
+  cd "$here/../.." && find src config/rv32imc config/shared formal -type f -not -path '*/work/*' -not -name '*.md' -print0 | sort -z | xargs -0 sha256sum
+  cd "$sail/model" && find . -name '*.sail*' -type f -print0 | sort -z | xargs -0 sha256sum
+)
 
-before=$(inputs)
+inputs > "$out/inputs.before"
 part core "$here/core/check.sh" "$out/core" "$jobs"
 part units "$here/units/check.sh" "$sail" "$out/units" "$jobs"
 [ "$MUTANTS" != 1 ] || part unit-mutants "$here/units/mutants.sh" "$out/unit-mutants" "$out/units/sail"
 part sail "$here/sail/check.sh" "$sail/model" "$out/sail" "$jobs"
-if [ "$(inputs)" = "$before" ]; then echo "PASS inputs did not change during the run"; else echo "FAIL inputs did not change during the run: they did"; failed=1; fi
+inputs > "$out/inputs.after"
+if [ -s "$out/inputs.before" ] && diff "$out/inputs.before" "$out/inputs.after"; then echo "PASS inputs did not change during the run"; else echo "FAIL inputs did not change during the run: they did"; failed=1; fi
 
 echo "== Assumptions in the elaborated designs"
 "$here/../common/assumptions.py" "$here/assumptions.txt" "$out" > "$out/assumptions.log"

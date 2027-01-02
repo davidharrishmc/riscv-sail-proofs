@@ -1,7 +1,8 @@
 # CV32E40P v1.0.0 does what the Sail RISC-V model says
 
 **Result.** The complete check passed on x86-64 and ARM Linux, with the proof files of commit `b4e199f` (2026-12-31): 273 steps passed, 46 proofs were accepted by a verified checker, and nothing failed.
-It proves that the RTL of `cv32e40p_core` runs programs of any length as the official Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time.
+It proves that the RTL of `cv32e40p_core` runs programs of any length as the Sail RISC-V model 0.17.1 does, with any bus timing and interrupts at any time. Platform interrupts 16-31 are not compared with Sail, which has none, but with our own description.
+The files of the model are the official ones, unchanged. Scripts replace parts of their text for the proof, such as the memory, and repair the export to SystemVerilog.
 No error of the RTL was found.
 
 - **RTL.** The release `cv32e40p_v1.0.0` of [CV32E40P](https://github.com/openhwfoundation/cv32e40p), unchanged. This is the RTL freeze that OpenHW lists with TRL 5. (The tag `v1.0.0` in the same repository is an older core.)
@@ -21,7 +22,7 @@ No error of the RTL was found.
 | Date of the commit | 2020-12-08 | 2026-12-08 | 2026-05-07 |
 | Used | `rtl/` and `bhv/`, unchanged | `model/`, unchanged; its export is repaired, see "Weaknesses" | `config/cores/cve4/cv32e40p-v1-rv32imc/sail.json`, copied to `proof/sail/` |
 
-The reported run ended on 2026-12-30, on x86-64 Linux, with these tools:
+The reported run ended on 2026-12-31 on ARM Linux, and on 2027-01-01 on x86-64 Linux, with these tools:
 
 | Tool | Version |
 |---|---|
@@ -34,7 +35,7 @@ The reported run ended on 2026-12-30, on x86-64 Linux, with these tools:
 | `cake_lpr` | commit 2f20b1486c7c, 2026-12-15 |
 | Sail | 0.20.3, commit 60695b1ea377, with z3 4.13.0 |
 | `sail_riscv_sim` | 0.17.1 |
-| Verilator | 5.054 in that run; `install-tools.sh` installs 5.055 devel. Only the test by simulation uses it |
+| Verilator | 5.055 devel, from the same suite; 5.054 in a run of 2026-12-30. Only the test by simulation uses it |
 
 `check.sh` prints the same facts in its first lines (`SOURCE`, `RUN` and `TOOL`). It fails if one of the two sides is another commit or was changed.
 `./identify.sh ~/riscv-sail-tools/sail-riscv` prints only these lines.
@@ -220,7 +221,7 @@ An AI has read these places. No outside expert has. Planted bugs test some of th
 - **Parts of the core are left out:** debug, bus errors, the FPU, the PULP extensions, and platform interrupts 16-31 against Sail.
 - **The proof fits only this RTL.** The invariants name internal signals of this exact version. After a change of the RTL the proof can fail although the core is right, and somebody has to repair the invariants.
 - **Two claims are stricter than the statement.** `thm_exres` and `thm_trap` also fix some inner timing of this version, so they can fail on a changed core that is right. "Past bugs" has an example of each.
-- **The tests with planted and past bugs were not all repeated with the present files.** The past bugs ran with those of commit `4a1bcb8`. Since then the rule for the multiplier and divider was rewritten, and Theorem 2 got more claims.
+- **The tests with planted and past bugs were not all repeated with the present files.** The past bugs ran with those of commit `4a1bcb8`. Since then the rule for the multiplier and divider was rewritten, and Theorem 2 got more claims. The second run of the past bugs and of the 14 in `planted-bugs`, on a Mac, used the present files of `core` and `units`.
 - **The check of the assumptions has a gap.** It compares the text of each assumption with the list, but not the condition of an `if` around it.
 - **Newer rules of `AGENTS.md` are not met yet.** There is no list of the inputs and outputs of the core with the claims about each, no list of the values that the description takes from the RTL, and no planted bugs at places that a program chose.
 
@@ -253,9 +254,11 @@ A planted bug counts as caught only if the unchanged design passes the same chec
 
 - `wb_stall` changes only the timing: an ALU instruction leaves EX past an open load. It can be neither too early nor in the way: the controller (`load_stall_o`) already holds every instruction in ID that reads or writes the register of an open load.
   In simulation 40 of 40 runs made the same stores, with such loads among them. So that the proof passes is right.
-- `sleep_busy` breaks an invariant only. No claim failed in the first 11 cycles from reset, nor in 15 with programs of WFI and NOP. For `div_zerosign` none failed in 30 cycles.
+- For `sleep_busy` only the induction failed on Linux: no claim failed in the first 11 cycles from reset, nor in 15 with programs of WFI and NOP, which never enable an interrupt and so never wake.
+  A longer search on macOS (2027-01-01, files of commit `ebc27d7`) found a run from reset: `thm_instr` fails at step 13. The clock stops while a fetch is open, its response is lost, and after WFI the core executes the next word in its place. The search of the unchanged RTL to that step had not ended when this was written, but in simulation the unchanged core is right with the same instructions and timing, and the changed one skips an instruction. For `div_zerosign` no claim failed in 30 cycles.
   Both are real: in simulation `sleep_busy` hangs or runs wrong after WFI, and `div_zerosign` gives a wrong quotient for a negative number divided by 0.
-- Of the 9 in the separate set that only the induction shows, 7 give wrong results in simulation. The other 2 are harmless by reading, and changed nothing in 40 runs: they break an invariant and are no test of the statement.
+- All 9 in the separate set that only the induction shows are real errors. 7 gave wrong results in the first simulations. This page called the other 2, `a_linger` and `a_nowake`, harmless until 2027-01-01, which was wrong: other programs or interrupts [show both](planted-bugs/README.md).
+- The numbers in the table are from Linux. In a second run on macOS with Apple silicon (2027-01-01, files of commit `ebc27d7`), 8 of the 14 in the separate set failed from reset and 6 by the induction.
 - 30 errors were also planted in the specification (`cv_spec.sv`, `cv_priv.sv`). The comparison with Sail catches all 30, and the sample test 29. It misses `fence_i`, which has no effect that it can see.
 - The rule between the core and its multiplier and divider (`core/mdu_rule.sv`) was changed in 8 ways (`units/rule_mutants.txt`). The proofs of the units notice the 5 that make it weaker, and the induction of `core` the 3 that make it wrong.
 - A register of Sail was fixed on purpose in two parts, `enabled` and `units/sail.sh addi`. `free_registers.py` found both, and no other step did.
@@ -281,6 +284,7 @@ Whoever wrote the proof was told not to look at the issues and the history of th
 - The best known interrupt bug of the core (issues 449 and 160) could not be tried, because its logic was redesigned before v1.0.0.
 - The test was not perfectly blind. The author of the proof had seen titles of commits and of later pull requests, but none that describes a bug of this list. Author and tester were two instances of the same AI.
 - It ran with the proof files of commit `4a1bcb8`, before the joint of the multiplier and divider was rewritten.
+- A second run on macOS with Apple silicon (2026-12-31 to 2027-01-01, files of commit `ebc27d7`) caught all 47 again. One more failed from reset, `ebreak_mie`, so 8 and not 9 by the induction only.
 
 [past-bugs](past-bugs/README.md) has the list, the patches, every result, and how to run it again.
 
