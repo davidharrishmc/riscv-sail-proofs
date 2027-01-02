@@ -290,6 +290,8 @@ This section holds finished proofs, each made for one exact version of one core.
 | Another core | a wrapper and a configuration file | a new proof, with new invariants |
 | Faults on the bus | has checks for them | covered for CV32E20, not for the others |
 
+A proof that the instruction models of riscv-formal agree with Sail is in work; its state is in the [second scoreboard](#scoreboard-for-floating-point-peripherals-and-simulators).
+
 So riscv-formal is much easier to use on a new or changed core. A proof of a core here takes more work, and says more about one version of the RTL.
 
 ## Floating-point units (FPUs)
@@ -355,10 +357,10 @@ This is not a proof against Sail, and it does not say that a core drives its per
 
 ### Scoreboard for floating point, peripherals and simulators
 
-State of 2027-01-01, for proofs that are not about a core. *Compared with* takes the place of the two theorems. Only the proofs about simulators compare with Sail.
+State of 2027-01-01, for proofs that are not about a core. *Compared with* takes the place of the two theorems. Only the proofs about simulators and about riscv-formal compare with Sail.
 *Claims*: every claim within the limits that the page states is proved. *Joints*: the links between the parts of the proof, and lists of the inputs and outputs with the claims about them.
 The other steps and the symbols mean the same as in the [scoreboard](#scoreboard) for cores, and the same rules for updates apply.
-*Bugs* counts the known errors of the RTL or the simulator in the proved configuration. A 0 means that the proof found none; the issue trackers were not searched. A dash means that there is no proof yet that could find one, or that the row is not about a design.
+*Bugs* counts the known errors of the RTL, the simulator or the models in the proved configuration. A 0 means that the proof found none; the issue trackers were not searched. A dash means that there is no proof yet that could find one, or that the row is not about a design.
 
 | Proof | Compared with | Bugs | Claims | Cert. | Joints | Plant | Past | Check | Run | Done |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -372,6 +374,7 @@ The other steps and the symbols mean the same as in the [scoreboard](#scoreboard
 | [Spike](https://github.com/riscv-software-src/riscv-isa-sim), a simulator: RV32IMAFDC in machine mode | Sail RISC-V model | 0 so far | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
 | [Whisper](https://github.com/tenstorrent/whisper), a simulator: RV32 in machine and user mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 | [gem5](https://github.com/gem5/gem5), a simulator: RISC-V, configuration not chosen yet | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
+| [riscv-formal](https://github.com/YosysHQ/riscv-formal), its models of 145 instructions for RV32 and RV64 | Sail RISC-V model | **5** <sup>u3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | 🟡 | no |
 
 What is behind the symbols:
 
@@ -384,9 +387,11 @@ What is behind the symbols:
 - **Wally peripherals**: *Claims*: SPI settings written during or between frames, the UART with its divisor, and the comparison with the UART of PULP are only simulated, and the proof of the registers and the receiver of Wally's own UART is not published yet; *Joints*: no table, no lists; *Plant*: no places chosen by a program, and in the comparison with the UART of PULP only 4 of 13 are seen; *Check*: before the last jobs for the SPI were added; open: *Past*.
 - **Spike** (in work, not in this repository yet; commit `7d673bdd` of Spike against commit `80e9be9c` of the Sail model): one step of each gives the same state, for each case of an instruction, by symbolic execution of the compiled C++. Floating-point arithmetic is assumed to be the same function in both, and the addresses of devices are left out. *Claims*: a first run of 1,811 cases and 28 programs is going, in which 825 jobs had ended without a failure when last counted; three cases for `LR.W` claim too much and are being replaced; the theorem for programs of any length is not written; *Cert.*: two solvers agree on each case that ended; *Joints*: the model of the system around the hart is being corrected; *Plant*: 275 errors that had no effect are not explained; *Check*: one review, and the repairs after it are not reviewed; open: *Past*, *Run*.
 - **Whisper**, **gem5**: planned, no proof yet.
+- **riscv-formal** (in work, not in this repository yet; commit `c992aa6` of riscv-formal against Sail 0.17.1): each model of an instruction is compared with Sail for every instruction word, PC, register value and memory content. *Claims*: done for ADD, LW and BEQ of RV32, in all settings of riscv-formal; 142 models are left. Two cases are left out: a misaligned LW across the end of the address space, where the ISA allows both results, and a PC that no core can have. *Cert.*, *Run*: passed for these three; *Joints*: the list that pairs the models with the instructions of Sail was written by hand, and no script checks it yet; *Plant*: 16 of 16 caught, but no places chosen by a program; open: *Past*, *Check*.
 
 <sup>u1</sup> Without double precision, a configuration that the proof does not cover, nearly all quotients are wrong: issue [184](https://github.com/openhwfoundation/cvfpu/issues/184), fix [185](https://github.com/openhwfoundation/cvfpu/pull/185), which is in CVFPU 1.0.0.<br>
-<sup>u2</sup> Both are about SPI settings that are written while bytes are still being sent. Chip select moves too early: issue [2271](https://github.com/openhwfoundation/cvw/issues/2271). The first received bit of a byte can be wrong: no issue. Proposed fix for both: [2272](https://github.com/openhwfoundation/cvw/pull/2272), not merged on 2027-01-01.
+<sup>u2</sup> Both are about SPI settings that are written while bytes are still being sent. Chip select moves too early: issue [2271](https://github.com/openhwfoundation/cvw/issues/2271). The first received bit of a byte can be wrong: no issue. Proposed fix for both: [2272](https://github.com/openhwfoundation/cvw/pull/2272), not merged on 2027-01-01.<br>
+<sup>u3</sup> Five models, all reported by others. DIV and REM divide as unsigned numbers in some cases: issue [30](https://github.com/YosysHQ/riscv-formal/issues/30), fixes [61](https://github.com/YosysHQ/riscv-formal/pull/61) and [70](https://github.com/YosysHQ/riscv-formal/pull/70). REMUW tests all 64 bits of the divisor for zero: issue [66](https://github.com/YosysHQ/riscv-formal/issues/66). XPERM4 and XPERM8 are wrong: issue [49](https://github.com/YosysHQ/riscv-formal/issues/49). We saw wrong results of all but XPERM8 in trials, and have proved nothing about the five yet. The fixes are proposed.
 
 ## Cores in numbers
 
