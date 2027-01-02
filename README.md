@@ -64,7 +64,7 @@ What is behind the symbols:
 - **Wally rv64gc** (interim): *T1*: weak places; *T2*: weak places; *Cert.*: 6 lemmas rest on one solver; *Joints*: some joints unchecked, no lists; *Plant*: 2 of 90 shown by the induction only; *Run*: passed, but a corrected proof will replace it; open: *Past*, *Check*.
 - **SERV** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: run before the last changes; *Joints*: changes after the review; *Plant*: to be run again; *Past*: 38 of 39 caught, a harmful one missed; *Check*: last findings in work; open: *Run*.
 - **Hazard3** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: Theorem 1 only; *Plant*: running; open: *Past*, *Check*, *Run*.
-- **PicoRV32** (in work, not in this repository yet): *T1*, *T2*, *Cert.*: one complete run passed, before the last changes of the files; *Joints*: lists written, not yet run with the final files; *Plant*: 105 bugs of the author caught, places chosen by a program are running; open: *Past*, *Check*, *Run*.
+- **PicoRV32** (in work, not in this repository yet): *T1*, *T2*, *Cert.*: one complete run passed, before the last changes of the files; *Joints*: lists written, not yet run with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), places chosen by a program are running; open: *Past*, *Check*, *Run*.
 
 *T1*, Theorem 1: the RTL does what our one-step description says. *T2*, Theorem 2: the description does what Sail says.<br>
 *Cert.*: Every step that needs a solver has a certificate that a verified checker accepted, or the same answer from two solvers.<br>
