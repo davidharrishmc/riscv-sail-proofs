@@ -290,7 +290,7 @@ This section holds finished proofs, each made for one exact version of one core.
 | Another core | a wrapper and a configuration file | a new proof, with new invariants |
 | Faults on the bus | has checks for them | covered for CV32E20, not for the others |
 
-A proof that the instruction models of riscv-formal agree with Sail is in work; its state is in the [second scoreboard](#scoreboard-for-floating-point-peripherals-and-simulators).
+A proof that the instruction models of riscv-formal agree with Sail is in work; its state is in the [second scoreboard](#scoreboard-for-simulators-floating-point-and-peripherals).
 
 So riscv-formal is much easier to use on a new or changed core. A proof of a core here takes more work, and says more about one version of the RTL.
 
