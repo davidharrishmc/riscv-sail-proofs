@@ -353,12 +353,12 @@ Sail has no peripherals, so the rules for them are our own reading of a manual. 
 A complete run takes 0.7 core-hours and at most 4.3 GB for one process.
 This is not a proof against Sail, and it does not say that a core drives its peripherals correctly. A sentence that all designs and we read wrongly in the same way would not be found.
 
-### Scoreboard for units and peripherals
+### Scoreboard for units, peripherals and simulators
 
-State of 2027-01-01, for proofs that are not about a core. They do not compare with Sail, so *Compared with* takes the place of the two theorems.
+State of 2027-01-01, for proofs that are not about a core. *Compared with* takes the place of the two theorems. Only the proof about the simulator compares with Sail.
 *Claims*: every claim within the limits that the page states is proved. *Joints*: the links between the parts of the proof, and lists of the inputs and outputs with the claims about them.
 The other steps and the symbols mean the same as in the [scoreboard](#scoreboard) for cores, and the same rules for updates apply.
-*Bugs* counts the known errors of the RTL in the proved configuration. A 0 means that the proof found none; the issue trackers were not searched.
+*Bugs* counts the known errors of the RTL or the simulator in the proved configuration. A 0 means that the proof found none; the issue trackers were not searched.
 
 | Proof | Compared with | Bugs | Claims | Cert. | Joints | Plant | Past | Check | Run | Done |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -368,6 +368,7 @@ The other steps and the symbols mean the same as in the [scoreboard](#scoreboard
 | [CVFPU divide](fp/cvfpu/acl2/divide.md) | IEEE 754 rules in ACL2 | 0 <sup>u1</sup> | ✅ | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | 🟡 | no |
 | [HardFloat fused multiply-add](fp/hardfloat/README.md) | IEEE 754 rules in ACL2 | 0 | ✅ | ✅ | ⬜ | 🟡 | ⬜ | 🟡 | 🟡 | no |
 | [Wally peripherals](cores/cvw-peripherals/README.md): SPI, UART, GPIO, PWM, PLIC | our reading of the manuals, also checked on designs of others | **2** <sup>u2</sup> | 🟡 | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | ✅ | no |
+| [Spike](https://github.com/riscv-software-src/riscv-isa-sim), a simulator: RV32IMAFDC in machine mode | Sail RISC-V model | 0 so far | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
 
 What is behind the symbols:
 
@@ -378,6 +379,7 @@ What is behind the symbols:
 - **CVFPU divide**: *Claims*: for the first operation after a reset; *Joints*: no lists; *Plant*: 15 of 15 caught; *Run*: passed before a small change of `install-tools.sh`, and is being repeated.
 - **HardFloat**: *Claims*: for operands that are NaN-boxed; *Joints*: no table, no lists; *Plant*: 19 of 19 caught, in half precision only; *Run*: as for the fused multiply-add of CVFPU.
 - **Wally peripherals**: *Claims*: SPI settings written during or between frames, the UART with its divisor, and the comparison with the UART of PULP are only simulated, and the proof of the registers and the receiver of Wally's own UART is not published yet; *Joints*: no table, no lists; *Plant*: no places chosen by a program, and in the comparison with the UART of PULP only 4 of 13 are seen; *Check*: before the last jobs for the SPI were added; open: *Past*.
+- **Spike** (in work, not in this repository yet; commit `7d673bdd` of Spike against commit `80e9be9c` of the Sail model): one step of each gives the same state, for each case of an instruction, by symbolic execution of the compiled C++. Floating-point arithmetic is assumed to be the same function in both, and the addresses of devices are left out. *Claims*: a first run is going, in which 825 of 1,811 cases had ended without a failure when last counted; three cases for `LR.W` claim too much and are being replaced; the theorem for programs of any length is not written; *Cert.*: two solvers agree on each case that ended; *Joints*: the model of the system around the hart is being corrected; *Plant*: 275 errors that had no effect are not explained; *Check*: one review, and the repairs after it are not reviewed; open: *Past*, *Run*.
 
 <sup>u1</sup> Without double precision, a configuration that the proof does not cover, nearly all quotients are wrong: issue [184](https://github.com/openhwfoundation/cvfpu/issues/184), fix [185](https://github.com/openhwfoundation/cvfpu/pull/185), which is in CVFPU 1.0.0.<br>
 <sup>u2</sup> Both are about SPI settings that are written while bytes are still being sent. Chip select moves too early: issue [2271](https://github.com/openhwfoundation/cvw/issues/2271). The first received bit of a byte can be wrong: no issue. Proposed fix for both: [2272](https://github.com/openhwfoundation/cvw/pull/2272), not merged on 2027-01-01.
