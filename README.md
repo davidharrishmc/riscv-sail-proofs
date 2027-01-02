@@ -371,6 +371,7 @@ The other steps and the symbols mean the same as in the [scoreboard](#scoreboard
 | [Wally peripherals](cores/cvw-peripherals/README.md): SPI, UART, GPIO, PWM, PLIC | our reading of the manuals, also checked on designs of others | **2** <sup>u2</sup> | 🟡 | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | ✅ | no |
 | [Spike](https://github.com/riscv-software-src/riscv-isa-sim), a simulator: RV32IMAFDC in machine mode | Sail RISC-V model | 0 so far | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
 | [Whisper](https://github.com/tenstorrent/whisper), a simulator: RV32 in machine and user mode | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
+| [gem5](https://github.com/gem5/gem5), a simulator: RISC-V, configuration not chosen yet | Sail RISC-V model | – | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | no |
 
 What is behind the symbols:
 
@@ -382,7 +383,7 @@ What is behind the symbols:
 - **Flocq, SMT-LIB**: planned, no proof yet. Neither defines the exception flags, so the flags will rest on ACL2 alone.
 - **Wally peripherals**: *Claims*: SPI settings written during or between frames, the UART with its divisor, and the comparison with the UART of PULP are only simulated, and the proof of the registers and the receiver of Wally's own UART is not published yet; *Joints*: no table, no lists; *Plant*: no places chosen by a program, and in the comparison with the UART of PULP only 4 of 13 are seen; *Check*: before the last jobs for the SPI were added; open: *Past*.
 - **Spike** (in work, not in this repository yet; commit `7d673bdd` of Spike against commit `80e9be9c` of the Sail model): one step of each gives the same state, for each case of an instruction, by symbolic execution of the compiled C++. Floating-point arithmetic is assumed to be the same function in both, and the addresses of devices are left out. *Claims*: a first run of 1,811 cases and 28 programs is going, in which 825 jobs had ended without a failure when last counted; three cases for `LR.W` claim too much and are being replaced; the theorem for programs of any length is not written; *Cert.*: two solvers agree on each case that ended; *Joints*: the model of the system around the hart is being corrected; *Plant*: 275 errors that had no effect are not explained; *Check*: one review, and the repairs after it are not reviewed; open: *Past*, *Run*.
-- **Whisper**: planned, no proof yet.
+- **Whisper**, **gem5**: planned, no proof yet.
 
 <sup>u1</sup> Without double precision, a configuration that the proof does not cover, nearly all quotients are wrong: issue [184](https://github.com/openhwfoundation/cvfpu/issues/184), fix [185](https://github.com/openhwfoundation/cvfpu/pull/185), which is in CVFPU 1.0.0.<br>
 <sup>u2</sup> Both are about SPI settings that are written while bytes are still being sent. Chip select moves too early: issue [2271](https://github.com/openhwfoundation/cvw/issues/2271). The first received bit of a byte can be wrong: no issue. Proposed fix for both: [2272](https://github.com/openhwfoundation/cvw/pull/2272), not merged on 2027-01-01.
