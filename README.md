@@ -58,8 +58,8 @@ This does not contradict the word *passes* in the table above, which is only abo
 
 What is behind the symbols:
 
-- **Wally rv32e**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: an early version, 7 of 7 caught; open: *Check*.
-- **Wally rv32imc**: *Cert.*: 4 lemmas rest on one solver; *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: not blind, older version; open: *Check*.
+- **Wally rv32e**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: the blind test was of an early version, 7 of 7 caught; 2 others run again with the present files, neither harmful; open: *Check*.
+- **Wally rv32imc**: *Cert.*: 4 lemmas rest on one solver; *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: not blind; every harmful one of 8 caught with the present files; open: *Check*.
 - **Wally rv64gc** (interim): *T1*: weak places; *T2*: weak places; *Cert.*: 6 lemmas rest on one solver; *Joints*: some joints unchecked, no lists; *Plant*: 2 of 90 shown by the induction only; *Run*: passed, but a corrected proof will replace it; open: *Past*, *Check*.
 - **CV32E40P**: *Joints*: no lists; *Plant*: no places chosen by a program; *Past*: 47 of 47 caught; *Run*: before the move to `cores/`; open: *Check*.
 - **CV32E20**: *Joints*: no list of inputs or of values from the RTL; *Plant*: no places chosen by a program; *Past*: 18 of 19 caught; *Run*: before the move to `cores/`; open: *Check*.
@@ -445,7 +445,7 @@ The small numbers refer to these definitions:
 | Disk | 3.7 GB of output |
 | Steps <sup>7</sup> | 409 in all: 346 `PASS` and 63 `CHECKED` |
 | Planted bugs in the RTL <sup>8</sup> | 54 in the core: 39 caught with a run from reset, 2 by the induction only, 11 in the proof of a block, 1 by the check of the assumptions; the core proof misses the other one, and the proof of the decompressor catches it. 20 in the multiplier, divider and decompressor: all caught. Another 42 in the description, the claims and the Sail export: all caught ([details](cores/cvw-rv32imc/README.md#planted-bugs)) |
-| Past bugs put back into the RTL | 8 concern this core: 4 caught with a run from reset, 1 makes an invariant fail, 3 were not caught. Two of these are harmless here; the third showed a gap in the proof, which is closed ([details](cores/cvw-rv32imc/README.md#past-bugs)) |
+| Past bugs put back into the RTL | 8 concern this core: 4 caught with a run from reset, 1 in the proof of a memory, 1 makes an invariant fail, and 2 are not caught, because they are harmless here. The first study missed the one in the memory; it showed a gap in the proof, which is closed ([details](cores/cvw-rv32imc/README.md#past-bugs)) |
 | Errors found in the RTL | none in this configuration. With `EXTERNAL_STALL_SUPPORTED` = 1, which it does not set, there is [one known problem](cores/cvw-rv32imc/README.md#known-problem-of-the-rtl); no fix was merged on 2027-01-01 |
 
 ### CORE-V Wally rv64gc, interim

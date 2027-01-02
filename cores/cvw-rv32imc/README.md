@@ -349,19 +349,19 @@ With `MUTANTS=1`, the scripts break a copy of the RTL or the specification in on
 
 Real bugs of Wally that were fixed between 2024-12-29 and 2026-12-29 were put back into the RTL one at a time, and the proofs of `rv32e` and `rv32imc` were run again. A separate AI agent did this. It wrote down its predictions before the runs.
 
-**This was not a blind test.** The proofs were written after these fixes, by an AI that could read the history of the project. It ran on the version of the proofs before the last changes, on cvw commit a59fb564b, and was not repeated.
+**This was not a blind test.** The proofs were written after these fixes, by an AI that could read the history of the project. The study first ran on older proofs and on cvw commit a59fb564b. On 2027-01-01 the bugs that concern these two configurations were run again on the proofs of commit `824692b` of this repository, with the RTL that is proved here. The numbers below are from that second run. It left out the covers, the certificates and the comparison with Sail. The unchanged RTL passes the same parts; its open-ended search from reset was stopped, because the induction already covers every length.
 
 Most of the 107 bugs in the study are in parts that this configuration does not have, such as caches, virtual memory and floating point. They say nothing about this proof.
 
 Eight of the bugs concern `rv32imc`. Two of them concern [`rv32e`](../cvw-rv32e/README.md#past-bugs) too.
 
-| | Bugs that concern it | Caught from reset | Only a helper invariant fails | Not caught |
-|---|---|---|---|---|
-| `rv32imc` | 8 | 4 | 1 | 3 |
+| | Bugs that concern it | Caught from reset | Caught in the proof of a memory | Only a helper invariant fails | Not caught |
+|---|---|---|---|---|---|
+| `rv32imc` | 8 | 4 | 1 | 1 | 2 |
 
-- **Caught from reset.** Two bugs in illegal instructions and counters that do not exist, one in `mstatus.MPP`, and one in the divider, which was also in the list of planted bugs.
+- **Caught from reset.** Two bugs in illegal instructions and counters that do not exist, one in `mstatus.MPP`, and one in the divider, which was also in the list of planted bugs. The first three are shown by a program, the last by a run of the divider alone.
 - **Only a helper invariant fails.** Bit 0 of a jump target was not cleared in one place. A later multiplexer clears it, so no program sees it.
 - **Not caught, and harmless.** A fetch buffer had no reset, and bits of `mstatus` for absent modes were writable. Neither can change what a program does in this configuration.
-- **Not caught, because the proof had a gap.** The local memories of `rv32imc` were one word too short, and a program that uses the last word can see this. The proof replaces the memories by models, and proves the RTL of the memories separately, at one size. Nothing compared that size with the one that the core asks for. The gap is closed now: the models fail with any other size. The data memory with one word less is one of the planted bugs above (`dtim_short`). The proof before this change passes with it, and the proof here fails from reset.
+- **Caught in the proof of a memory; the first study missed it, because the proof had a gap.** The local memories of `rv32imc` were one word too short, and a program that uses the last word can see this. The proof replaces the memories by models, and proves the RTL of the memories separately, at one size. Nothing compared that size with the one that the core asks for. The gap is closed now: the models fail with any other size. With this bug `thm_ramsize` fails at step 0 of the proof of the data memory, and the netlist checks fail too. No run of a program shows it. The data memory with one word less is one of the planted bugs above (`dtim_short`). The proof before this change passes with it, and the proof here fails from reset.
 
 These numbers are too small for a detection rate.

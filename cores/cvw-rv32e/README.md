@@ -263,7 +263,7 @@ With `MUTANTS=1`, the scripts break a copy of the RTL in one place at a time, an
 
 Real bugs of Wally that were fixed between 2024-12-29 and 2026-12-29 were put back into the RTL one at a time, and the proofs of `rv32e` and `rv32imc` were run again. A separate AI agent did this. It wrote down its predictions before the runs.
 
-**This was not a blind test.** The proofs were written after these fixes, by an AI that could read the history of the project. It ran on the version of the proofs before the last changes, on cvw commit a59fb564b, and was not repeated.
+**This was not a blind test.** The proofs were written after these fixes, by an AI that could read the history of the project. The study first ran on older proofs and on cvw commit a59fb564b. On 2027-01-01 the bugs that concern these two configurations were run again on the proofs of commit `824692b` of this repository, with the RTL that is proved here. The numbers below are from that second run. It left out the covers, the certificates and the comparison with Sail. The unchanged RTL passes the same parts.
 
 Most of the 107 bugs in the study are in parts that this configuration does not have, such as caches, virtual memory and floating point. They say nothing about this proof.
 
