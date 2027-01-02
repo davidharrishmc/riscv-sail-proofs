@@ -61,7 +61,7 @@ The steps also ask how well the proof itself was tested and reviewed, not only w
 | [CV32A60X](https://github.com/openhwfoundation/cva6/tree/cv32a60x-v6.0.0) | **5** <sup>s3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
 | [SERV](cores/serv/README.md) | **10** <sup>s4</sup> | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | no |
 | [Hazard3](https://github.com/Wren6991/Hazard3) | **10** <sup>s5</sup> | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | no |
-| [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s6</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | ⬜ | no |
+| [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s6</sup> | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ⬜ | 🟡 | no |
 
 What is behind the symbols:
 
@@ -73,7 +73,7 @@ What is behind the symbols:
 - **CV32A60X** (in work, not in this repository yet; release `cv32a60x-v6.0.0` of CVA6): *T1*, *T2*: passed part by part, not yet with final files, and *T1* leaves out the situations of errors 1 and 2 below; *Cert.*: some are running again; *Joints*: no list of inputs; *Plant*: no places chosen by a program; *Check*: before the comparison with Sail was added; open: *Past*, *Run*.
 - **SERV** (interim): *Joints*: the script for values from the RTL has a blind spot, which [its page](cores/serv/README.md#weaknesses) names, and which hides nothing in the present files; *Plant*: 92 of the 100 errors at places that a program chose are refused by the induction, but no simulation shows their harm yet; *Past*: 34 of 39 caught from reset, 4 by the induction only, 1 harmful one missed; *Check*: the last look was at the files of the run and found the statement justified, but what it found in two scripts is only named, not corrected; *Run*: passed on a Mac.
 - **Hazard3** (in work, not in this repository yet): *T2*: run before the last changes; *Cert.*: Theorem 1 only; *Plant*: running; open: *Past*, *Check*, *Run*.
-- **PicoRV32** (in work, not in this repository yet): *T1*, *T2*, *Cert.*: one complete run passed, before the last changes of the files; *Joints*: lists written, not yet run with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), places chosen by a program are running; open: *Past*, *Check*, *Run*.
+- **PicoRV32** (in work, not in this repository yet): one complete run passed on 2027-01-02 with the final files; *Plant*: 144 bugs of the author caught (70 in the core, 39 in multiply and divide, 35 in the description), and 23 of 30 at places that a program chose; 6 of the others survive, with reasons why they are harmless, and 1 fails in the induction only, which is not yet shown to be harmless by a proof; *Past*: started; *Run*: passed, but the files are not here yet; open: *Check*.
 
 *T1*, Theorem 1: the RTL does what our one-step description says. *T2*, Theorem 2: the description does what Sail says.<br>
 *Cert.*: Every step that needs a solver has a certificate that a verified checker accepted, or the same answer from two solvers.<br>
