@@ -53,7 +53,7 @@ This does not contradict the word *passes* in the table above, which is only abo
 | [CV32E40P](cores/cv32e40p-v1/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ⬜ | ✅ | no |
 | [CV32E20](cores/cv32e20/README.md) | 0 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ⬜ | ✅ | no |
 | [CV32A60X](https://github.com/openhwfoundation/cva6/tree/cv32a60x-v6.0.0) | **5** <sup>s3</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | 🟡 | ⬜ | no |
-| [SERV](cores/serv/README.md) | **10** <sup>s4</sup> | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | no |
+| [SERV](cores/serv/README.md) | **10** <sup>s4</sup> | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | no |
 | [Hazard3](https://github.com/Wren6991/Hazard3) | **10** <sup>s5</sup> | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | no |
 | [PicoRV32](https://github.com/YosysHQ/picorv32) | **2** <sup>s6</sup> | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ⬜ | ⬜ | ⬜ | no |
 
